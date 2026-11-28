@@ -13,8 +13,8 @@ jobs:
       - run: |
           B="https://cityads.com/api/rest/webmaster/json"
           curl -sS "$B/offers/web?remote_auth=$R&user_has_offer=true&limit=500" > of.json
-          curl -sS "$B/goods?remote_auth=$R&keyword=elden%20ring&limit=10" > g1.json
-          curl -sS "$B/goods?remote_auth=$R&keyword=minecraft&limit=10" > g2.json
+          curl -sS "$B/goods?remote_auth=$R&offer=36440&limit=20" > g1.json
+          curl -sS "$B/goods?remote_auth=$R&limit=5" > g2.json; curl -sS "$B/offers/web?remote_auth=$R&limit=500&q=coda" > c.json; curl -sS "https://cityads.com/api/rest/webmaster/json/offer/36440?remote_auth=$R" > o1.json
           python3 - <<'P'
           import json,re
           d=json.load(open('of.json')); print('status',d.get('status'),d.get('error'))
@@ -26,6 +26,6 @@ jobs:
             nm=str(o.get('name') or o.get('offer_name'))
             if re.search(r'game|key|coda|steam|eneba|g2a|kinguin|xbox|playst|top.?up|gift|nintendo|jogo|juego',nm,re.I): print('OF',o.get('id'),nm)
           print('ofertas',n)
-          for f in ('g1.json','g2.json'):
-            g=json.load(open(f)); print(f,g.get('status'),g.get('error'),str(g.get('data'))[:1500])
+          for f in ('g1.json','g2.json','c.json','o1.json'):
+            g=json.load(open(f)); print(f,g.get('status'),g.get('error'),str(g.get('data'))[:2500])
           P
