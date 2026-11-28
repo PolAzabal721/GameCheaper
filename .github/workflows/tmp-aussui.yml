@@ -29,7 +29,9 @@ jobs:
             return 'otro'
           c=collections.Counter(tipo(x['product_name']) for x in eur); print('TIPOS_EUR',c.most_common())
           reg=collections.Counter((re.search(r'\((Global|EU|Europe|US|UK|North America|Worldwide|ROW|Latam|[A-Z]{2,4})\)',x['product_name']) or [None,'?'])[1] for x in eur); print('REGIONES',reg.most_common(15))
-          for x in [y for y in eur if tipo(y['product_name'])=='juego'][:15]: print('J',x['product_name'][:100],x['search_price'])
+          sin=[y for y in eur if tipo(y['product_name'])=='juego' and not re.search(r'Global|EU|Europe|US|UK|ROW|WW|Worldwide',y['product_name'])]
+          print('SIN_REGION',len(sin))
+          for x in sin[::max(1,len(sin)//8)][:8]: print('J',x['product_name'][:90],'|',x['search_price'],'|',x['merchant_deep_link'])
           names=set(re.sub(r'\s*[\(\[|–-].*$','',x['product_name']).strip().lower() for x in eur if tipo(x['product_name']) in('juego','dlc')); print('TITULOS_DISTINTOS',len(names))
           for k in ('currency','merchant_category','in_stock'):
             if r and k in r[0]: print(k,collections.Counter(x[k] for x in r).most_common(12))
