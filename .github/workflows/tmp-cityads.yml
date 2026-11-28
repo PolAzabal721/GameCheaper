@@ -8,24 +8,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      CI: ${{ secrets.CITYADS_CLIENT_ID }}
-      CS: ${{ secrets.CITYADS_CLIENT_SECRET }}
+      R: ${{ secrets.CITYADS_REMOTE_AUTH }}
     steps:
       - run: |
-          T=$(curl -sS -X POST -H "Content-Type: application/json" -d "{\"client_id\":\"$CI\",\"client_secret\":\"$CS\",\"grant_type\":\"client_credentials\"}" https://auth2.cityads.com/oauth/access_token)
-          echo "$T" | python3 -c "import json,sys;d=json.load(sys.stdin);print({k:(v if k!='access_token' else 'OK') for k,v in d.items()})"
-          A=$(echo "$T" | python3 -c "import json,sys;print(json.load(sys.stdin).get('access_token',''))")
-          for st in 1 2 3 4; do curl -sS -H "X-Access-Token: $A" "https://cityads.com/api/rest/webmaster/v2/offers?limit=100&start=$st&user_has_offer=true" ; curl -sS -H "X-Access-Token: $A" "https://cityads.com/api/rest/webmaster/v2/offers?limit=100&page=$st&q=game" > g$st.json > o$st.json; done
+          B="https://cityads.com/api/rest/webmaster/json"
+          curl -sS "$B/offers/web?remote_auth=$R&user_has_offer=true&limit=500" > of.json
+          curl -sS "$B/goods?remote_auth=$R&keyword=elden%20ring&limit=10" > g1.json
+          curl -sS "$B/goods?remote_auth=$R&keyword=minecraft&limit=10" > g2.json
           python3 - <<'P'
-          import json,glob,re
+          import json,re
+          d=json.load(open('of.json')); print('status',d.get('status'),d.get('error'))
+          it=(d.get('data') or {}).get('items') or d.get('data') or {}
+          L=it.values() if isinstance(it,dict) else it
           n=0
-          for f in sorted(glob.glob('[og]*.json')):
-            try: L=json.load(open(f)).get('offer',[])
-            except Exception as e: print(f,e); continue
-            for o in L:
-              n+=1
-              t=(o.get('name','')+' '+o.get('site_url','')).lower()
-              if 1:
-                print(o['id'],'|',o['name'],'|',o.get('site_url'),'|',o.get('status'),o.get('commission_data',{}).get('percent'))
-          print('total',n)
+          for o in L:
+            n+=1
+            nm=str(o.get('name') or o.get('offer_name'))
+            if re.search(r'game|key|coda|steam|eneba|g2a|kinguin|xbox|playst|top.?up|gift|nintendo|jogo|juego',nm,re.I): print('OF',o.get('id'),nm)
+          print('ofertas',n)
+          for f in ('g1.json','g2.json'):
+            g=json.load(open(f)); print(f,g.get('status'),g.get('error'),str(g.get('data'))[:1500])
           P
