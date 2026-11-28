@@ -280,6 +280,7 @@ jobs:
           TRADEDOUBLER_TOKEN: ${{ secrets.TRADEDOUBLER_TOKEN }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          EPN_CAMPID: ${{ secrets.EPN_CAMPID }}
           BUSCADOR_URL: ${{ vars.BUSCADOR_URL }}
       - name: Revisar que todas las tiendas dan precios
         run: node scripts/salud.mjs

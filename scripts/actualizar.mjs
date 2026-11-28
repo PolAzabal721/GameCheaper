@@ -456,13 +456,15 @@ function precioCreible(j, total) {
   const ref = nuevos.length ? Math.min(...nuevos) : Math.min(...j.ofertas.filter((o) => o.estado !== "usado").map((o) => o.precio), Infinity);
   return !isFinite(ref) || total >= ref * 0.25;
 }
+// Afiliado de eBay Partner Network: con la campaña, eBay devuelve itemAffiliateWebUrl ya con el seguimiento
+const EPN_CAMPID = (process.env.EPN_CAMPID || "").trim();
 async function ebay(j) {
   const consolas = [...j.plataformas].filter((p) => p !== "PC");
   if (!consolas.length) return 0;
   const token = await ebayToken();
   const filtro = "conditions:{USED},buyingOptions:{FIXED_PRICE},deliveryCountry:ES,priceCurrency:EUR,price:[4..150]";
   const url = `https://api.ebay.com/buy/browse/v1/item_summary/search?q=${encodeURIComponent(j.titulo)}&filter=${encodeURIComponent(filtro)}&sort=price&limit=50`;
-  const d = await (await pedir(url, { headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_ES", "Accept-Language": "es-ES" } })).json();
+  const d = await (await pedir(url, { headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_ES", "Accept-Language": "es-ES", ...(EPN_CAMPID ? { "X-EBAY-C-ENDUSERCTX": `affiliateCampaignId=${EPN_CAMPID}` } : {}) } })).json();
   let n = 0;
   for (const it of d.itemSummaries || []) {
     const t = limpiar(it.title);
@@ -474,7 +476,7 @@ async function ebay(j) {
     const precio = parseFloat(it.price?.value), envio = parseFloat(it.shippingOptions?.[0]?.shippingCost?.value || 0);
     if (!(precio > 0) || !precioCreible(j, precio + (envio || 0))) continue;
     const antes = j.ofertas.length;
-    ofertar(j, { tienda: "ebay", plataforma: plat, formato: "fisico", estado: "usado", precio, envio: redondear(envio), condicion: estadoEbay(it), calidad: calidadEbay(it), url: it.itemWebUrl, fuente: "ebay" });
+    ofertar(j, { tienda: "ebay", plataforma: plat, formato: "fisico", estado: "usado", precio, envio: redondear(envio), condicion: estadoEbay(it), calidad: calidadEbay(it), url: it.itemAffiliateWebUrl || it.itemWebUrl, fuente: "ebay" });
     if (j.ofertas.length > antes) n++;
   }
   return n;
