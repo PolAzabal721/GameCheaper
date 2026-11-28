@@ -1,0 +1,23 @@
+name: Prueba Aussui
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    env:
+      F: ${{ secrets.AWIN_AUSSUI_FEED }}
+    steps:
+      - run: |
+          curl -sSL --max-time 300 -o f.bin "$F"; ls -la f.bin; file f.bin
+          (unzip -p f.bin 2>/dev/null || gunzip -c f.bin 2>/dev/null || cat f.bin) > f.csv
+          python3 - <<'P'
+          import csv,collections,sys
+          csv.field_size_limit(10**9)
+          r=list(csv.DictReader(open('f.csv',encoding='utf-8',errors='replace')))
+          print('FILAS',len(r)); print('COLUMNAS',list(r[0].keys()) if r else None)
+          for x in r[:4]: print({k:v[:120] for k,v in x.items()})
+          for k in ('currency','merchant_category','in_stock'):
+            if r and k in r[0]: print(k,collections.Counter(x[k] for x in r).most_common(12))
+          P
