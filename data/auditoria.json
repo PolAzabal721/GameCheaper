@@ -1,274 +1,272 @@
 {
  "cobertura": {
   "instantgaming (clave digital)": {
-   "pendientes": 256,
+   "pendientes": 207,
    "ejemplos": [
+    "Arkheron",
     "Arctic Drive",
-    "Hotel Architect - Poolside Paradise",
     "Grave Mistakes",
-    "Appulse",
-    "PAYDAY: Aces High"
+    "Hotel Architect - Poolside Paradise",
+    "Appulse"
    ]
   },
   "xbox (PC o Xbox)": {
-   "pendientes": 62834,
+   "pendientes": 62495,
    "ejemplos": [
-    "Pokémon Pokopia",
-    "The Legend of Zelda: Breath of the Wild",
-    "Luigi's Mansion 2 HD",
-    "Splatoon 3",
-    "Rage in Peace"
+    "Death Mark",
+    "Lost in Harmony",
+    "The Elder Scrolls V: Skyrim VR",
+    "When Chests Rain Tons of Loot",
+    "Demon's Crystals"
    ]
   },
   "game (consola)": {
-   "pendientes": 31166,
+   "pendientes": 31369,
    "ejemplos": [
     "Xenoblade Chronicles 3",
+    "RIVE: Ultimate Edition",
     "ACA NEOGEO SAMURAI SHODOWN IV",
     "The End Is Nigh",
-    "RIVE: Ultimate Edition",
     "Travis Strikes Again: No More Heroes"
    ]
   },
   "psstore (PS4 o PS5)": {
-   "pendientes": 4600,
+   "pendientes": 4592,
    "ejemplos": [
     "Football Manager 27",
     "FINAL FANTASY VII REBIRTH",
     "EA Sports FC 27 Ultimate Edition",
     "Grand Theft Auto: The Trilogy – The Definitive Edition",
-    "FINAL FANTASY VII REMAKE INTERGRADE"
+    "Cyberpunk 2077: Phantom Liberty"
    ]
   },
   "ebay (consola, 2ª mano)": {
-   "pendientes": 17578,
+   "pendientes": 17105,
    "ejemplos": [
     "Transistor",
-    "Desert Child",
     "Tesla vs Lovecraft",
+    "Desert Child",
     "Gal*Gun 2",
     "ACA NEOGEO WORLD HEROES 2 JET"
    ]
   }
  },
  "playstation": {
-  "sinPrecio": 4600,
-  "sinFicha": 4084,
-  "fichasEncontradas": 1590
+  "sinPrecio": 4592,
+  "sinFicha": 4025,
+  "fichasEncontradas": 1651
  },
  "fotos": {
   "juego": {
-   "total": 72374,
-   "con": 70570,
+   "total": 72402,
+   "con": 70631,
    "porcentaje": 98
   },
   "edicion": {
-   "total": 9676,
-   "con": 9390,
+   "total": 9657,
+   "con": 9374,
    "porcentaje": 97
   },
   "dlc": {
-   "total": 14948,
-   "con": 14816,
+   "total": 14972,
+   "con": 14844,
    "porcentaje": 99
   },
   "tarjeta": {
-   "total": 8483,
+   "total": 8568,
    "nota": "las tarjetas llevan un dibujo hecho por la web"
   }
  },
  "fotosComprobadas": {
   "steam (antiguas)": {
-   "total": 4094,
+   "total": 4788,
    "probadas": 12,
-   "fallan": 7,
+   "fallan": 5,
    "ejemplos": [
-    "Hero Siege - Bard (Class) → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3305660/header.jpg",
-    "Zad Archery - Arrowfall Supporter Pack → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5053390/header.jpg",
-    "PAYDIRT → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5074300/header.jpg"
+    "Tidy Up History → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4870430/header.jpg",
+    "Rail Route - Expect Delays → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4540370/header.jpg",
+    "Paquete del Enviado X4 → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3778100/header.jpg"
    ]
   },
   "steam (nuevas)": {
-   "total": 2230,
+   "total": 2216,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "nintendo": {
-   "total": 9531,
+   "total": 9654,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "microsoft": {
-   "total": 11870,
+   "total": 12604,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "otras": {
-   "total": 71509,
+   "total": 70041,
    "probadas": 12,
-   "fallan": 1,
-   "ejemplos": [
-    "F1 2018 EN → 403 https://cdn-cf.gamivo.com/image_original.jpg?f=27098&h=0030e510cc39223f9757d97a213d96a8"
-   ]
+   "fallan": 0,
+   "ejemplos": []
   }
  },
  "enlaces": {
   "steam": {
-   "ofertas": 8832,
+   "ofertas": 8877,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "psstore": {
-   "ofertas": 1103,
+   "ofertas": 1104,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "xbox": {
-   "ofertas": 15947,
+   "ofertas": 16031,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "instantgaming": {
-   "ofertas": 8661,
+   "ofertas": 8477,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "k4g": {
-   "ofertas": 2659,
+   "ofertas": 2630,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "driffle": {
-   "ofertas": 2657,
+   "ofertas": 2830,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "mediamarkt": {
-   "ofertas": 1043,
+   "ofertas": 1041,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "kinguin": {
-   "ofertas": 61650,
+   "ofertas": 61548,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "gamivo": {
-   "ofertas": 24125,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
   "g2a": {
-   "ofertas": 22583,
+   "ofertas": 22563,
    "probadas": 6,
    "fallan": 6,
    "bloqueados": 0,
    "ejemplos": [
-    "Super Kickers League Ultimate Edition → 0",
-    "Tom Clancy's The Division Definitive Edition → 0",
-    "Tiny Witch → 0"
+    "Razer Gold 64 USD → 0",
+    "Crusader Kings III: By God Alone → 0",
+    "SolSeraph → 0"
    ]
   },
   "cjs": {
-   "ofertas": 43037,
+   "ofertas": 42658,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "loaded": {
-   "ofertas": 10973,
+   "ofertas": 11037,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "yuplay": {
-   "ofertas": 12790,
+   "ofertas": 12805,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
-   "ejemplos": []
-  },
-  "xtralife": {
-   "ofertas": 5779,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "voidu": {
-   "ofertas": 4739,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "ggpick": {
-   "ofertas": 1265,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "todoconsolas": {
-   "ofertas": 4735,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "gamersgate": {
-   "ofertas": 10149,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "ebay": {
-   "ofertas": 1005,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
    "ejemplos": []
   },
   "eshop": {
-   "ofertas": 17899,
+   "ofertas": 17949,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "game": {
-   "ofertas": 1620,
+   "ofertas": 1619,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "alcampo": {
-   "ofertas": 19,
+   "ofertas": 18,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "xtralife": {
+   "ofertas": 5721,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "gamivo": {
+   "ofertas": 16241,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "ebay": {
+   "ofertas": 973,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "todoconsolas": {
+   "ofertas": 4690,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "voidu": {
+   "ofertas": 4752,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "ggpick": {
+   "ofertas": 1264,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "gamersgate": {
+   "ofertas": 10179,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
@@ -282,7 +280,7 @@
    "ejemplos": []
   },
   "gamesporium": {
-   "ofertas": 2521,
+   "ofertas": 2509,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
@@ -307,7 +305,7 @@
   "instantGamingSinCodigo": 0
  },
  "preciosRaros": {
-  "total": 7,
+  "total": 9,
   "ejemplos": [
    "MechWarrior 5: Mercenaries: kinguin con región que no vale en España (Clave Steam · United States)",
    "Tarjeta regalo Xbox 5 €: cjs 6.84 € para una tarjeta de 5 €",
@@ -315,12 +313,13 @@
    "Tarjeta regalo Netflix 55 €: kinguin 82.89 € para una tarjeta de 55 €",
    "Tarjeta regalo Netflix 90 €: kinguin 135.53 € para una tarjeta de 90 €",
    "Tarjeta regalo Netflix 80 €: kinguin 120.48 € para una tarjeta de 80 €",
-   "Tarjeta regalo Netflix 65 €: kinguin 97 € para una tarjeta de 65 €"
+   "Tarjeta regalo Netflix 65 €: kinguin 96.96 € para una tarjeta de 65 €",
+   "Tarjeta regalo Steam 50 €: kinguin 65.33 € para una tarjeta de 50 €"
   ]
  },
  "actualizado": {
-  "precios": "2026-11-27T11:02:10.157Z",
-  "diasDesdeLaUltima": 0.19
+  "precios": "2026-11-28T10:07:27.950Z",
+  "diasDesdeLaUltima": 0.18
  },
  "historial": {
   "series": 90977,
@@ -334,21 +333,20 @@
   "sinConexion": false
  },
  "resumen": {
-  "juegos": 109882,
-  "ofertas": 312415,
+  "juegos": 109998,
+  "ofertas": 303634,
   "tiendas": 54,
   "conFoto": "90 %"
  },
- "fecha": "2026-11-27T15:34:18.780Z",
+ "fecha": "2026-11-28T14:33:47.906Z",
  "graves": [
-  "fotos de steam (antiguas): fallan 7 de 12 (Hero Siege - Bard (Class) → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3305660/header.jpg)",
-  "g2a: fallan todos los enlaces probados (Super Kickers League Ultimate Edition → 0)",
+  "g2a: fallan todos los enlaces probados (Razer Gold 64 USD → 0)",
   "el historial no se escribe desde el 2026-11-17"
  ],
  "avisos": [
-  "xbox (PC o Xbox): 346 juegos populares aún sin consultar (p. ej. Pokémon Pokopia, The Legend of Zelda: Breath of the Wild, Luigi's Mansion 2 HD)",
-  "game (consola): 1934 juegos populares aún sin consultar (p. ej. Xenoblade Chronicles 3, ACA NEOGEO SAMURAI SHODOWN IV, The End Is Nigh)",
+  "xbox (PC o Xbox): 347 juegos populares aún sin consultar (p. ej. Death Mark, Lost in Harmony, The Elder Scrolls V: Skyrim VR)",
+  "game (consola): 1877 juegos populares aún sin consultar (p. ej. Xenoblade Chronicles 3, RIVE: Ultimate Edition, ACA NEOGEO SAMURAI SHODOWN IV)",
   "psstore (PS4 o PS5): 245 juegos populares aún sin consultar (p. ej. Football Manager 27, FINAL FANTASY VII REBIRTH, EA Sports FC 27 Ultimate Edition)",
-  "ebay (consola, 2ª mano): 987 juegos populares aún sin consultar (p. ej. Transistor, Desert Child, Tesla vs Lovecraft)"
+  "ebay (consola, 2ª mano): 1001 juegos populares aún sin consultar (p. ej. Transistor, Tesla vs Lovecraft, Desert Child)"
  ]
 }
