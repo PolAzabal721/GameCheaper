@@ -1,15 +1,14 @@
-name: tmp-cj
-on: workflow_dispatch
+name: Buscar anunciante CJ
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   ver:
     runs-on: ubuntu-latest
     env:
-      U: ${{ secrets.RAKUTEN_FTP_USER }}
-      P: ${{ secrets.RAKUTEN_FTP_PASS }}
+      CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
     steps:
       - run: |
-          U=$(printf '%s' "$U" | tr -d '[:space:]'); P=$(printf '%s' "$P" | tr -d '[:space:]')
-          mkdir -p ~/.ssh && ssh-keyscan -T 20 aftp.linksynergy.com >> ~/.ssh/known_hosts 2>/dev/null
-          echo "== raiz"; curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/" | awk '{print $NF}' | head -50
-          for d in GLOBAL ADDITIONAL; do echo "== $d"; curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/$d/" | awk '{print $NF}' | head -60; done
-          for d in $(curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/GLOBAL/" | awk '{print $NF}' | grep -v '^\.' ); do echo "== GLOBAL/$d"; curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/GLOBAL/$d/" | awk '{print $NF}' | grep -v '^\.' | head -10; done
+          T=$(printf '%s' "$CJ_TOKEN" | tr -d '[:space:]')
+          for k in driffle; do for s in joined notjoined; do curl -s -H "Authorization: Bearer $T" "https://advertiser-lookup.api.cj.com/v2/advertiser-lookup?requestor-cid=8127571&advertiser-ids=$s&keywords=$k" | grep -o '<advertiser-id>[0-9]*</advertiser-id>\|<advertiser-name>[^<]*\|<relationship-status>[^<]*\|<primary-category>.\{0,80\}' ; done; done
