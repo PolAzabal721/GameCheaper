@@ -216,9 +216,9 @@ async function main() {
   }
   // De España: Instant Gaming y Driffle con claves globales o europeas (mismo precio en euros en toda la UE)
   for (const e of es.juegos) for (const o of e.ofertas) {
-    if (!["instantgaming", "driffle"].includes(o.tienda) || !/worldwide|global|europ/i.test(o.condicion || "")) continue;
+    if (!["instantgaming", "driffle", "aussui"].includes(o.tienda) || !/worldwide|global|europ/i.test(o.condicion || "")) continue;
     const j = juego(e.titulo, e.tipo); if (!j) continue;
-    tienda(o.tienda, o.tienda === "driffle" ? "Driffle" : "Instant Gaming", o.tienda === "driffle" ? "marketplace" : "revendedor");
+    tienda(o.tienda, { driffle: "Driffle", aussui: "Aussui" }[o.tienda] || "Instant Gaming", o.tienda === "instantgaming" ? "revendedor" : "marketplace");
     ofertar(j, { ...o, condicion: (o.condicion || "").replace(/Worldwide/i, "Global") });
     suma(o.tienda);
   }

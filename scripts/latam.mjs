@@ -434,8 +434,34 @@ async function main() {
   } catch (e) { console.warn("LATAM Yuplay: " + e.message); }
 
   seccion(7);
+  // Aussui (Awin): su catálogo (casi todo en euros: se pasa a dólares); claves globales («Other») o de Latam y de un país con página
+  for (const f of await leer("feeds/aussui.json", [])) {
+    const reg = f.reg.toLowerCase();
+    const PA = { argentina: "Argentina", mexico: "México", mx: "México", brazil: "Brasil", br: "Brasil", chile: "Chile", colombia: "Colombia", peru: "Perú", venezuela: "Venezuela", paraguay: "Paraguay" };
+    const zona = /^(global|worldwide|ww|other)$/.test(reg) ? "Global" : /^(latam|latin america)$/.test(reg) ? "Latam" : PA[reg] ? "Solo " + PA[reg] : null;
+    if (!zona) continue;
+    const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
+    tienda("aussui", "Aussui", "marketplace");
+    ofertar(j, { tienda: "aussui", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true,
+      condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d}`) + ` · ${zona}`, url: f.u, precio: usd(f.p), regular: f.r > f.p ? usd(f.r) : undefined });
+    cuenta.aussui = (cuenta.aussui || 0) + 1;
+  }
+  // Driffle por CJ: su catálogo en dólares entero (feeds/driffle-usd.json, lo deja en caché el workflow «Catálogo de Driffle»).
+  // Valen las claves globales, las de Latam y las de un país con página (Argentina, México…). Con el catálogo no hace falta leer su mapa página a página.
+  let drCJ = 0;
+  for (const f of await leer("feeds/driffle-usd.json", [])) {
+    const reg = f.reg.toLowerCase();
+    const PA = { argentina: "Argentina", mexico: "México", brazil: "Brasil", chile: "Chile", colombia: "Colombia", peru: "Perú", venezuela: "Venezuela", paraguay: "Paraguay" };
+    const zona = /^(global|worldwide|ww)$/.test(reg) ? "Global" : /^(latam|latin america|south america)$/.test(reg) ? "Latam" : PA[reg] ? "Solo " + PA[reg] : null;
+    if (!zona) continue;
+    const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
+    tienda("driffle", "Driffle", "marketplace");
+    ofertar(j, { tienda: "driffle", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
+      condicion: `Clave ${f.d} · ${zona}`, url: f.cu || f.u });
+    cuenta.driffle = (cuenta.driffle || 0) + 1; drCJ++;
+  }
   // Driffle: las claves globales que ya tenemos de España, más las de Latam y de un país (Argentina, México…) de su mapa; precio con ?currency=USD
-  try {
+  if (!drCJ) try {
     const dr = (cacheL.driffle ||= { leidos: {}, productos: {} });
     const indice = [...(await (await fetch("https://driffle.com/sitemap.xml", { headers: CABECERAS })).text()).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]).filter((u) => /products-sitemap-\d+\.xml$/.test(u));
     const ronda = indice.sort((a, b) => (dr.leidos[a] || "").localeCompare(dr.leidos[b] || "")).slice(0, RAPIDO ? 2 : +(process.env.LATAM_DRIFFLE_MAPAS || 40));

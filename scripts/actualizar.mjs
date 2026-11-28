@@ -884,6 +884,53 @@ async function k4gCJ(juegos) {
   console.log(`K4G (CJ): ${n} precios de su catálogo europeo (${nuevos} productos nuevos en el catálogo)${filas.some((f) => f.cu) ? " · con enlace de afiliado" : ""}`);
   return n;
 }
+// Driffle también por CJ: su catálogo en euros entero (feeds/driffle.json, lo deja en caché el workflow «Catálogo de Driffle»).
+// Valen las claves globales, de Europa o de España. Mientras CJ no nos acepte, enlaces normales; cuando nos acepte, «cu» lleva nuestro PID.
+let DRIFFLE_CJ = false;
+async function driffleCJ(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "driffle.json"), "utf8")); } catch { return 0; }
+  if (!filas.length) return 0;
+  const porLlave = new Map();
+  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0, nuevos = 0;
+  for (const f of filas) {
+    const reg = f.reg.toLowerCase();
+    const zona = /^(global|worldwide|ww)$/.test(reg) ? "Global" : /^(europe|eu|emea)$/.test(reg) ? "Europa" : /^(spain|es)$/.test(reg) ? "España" : null;
+    if (!zona) continue;
+    const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim();
+    if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
+    let j = porLlave.get(llave(nombre));
+    if (!j) { j = juego(nombre, { pop: 99999, tipo: f.t || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
+    ofertar(j, { tienda: "driffle", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.d || undefined,
+      condicion: `Clave ${f.d} · ${zona}`, url: f.cu || f.u, fuente: "driffle" });
+    j.revisado.add("driffle"); visitar("driffle", j); n++;
+  }
+  DRIFFLE_CJ = n > 0;
+  console.log(`Driffle (CJ): ${n} precios de su catálogo (${nuevos} productos nuevos en el catálogo)${filas.some((f) => f.cu) ? " · con enlace de afiliado" : ""}`);
+  return n;
+}
+// Aussui (Awin, Create-a-Feed; lo pasa a JSON scripts/aussui_feed.py): claves globales («Other» incluye España), de Europa o de España
+async function aussuiFeed(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "aussui.json"), "utf8")); } catch { return 0; }
+  if (!filas.length) return 0;
+  const porLlave = new Map();
+  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0, nuevos = 0;
+  for (const f of filas) {
+    const reg = f.reg.toLowerCase();
+    const zona = /^(global|worldwide|ww|other)$/.test(reg) ? "Global" : /^(eu|europe|emea)$/.test(reg) ? "Europa" : /^(spain|españa|es)$/.test(reg) ? "España" : null;
+    if (!zona) continue;
+    const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim();
+    if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
+    let j = porLlave.get(llave(nombre));
+    if (!j) { j = juego(nombre, { pop: 99999, tipo: f.t || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
+    ofertar(j, { tienda: "aussui", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.d || undefined,
+      condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d}`) + ` · ${zona}`, url: f.u, fuente: "aussui" });
+    j.revisado.add("aussui"); visitar("aussui", j); n++;
+  }
+  console.log(`Aussui: ${n} precios de su catálogo (${nuevos} productos nuevos en el catálogo)`);
+  return n;
+}
 const MERCADOS = {
   driffle: {
     nombre: "Driffle", mapa: "https://driffle.com/sitemap.xml", // Solo los mapas en inglés: los de otros idiomas (/de/, /el/…) repiten los mismos productos con otra dirección
@@ -2102,9 +2149,11 @@ async function main() {
     } catch (e) { avisos.push(`kinguin: ${e.message}`); caidas.add("kinguin"); }
   }
   try { cuenta.k4gcj = await k4gCJ(juegos); } catch (e) { avisos.push("k4g (CJ): " + e.message); }
+  try { cuenta.drifflecj = await driffleCJ(juegos); } catch (e) { avisos.push("driffle (CJ): " + e.message); }
+  try { cuenta.aussui = await aussuiFeed(juegos); } catch (e) { avisos.push("aussui: " + e.message); caidas.add("aussui"); }
   for (const id of Object.keys(MERCADOS)) {
     if (ENV["SIN_" + id.toUpperCase()] === "1") continue;
-    if (id === "k4g" && K4G_CJ) continue; // ya está entero por CJ: no hace falta ir ficha a ficha
+    if ((id === "k4g" && K4G_CJ) || (id === "driffle" && DRIFFLE_CJ)) continue; // ya está entero por CJ: no hace falta ir ficha a ficha
     try { await recorrerMercado(id, juegos, cuenta, avisos, caidas); }
     catch (e) { avisos.push(`${id}: ${e.message}`); caidas.add(id); }
   }

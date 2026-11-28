@@ -69,6 +69,14 @@
   ]
  },
  {
+  "id": "aussui",
+  "nombre": "Aussui",
+  "tipo": "marketplace",
+  "formatos": [
+   "digital"
+  ]
+ },
+ {
   "id": "gamebillet",
   "nombre": "GameBillet",
   "tipo": "oficial",
