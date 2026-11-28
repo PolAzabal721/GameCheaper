@@ -184,6 +184,7 @@ main.wrap{padding:24px 16px 56px;display:flex;flex-direction:column;gap:18px}.mi
 .poster .plat,.poster .tipo{background:rgba(10,12,24,.6);border-color:transparent;color:#fff;backdrop-filter:blur(6px)}
 .poster .resumen{color:#cfd5ea}.poster .resumen b{color:#fff}
 .poster .etiqueta{position:relative;transform:rotate(-2deg);box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}
+@media (min-width:1600px){html{zoom:1.15}}
 .precio-fila{display:flex;align-items:center;gap:14px;flex-wrap:nowrap}.campana{flex:none;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(6px);transition:background .15s,transform .15s}.campana:hover{background:rgba(255,255,255,.24)}.campana:active{transform:scale(.94)}.campana svg{width:24px;height:24px}
 .av-fondo{position:fixed;inset:0;z-index:50;background:rgba(10,12,24,.55);display:flex;align-items:flex-end;justify-content:center}.av-fondo[hidden]{display:none}
 .av-caja{position:relative;background:var(--surface);color:var(--ink);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px 24px;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
