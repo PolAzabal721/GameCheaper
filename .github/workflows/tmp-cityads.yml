@@ -15,17 +15,17 @@ jobs:
           T=$(curl -sS -X POST -H "Content-Type: application/json" -d "{\"client_id\":\"$CI\",\"client_secret\":\"$CS\",\"grant_type\":\"client_credentials\"}" https://auth2.cityads.com/oauth/access_token)
           echo "$T" | python3 -c "import json,sys;d=json.load(sys.stdin);print({k:(v if k!='access_token' else 'OK') for k,v in d.items()})"
           A=$(echo "$T" | python3 -c "import json,sys;print(json.load(sys.stdin).get('access_token',''))")
-          for st in 0 100 200 300 400 500 600 700 800 900 1000 1100 1200 1300 1400 1500; do curl -sS -H "X-Access-Token: $A" "https://cityads.com/api/rest/webmaster/v2/offers?limit=100&start=$st" > o$st.json; done
+          for st in 1 2 3 4; do curl -sS -H "X-Access-Token: $A" "https://cityads.com/api/rest/webmaster/v2/offers?limit=100&start=$st&user_has_offer=true" ; curl -sS -H "X-Access-Token: $A" "https://cityads.com/api/rest/webmaster/v2/offers?limit=100&page=$st&q=game" > g$st.json > o$st.json; done
           python3 - <<'P'
           import json,glob,re
           n=0
-          for f in sorted(glob.glob('o*.json')):
+          for f in sorted(glob.glob('[og]*.json')):
             try: L=json.load(open(f)).get('offer',[])
             except Exception as e: print(f,e); continue
             for o in L:
               n+=1
               t=(o.get('name','')+' '+o.get('site_url','')).lower()
-              if re.search(r'game|gamer|key|steam|coda|eneba|g2a|kinguin|xbox|playstation|nintendo|cd|juego|jogo|top.?up|recarga',t):
+              if 1:
                 print(o['id'],'|',o['name'],'|',o.get('site_url'),'|',o.get('status'),o.get('commission_data',{}).get('percent'))
           print('total',n)
           P
