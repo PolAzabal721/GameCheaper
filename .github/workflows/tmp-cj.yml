@@ -11,4 +11,4 @@ jobs:
     steps:
       - run: |
           T=$(printf '%s' "$CJ_TOKEN" | tr -d '[:space:]')
-          for k in driffle; do for s in joined notjoined; do curl -s -H "Authorization: Bearer $T" "https://advertiser-lookup.api.cj.com/v2/advertiser-lookup?requestor-cid=8127571&advertiser-ids=$s&keywords=$k" | grep -o '<advertiser-id>[0-9]*</advertiser-id>\|<advertiser-name>[^<]*\|<relationship-status>[^<]*\|<primary-category>.\{0,80\}' ; done; done
+          for k in Driffle; do for s in joined notjoined; do curl -s -H "Authorization: Bearer $T" "https://advertiser-lookup.api.cj.com/v2/advertiser-lookup?requestor-cid=8127571&advertiser-ids=$s&keywords=$k" | head -c 1500; echo
