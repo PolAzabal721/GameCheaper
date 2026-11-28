@@ -247,6 +247,11 @@
   // El portugués de Portugal sale del brasileño con los cambios más habituales
   var PT_EU = [[/\bcarrinho\b/g, "cesto"], [/\bCarrinho\b/g, "Cesto"], [/\bcelular\b/g, "telemóvel"], [/\bbaixar\b/g, "descarregar"], [/\busuários\b/g, "utilizadores"], [/\busuário\b/g, "utilizador"], [/\bUsuários\b/g, "Utilizadores"], [/\bUsuário\b/g, "Utilizador"], [/\btela\b/g, "ecrã"], [/\bBuscar\b/g, "Pesquisar"], [/\bbuscar\b/g, "pesquisar"], [/\bBusca\b/g, "Pesquisa"]];
 
+  Object.assign(EN, {"Región, idioma y apariencia": "Region, language & appearance", "Apariencia": "Appearance", "Claro": "Light", "Oscuro": "Dark", "Auto": "Auto", "Cambiar a tema oscuro": "Switch to dark theme", "Cambiar a tema claro": "Switch to light theme"});
+  Object.assign(PT, {"Región, idioma y apariencia": "Região, idioma e aparência", "Apariencia": "Aparência", "Claro": "Claro", "Oscuro": "Escuro", "Auto": "Auto", "Cambiar a tema oscuro": "Mudar para tema escuro", "Cambiar a tema claro": "Mudar para tema claro"});
+  Object.assign(DE, {"Región, idioma y apariencia": "Region, Sprache & Design", "Apariencia": "Design", "Claro": "Hell", "Oscuro": "Dunkel", "Auto": "Auto", "Cambiar a tema oscuro": "Zum dunklen Design wechseln", "Cambiar a tema claro": "Zum hellen Design wechseln"});
+  Object.assign(FR, {"Región, idioma y apariencia": "Région, langue et apparence", "Apariencia": "Apparence", "Claro": "Clair", "Oscuro": "Sombre", "Auto": "Auto", "Cambiar a tema oscuro": "Passer au thème sombre", "Cambiar a tema claro": "Passer au thème clair"});
+  Object.assign(IT, {"Región, idioma y apariencia": "Regione, lingua e aspetto", "Apariencia": "Aspetto", "Claro": "Chiaro", "Oscuro": "Scuro", "Auto": "Auto", "Cambiar a tema oscuro": "Passa al tema scuro", "Cambiar a tema claro": "Passa al tema chiaro"});
   // ---------- Páginas de cada país (fichas, chollos): títulos y textos para Google ----------
   (function () {
     var PAISES = { en: { "Alemania": "Germany", "Francia": "France", "Estados Unidos": "the United States", "Latinoamérica": "Latin America", "España": "Spain", "Portugal": "Portugal", "Italia": "Italy", "Bélgica": "Belgium", "México": "Mexico", "Argentina": "Argentina", "Brasil": "Brazil", "Chile": "Chile", "Colombia": "Colombia", "Perú": "Peru", "Venezuela": "Venezuela", "Paraguay": "Paraguay" },
