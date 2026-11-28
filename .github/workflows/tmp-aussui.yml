@@ -18,6 +18,19 @@ jobs:
           r=list(csv.DictReader(open('f.csv',encoding='utf-8',errors='replace')))
           print('FILAS',len(r)); print('COLUMNAS',list(r[0].keys()) if r else None)
           for x in r[:4]: print({k:v[:120] for k,v in x.items()})
+          import re
+          eur=[x for x in r if x['currency']=='EUR']
+          def tipo(n):
+            n=n.lower()
+            if re.search(r'gift card|giftcard|top.?up|v-bucks|points|credits|coins|gems|wallet|psn card|xbox live|nintendo eshop card|subscription|game pass|membership|diamonds|robux|uc\b',n): return 'tarjeta/recarga'
+            if re.search(r'windows|office|antivirus|vpn|norton|kaspersky|bitdefender|adobe|software',n): return 'software'
+            if re.search(r'\bdlc\b|season pass|expansion|soundtrack|pack\b',n): return 'dlc'
+            if re.search(r'steam|key|xbox|playstation|ps4|ps5|switch|epic|gog|origin|ea app|ubisoft|uplay|battle.net|rockstar',n): return 'juego'
+            return 'otro'
+          c=collections.Counter(tipo(x['product_name']) for x in eur); print('TIPOS_EUR',c.most_common())
+          reg=collections.Counter((re.search(r'\((Global|EU|Europe|US|UK|North America|Worldwide|ROW|Latam|[A-Z]{2,4})\)',x['product_name']) or [None,'?'])[1] for x in eur); print('REGIONES',reg.most_common(15))
+          for x in [y for y in eur if tipo(y['product_name'])=='juego'][:15]: print('J',x['product_name'][:100],x['search_price'])
+          names=set(re.sub(r'\s*[\(\[|–-].*$','',x['product_name']).strip().lower() for x in eur if tipo(x['product_name']) in('juego','dlc')); print('TITULOS_DISTINTOS',len(names))
           for k in ('currency','merchant_category','in_stock'):
             if r and k in r[0]: print(k,collections.Counter(x[k] for x in r).most_common(12))
           P
