@@ -1,0 +1,36 @@
+name: Catálogo de Driffle (CJ)
+# Baja el catálogo entero de Driffle desde CJ (unos 130.000 productos en euros y 65.000 en dólares; tarda ~25 min)
+# y lo deja en la caché de Actions para los workflows de precios. Mientras CJ no nos acepte, los enlaces son los normales.
+on:
+  schedule:
+    - cron: "11 4,16 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  descargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar el catálogo (euros y dólares)
+        run: |
+          mkdir -p feeds
+          python3 scripts/cj_catalogo.py 7850276 feeds/driffle-cj.json EUR && python3 scripts/driffle_feed.py feeds/driffle-cj.json feeds/driffle.json
+          python3 scripts/cj_catalogo.py 7850276 feeds/driffle-cj-usd.json USD && python3 scripts/driffle_feed.py feeds/driffle-cj-usd.json feeds/driffle-usd.json
+          rm -f feeds/driffle-cj*.json
+          test -s feeds/driffle.json
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            feeds/driffle.json
+            feeds/driffle-usd.json
+          key: driffle-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: driffle
+          path: feeds/driffle*.json
+          retention-days: 2
