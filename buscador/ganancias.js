@@ -8,7 +8,7 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 const dia = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(d);
 
 // Tienda de Pillao según el anunciante que da la red
-const TIENDA = [[/k4g/i, "k4g"], [/kinguin/i, "kinguin"], [/g2a/i, "g2a"], [/loaded|cdkeys/i, "loaded"], [/todo ?consolas/i, "todoconsolas"], [/nuuvem/i, "nuuvem"], [/gamivo/i, "gamivo"], [/ggpick/i, "ggpick"], [/yuplay/i, "yuplay"], [/gamersgate/i, "gamersgate"], [/aliexpress/i, "aliexpress"], [/gamesporium/i, "gamesporium"], [/mediamarkt/i, "mediamarkt"], [/xtralife/i, "xtralife"], [/pc ?box/i, "pcbox"]];
+const TIENDA = [[/driffle/i, "driffle"], [/voidu/i, "voidu"], [/ubisoft/i, "ubisoft"], [/aussui/i, "aussui"], [/dreamgame/i, "dreamgame"], [/philibert/i, "philibert"], [/magic ?madhouse/i, "magicmadhouse"], [/k4g/i, "k4g"], [/kinguin/i, "kinguin"], [/g2a/i, "g2a"], [/loaded|cdkeys/i, "loaded"], [/todo ?consolas/i, "todoconsolas"], [/nuuvem/i, "nuuvem"], [/gamivo/i, "gamivo"], [/ggpick/i, "ggpick"], [/yuplay/i, "yuplay"], [/gamersgate/i, "gamersgate"], [/aliexpress/i, "aliexpress"], [/gamesporium/i, "gamesporium"], [/mediamarkt/i, "mediamarkt"], [/xtralife/i, "xtralife"], [/pc ?box/i, "pcbox"]];
 const tiendaDe = (n) => (TIENDA.find(([r]) => r.test(n || "")) || [0, String(n || "otra").toLowerCase().replace(/[^a-z0-9]+/g, "")])[1];
 
 async function eurPorUsd() { try { const d = await (await fetch("https://open.er-api.com/v6/latest/USD", { cf: { cacheTtl: 21600 } })).json(); return d.rates?.EUR || 0.92; } catch { return 0.92; } }
@@ -33,7 +33,7 @@ async function awin(env, desde, hasta) {
     const r = await fetch(u, { headers: { Authorization: "Bearer " + env.AWIN_API_TOKEN.trim() } });
     if (!r.ok) throw new Error("HTTP " + r.status);
     for (const x of await r.json()) if (x.commissionStatus !== "declined" && x.commissionAmount?.currency === "EUR")
-      filas.push({ f: String(x.transactionDate).slice(0, 10), tienda: x.advertiserId === 106903 ? "todoconsolas" : "awin-" + x.advertiserId, eur: +x.commissionAmount.amount, conf: x.commissionStatus === "approved" });
+      filas.push({ f: String(x.transactionDate).slice(0, 10), tienda: x.advertiserId === 106903 ? "todoconsolas" : "awin-" + x.advertiserId, eur: +x.commissionAmount.amount, conf: x.commissionStatus === "approved", web: webDe(x.clickRefs && (x.clickRefs.clickRef || x.clickRefs.clickref)) });
   }
   return { red: "Awin", estado: "ok", filas };
 }
@@ -113,10 +113,79 @@ async function rakuten(env, desde, hasta) {
   return { red: "Rakuten", estado: "ok", filas };
 }
 
+// Daisycon (Voidu, Driffle, Ubisoft): OAuth 2.1; el refresh token cambia en cada uso, así que el último se guarda en el KV
+async function daisycon(env, desde, hasta) {
+  if (!env.DAISYCON_CLIENT_ID) return { red: "Daisycon", estado: "falta" };
+  const refresh = (await env.PILLAO.get("daisycon:refresh")) || (env.DAISYCON_REFRESH_TOKEN || "").trim();
+  if (!refresh) return { red: "Daisycon", estado: "falta", msg: "Abre /daisycon/conectar en el buscador para conectarla" };
+  const t = await (await fetch("https://login.daisycon.com/oauth/access-token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refresh)}&client_id=${encodeURIComponent(env.DAISYCON_CLIENT_ID.trim())}` + (env.DAISYCON_CLIENT_SECRET ? `&client_secret=${encodeURIComponent(env.DAISYCON_CLIENT_SECRET.trim())}` : "") })).json();
+  if (!t.access_token) throw new Error(t.error_description || t.error || "sin token");
+  if (t.refresh_token) await env.PILLAO.put("daisycon:refresh", t.refresh_token);
+  // El ID de editor: el secreto si está; si no, se pregunta a la API y se guarda
+  let pub = (env.DAISYCON_PUBLISHER_ID || "").trim() || await env.PILLAO.get("daisycon:publisher");
+  if (!pub) { const l = await (await fetch("https://services.daisycon.com/publishers", { headers: { Authorization: "Bearer " + t.access_token } })).json();
+    pub = String((Array.isArray(l) ? l[0] : l)?.id || ""); if (!pub) throw new Error("sin ID de editor"); await env.PILLAO.put("daisycon:publisher", pub); }
+  const filas = [];
+  for (let pag = 1; pag <= 20; pag++) {
+    const r = await fetch(`https://services.daisycon.com/publishers/${pub}/transactions?start=${desde}%2000:00:00&end=${hasta}%2023:59:59&page=${pag}&per_page=1000`, { headers: { Authorization: "Bearer " + t.access_token } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const lista = await r.json(); if (!Array.isArray(lista) || !lista.length) break;
+    for (const x of lista) for (const p of x.parts || [x]) {
+      if (/disapproved|declined/i.test(p.status || "")) continue;
+      filas.push({ f: String(x.date || p.date || "").slice(0, 10), tienda: tiendaDe(x.program_name || p.program_name || ("daisycon" + (x.program_id || ""))), eur: num(p.commission), conf: /approved/i.test(p.status || ""), web: webDe(p.subid || x.subid) });
+    }
+    if (lista.length < 1000) break;
+  }
+  return { red: "Daisycon", estado: "ok", filas };
+}
+
+// eBay Partner Network: informe de transacciones con el Account SID y el Auth Token de la cuenta (Cuenta → API)
+async function epn(env, desde, hasta) {
+  if (!env.EPN_ACCOUNT_SID || !env.EPN_AUTH_TOKEN) return { red: "eBay Partner Network", estado: "falta" };
+  const sid = env.EPN_ACCOUNT_SID.trim();
+  const r = await fetch(`https://api.partner.ebay.com/Mediapartners/${sid}/Reports/ebay_partner_transaction_detail.json?STATUS=ALL&START_DATE=${desde}&END_DATE=${hasta}&date_type=update_date`,
+    { headers: { Authorization: "Basic " + btoa(sid + ":" + env.EPN_AUTH_TOKEN.trim()), Accept: "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const d = await r.json(), filas = [];
+  for (const x of d.Records || d.records || []) {
+    const eur = await aEur(num(x.Earnings ?? x.earnings), x.Currency || x.currency || "EUR");
+    if (!eur) continue;
+    filas.push({ f: String(x.Event_Date || x.EventDate || x.event_date || "").slice(0, 10), tienda: "ebay", eur: Math.round(eur * 100) / 100, conf: /paid|approved/i.test(x.Status || ""), web: webDe(x.Custom_ID || x.CustomId || x.custom_id) });
+  }
+  return { red: "eBay Partner Network", estado: "ok", filas };
+}
+
+// A qué web va cada venta: por el subid/customid que llevan los enlaces (cartas, bloques); si no lo hay, Juegos
+const webDe = (s) => /cartas/i.test(s || "") ? "cartas" : /bloques|lego/i.test(s || "") ? "bloques" : "juegos";
+
 const REDES = [cj, awin, admitad, impact, rakuten,
-  tradedoubler];
+  tradedoubler, daisycon, epn];
+
+// Conectar Daisycon una sola vez (OAuth con PKCE): /daisycon/conectar?k=TOKEN → login en Daisycon → /daisycon/vuelta guarda el refresh token en el KV
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function rutasDaisycon(req, env, url) {
+  const vuelta = url.origin + "/daisycon/vuelta";
+  if (url.pathname === "/daisycon/conectar") {
+    if (!env.PANEL_TOKEN || (url.searchParams.get("k") || "").trim() !== String(env.PANEL_TOKEN).trim()) return new Response("Token del panel incorrecto", { status: 403 });
+    const ver = b64url(crypto.getRandomValues(new Uint8Array(48))), reto = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver))), estado = b64url(crypto.getRandomValues(new Uint8Array(16)));
+    await env.PILLAO.put("daisycon:pkce:" + estado, ver, { expirationTtl: 900 });
+    return Response.redirect(`https://login.daisycon.com/oauth/authorize?response_type=code&client_id=${encodeURIComponent(env.DAISYCON_CLIENT_ID.trim())}&redirect_uri=${encodeURIComponent(vuelta)}&code_challenge=${reto}&code_challenge_method=S256&state=${estado}`, 302);
+  }
+  if (url.pathname === "/daisycon/vuelta") {
+    const estado = url.searchParams.get("state") || "", ver = await env.PILLAO.get("daisycon:pkce:" + estado);
+    if (!ver) return new Response("Enlace caducado: vuelve a abrir /daisycon/conectar", { status: 400 });
+    const t = await (await fetch("https://login.daisycon.com/oauth/access-token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=authorization_code&code=${encodeURIComponent(url.searchParams.get("code") || "")}&client_id=${encodeURIComponent(env.DAISYCON_CLIENT_ID.trim())}&client_secret=${encodeURIComponent((env.DAISYCON_CLIENT_SECRET || "").trim())}&redirect_uri=${encodeURIComponent(vuelta)}&code_verifier=${ver}` })).json();
+    if (!t.refresh_token) return new Response("Daisycon no ha dado el token: " + (t.error_description || t.error || "error"), { status: 400 });
+    await env.PILLAO.put("daisycon:refresh", t.refresh_token); await env.PILLAO.delete("daisycon:pkce:" + estado);
+    return new Response("<meta charset=utf-8><p style='font:18px system-ui;padding:40px'>Daisycon conectado ✔. Ya puedes cerrar esta pestaña: las ganancias de Driffle, Voidu y Ubisoft saldrán en el panel.</p>", { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }
+  return null;
+}
 
 export async function rutasGanancias(req, env, ctx, url) {
+  if (url.pathname.startsWith("/daisycon/")) return rutasDaisycon(req, env, url);
   if (!url.pathname.startsWith("/ganancias")) return null;
   if (!env.PANEL_TOKEN || (url.searchParams.get("k") || "").trim() !== String(env.PANEL_TOKEN).trim()) return json({ error: "token" }, 403);
   if (url.pathname === "/ganancias/apuntar" && req.method === "POST") {

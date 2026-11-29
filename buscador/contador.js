@@ -62,21 +62,24 @@ async function sumarVarias(env, claves, ctx) {
 const ROBOT = /bot|crawl|spider|slurp|bingpreview|mediapartners|google-inspectiontool|lighthouse|headless|phantom|puppeteer|playwright|selenium|python|curl|wget|httpclient|java\/|go-http|axios|node-fetch|facebookexternalhit|embedly|preview|monitor|uptime|scan/i;
 const esRobot = (req) => { const ua = req.headers.get("user-agent") || ""; return !ua || ROBOT.test(ua) || req.cf?.verifiedBotCategory || (req.cf?.botManagement && req.cf.botManagement.verifiedBot); };
 
+// Cada web cuenta aparte: Juegos con las claves de siempre («n:v:…»), Cartas y Bloques con su letra delante («n:c_v:…», «n:b_v:…»)
+const WEBS = { j: "", c: "c_", b: "b_" };
 export async function rutasContador(req, env, ctx, url) {
   const dia = hoy();
+  const w = WEBS[url.searchParams.get("s")] ?? "";
   if ((url.pathname === "/v" || url.pathname === "/c") && esRobot(req)) return new Response(PIXEL, { headers: { "Content-Type": "image/gif", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   if (url.pathname === "/v") {
     const ruta = corto(url.searchParams.get("p") || "/", 60);
     const de = corto(url.searchParams.get("r") || "", 40).toLowerCase();
     const pais = paisDe(req);
-    ctx.waitUntil(sumarVarias(env, [`n:v:${dia}`, `n:p:${dia}:${ruta}`, de && `n:d:${dia}:${de}`, pais && `n:vp:${dia}:${pais}`], ctx).catch(() => {}));
+    ctx.waitUntil(sumarVarias(env, [`n:${w}v:${dia}`, `n:${w}p:${dia}:${ruta}`, de && `n:${w}d:${dia}:${de}`, pais && `n:${w}vp:${dia}:${pais}`], ctx).catch(() => {}));
     // Devuelve una imagen de 1 píxel: así funciona hasta sin JavaScript
     return new Response(PIXEL, { headers: { "Content-Type": "image/gif", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   }
   if (url.pathname === "/c") {
     const tienda = corto(url.searchParams.get("t"), 30), juego = corto(url.searchParams.get("j"), 80), pais = paisDe(req);
-    if (tienda) ctx.waitUntil(sumarVarias(env, [`n:c:${dia}:${tienda}`, juego && `n:cj:${dia}:${juego}`, juego && `n:ctj:${dia}:${tienda}|${juego}`,
-      pais && `n:cp:${dia}:${pais}|${tienda}`, pais && juego && `n:cpj:${dia}:${pais}|${juego}`], ctx).catch(() => {}));
+    if (tienda) ctx.waitUntil(sumarVarias(env, [`n:${w}c:${dia}:${tienda}`, juego && `n:${w}cj:${dia}:${juego}`, juego && `n:${w}ctj:${dia}:${tienda}|${juego}`,
+      pais && `n:${w}cp:${dia}:${pais}|${tienda}`, pais && juego && `n:${w}cpj:${dia}:${pais}|${juego}`], ctx).catch(() => {}));
     return new Response(PIXEL, { headers: { "Content-Type": "image/gif", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   }
   if (url.pathname === "/panel") {
@@ -109,19 +112,24 @@ export async function rutasContador(req, env, ctx, url) {
       for (const { k, v } of d1) { const f = (k.match(/^n:\w+:(\d{4}-\d{2}-\d{2})/) || [])[1]; if (f && f >= "2026-11-26") suma[k] = (suma[k] || 0) + v; }
     }
     const filas = Object.entries(suma).map(([k, v]) => ({ k, v }));
-    const leer = async (prefijo, conQue) => {
+    // ?s=j (Juegos, por defecto), c (Cartas), b (Bloques) o t (las tres juntas)
+    const sel = url.searchParams.get("s") || "j", pres = sel === "t" ? Object.values(WEBS) : [WEBS[sel] ?? ""];
+    const leer = async (tipo, conQue) => {
       const out = {};
-      for (const { k, v: n } of filas) {
-        if (!k.startsWith(prefijo)) continue;
-        const resto = k.slice(prefijo.length), f = resto.slice(0, 10);
-        if (f < desde) continue;
-        if (conQue) { const que = resto.slice(11); (out[f] || (out[f] = {}))[que] = n; } else out[f] = n;
+      for (const w of pres) {
+        const prefijo = `n:${w}${tipo}`;
+        for (const { k, v: n } of filas) {
+          if (!k.startsWith(prefijo)) continue;
+          const resto = k.slice(prefijo.length), f = resto.slice(0, 10);
+          if (f < desde) continue;
+          if (conQue) { const que = resto.slice(11), o = out[f] || (out[f] = {}); o[que] = (o[que] || 0) + n; } else out[f] = (out[f] || 0) + n;
+        }
       }
       return out;
     };
-    const v = await leer("n:v:", false);
+    const v = await leer("v:", false);
     for (const f of fechas) visitas[f] = v[f] || 0;
-    const [clicsDia, paginasDia, origenDia, juegosDia, tiendaJuegoDia, visitasPais, clicsPais, juegosPais] = await Promise.all([leer("n:c:", true), leer("n:p:", true), leer("n:d:", true), leer("n:cj:", true), leer("n:ctj:", true), leer("n:vp:", true), leer("n:cp:", true), leer("n:cpj:", true)]);
+    const [clicsDia, paginasDia, origenDia, juegosDia, tiendaJuegoDia, visitasPais, clicsPais, juegosPais] = await Promise.all([leer("c:", true), leer("p:", true), leer("d:", true), leer("cj:", true), leer("ctj:", true), leer("vp:", true), leer("cp:", true), leer("cpj:", true)]);
     const sumarTodo = (dia) => { const o = {}; for (const f in dia) for (const k in dia[f]) o[k] = (o[k] || 0) + dia[f][k]; return o; };
     const orden = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 40));
     const clics = sumarTodo(clicsDia);

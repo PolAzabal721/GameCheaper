@@ -8,6 +8,17 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fuentes.css">
 <style>
+.sitio{position:relative}
+#web-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:5px 12px 5px 6px;cursor:pointer}
+#web-btn .logo{font-size:21px}#web-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.web-panel{font-weight:600;font-size:14px;color:var(--muted)}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;min-width:260px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:0;background:none;text-align:left;cursor:pointer}
+.menu button:hover,.menu button[aria-current="true"]{background:var(--surface-2)}
+.menu b{display:block;font-size:15px}.menu small{display:block;font-size:12px;color:var(--muted)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.chip{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto;background:var(--tag);color:var(--tag-ink)}
+.c-j{background:#ffd23f;color:#1d1600}.c-c{background:linear-gradient(135deg,#7cf,#c8f,#fc8);color:#1b1030}.c-b{background:#e3342f;color:#fff}.c-t{background:var(--ink);color:var(--surface)}
 .pest{display:flex;gap:4px;border-bottom:1px solid var(--line)}
 .pest button{border:0;background:none;padding:10px 14px;font-weight:700;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
 .pest button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
@@ -111,7 +122,16 @@ button, input, select { font: inherit; color: inherit; }
 
 <main class="wrap" id="panel" hidden>
   <header class="cab">
-    <h1 class="logo">Pillao <i>€</i> <small>Panel</small></h1>
+    <div class="sitio">
+      <button type="button" id="web-btn" aria-haspopup="true" aria-expanded="false"><span class="chip" id="web-chip">€</span><span class="logo" id="web-nom">Pillao Juegos</span><small class="web-panel">Panel</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="menu" id="web-menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-w="t"><span class="chip c-t">∑</span><span><b>Todas las webs</b><small>Juegos, Cartas y Bloques juntas</small></span></button>
+        <hr>
+        <button type="button" role="menuitem" data-w="j"><span class="chip c-j">€</span><span><b>Pillao Juegos</b><small>pillaojuegos.com</small></span></button>
+        <button type="button" role="menuitem" data-w="c"><span class="chip c-c">♦</span><span><b>Pillao Cartas</b><small>pillaocartas.com</small></span></button>
+        <button type="button" role="menuitem" data-w="b"><span class="chip c-b">▦</span><span><b>Pillao Bloques</b><small>pillaobloques.com</small></span></button>
+      </div>
+    </div>
     <div class="seg" role="group" aria-label="Periodo" id="rangos">
       <button type="button" data-r="1" aria-pressed="false">Hoy</button>
       <button type="button" data-r="7" aria-pressed="true">Semana</button>
@@ -157,7 +177,7 @@ button, input, select { font: inherit; color: inherit; }
 
   <div class="dos">
     <section class="caja">
-      <h2>Juegos más clicados</h2>
+      <h2 id="tit-mas">Juegos más clicados</h2>
       <p class="sub" id="sub-juegos">Pulsa una tienda para ver solo sus juegos.</p>
       <ul class="barras" id="l-juegos"></ul>
     </section>
@@ -227,6 +247,12 @@ button, input, select { font: inherit; color: inherit; }
   const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   const fechaCorta = (f) => +f.slice(8) + " " + MESES[+f.slice(5, 7) - 1];
 
+  // Web que se mira: j (Juegos), c (Cartas), b (Bloques) o t (las tres)
+  const WEB = { t: ["∑", "Todas las webs", "c-t", ""], j: ["€", "Pillao Juegos", "c-j", "juegos"], c: ["♦", "Pillao Cartas", "c-c", "cartas"], b: ["▦", "Pillao Bloques", "c-b", "bloques"] };
+  let web = WEB[guardado("pillao-panel-web")] ? guardado("pillao-panel-web") : "j";
+  const ponerWeb = () => { const [c, n, cl] = WEB[web]; $("web-chip").textContent = c; $("web-chip").className = "chip " + cl; $("web-nom").textContent = n;
+    document.querySelectorAll("#web-menu [data-w]").forEach((b) => b.setAttribute("aria-current", b.dataset.w === web));
+    $("tit-mas").textContent = web === "j" ? "Juegos más clicados" : web === "c" ? "Cartas más clicadas" : web === "b" ? "Sets más clicados" : "Productos más clicados"; };
   let datos = null, rango = +(guardado("pillao-panel-rango") || 7), tienda = "", pais = "", dia = "", rangoAntesDia = 7;
   let nomPaisI; try { nomPaisI = new Intl.DisplayNames(["es"], { type: "region" }); } catch { nomPaisI = null; }
   const nomPais = (c) => { try { return (nomPaisI && nomPaisI.of(c)) || c; } catch { return c; } };
@@ -241,6 +267,10 @@ button, input, select { font: inherit; color: inherit; }
     if (datos) pintar();
     if (d.resto) fetch(d.resto).then((r) => r.json()).then((x) => { (x.juegos || []).forEach((j) => { titulos[j.id] = j.titulo; }); if (datos) pintar(); }).catch(() => {});
   }).catch(() => {});
+  // Nombres de productos y tiendas de Cartas y Bloques (para «más clicados» y «clics por tienda»)
+  [["https://pillaocartas.com/datos/productos.json", (p) => p.nombre], ["https://pillaobloques.com/datos/productos.json", (p) => (p.set ? p.set + " " : "") + p.nombre]].forEach(([u, nom]) =>
+    fetch(u).then((r) => r.json()).then((d) => { for (const [id, t] of Object.entries(d.tiendas || {})) if (!nombresTienda[id]) nombresTienda[id] = t.nombre;
+      (d.productos || []).forEach((p) => { if (!titulos[p.id]) titulos[p.id] = nom(p); }); if (datos) pintar(); }).catch(() => {}));
   // Tiendas de Latinoamérica (las que no están en España también salen en el selector)
   fetch("latam/precios.json").then((r) => r.json()).then((d) => {
     (d.tiendas || []).forEach((t) => { if (!nombresTienda[t.id]) nombresTienda[t.id] = t.nombre + " (Latam)"; if (!todasTiendas.includes(t.id)) todasTiendas.push(t.id); });
@@ -254,7 +284,7 @@ button, input, select { font: inherit; color: inherit; }
     if (!k) { $("entrar").hidden = false; $("panel").hidden = true; return; }
     $("panel").classList.add("cargando");
     try {
-      const r = await fetch(API + "?dias=400&k=" + encodeURIComponent(k), { cache: "no-store" });
+      const r = await fetch(API + "?dias=400&s=" + web + "&k=" + encodeURIComponent(k), { cache: "no-store" });
       if (r.status === 401 || r.status === 403) { guardado("pillao-panel-token", null); $("error-entrar").textContent = "Ese token no es el bueno."; $("error-entrar").hidden = false; $("entrar").hidden = false; $("panel").hidden = true; return; }
       if (!r.ok) throw new Error("HTTP " + r.status);
       datos = await r.json();
@@ -427,10 +457,15 @@ button, input, select { font: inherit; color: inherit; }
   $("salir").addEventListener("click", () => { guardado("pillao-panel-token", null); datos = null; $("panel").hidden = true; $("entrar").hidden = false; $("token").value = ""; });
   $("entrar").addEventListener("submit", (e) => { e.preventDefault(); const v = $("token").value.trim(); if (!v) return; guardado("pillao-panel-token", v); $("error-entrar").hidden = true; cargar(); });
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (datos) pintar(); }, 150); });
+  // ---------- Desplegable de web ----------
+  ponerWeb();
+  $("web-btn").onclick = (e) => { e.stopPropagation(); const m = $("web-menu"); m.hidden = !m.hidden; $("web-btn").setAttribute("aria-expanded", !m.hidden); };
+  document.addEventListener("click", () => { $("web-menu").hidden = true; $("web-btn").setAttribute("aria-expanded", "false"); });
+  document.querySelectorAll("#web-menu [data-w]").forEach((b) => b.onclick = () => { web = b.dataset.w; guardado("pillao-panel-web", web); ponerWeb(); tienda = ""; pais = ""; tiendaG = ""; cargar(); if (gan) pintarG(); });
   // ---------- Ganancias ----------
   const API_G = API.replace(/\/panel$/, "/ganancias");
   const eur = (n) => n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-  const RED_DE = { kinguin: "Admitad", g2a: "Admitad", ggpick: "Admitad", gamersgate: "CJ", yuplay: "CJ", gamivo: "CJ", aliexpress: "Admitad", loaded: "Impact", todoconsolas: "Awin", nuuvem: "Rakuten", mediamarkt: "Tradedoubler", xtralife: "Tradedoubler", pcbox: "Tradedoubler" };
+  const RED_DE = { driffle: "Daisycon", voidu: "Daisycon", ubisoft: "Daisycon", dreamgame: "Daisycon", ebay: "eBay Partner Network", aussui: "Awin", kinguin: "Admitad", g2a: "Admitad", ggpick: "Admitad", gamersgate: "CJ", yuplay: "CJ", gamivo: "CJ", aliexpress: "Admitad", loaded: "Impact", todoconsolas: "Awin", nuuvem: "Rakuten", mediamarkt: "Tradedoubler", xtralife: "Tradedoubler", pcbox: "Tradedoubler" };
   // Solo tiendas con las que hay afiliación: por red (arriba) o con programa propio (a mano)
   const A_MANO = ["instantgaming", "cjs", "gamebillet", "indiegala", "playsum"];
   let gan = null, vista = "trafico", tiendaG = "";
@@ -444,8 +479,9 @@ button, input, select { font: inherit; color: inherit; }
     if (!gan) return;
     const { dias, antes } = periodo(), en = new Set(dias), enA = new Set(antes);
     const filas = [];
-    for (const r of gan.redes) for (const x of r.filas || []) filas.push({ ...x, red: r.red });
-    for (const m of gan.mano) filas.push({ f: m.f, tienda: m.tienda, eur: m.eur, conf: m.conf !== false, mano: true });
+    const deWeb = (w) => web === "t" || (w || "juegos") === WEB[web][3];
+    for (const r of gan.redes) for (const x of r.filas || []) if (deWeb(x.web)) filas.push({ ...x, red: r.red });
+    for (const m of gan.mano) if (deWeb(m.web)) filas.push({ f: m.f, tienda: m.tienda, eur: m.eur, conf: m.conf !== false, mano: true });
     const sel = filas.filter((x) => en.has(x.f) && (!tiendaG || x.tienda === tiendaG)), prev = filas.filter((x) => enA.has(x.f) && (!tiendaG || x.tienda === tiendaG));
     const sum = (a) => a.reduce((n, x) => n + x.eur, 0);
     const total = sum(sel), conf = sum(sel.filter((x) => x.conf));
@@ -455,6 +491,9 @@ button, input, select { font: inherit; color: inherit; }
     $("g-ratio").textContent = nClics ? eur(total / nClics * 100) : "—"; $("g-c-clics").textContent = fmt.format(nClics) + " clics a tiendas";
     const conectadas = gan.redes.filter((r) => r.estado === "ok").length, errores = gan.redes.filter((r) => r.estado === "error");
     $("g-resumen").innerHTML = "Del <b>" + fechaCorta(dias[0]) + "</b> al <b>" + fechaCorta(dias[dias.length - 1]) + "</b> · " + conectadas + " de " + gan.redes.length + " redes conectadas" + (tiendaG ? " · solo <b>" + nomTienda(tiendaG) + "</b> <button class='btn mini' type='button' id='g-quitar'>Ver todas</button>" : "") + (errores.length ? " · <span class='error'>" + errores.map((r) => r.red + " no responde").join(", ") + "</span>" : "");
+    // Daisycon sin conectar: botón que abre el login de Daisycon con el token del panel ya guardado en este navegador
+    if (gan.redes.some((r) => r.red === "Daisycon" && r.estado === "falta"))
+      $("g-resumen").insertAdjacentHTML("beforeend", " · <a class='btn mini' href='" + API.replace(/\/panel$/, "/daisycon/conectar") + "?k=" + encodeURIComponent(guardado("pillao-panel-token") || "") + "'>Conectar Daisycon</a>");
     if ($("g-quitar")) $("g-quitar").onclick = () => { tiendaG = ""; pintarG(); };
     // por tienda
     const porT = {}, ventas = {}; for (const x of filas.filter((x) => en.has(x.f))) { porT[x.tienda] = (porT[x.tienda] || 0) + x.eur; ventas[x.tienda] = (ventas[x.tienda] || 0) + (x.mano ? 0 : 1); }
