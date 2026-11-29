@@ -1286,21 +1286,28 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
         o.url = larga(o.url);
         if (o.tienda === "instantgaming" && o.url && o.url.indexOf("igr=") < 0) o.url += (o.url.indexOf("?") < 0 ? "?" : "&") + "igr=gamer-681806";
       });
-      // Una sola Ubisoft Store, con nuestro enlace de Daisycon: la que venía por IsThereAnyDeal pasa a ser «ubisoft» (si el juego ya la tiene, sobra)
-      if ((j.ofertas || []).some(function (o) { return o.tienda === "itad-ubisoftstore"; })) {
-        var yaUbi = j.ofertas.some(function (o) { return o.tienda === "ubisoft"; });
-        j.ofertas = j.ofertas.filter(function (o) { return !(yaUbi && o.tienda === "itad-ubisoftstore"); });
-        j.ofertas.forEach(function (o) { if (o.tienda === "itad-ubisoftstore") { o.tienda = "ubisoft";
-          o.url = "https://lt45.net/c/?si=14538&li=1633178&wi=448219&dl=" + encodeURIComponent("c/1418078/1945243/12050?u=" + encodeURIComponent("https://store.ubisoft.com/es/search?q=" + encodeURIComponent(j.titulo)) + "&intsrc=CATF_15704") + "&ws="; } });
-      }
     });
     delete d.prefijos;
     return d;
+  }
+  // Una sola Ubisoft Store, con nuestro enlace de Daisycon: la que venía por IsThereAnyDeal pasa a ser «ubisoft» (si el juego ya la tiene, sobra)
+  function unaUbisoft(j) {
+    // dos «ubisoft» (la del catálogo y la pasada desde IsThereAnyDeal o la búsqueda en vivo): se queda la del catálogo
+    var ub = (j.ofertas || []).filter(function (o) { return o.tienda === "ubisoft"; });
+    if (ub.length > 1) { var buena = ub.filter(function (o) { return (o.url || "").indexOf("search%253Fq") < 0 && (o.url || "").indexOf("search%3Fq") < 0; })[0] || ub[0];
+      j.ofertas = j.ofertas.filter(function (o) { return o.tienda !== "ubisoft" || o === buena; }); }
+    if ((j.ofertas || []).some(function (o) { return o.tienda === "itad-ubisoftstore"; })) {
+      var yaUbi = j.ofertas.some(function (o) { return o.tienda === "ubisoft"; });
+      j.ofertas = j.ofertas.filter(function (o) { return !(yaUbi && o.tienda === "itad-ubisoftstore"); });
+      j.ofertas.forEach(function (o) { if (o.tienda === "itad-ubisoftstore") { o.tienda = "ubisoft";
+        o.url = "https://lt45.net/c/?si=14538&li=1633178&wi=448219&dl=" + encodeURIComponent("c/1418078/1945243/12050?u=" + encodeURIComponent("https://store.ubisoft.com/es/search?q=" + encodeURIComponent(j.titulo)) + "&intsrc=CATF_15704") + "&ws="; } });
+    }
   }
   function validar(d) {
     if (!d || typeof d !== "object") throw new Error("El JSON tiene que ser un objeto con una lista \"juegos\".");
     if (!Array.isArray(d.juegos)) throw new Error("Falta la lista \"juegos\".");
     expandir(d);
+    d.juegos.forEach(function (j) { if (j && j.ofertas) unaUbisoft(j); });
     // GTA VI sale a medianoche del 18 al 19 de noviembre: algunas tiendas ponen el 18; en España es el 19
     d.juegos.forEach(function (j) { if (j && j.id === "grand-theft-auto-vi" && j.lanzamiento === "2026-11-18") j.lanzamiento = "2026-11-19"; });
     // País elegido en Latinoamérica: fuera las claves de «Solo» otro país; precios en su moneda
@@ -3015,7 +3022,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
           var nuevos = [];
           v.juegos.forEach(function (j) {
             var c = porTitulo[claveUnir(j.titulo)];
-            if (c) unirOfertas(c, j); else { j._vivo = true; if (!j.img && !j.cov) { var sa = (j.ofertas || []).map(function (o) { return /store\.steampowered\.com\/app\/(\d+)/.exec(o.url || ""); }).filter(Boolean)[0]; if (sa) j.img = "s:" + sa[1]; } nuevos.push(j); }
+            if (c) { unirOfertas(c, j); unaUbisoft(c); } else { j._vivo = true; if (!j.img && !j.cov) { var sa = (j.ofertas || []).map(function (o) { return /store\.steampowered\.com\/app\/(\d+)/.exec(o.url || ""); }).filter(Boolean)[0]; if (sa) j.img = "s:" + sa[1]; } nuevos.push(j); }
           });
           vivo = { q: qTxt, juegos: nuevos, cargando: false, error: "" }; pintar();
         })
