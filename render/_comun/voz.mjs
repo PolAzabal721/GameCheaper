@@ -17,7 +17,9 @@ await p.goto("http://localhost:8744/index.html?grabar=1&sinvoz=1"); await p.wait
 const frases=await p.evaluate(()=>TRAMOS.map(e=>e.f.replace(/\*/g,""))); await b.close();
 mkdirSync("voz",{recursive:true}); const d=[];
 for(let i=0;i<frases.length;i++){
- const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz.voice_id}?output_format=mp3_44100_128`,{method:"POST",headers:{...H,"content-type":"application/json"},body:JSON.stringify({text:frases[i],model_id:modelo})});
+ let r;
+ for(let n=0;n<40;n++){ r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz.voice_id}?output_format=mp3_44100_128`,{method:"POST",headers:{...H,"content-type":"application/json"},body:JSON.stringify({text:frases[i],model_id:modelo})});
+  if(r.status!==429&&r.status<500) break; console.log("TTS ocupado ("+r.status+"), reintento",n+1); await new Promise(z=>setTimeout(z,5000+Math.random()*15000)); }
  if(!r.ok) throw new Error("TTS "+r.status+" "+await r.text());
  const f=`voz/${String(i).padStart(2,"0")}.mp3`; writeFileSync(f,Buffer.from(await r.arrayBuffer()));
  d.push(+execFileSync("ffprobe",["-v","error","-show_entries","format=duration","-of","csv=p=0",f]).toString().trim()); console.log(i,d[i].toFixed(2),frases[i]);
