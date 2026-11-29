@@ -1,0 +1,25 @@
+name: Nuuvem - mirar el SFTP de Rakuten
+# Solo mira: lista las carpetas del SFTP de Rakuten y dice si está el catálogo de Nuuvem (anunciante 46796)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      U: ${{ secrets.RAKUTEN_FTP_USER }}
+      P: ${{ secrets.RAKUTEN_FTP_PASS }}
+    steps:
+      - name: Listar
+        run: |
+          U=$(printf '%s' "$U" | tr -d '[:space:]'); P=$(printf '%s' "$P" | tr -d '[:space:]')
+          mkdir -p ~/.ssh && ssh-keyscan -T 20 aftp.linksynergy.com >> ~/.ssh/known_hosts 2>/dev/null
+          echo "== Raíz"; curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/" | awk '{print $1, $5, $NF}'
+          for r in $(curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/" | awk '$1 ~ /^d/ && $NF !~ /^\./ {print $NF}'); do
+            echo "== $r"; curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/$r/" | awk '{print $1, $5, $NF}' | head -40
+            for s in $(curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/$r/" | awk '$1 ~ /^d/ && $NF !~ /^\./ {print $NF}'); do
+              echo "== $r/$s"; curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/$r/$s/" | awk '{print $1, $5, $NF}' | grep -i "46796\|^d" | head -20
+            done
+          done

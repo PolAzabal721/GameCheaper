@@ -228,7 +228,8 @@ export async function rutasGanancias(req, env, ctx, url) {
   let redes = null;
   if (!url.searchParams.get("fresco")) { const c = await cache.match(ck); if (c) redes = await c.json(); }
   if (!redes) {
-    redes = await Promise.all(REDES.map((f) => f(env, desde, hasta).catch((e) => ({ red: f.name || "?", estado: "error", msg: String(e.message).slice(0, 160) }))));
+    const NOMBRE = { cj: "CJ", awin: "Awin", admitad: "Admitad", impact: "Impact", rakuten: "Rakuten", tradedoubler: "Tradedoubler", daisycon: "Daisycon", epn: "eBay Partner Network" };
+    redes = await Promise.all(REDES.map((f) => f(env, desde, hasta).catch((e) => ({ red: NOMBRE[f.name] || f.name || "?", estado: "error", msg: String(e.message).slice(0, 160) }))));
     ctx.waitUntil(cache.put(ck, new Response(JSON.stringify(redes), { headers: { "Cache-Control": "max-age=1800" } })));
   }
   const mano = []; let cursor;
