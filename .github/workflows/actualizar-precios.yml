@@ -271,7 +271,11 @@ jobs:
           fi
           [ -n "$F" ] || { echo "Nuuvem: Rakuten todavía no ha dejado el catálogo en el SFTP"; exit 0; }
           echo "Nuuvem: ${d:-raíz}/$F"
-          curl -sS --max-time 400 -u "$U:$P" -o "feeds/$F" "sftp://aftp.linksynergy.com/${d:+$d/}$F"
+          # El SFTP de Rakuten corta a veces la descarga: se reintenta hasta que el .gz esté entero
+          for i in 1 2 3 4 5; do
+            curl -sS --max-time 400 -u "$U:$P" -o "feeds/$F" "sftp://aftp.linksynergy.com/${d:+$d/}$F" && gzip -t "feeds/$F" 2>/dev/null && break
+            echo "Nuuvem: descarga incompleta, reintento $i"; sleep 10
+          done
           python3 scripts/nuuvem_feed.py "feeds/$F" feeds/nuuvem.json
           rm -f "feeds/$F"
       - name: Catálogo de K4G por CJ (con enlace de afiliado cuando CJ nos acepte)
