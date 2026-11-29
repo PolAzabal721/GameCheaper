@@ -167,12 +167,21 @@ async function daisycon(env, desde, hasta) {
 
 // eBay Partner Network: informe de transacciones con el Account SID y el Auth Token de la cuenta (Cuenta → API)
 async function epn(env, desde, hasta) {
-  if (!env.EPN_ACCOUNT_SID || !env.EPN_AUTH_TOKEN) return { red: "eBay Partner Network", estado: "falta" };
-  const sid = env.EPN_ACCOUNT_SID.trim();
-  const r = await fetch(`https://api.partner.ebay.com/Mediapartners/${sid}/Reports/ebay_partner_transaction_detail.json?STATUS=ALL&START_DATE=${desde}&END_DATE=${hasta}&date_type=update_date`,
-    { headers: { Authorization: "Basic " + btoa(sid + ":" + env.EPN_AUTH_TOKEN.trim()), Accept: "application/json" } });
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  const d = await r.json(), filas = [];
+  // Se prueban las claves de la API de informes (EPN_ACCOUNT_SID / EPN_AUTH_TOKEN) y, si eBay las rechaza, las «Legacy» (EPN_LEGACY_*)
+  const pares = [[env.EPN_ACCOUNT_SID, env.EPN_AUTH_TOKEN], [env.EPN_LEGACY_ACCOUNT_SID || env.EPN_ACCOUNT_SID, env.EPN_LEGACY_AUTH_TOKEN]].filter(([a, b]) => a && b);
+  if (!pares.length) return { red: "eBay Partner Network", estado: "falta" };
+  let d = null, ultimo = "";
+  for (const [a, b] of pares) {
+    const sid = a.trim();
+    for (const ruta of [`Mediapartners/${sid}/Reports/ebay_partner_transaction_detail.json`, `mediapartners/${sid}/reports/ebay_partner_transaction_detail.json`]) {
+      const r = await fetch(`https://api.partner.ebay.com/${ruta}?STATUS=ALL&START_DATE=${desde}&END_DATE=${hasta}`, { headers: { Authorization: "Basic " + btoa(sid + ":" + b.trim()), Accept: "application/json" } });
+      if (r.ok) { d = await r.json(); break; }
+      ultimo = "HTTP " + r.status + " " + (await r.text()).slice(0, 120);
+    }
+    if (d) break;
+  }
+  if (!d) throw new Error(ultimo);
+  const filas = [];
   for (const x of d.Records || d.records || []) {
     const eur = await aEur(num(x.Earnings ?? x.earnings), x.Currency || x.currency || "EUR");
     if (!eur) continue;
