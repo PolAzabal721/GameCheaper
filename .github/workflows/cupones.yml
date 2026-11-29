@@ -1,5 +1,5 @@
 name: Cupones de las tiendas
-# Cada día lee los cupones de las tiendas de Admitad y los deja en config/cupones-auto.json (la web los pone solos al publicarse)
+# Cada día lee los cupones de Admitad, CJ, Awin, Impact y Tradedoubler y los deja en config/cupones-auto.json (la web los pone solos al publicarse)
 on:
   schedule:
     - cron: "23 6 * * *"
@@ -21,6 +21,10 @@ jobs:
           AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
           IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
           IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+          TRADEDOUBLER_CLIENT_ID: ${{ secrets.TRADEDOUBLER_CLIENT_ID }}
+          TRADEDOUBLER_SECRET: ${{ secrets.TRADEDOUBLER_SECRET }}
+          TRADEDOUBLER_USER: ${{ secrets.TRADEDOUBLER_USER }}
+          TRADEDOUBLER_PASS: ${{ secrets.TRADEDOUBLER_PASS }}
       - name: Guardar
         run: |
           git config user.name "pillao-bot"; git config user.email "bot@pillaojuegos.com"

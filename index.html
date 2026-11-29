@@ -56,6 +56,8 @@
 .apar svg { width: 14px; height: 14px; }
 .reg-menu .apar button[aria-checked="true"] { background: var(--accent); color: #fff; }
 @media (min-width: 1280px) { html { zoom: 1.15; } }   /* ordenador: todo un 15 % más grande */
+.cu-explica details{width:100%}.cu-explica summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.cu-explica summary::-webkit-details-marker{display:none}
+.cu-explica u{text-underline-offset:3px;font-weight:600}.cu-explica p{margin:8px 0;font-size:13px;line-height:1.5;max-width:70ch}
 </style>
 <title>Pillaojuegos · Pillao Juegos: comparador de precios de videojuegos</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Pillao Juegos","alternateName":["Pillao","Pillaojuegos","pillaojuegos.com"],"url":"https://pillaojuegos.com/","inLanguage":"es-ES","description":"Comparador de precios de videojuegos en tiendas españolas."},{"@type":"Organization","name":"Pillao","alternateName":"Pillaojuegos","url":"https://pillaojuegos.com/","logo":"https://pillaojuegos.com/icono-192.png","sameAs":["https://www.tiktok.com/@pillao_juegos","https://t.me/pillaoChollos"]}]}</script>
@@ -2589,6 +2591,14 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     // Godlike (Admitad): códigos de primer pedido (el descuento exacto lo pone su web al aplicarlo)
     { t: "godlike", c: "affiliate30", pct: null, hasta: null, para: ["software"], txt: "Descuento en el primer pedido" },
     { t: "godlike", c: "affiliate40", pct: null, hasta: null, para: ["software"], txt: "En el primer pedido de 12 GB de RAM o más" },
+    // Ubisoft Store (Daisycon): programa de puntos de Ubisoft Connect, sin código; se explica al pulsar
+    { t: "ubisoft", c: null, pct: 20, hasta: "2030-12-31", para: ["juego", "edicion", "dlc"], url: "https://lt45.net/c/?si=14538&li=1854273&wi=448219&ws=",
+      txt: "20 % extra con 100 puntos de Ubisoft", nota: "No es un código",
+      explica: "Al comprar en la Ubisoft Store ganas puntos (unidades) de Ubisoft Connect. Con 100 puntos puedes pedir un 20 % de descuento extra sobre toda la cesta: se activa en la misma cesta, antes de pagar, si tienes los puntos en tu cuenta de Ubisoft. No vale para monedas de juegos, Ubisoft+ ni productos físicos (libros, cómics…). Si aún no tienes 100 puntos, los consigues comprando o jugando a juegos de Ubisoft con tu cuenta." },
+    // Tradedoubler: PCbox y MediaMarkt (Black Friday)
+    { t: "pcbox", c: "BLACKBOX50", pct: null, hasta: "2026-11-29", para: ["juego", "edicion", "dlc", "software", "tarjeta", "consola", "accesorio", "hardware"], txt: "Hasta 50 € de descuento en PCbox" },
+    { t: "pcbox", c: "BLACKBOX30", pct: null, hasta: "2026-11-29", para: ["juego", "edicion", "dlc", "software", "tarjeta", "consola", "accesorio", "hardware"], txt: "30 € de descuento en PCbox" },
+    { t: "mediamarkt", c: "PIXELEXTRA5", pct: 5, hasta: "2026-11-30", para: ["juego", "edicion", "dlc", "software", "tarjeta", "consola", "accesorio", "hardware"], txt: "5 % extra en MediaMarkt" },
     { t: "ggpick", c: "NEWTOPUPGG", pct: 5, hasta: null, para: ["juego", "edicion", "dlc", "software", "skins", "tarjeta"], txt: "En todo GGPick" }
   ];
   var CUPON_TIENDAS = {}; CUPONES.forEach(function (c) { CUPON_TIENDAS[c.t || "kinguin"] = 1; });
@@ -2602,6 +2612,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   }
   function cuponHTML(o, j) {
     var c = cuponDe(o, j); if (!c) return "";
+    if (!c.c && c.explica) return '<li class="cupon cu-explica"><details><summary><span aria-hidden="true">🎟️</span><span class="cu-dto">−' + c.pct + '&nbsp;%</span><span class="cu-meta">' + esc(c.txt) + ' <u>¿Cómo funciona?</u></span></summary><p>' + esc(c.explica) + '</p><a class="btn" href="' + esc(c.url) + '" target="_blank" rel="sponsored noopener">Ir a la Ubisoft Store ↗</a></details></li>';
     if (!c.c) return '<li class="cupon"><span aria-hidden="true">🎟️</span><span class="cu-dto">−' + c.pct + '&nbsp;%</span><span class="cu-meta"><span class="cu-largo">' + esc(c.txt) + " · Sin fecha de fin · " + esc(c.nota) + '</span><span class="cu-corto">' + esc(c.txt) + '</span></span>' +
       '<a class="btn" href="' + esc(c.url) + '" target="_blank" rel="sponsored noopener">Ver promoción ↗</a></li>';
     if (c.pct == null) return CUPONES.filter(function (x) { return x.pct == null && x.t === c.t && x.para.indexOf(j.tipo || "juego") >= 0 && cuponVivo(x) && (!x.juego || x.juego.test(j.titulo || "")); }).map(function (c) { return '<li class="cupon"><span aria-hidden="true">🎟️</span><span class="cu-largo">Con el cupón</span><span class="cu-cod" translate="no">' + c.c + "</span>" +

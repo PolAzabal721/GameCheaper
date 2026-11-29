@@ -32,7 +32,7 @@ for (const w of webs) {
 }
 
 // ---------- Las demás redes: CJ, Awin e Impact (cada una por su lado: si una falla, las otras siguen) ----------
-const TIENDA2 = [[/gamersgate/i, "gamersgate"], [/yuplay/i, "yuplay"], [/gamivo/i, "gamivo"], [/todo ?consolas/i, "todoconsolas"], [/cjs/i, "cjs"], [/loaded|cdkeys/i, "loaded"], [/voidu/i, "voidu"], [/xtralife/i, "xtralife"], [/media ?markt/i, "mediamarkt"], [/pcbox/i, "pcbox"], [/k4g/i, "k4g"], [/nuuvem/i, "nuuvem"], [/instant/i, "instantgaming"]];
+const TIENDA2 = [[/pc ?box/i, "pcbox"], [/media ?markt/i, "mediamarkt"], [/driffle/i, "driffle"], [/ubisoft/i, "ubisoft"], [/dreamgame/i, "dreamgame"], [/gamersgate/i, "gamersgate"], [/yuplay/i, "yuplay"], [/gamivo/i, "gamivo"], [/todo ?consolas/i, "todoconsolas"], [/cjs/i, "cjs"], [/loaded|cdkeys/i, "loaded"], [/voidu/i, "voidu"], [/xtralife/i, "xtralife"], [/media ?markt/i, "mediamarkt"], [/pcbox/i, "pcbox"], [/k4g/i, "k4g"], [/nuuvem/i, "nuuvem"], [/instant/i, "instantgaming"]];
 const meter = (tienda, cod, texto, hasta, inicio) => {
   cod = String(cod || "").trim();
   if (!tienda || !/^[A-Za-z0-9_-]{3,30}$/.test(cod)) return;
@@ -40,7 +40,7 @@ const meter = (tienda, cod, texto, hasta, inicio) => {
   const k = tienda + "|" + cod.toUpperCase(); if (vistos.has(k)) return; vistos.add(k);
   const m = String(texto || "").match(/(\d+(?:[.,]\d+)?)\s*%/), variable = /new (smart )?users?|neue|first order|up to|bis zu|jusqu|depends|hasta un/i.test(texto || "");
   const para = /in-?game/i.test(texto || "") ? ["skins"] : /subscription|abonnement|gift ?card|geschenkkarte|top-?up|prepaid|tarjeta/i.test(texto || "") ? ["tarjeta"] : /\b(games?|spiele|dlc|software)\b/i.test(texto || "") ? ["juego", "edicion", "dlc", "software"] : ["juego", "edicion", "dlc", "software", "tarjeta", "skins"];
-  out.push({ t: tienda, c: cod, pct: m && !variable ? Math.round(+m[1].replace(",", ".")) : null, hasta: hasta || null, para, txt: m && !variable ? "En toda la tienda" : "Descuento con código", nombre: String(texto || "").slice(0, 120) });
+  out.push({ t: tienda, c: cod, pct: m && !variable ? Math.round(+m[1].replace(",", ".")) : null, hasta: hasta || null, para, txt: m && !variable ? "En toda la tienda" : (String(texto || "").match(/(\d+(?:[.,]\d+)?)\s*€/) ? String(texto).match(/(\d+(?:[.,]\d+)?)\s*€/)[1].replace(/[.,]00$/, "") + " € de descuento" : "Descuento con código"), nombre: String(texto || "").slice(0, 120) });
   console.log("Cupón:", tienda, cod, hasta || "sin fin", "·", String(texto || "").slice(0, 90));
 };
 const tiendaDe = (n) => (TIENDA2.find(([re]) => re.test(n || "")) || [])[1];
@@ -77,5 +77,24 @@ try {
     if (!d.Ads) console.log("Impact:", JSON.stringify(d).slice(0, 200));
   }
 } catch (e) { console.log("Impact:", e.message); }
+// Tradedoubler (MediaMarkt, PCbox…): vales activos de los programas a los que estamos unidos
+try {
+  const e = (k) => (process.env[k] || "").trim();
+  if (e("TRADEDOUBLER_CLIENT_ID") && e("TRADEDOUBLER_USER")) {
+    const t = await (await fetch("https://connect.tradedoubler.com/uaa/oauth/token", { method: "POST", headers: { Authorization: "Basic " + Buffer.from(e("TRADEDOUBLER_CLIENT_ID") + ":" + e("TRADEDOUBLER_SECRET")).toString("base64"), "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=password&username=" + encodeURIComponent(e("TRADEDOUBLER_USER")) + "&password=" + encodeURIComponent(e("TRADEDOUBLER_PASS")) })).json();
+    if (!t.access_token) console.log("Tradedoubler:", JSON.stringify(t).slice(0, 200));
+    else {
+      const d = await (await fetch("https://connect.tradedoubler.com/publisher/vouchers?limit=200", { headers: { Authorization: "Bearer " + t.access_token } })).json();
+      // «hasta el 30/11 00:00» = vale hasta el 29/11 incluido
+      const fin = (x) => { if (!x) return null; const f = String(x).slice(0, 10); return /T00:00|\s00:00/.test(String(x)) ? new Date(Date.parse(f + "T12:00:00Z") - 864e5).toISOString().slice(0, 10) : f; };
+      for (const v of d.items || d.vouchers || d || []) {
+        const texto = (v.title || v.name || "") + " " + (v.description || "") + (v.discountAmount && !v.isPercentage ? " " + v.discountAmount + " €" : v.discountAmount ? " " + v.discountAmount + " %" : "");
+        meter(tiendaDe(v.programName || v.program?.name), v.code, texto, fin(v.endDate), (v.startDate || "").slice(0, 10) || null);
+      }
+      if (!(d.items || d.vouchers || Array.isArray(d))) console.log("Tradedoubler:", JSON.stringify(d).slice(0, 200));
+    }
+  }
+} catch (e) { console.log("Tradedoubler:", e.message); }
 writeFileSync("config/cupones-auto.json", JSON.stringify(out, null, 1) + "\n");
 console.log(`${out.length} cupones`);
