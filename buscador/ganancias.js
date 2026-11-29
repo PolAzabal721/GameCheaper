@@ -114,7 +114,32 @@ async function rakuten(env, desde, hasta) {
 }
 
 // Daisycon (Voidu, Driffle, Ubisoft): OAuth 2.1; el refresh token cambia en cada uso, así que el último se guarda en el KV
+// Daisycon por la URL de exportación de transacciones (secreto DAISYCON_EXPORT_URL): sin OAuth. JSON o CSV.
+async function daisyconExport(env, desde, hasta) {
+  let u = env.DAISYCON_EXPORT_URL.trim();
+  u = u.replace(/([?&])(start_date|end_date|date_start|date_end)=[^&]*/g, "$1").replace(/&&+/g, "&");
+  u += (u.includes("?") ? "&" : "?") + `start_date=${desde}&end_date=${hasta}`;
+  const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status);
+  const txt = await r.text(); let filas_ = [];
+  try { const d = JSON.parse(txt); filas_ = Array.isArray(d) ? d : d.transactions || d.data || d.items || []; }
+  catch { const lin = txt.trim().split(/\r?\n/), sep = (lin[0].match(/;/g) || []).length > (lin[0].match(/,/g) || []).length ? ";" : ",";
+    const cab = lin[0].split(sep).map((x) => x.replace(/"/g, "").trim().toLowerCase());
+    filas_ = lin.slice(1).map((l) => Object.fromEntries(l.split(sep).map((v, i) => [cab[i], v.replace(/^"|"$/g, "")]))); }
+  const k = (o, ...ns) => { for (const n of ns) for (const key in o) if (key.toLowerCase().replace(/[\s_]/g, "") === n) return o[key]; return ""; };
+  const filas = [];
+  for (const x of filas_) for (const p of x.parts || [x]) {
+    const est = String(k(p, "status", "estado") || k(x, "status", "estado"));
+    if (/disapproved|declined|rechaz/i.test(est)) continue;
+    const eur = num(k(p, "commission", "comision", "comisión", "publishercommission"));
+    if (!eur) continue;
+    filas.push({ f: String(k(x, "date", "fecha", "transactiondate", "datetime") || k(p, "date", "fecha")).slice(0, 10), tienda: tiendaDe(k(x, "programname", "programa", "program", "advertiser") || k(p, "programname", "program")),
+      eur, conf: /approved|aprob/i.test(est), web: webDe(k(p, "subid", "subid1") || k(x, "subid", "subid1")) });
+  }
+  return { red: "Daisycon", estado: "ok", filas };
+}
+
 async function daisycon(env, desde, hasta) {
+  if (env.DAISYCON_EXPORT_URL) return daisyconExport(env, desde, hasta);
   if (!env.DAISYCON_CLIENT_ID) return { red: "Daisycon", estado: "falta" };
   const refresh = (await env.PILLAO.get("daisycon:refresh")) || (env.DAISYCON_REFRESH_TOKEN || "").trim();
   if (!refresh) return { red: "Daisycon", estado: "falta", msg: "Abre /daisycon/conectar en el buscador para conectarla" };
