@@ -943,6 +943,26 @@ async function ubisoftFeed(juegos) {
   console.log(`Ubisoft Store: ${n} precios de su catálogo`);
   return n;
 }
+// Nuuvem (Rakuten, en reales): en España y EE. UU. solo las claves que valen fuera de Brasil («Global», «Europe»…; gl=true),
+// pasadas a euros con el cambio del BCE, y solo en juegos que ya tenemos
+async function nuuvemGlobal(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "nuuvem.json"), "utf8")).filter((f) => f.gl && f.t !== "tarjeta"); } catch { return 0; }
+  if (!filas.length) return 0;
+  let brl = 0;
+  try { const xml = await (await pedir("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml")).text(); const m = xml.match(/currency='BRL' rate='([0-9.]+)'/); if (m) brl = 1 / +m[1]; } catch {}
+  if (!brl) return 0;
+  const porLlave = new Map();
+  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0;
+  for (const f of filas) {
+    const j = porLlave.get(llave(f.n)); if (!j) continue;
+    ofertar(j, { tienda: "nuuvem", plataforma: f.pl, precio: Math.round(f.p * brl * 100) / 100, regular: f.r > f.p ? Math.round(f.r * brl * 100) / 100 : undefined,
+      stock: true, condicion: "Clave global", url: f.u, fuente: "nuuvem" });
+    j.revisado.add("nuuvem"); visitar("nuuvem", j); n++;
+  }
+  console.log(`Nuuvem (claves globales): ${n} precios`);
+  return n;
+}
 // Aussui (Awin, Create-a-Feed; lo pasa a JSON scripts/aussui_feed.py): claves globales («Other» incluye España), de Europa o de España
 async function aussuiFeed(juegos) {
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "aussui.json"), "utf8")); } catch { return 0; }
@@ -1285,7 +1305,8 @@ const CACHE_MM = join(RAIZ, "data", "mediamarkt.json");
 const MM_PLATS = { "Juegos PS5": "PS5", "Juegos PS4": "PS4", "Juegos Nintendo Switch": "Switch", "Juegos Nintendo Switch 2": "Switch 2", "Juegos Xbox Series X y S": "Xbox Series", "Juegos PC": "PC" };
 // «PS4 Final Fantasy VII Remake», «Nintendo Switch Hogwarts Legacy (Código de descarga)», «PS4 Minecraft (Ed. Starter Collection)»…
 const nombreMM = (n) => html2txt(n).replace(/[™®©]/g, "")
-  .replace(/^(ps5|ps4|nintendo switch 2|nintendo switch|switch 2|switch|xbox series x\s*(y|\|)?\s*s|xbox series x|xbox series|xbox one|pc)\s+/i, "")
+  // «Xbox Series X & One Assassins Creed Mirage», «PS5 y PS4 …»: fuera todas las plataformas del principio, unidas con &, y, /
+  .replace(/^((ps5|ps4|nintendo switch 2|nintendo switch|switch 2|switch|xbox series x\s*(y|\|)?\s*s|xbox series x|xbox series|xbox one|pc)(\s*(&|\by\b|\/|,)\s*one\b)?\s*(&|\by\b|\/|,)?\s*)+/i, "")
   .replace(/\((c[oó]digo[^)]*|playstation hits|ps hits|nintendo selects)\)|\bps hits\b/gi, "")
   .replace(/\(([A-Z0-9 ]{2,8})\)/g, "")                                 // siglas: «(GTA V)»
   .replace(/\(ed\.?\s*([^)]+)\)/gi, "$1 Edition").replace(/\(([^)]*edition[^)]*)\)/gi, "$1").replace(/\bed\.\s*/gi, "Edition ")
@@ -2192,6 +2213,7 @@ async function main() {
   }
   try { cuenta.k4gcj = await k4gCJ(juegos); } catch (e) { avisos.push("k4g (CJ): " + e.message); }
   try { cuenta.drifflecj = await driffleCJ(juegos); } catch (e) { avisos.push("driffle (CJ): " + e.message); }
+  try { cuenta.nuuvem = await nuuvemGlobal(juegos); } catch (e) { avisos.push("nuuvem: " + e.message); }
   try { cuenta.ubisoft = await ubisoftFeed(juegos); } catch (e) { avisos.push("ubisoft: " + e.message); }
   try { cuenta.aussui = await aussuiFeed(juegos); } catch (e) { avisos.push("aussui: " + e.message); caidas.add("aussui"); }
   for (const id of Object.keys(MERCADOS)) {

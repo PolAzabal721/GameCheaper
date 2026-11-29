@@ -328,5 +328,13 @@
   "formatos": [
    "digital"
   ]
+ },
+ {
+  "id": "nuuvem",
+  "nombre": "Nuuvem",
+  "tipo": "oficial",
+  "formatos": [
+   "digital"
+  ]
  }
 ]

@@ -11,15 +11,18 @@ filas = []
 def num(s):
     try: return float(str(s or "0").replace(",", "."))
     except ValueError: return 0.0
-def meter(nombre, cat, link, img, venta, normal, disp):
-    nombre = html.unescape(nombre or "").strip()
+GLOBAL = re.compile(r"\b(global|worldwide|mundial|region[ -]?free|row\b|rest of the world|europe|eu\b|united states|us\b|north america)", re.I)
+def meter(nombre, cat, link, img, venta, normal, disp, desc=""):
+    nombre = html.unescape(nombre or "").strip(); nombre_original = nombre
     if not nombre or not link or FUERA.search(nombre) or (disp and re.search(r"out|indispon|esgotad", disp, re.I)): return
     p = venta or normal
     if not (p > 0): return
     t = "tarjeta" if TARJETA.search(nombre) else "dlc" if re.search(r"\b(dlc|season pass|expansion|expans[aã]o|pack)\b", nombre, re.I) else ""
     pl = "Tarjeta regalo" if t == "tarjeta" else "Xbox Series" if re.search(r"xbox", cat + " " + nombre, re.I) else "Switch" if re.search(r"nintendo|switch", cat + " " + nombre, re.I) else "PS5" if re.search(r"playstation|psn", cat + " " + nombre, re.I) else "PC"
     nombre = re.sub(r"\s*[-–]\s*(PC|Steam|Epic Games|GOG|Xbox( One| Series X\|S)?|Nintendo Switch)\b.*$", "", nombre, flags=re.I).strip()
-    filas.append({"n": nombre, "t": t, "pl": pl, "p": p, "r": normal if normal > p else 0, "u": link, "img": img or ""})
+    # ¿La clave vale fuera de Brasil? (lo dicen el nombre o la descripción: «Global», «Worldwide», «Europe», «US»…)
+    gl = bool(GLOBAL.search(nombre_original + " " + (desc or "")))
+    filas.append({"n": nombre, "t": t, "pl": pl, "p": p, "r": normal if normal > p else 0, "u": link, "img": img or "", "gl": gl})
 with abrir(origen) as f:
     cabeza = f.read(200); f.seek(0)
     if cabeza.lstrip().startswith(b"<"):
@@ -28,7 +31,7 @@ with abrir(origen) as f:
             g = lambda ruta: (el.findtext(ruta) or "").strip()
             pr = el.find("price")
             venta, normal = (num(pr.findtext("sale")), num(pr.findtext("retail"))) if pr is not None else (0, 0)
-            meter(el.get("name"), g("category/primary") + " " + g("category/secondary"), g("URL/product"), g("URL/productImage"), venta, normal, g("shipping/availability"))
+            meter(el.get("name"), g("category/primary") + " " + g("category/secondary"), g("URL/product"), g("URL/productImage"), venta, normal, g("shipping/availability"), g("description/short") + " " + g("description/long"))
             el.clear()
     else:
         for linea in f.read().decode("utf-8", "replace").splitlines():
@@ -41,4 +44,4 @@ with abrir(origen) as f:
             if not precios: continue
             meter(c[1], c[3] + " " + c[4], link, img, min(precios), max(precios), "")
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
-print(f"Nuuvem: {len(filas)} productos ({sum(1 for x in filas if x['t'] == 'tarjeta')} tarjetas)")
+print(f"Nuuvem: {len(filas)} productos ({sum(1 for x in filas if x['t'] == 'tarjeta')} tarjetas, {sum(1 for x in filas if x['gl'])} con clave global)")
