@@ -895,8 +895,10 @@ let DRIFFLE_CJ = false;
 async function driffleCJ(juegos) {
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "driffle.json"), "utf8")); } catch { return 0; }
   if (!filas.length) return 0;
+  // Fuera las fichas viejas con el nombre cortado que solo tenían ofertas de Aussui o Driffle
+  for (const [k, j] of juegos) if (j.titulo.includes("…") && j.ofertas.every((o) => o.tienda === "aussui" || o.tienda === "driffle")) juegos.delete(k);
   const porLlave = new Map();
-  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  for (const j of juegos.values()) { if (j.titulo.includes("…")) continue; const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
   let n = 0, nuevos = 0;
   for (const f of filas) {
     const reg = f.reg.toLowerCase();
@@ -924,8 +926,10 @@ async function driffleCJ(juegos) {
 async function aussuiFeed(juegos) {
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "aussui.json"), "utf8")); } catch { return 0; }
   if (!filas.length) return 0;
+  // Fuera las fichas viejas con el nombre cortado que solo tenían ofertas de Aussui o Driffle
+  for (const [k, j] of juegos) if (j.titulo.includes("…") && j.ofertas.every((o) => o.tienda === "aussui" || o.tienda === "driffle")) juegos.delete(k);
   const porLlave = new Map();
-  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  for (const j of juegos.values()) { if (j.titulo.includes("…")) continue; const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
   let n = 0, nuevos = 0;
   for (const f of filas) {
     const reg = f.reg.toLowerCase();
