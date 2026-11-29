@@ -30,7 +30,7 @@ for f in filas:
         continue
     t = "tarjeta" if re.search(r"gift card|wallet|points|credits|v-bucks|coins|top.?up|subscription|membership|game pass", titulo, re.I) else \
         "dlc" if re.search(r"\bDLC\b|season pass|expansion|soundtrack|upgrade pack", titulo, re.I) else ""
-    out.append({"n": titulo, "t": t, "pl": pl, "d": drm, "reg": reg, "p": f["p"], "r": f.get("r") or 0, "u": f["l"], **({"cu": f["cu"]} if f.get("cu") else {})})
+    out.append({"n": titulo, "t": t, "pl": pl, "d": drm, "reg": reg, "p": f["p"], "r": f.get("r") or 0, "u": f["l"], "img": f.get("img") or "", **({"cu": f["cu"]} if f.get("cu") else {})})
 json.dump(out, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
 from collections import Counter
 print(f"Driffle: {len(out)} de {len(filas)} productos válidos → {destino}")

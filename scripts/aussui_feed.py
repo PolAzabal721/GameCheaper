@@ -40,7 +40,7 @@ for x in filas:
     if p <= 0 or not titulo:
         continue
     t = "tarjeta" if TARJETA.search(titulo) else "dlc" if re.search(r"\bDLC\b|season pass|expansion|soundtrack", titulo, re.I) else ""
-    fila = {"n": titulo, "t": t, "pl": pl, "d": drm, "reg": reg, "p": round(p, 2), "r": round(r, 2) if r > p else 0, "u": x["aw_deep_link"]}
+    fila = {"n": titulo, "t": t, "pl": pl, "d": drm, "reg": reg, "p": round(p, 2), "r": round(r, 2) if r > p else 0, "u": x["aw_deep_link"], "img": x.get("merchant_image_url") or x.get("aw_image_url") or ""}
     (eur if x.get("currency") == "EUR" else usd if x.get("currency") == "USD" else []).append(fila)
 json.dump(eur, open(carpeta + "/aussui.json", "w"), ensure_ascii=False, separators=(",", ":"))
 json.dump(usd, open(carpeta + "/aussui-usd.json", "w"), ensure_ascii=False, separators=(",", ":"))

@@ -120,7 +120,10 @@ export const limpiar = (s) => String(s).toLowerCase().normalize("NFD").replace(/
 const SOBRANTE = /\b(nintendo switch 2 edition|nintendo switch 2|nintendo switch|switch 2|ps4 (y|and) ps5|ps5|ps4|edicion estandar|standard edition|edicion standard)\b/g;
 export const clave = (titulo) => limpiar(titulo).replace(SOBRANTE, " ").replace(/\s+/g, " ").trim();
 // Para cruzar con los catálogos de las tiendas (mapas de productos): sin apóstrofos («Meier's» = «meiers» = «meier-s»)
-const llave = (t) => clave(String(t).replace(/['’`´]/g, "").replace(/[™®©]/g, " ").replace(/\bedici[oó]n (deluxe|ultimate|gold|definitiva|completa|premium|especial|digital deluxe)\b/gi, "$1 edition")).replace(/\b([a-z0-9]+) s\b/g, "$1s").replace(/([a-z])(\d)/g, "$1 $2");
+// «&», « + » y «and» cuentan igual, y los números romanos (II, III, VI…) igual que sus cifras: así no se duplican «Mount & Blade II» y «Mount and Blade 2»
+const ROMANOS_N = { ii: "2", iii: "3", iv: "4", vi: "6", vii: "7", viii: "8", ix: "9", xi: "11", xii: "12", xiii: "13" };
+const unificar = (t) => String(t).replace(/\s*&\s*/g, " and ").replace(/\s\+\s/g, " and ").replace(/\b(ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii)\b/gi, (m) => ROMANOS_N[m.toLowerCase()]);
+const llave = (t) => clave(unificar(t).replace(/['’`´]/g, "").replace(/[™®©]/g, " ").replace(/\bedici[oó]n (deluxe|ultimate|gold|definitiva|completa|premium|especial|digital deluxe)\b/gi, "$1 edition")).replace(/\b([a-z0-9]+) s\b/g, "$1s").replace(/([a-z])(\d)/g, "$1 $2");
 const tituloBonito = (t) => html2txt(t).replace(/[™®©]/g, "").replace(/\s*[–-]\s*Nintendo Switch 2 Edition$/i, "").replace(/\s+/g, " ").trim();
 // Palabras que indican que NO es un juego completo
 const EXTRAS = /\b(lite|dlc|pack|pase|season pass|expansion|soundtrack|banda sonora|bundle|lote|monedas|coins|points|puntos|vbucks|upgrade|mejora|demo|trial|prueba|artbook|wallpaper|paquete|music|musica|costume|traje|skin|skins|cosmetico|ost)\b/;
@@ -902,7 +905,13 @@ async function driffleCJ(juegos) {
     const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim();
     if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
     let j = porLlave.get(llave(nombre));
+    if (!j && nombre.includes("…")) {   // nombre cortado («Dragon Age… Veilguard»): solo vale si encaja con un juego que ya tenemos
+      const ini = llave(nombre.split("…")[0]); if (ini.length < 6) continue;
+      const cand = [...porLlave.keys()].filter((k) => k.startsWith(ini)).sort((a, b) => a.length - b.length);
+      if (!cand.length) continue; j = porLlave.get(cand[0]);
+    }
     if (!j) { j = juego(nombre, { pop: 99999, tipo: f.t || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
+    if (f.img) ponerImagen(j, "driffle", f.img, f.img);
     ofertar(j, { tienda: "driffle", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.d || undefined,
       condicion: `Clave ${f.d} · ${zona}`, url: f.cu || f.u, fuente: "driffle" });
     j.revisado.add("driffle"); visitar("driffle", j); n++;
@@ -925,7 +934,13 @@ async function aussuiFeed(juegos) {
     const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim();
     if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
     let j = porLlave.get(llave(nombre));
+    if (!j && nombre.includes("…")) {   // nombre cortado («Dragon Age… Veilguard»): solo vale si encaja con un juego que ya tenemos
+      const ini = llave(nombre.split("…")[0]); if (ini.length < 6) continue;
+      const cand = [...porLlave.keys()].filter((k) => k.startsWith(ini)).sort((a, b) => a.length - b.length);
+      if (!cand.length) continue; j = porLlave.get(cand[0]);
+    }
     if (!j) { j = juego(nombre, { pop: 99999, tipo: f.t || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
+    if (f.img) ponerImagen(j, "aussui", f.img, f.img);
     ofertar(j, { tienda: "aussui", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.d || undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d}`) + ` · ${zona}`, url: f.u, fuente: "aussui" });
     j.revisado.add("aussui"); visitar("aussui", j); n++;
