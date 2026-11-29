@@ -146,6 +146,15 @@ jobs:
           mkdir -p feeds
           curl -sSL --retry 2 --max-time 300 -o feeds/aussui.zip "$F" && python3 scripts/aussui_feed.py feeds/aussui.zip feeds
           rm -f feeds/aussui.zip
+      - name: Descargar el catálogo de Ubisoft Store (Daisycon)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          F: ${{ secrets.DAISYCON_UBISOFT_FEED }}
+        run: |
+          mkdir -p feeds
+          curl -sSL --retry 2 --max-time 200 -o feeds/ubisoft-dc.json "${F:-https://daisycon.io/datafeed/?media_id=448219&standard_id=1&language_code=es&locale_id=17&type=JSON&program_id=14538&html_transform=none&rawdata=false&encoding=utf8&general=false}" && python3 scripts/ubisoft_feed.py feeds/ubisoft-dc.json feeds/ubisoft.json
+          rm -f feeds/ubisoft-dc.json
       - name: Descargar el catálogo de Todo Consolas (Awin)
         continue-on-error: true
         timeout-minutes: 8

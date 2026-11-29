@@ -886,7 +886,7 @@ async function k4gCJ(juegos) {
     j.revisado.add("k4g"); visitar("k4g", j); n++;
   }
   K4G_CJ = n > 0;
-  console.log(`K4G (CJ): ${n} precios de su catálogo europeo (${nuevos} productos nuevos en el catálogo)${filas.some((f) => f.cu) ? " · con enlace de afiliado" : ""}`);
+  console.log(`K4G (CJ): ${n} precios de su catálogo europeo (${nuevos} productos nuevos en el catálogo)${filas.some((f) => /glp8\.net/.test(f.u)) ? " · con enlace de afiliado (Daisycon)" : ""}`);
   return n;
 }
 // Driffle también por CJ: su catálogo en euros entero (feeds/driffle.json, lo deja en caché el workflow «Catálogo de Driffle»).
@@ -919,7 +919,28 @@ async function driffleCJ(juegos) {
     j.revisado.add("driffle"); visitar("driffle", j); n++;
   }
   DRIFFLE_CJ = n > 0;
-  console.log(`Driffle (CJ): ${n} precios de su catálogo (${nuevos} productos nuevos en el catálogo)${filas.some((f) => f.cu) ? " · con enlace de afiliado" : ""}`);
+  console.log(`Driffle (CJ + Daisycon): ${n} precios de su catálogo (${nuevos} productos nuevos en el catálogo)${filas.some((f) => /glp8\.net/.test(f.u)) ? " · con enlace de afiliado (Daisycon)" : ""}`);
+  return n;
+}
+// Ubisoft Store España (Daisycon, con nuestro código): solo se pega a juegos que ya tenemos, para no colar packs de créditos sueltos.
+// Sustituye a la oferta de Ubisoft que llegaba por IsThereAnyDeal (esa no era nuestra).
+async function ubisoftFeed(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "ubisoft.json"), "utf8")); } catch { return 0; }
+  if (!filas.length) return 0;
+  const porLlave = new Map();
+  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0;
+  for (const f of filas) {
+    const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim();
+    if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
+    const j = porLlave.get(llave(nombre)); if (!j) continue;
+    j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-ubisoftstore");
+    if (f.img) ponerImagen(j, "ubisoft", f.img, f.img);
+    ofertar(j, { tienda: "ubisoft", plataforma: "PC", precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: "Ubisoft Connect",
+      condicion: "Tienda oficial", url: f.u, fuente: "ubisoft" });
+    j.revisado.add("ubisoft"); visitar("ubisoft", j); n++;
+  }
+  console.log(`Ubisoft Store: ${n} precios de su catálogo`);
   return n;
 }
 // Aussui (Awin, Create-a-Feed; lo pasa a JSON scripts/aussui_feed.py): claves globales («Other» incluye España), de Europa o de España
@@ -2171,6 +2192,7 @@ async function main() {
   }
   try { cuenta.k4gcj = await k4gCJ(juegos); } catch (e) { avisos.push("k4g (CJ): " + e.message); }
   try { cuenta.drifflecj = await driffleCJ(juegos); } catch (e) { avisos.push("driffle (CJ): " + e.message); }
+  try { cuenta.ubisoft = await ubisoftFeed(juegos); } catch (e) { avisos.push("ubisoft: " + e.message); }
   try { cuenta.aussui = await aussuiFeed(juegos); } catch (e) { avisos.push("aussui: " + e.message); caidas.add("aussui"); }
   for (const id of Object.keys(MERCADOS)) {
     if (ENV["SIN_" + id.toUpperCase()] === "1") continue;

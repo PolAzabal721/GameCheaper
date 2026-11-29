@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 60
     env:
       CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
+      DAISYCON_DRIFFLE_FEED: ${{ secrets.DAISYCON_DRIFFLE_FEED }}
     steps:
       - uses: actions/checkout@v4
       - name: Bajar el catálogo (euros y dólares)
@@ -22,6 +23,12 @@ jobs:
           python3 scripts/cj_catalogo.py 7850276 feeds/driffle-cj.json EUR && python3 scripts/driffle_feed.py feeds/driffle-cj.json feeds/driffle.json
           python3 scripts/cj_catalogo.py 7850276 feeds/driffle-cj-usd.json USD && python3 scripts/driffle_feed.py feeds/driffle-cj-usd.json feeds/driffle-usd.json
           rm -f feeds/driffle-cj*.json
+          # Daisycon: el catálogo de Driffle con nuestro código de afiliado (si falla, se queda el de CJ)
+          F="${DAISYCON_DRIFFLE_FEED:-https://daisycon.io/datafeed/?media_id=448219&standard_id=26&language_code=es&locale_id=17&type=JSON&program_id=19866&html_transform=none&rawdata=false&encoding=utf8&general=false}"
+          if curl -sSL --retry 2 --max-time 600 -o feeds/driffle-dc.json "$F"; then
+            python3 scripts/driffle_daisycon.py feeds/driffle-dc.json feeds/driffle.json feeds/driffle-union.json && mv feeds/driffle-union.json feeds/driffle.json || true
+          fi
+          rm -f feeds/driffle-dc.json
           test -s feeds/driffle.json
       - uses: actions/cache/save@v4
         with:

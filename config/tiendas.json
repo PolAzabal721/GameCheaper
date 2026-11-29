@@ -320,5 +320,13 @@
   "formatos": [
    "digital"
   ]
+ },
+ {
+  "id": "ubisoft",
+  "nombre": "Ubisoft Store",
+  "tipo": "oficial",
+  "formatos": [
+   "digital"
+  ]
  }
 ]
