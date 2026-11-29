@@ -481,7 +481,7 @@ button, input, select { font: inherit; color: inherit; }
     const filas = [];
     const deWeb = (w) => web === "t" || (w || "juegos") === WEB[web][3];
     for (const r of gan.redes) for (const x of r.filas || []) if (deWeb(x.web)) filas.push({ ...x, red: r.red });
-    for (const m of gan.mano) if (deWeb(m.web)) filas.push({ f: m.f, tienda: m.tienda, eur: m.eur, conf: m.conf !== false, mano: true });
+    for (const m of gan.mano) if (deWeb(m.web)) filas.push({ f: m.f, tienda: m.tienda, eur: m.eur, conf: m.conf !== false, mano: true, n: +m.n || 0 });
     const sel = filas.filter((x) => en.has(x.f) && (!tiendaG || x.tienda === tiendaG)), prev = filas.filter((x) => enA.has(x.f) && (!tiendaG || x.tienda === tiendaG));
     const sum = (a) => a.reduce((n, x) => n + x.eur, 0);
     const total = sum(sel), conf = sum(sel.filter((x) => x.conf));
@@ -496,7 +496,7 @@ button, input, select { font: inherit; color: inherit; }
       $("g-resumen").insertAdjacentHTML("beforeend", " · <a class='btn mini' href='" + API.replace(/\/panel$/, "/daisycon/conectar") + "?k=" + encodeURIComponent(guardado("pillao-panel-token") || "") + "'>Conectar Daisycon</a>");
     if ($("g-quitar")) $("g-quitar").onclick = () => { tiendaG = ""; pintarG(); };
     // por tienda
-    const porT = {}, ventas = {}; for (const x of filas.filter((x) => en.has(x.f))) { porT[x.tienda] = (porT[x.tienda] || 0) + x.eur; ventas[x.tienda] = (ventas[x.tienda] || 0) + (x.mano ? 0 : 1); }
+    const porT = {}, ventas = {}; for (const x of filas.filter((x) => en.has(x.f))) { porT[x.tienda] = (porT[x.tienda] || 0) + x.eur; ventas[x.tienda] = (ventas[x.tienda] || 0) + (x.mano ? x.n || 0 : 1); }
     const auto = Object.entries(porT).filter(([t]) => !A_MANO.includes(t)).sort((a, b) => b[1] - a[1]), mx = Math.max(0.01, ...Object.values(porT));
     const li = (t, v, extra) => "<li" + (t === tiendaG ? " class='activa'" : "") + "><button type='button' data-t='" + t + "'><span class='n'>" + nomTienda(t) + (extra || "") + "</span><span class='v'>" + eur(v) + "</span><span class='b'><i style='width:" + (v / mx * 100) + "%'></i></span></button></li>";
     $("g-tiendas").innerHTML = auto.length ? auto.map(([t, v]) => li(t, v)).join("") : "<li class='vacio'>Todavía no hay comisiones de las redes conectadas en estas fechas.</li>";
@@ -510,7 +510,7 @@ button, input, select { font: inherit; color: inherit; }
     todas.sort((a, b) => (porT[b] || 0) - (porT[a] || 0) || (clic[b] || 0) - (clic[a] || 0));
     const E = { ok: "<span class='est ok'>Conectada</span>", falta: "<span class='est falta'>Falta la clave</span>", error: "<span class='est falta'>No responde</span>", mano: "<span class='est mano'>A mano</span>" };
     $("g-tabla").innerHTML = todas.map((t) => { const red = RED_DE[t], g = porT[t] || 0, c = clic[t] || 0;
-      return "<tr><td>" + nomTienda(t) + "<span class='red'>" + (red || "Programa propio") + "</span></td><td class='m'>" + fmt.format(c) + "</td><td class='m oc'>" + (red ? fmt.format(ventas[t] || 0) : "—") + "</td><td class='m'>" + eur(g) + "</td><td class='m oc'>" + (c ? (g / c).toFixed(3).replace(".", ",") + " €" : "—") + "</td><td>" + (red ? E[estRed[red] || "falta"].replace("<span", "<span title='" + String((gan.redes.find((r) => r.red === red) || {}).msg || "").replace(/'/g, "") + "'") + ((gan.redes.find((r) => r.red === red) || {}).msg ? "<span class='red'>" + String(gan.redes.find((r) => r.red === red).msg).replace(/</g, "&lt;") + "</span>" : "") : E.mano) + "</td></tr>"; }).join("");
+      return "<tr><td>" + nomTienda(t) + "<span class='red'>" + (red || "Programa propio") + "</span></td><td class='m'>" + fmt.format(c) + "</td><td class='m oc'>" + (red || ventas[t] ? fmt.format(ventas[t] || 0) : "—") + "</td><td class='m'>" + eur(g) + "</td><td class='m oc'>" + (c ? (g / c).toFixed(3).replace(".", ",") + " €" : "—") + "</td><td>" + (red ? E[estRed[red] || "falta"].replace("<span", "<span title='" + String((gan.redes.find((r) => r.red === red) || {}).msg || "").replace(/'/g, "") + "'") + ((gan.redes.find((r) => r.red === red) || {}).msg ? "<span class='red'>" + String(gan.redes.find((r) => r.red === red).msg).replace(/</g, "&lt;") + "</span>" : "") : E.mano) + "</td></tr>"; }).join("");
     // gráfica: confirmado (lleno) y pendiente (rayado)
     const g = $("g-graf"), W = Math.max(280, g.clientWidth || 700), H = 220, n = dias.length, pad = 4, bw = (W - pad) / n;
     const c = dias.map((f) => sum(sel.filter((x) => x.f === f && x.conf))), pn = dias.map((f) => sum(sel.filter((x) => x.f === f && !x.conf))), m = Math.max(0.01, ...c.map((v, i) => v + pn[i]));
