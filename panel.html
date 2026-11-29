@@ -61,6 +61,10 @@ button, input, select { font: inherit; color: inherit; }
 .logo { font-family: var(--f-display); font-weight: 800; font-size: 24px; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; margin: 0; }
 .logo i { font-style: normal; background: var(--tag); color: var(--tag-ink); border-radius: 7px; padding: 0 7px; font-size: 18px; }
 .logo small { font-family: var(--f-body); font-weight: 600; font-size: 14px; color: var(--muted); letter-spacing: 0; }
+.nav-per { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.nav-per button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.nav-per button:disabled { opacity: .3; cursor: default; }
+.nav-per span { min-width: 150px; text-align: center; font-weight: 600; font-size: 14px; }
 .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; flex-wrap: wrap; }
 .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 7px; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
@@ -138,6 +142,11 @@ button, input, select { font: inherit; color: inherit; }
       <button type="button" data-r="30" aria-pressed="false">Mes</button>
       <button type="button" data-r="365" aria-pressed="false">Año</button>
       <button type="button" data-r="0" aria-pressed="false">Todo</button>
+    </div>
+    <div class="nav-per" id="nav-per">
+      <button type="button" id="per-ant" aria-label="Periodo anterior">‹</button>
+      <span id="per-txt"></span>
+      <button type="button" id="per-sig" aria-label="Periodo siguiente">›</button>
     </div>
     <button type="button" class="btn" id="volver-dia" hidden></button>
     <div style="display:flex;gap:8px">
@@ -253,7 +262,25 @@ button, input, select { font: inherit; color: inherit; }
   const ponerWeb = () => { const [c, n, cl] = WEB[web]; $("web-chip").textContent = c; $("web-chip").className = "chip " + cl; $("web-nom").textContent = n;
     document.querySelectorAll("#web-menu [data-w]").forEach((b) => b.setAttribute("aria-current", b.dataset.w === web));
     $("tit-mas").textContent = web === "j" ? "Juegos más clicados" : web === "c" ? "Cartas más clicadas" : web === "b" ? "Sets más clicados" : "Productos más clicados"; };
-  let datos = null, rango = +(guardado("pillao-panel-rango") || 7), tienda = "", pais = "", dia = "", rangoAntesDia = 7;
+  let datos = null, rango = +(guardado("pillao-panel-rango") || 7), tienda = "", pais = "", dia = "", rangoAntesDia = 7, desp = 0;
+  // Periodos de calendario: semana de lunes a domingo, mes del 1 al último día, año de enero a diciembre; «desp» mueve hacia atrás (−1, −2…)
+  const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const lunes = (f) => { const d = new Date(f + "T12:00:00Z").getUTCDay(); return sumaDias(f, -((d + 6) % 7)); };
+  const sumaMeses = (f, n) => { const d = new Date(f.slice(0, 7) + "-01T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+  function limites(r, k, hoy) {
+    if (r === 1) { const f = sumaDias(hoy, k); return [f, f]; }
+    if (r === 7) { const a = sumaDias(lunes(hoy), 7 * k); return [a, sumaDias(a, 6)]; }
+    if (r === 30) { const a = sumaMeses(hoy, k); return [a, sumaDias(sumaMeses(a, 1), -1)]; }
+    if (r === 365) { const y = +hoy.slice(0, 4) + k; return [y + "-01-01", y + "-12-31"]; }
+    return [INICIO, hoy];
+  }
+  function textoPeriodo(r, a, b, hoy) {
+    if (r === 1) return a === hoy ? "Hoy" : a === sumaDias(hoy, -1) ? "Ayer" : fechaCorta(a) + " " + a.slice(0, 4);
+    if (r === 7) return (a.slice(5, 7) === b.slice(5, 7) ? +a.slice(8) : fechaCorta(a)) + " – " + fechaCorta(b) + (a.slice(0, 4) !== hoy.slice(0, 4) ? " " + b.slice(0, 4) : "");
+    if (r === 30) { const m = MESES_L[+a.slice(5, 7) - 1]; return m[0].toUpperCase() + m.slice(1) + " " + a.slice(0, 4); }
+    if (r === 365) return a.slice(0, 4);
+    return "Desde el " + fechaCorta(INICIO);
+  }
   let nomPaisI; try { nomPaisI = new Intl.DisplayNames(["es"], { type: "region" }); } catch { nomPaisI = null; }
   const nomPais = (c) => { try { return (nomPaisI && nomPaisI.of(c)) || c; } catch { return c; } };
   // Con país elegido: visitas, clics y juegos salen del desglose por país
@@ -301,11 +328,13 @@ button, input, select { font: inherit; color: inherit; }
     const hoy = hoyMadrid();
     // Un día elegido en la gráfica: se ve como «Hoy», pero de ese día
     if (dia) { const a = sumaDias(dia, -1); return { dias: [dia], antes: a >= INICIO ? [a] : [], hoy }; }
-    let desde = rango === 0 ? INICIO : sumaDias(hoy, -(rango - 1));
-    if (desde < INICIO) desde = INICIO;
-    const dias = []; for (let f = desde; f <= hoy; f = sumaDias(f, 1)) dias.push(f);
-    const largo = dias.length, antes = [];
-    for (let i = largo; i >= 1; i--) antes.push(sumaDias(desde, -i));
+    const [a, b] = limites(rango, desp, hoy);
+    const desde = a < INICIO ? INICIO : a, hasta = b > hoy ? hoy : b;
+    const dias = []; for (let f = desde; f <= hasta; f = sumaDias(f, 1)) dias.push(f);
+    // Se compara con el periodo anterior entero (misma semana/mes/año de antes), los mismos días transcurridos
+    const antes = [];
+    if (rango !== 0) { const [pa] = limites(rango, desp - 1, hoy), off = Math.round((Date.parse(desde) - Date.parse(a)) / 864e5);
+      for (let i = 0; i < dias.length; i++) { const f = sumaDias(pa, off + i); if (f < a) antes.push(f); } }
     return { dias, antes: antes.filter((f) => f >= INICIO), hoy };
   }
   const suma = (porDia, dias, filtro) => dias.reduce((n, f) => { const d = porDia[f]; if (d == null) return n; if (typeof d === "number") return n + d; let s = 0; for (const k in d) if (!filtro || filtro(k)) s += d[k]; return n + s; }, 0);
@@ -326,17 +355,19 @@ button, input, select { font: inherit; color: inherit; }
     const fT = tienda ? (k) => k === tienda : null;
     const visitas = suma(visDia, dias), visitasAntes = suma(visDia, antes);
     const clics = suma(clicsDia, dias, fT), clicsAntes = suma(clicsDia, antes, fT);
-    const textoAntes = dia ? "el día anterior" : rango === 1 ? "ayer" : rango === 0 ? "" : "el periodo anterior";
+    const textoAntes = dia ? "el día anterior" : rango === 1 ? "el día anterior" : rango === 7 ? "la semana anterior" : rango === 30 ? "el mes anterior" : rango === 365 ? "el año anterior" : "";
+    { const [a, b] = limites(rango, desp, hoy); $("per-txt").textContent = textoPeriodo(rango, a, b, hoy);
+      $("nav-per").hidden = rango === 0 || !!dia; $("per-sig").disabled = desp >= 0; $("per-ant").disabled = limites(rango, desp - 1, hoy)[1] < INICIO; }
     $("t-visitas").textContent = fmt.format(visitas);
     $("t-clics").textContent = fmt.format(clics);
     $("t-ratio").textContent = visitas ? (clics / visitas * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 }) : "—";
     const completos = dias.filter((f) => f < hoy);
     const media = completos.length ? suma(visDia, completos) / completos.length : null;
     $("t-media").textContent = media == null ? "—" : fmt.format(Math.round(media));
-    $("c-media").textContent = completos.length ? "Días completos: " + completos.length + " (sin contar hoy)" : "Aún no hay ningún día completo";
+    $("c-media").textContent = completos.length ? "Días completos: " + completos.length + (completos.length < dias.length ? " (sin contar hoy)" : "") : "Aún no hay ningún día completo";
     if (rango === 0 && !dia) { $("c-visitas").textContent = "Desde el " + fechaCorta(INICIO); $("c-clics").textContent = tienda ? "Solo " + nomTienda(tienda) : "Todas las tiendas"; }
     else { cambio(visitas, visitasAntes, $("c-visitas"), textoAntes); cambio(clics, clicsAntes, $("c-clics"), textoAntes); }
-    const nombreRango = dia ? (dia === hoy ? "hoy" : "el " + fechaCorta(dia)) : { 1: "hoy", 7: "los últimos 7 días", 30: "los últimos 30 días", 365: "los últimos 12 meses", 0: "todo el tiempo" }[rango];
+    const nombreRango = dia ? (dia === hoy ? "hoy" : "el " + fechaCorta(dia)) : (rango === 0 ? "todo el tiempo" : (() => { const [a, b] = limites(rango, desp, hoy), t = textoPeriodo(rango, a, b, hoy); return rango === 1 ? (t === "Hoy" ? "hoy" : t === "Ayer" ? "el día de ayer" : "el día " + t) : rango === 7 ? "la semana del " + t : rango === 30 ? t.toLowerCase().replace(/^/, "") : "el año " + t; })());
     $("resumen").replaceChildren(...(dia && dia !== hoy ? ["El " + fechaCorta(dia) + " hubo "] : ["En ", nombreRango, " ha habido "]), Object.assign(document.createElement("b"), { textContent: fmt.format(visitas) + " visitas" }),
       " y ", Object.assign(document.createElement("b"), { textContent: fmt.format(clics) + " clics" }), tienda ? " a " + nomTienda(tienda) : " a tiendas", pais ? " desde " + nomPais(pais) : "", ". Datos del contador de la web, en hora de Madrid.");
     $("ley-tienda").textContent = tienda ? " (" + nomTienda(tienda) + ")" : "";
@@ -446,11 +477,14 @@ button, input, select { font: inherit; color: inherit; }
 
   $("rangos").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-r]"); if (!b) return;
-    rango = +b.dataset.r; guardado("pillao-panel-rango", String(rango)); dia = ""; $("volver-dia").hidden = true;
+    rango = +b.dataset.r; guardado("pillao-panel-rango", String(rango)); dia = ""; desp = 0; $("volver-dia").hidden = true;
     document.querySelectorAll("#rangos button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     if (datos) pintar();
   });
   document.querySelectorAll("#rangos button").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.r === rango)));
+  const mover = (n) => { desp = Math.min(0, desp + n); dia = ""; $("volver-dia").hidden = true; if (datos) pintar(); if (gan) pintarG(); };
+  $("per-ant").addEventListener("click", () => mover(-1));
+  $("per-sig").addEventListener("click", () => mover(1));
   $("f-pais").addEventListener("change", (e) => { pais = e.target.value; pintar(); });
   $("f-tienda").addEventListener("change", (e) => fijarTienda(e.target.value));
   $("recargar").addEventListener("click", cargar);
