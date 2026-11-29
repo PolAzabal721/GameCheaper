@@ -8,8 +8,8 @@ const JUEGO={"titulo": "Colección Premium Mega Venusaur ex (LAT)", "tituloCaja"
 const ESC0=0;
 const ESCENAS=[
 {f:"¿Sabías que *Venusaur* es la última evolución de uno de los *tres* primeros Pokémon iniciales?", p:(lt)=>P.suelo(PALETA.suelo)+[0,1,2].map(i=>P.orbe(260+i*280,900,100,['#2fb36e','#e94a2a','#3a7bd5'][i],lt+i)).join('')+P.cifra(lt,3,0,1200,'','',200,'#fff')},
-{f:"Lleva una *flor enorme* en la espalda, y es de tipo *Planta* y *Veneno*.", p:(lt)=>P.suelo(PALETA.suelo)+P.flor(540,1300,4,'#ff7ab6')+P.chip('PLANTA',150,700,sg(lt,.6,1),'#2fb36e','#fff',60)+P.chip('VENENO',600,760,sg(lt,1.2,1.6),'#9a4ad8','#fff',60)},
-{f:"Con la *megaevolución*, esa flor se hace todavía *más grande*.", p:(lt)=>P.suelo(PALETA.suelo)+P.flor(540,1300,2+eo(sg(lt,.3,1.6))*4,'#ff7ab6')+P.destellos(lt,8,'#b8ff6a')},
+{f:"Lleva una *flor enorme* en la espalda, y es de tipo *Planta* y *Veneno*.", p:(lt)=>P.suelo(PALETA.suelo)+P.florGrande(540,1000,170,sg(lt,.1,.9),'#ff7ab6',lt)+P.chip('PLANTA',150,560,sg(lt,.6,1),'#2fb36e','#fff',60)+P.chip('VENENO',600,600,sg(lt,1.2,1.6),'#9a4ad8','#fff',60)},
+{f:"Con la *megaevolución*, esa flor se hace todavía *más grande*.", p:(lt)=>P.suelo(PALETA.suelo)+P.florGrande(540,1000,110+eo(sg(lt,.3,1.6))*110,1,'#ff7ab6',lt)+P.destellos(lt,8,'#b8ff6a')},
 {f:"Esta colección es la edición de *Latinoamérica*, con las cartas *en español*.", p:(lt)=>P.suelo(PALETA.suelo)+P.abanico(540,1100,lt,5,['#2fb36e','#9ad08a','#ff7ab6','#1f4a2f','#b8ff6a'])+P.chip('ESPAÑOL',360,1400,sg(lt,1,1.4),PALETA.acento,'#0a1a12',60)},
 {f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
 ];

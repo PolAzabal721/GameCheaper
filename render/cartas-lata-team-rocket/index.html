@@ -8,7 +8,7 @@ const JUEGO={"titulo": "Lata Team Rocket (LAT)", "tituloCaja": "LATA<br>TEAM ROC
 const ESC0=0;
 const ESCENAS=[
 {f:"¿Sabías que el *Team Rocket* ya tuvo su propia colección de cartas en el año *2000*?", p:(lt)=>P.estrellas(60)+P.texto('2000',320,760,sg(lt,.3,.7),220,PALETA.acento)+P.dorso(400,1050,.8,-6,'#2b2b33')},
-{f:"En el anime, *Jessie*, *James* y *Meowth* siempre acababan saliendo *volando*.", p:(lt)=>P.estrellas(100)+P.destello(540+lt*120,1100-lt*260,lt,1.4,'#fff')+P.texto('✦',520+lt*120,1050-lt*260,1,80,'#fff')},
+{f:"En el anime, *Jessie*, *James* y *Meowth* siempre acababan saliendo *volando*.", p:(lt)=>P.estrellas(100)+P.suelo(PALETA.suelo)+[0,1,2].map(i=>P.orbe(380+i*160+eo(sg(lt,.6,2.4))*(300+i*60),1300-eo(sg(lt,.6,2.4))*(650+i*60),70*(1-sg(lt,1.8,2.6)*.8),['#e94a4a','#7a5ad8','#f2e6c8'][i],lt)).join('')+P.destello(960,600,lt,1.8*sg(lt,2.2,2.6),'#fff')+P.flash(lt,.6,'#ffffff')},
 {f:"En *2025* volvieron a las cartas con *Rivales Predestinados*: Pokémon del Team Rocket con su propio estilo.", p:(lt)=>P.estrellas(60)+P.carta(380,700,1.2,'#e94a4a',lt,-4,'R')+P.texto('2025',380,1400,sg(lt,1,1.4),150,'#fff')},
 {f:"Esta lata es la edición de *Latinoamérica*, con las cartas *en español*.", p:(lt)=>P.suelo(PALETA.suelo)+P.lata(340,700,1.2,'#2b2b33','#0f0f12','R',sg(lt,.1,.6))+P.chip('ESPAÑOL',360,1350,sg(lt,1,1.4),PALETA.acento,'#050505',60)},
 {f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
