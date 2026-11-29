@@ -1284,6 +1284,13 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
         o.url = larga(o.url);
         if (o.tienda === "instantgaming" && o.url && o.url.indexOf("igr=") < 0) o.url += (o.url.indexOf("?") < 0 ? "?" : "&") + "igr=gamer-681806";
       });
+      // Una sola Ubisoft Store, con nuestro enlace de Daisycon: la que venía por IsThereAnyDeal pasa a ser «ubisoft» (si el juego ya la tiene, sobra)
+      if ((j.ofertas || []).some(function (o) { return o.tienda === "itad-ubisoftstore"; })) {
+        var yaUbi = j.ofertas.some(function (o) { return o.tienda === "ubisoft"; });
+        j.ofertas = j.ofertas.filter(function (o) { return !(yaUbi && o.tienda === "itad-ubisoftstore"); });
+        j.ofertas.forEach(function (o) { if (o.tienda === "itad-ubisoftstore") { o.tienda = "ubisoft";
+          o.url = "https://lt45.net/c/?si=14538&li=1633178&wi=448219&dl=" + encodeURIComponent("c/1418078/1945243/12050?u=" + encodeURIComponent("https://store.ubisoft.com/es/search?q=" + encodeURIComponent(j.titulo)) + "&intsrc=CATF_15704") + "&ws="; } });
+      }
     });
     delete d.prefijos;
     return d;

@@ -2274,6 +2274,15 @@ async function main() {
   }
   console.log(`Precios conservados de ejecuciones anteriores: ${conservadas}`);
 
+  // Una sola «Ubisoft Store»: la nuestra (con afiliado). La que llega por IsThereAnyDeal se quita de todos los juegos.
+  // (los juegos que solo tenía la antigua se quedan, pasados a «ubisoft» con nuestro enlace de Daisycon a su búsqueda)
+  for (const j of juegos.values()) {
+    if (!j.ofertas.some((o) => o.tienda === "itad-ubisoftstore")) continue;
+    const ya = j.ofertas.some((o) => o.tienda === "ubisoft");
+    j.ofertas = j.ofertas.filter((o) => !(ya && o.tienda === "itad-ubisoftstore"));
+    for (const o of j.ofertas) if (o.tienda === "itad-ubisoftstore") { o.tienda = "ubisoft"; o.fuente = "itad-ubisoftstore";
+      o.url = "https://lt45.net/c/?si=14538&li=1633178&wi=448219&dl=" + encodeURIComponent("c/1418078/1945243/12050?u=" + encodeURIComponent("https://store.ubisoft.com/es/search?q=" + encodeURIComponent(j.titulo)) + "&intsrc=CATF_15704") + "&ws="; }
+  }
   // 6. Ofertas manuales
   for (const m of manual) {
     const { juego: id, ...o } = m;
