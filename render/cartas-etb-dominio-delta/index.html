@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-etb-dominio-delta</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0d1030,#2b1f6a 45%,#1f8f8a 90%)", "shader": ["#0d1030", "#2b1f6a", "#5a2ba8", "#1f8f8a", "#7fe0c9"], "acento": "#7fe0c9", "suelo": "#1a1640"};
+const JUEGO={"titulo": "Elite Trainer Box Dominio Delta (ES)", "tituloCaja": "ETB<br>DOMINIO DELTA", "tiendaNombre": "Todo Consolas", "precio": 59.95, "pvp": 59.95, "plat": "CARTAS", "platCorta": "ETB DOMINIO DELTA", "foto": "https://images.todoconsolas.com/specific_photos/1600/280703-specific_photo1.jpg?20261014094306", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy la tienes a *59,95* euros, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Dominio Delta* es ya la *sexta* expansión de *Megaevolución*?", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.cifra(lt,6,0,700,'','ª',340,PALETA.acento)},
+{f:"Su gran protagonista es *Mega-Rayquaza ex*, el dragón que vive en el *cielo*.", p:(lt)=>P.estrellas(100)+P.orbe(540,900,200,'#2fb36e',lt)+P.rayo(300,700,1,'#ffe14a',.6+Math.sin(lt*5)*.4)+P.carta(380,1100,.9,'#2fb36e',lt,-6,'ex')},
+{f:"La colección trae *141* cartas, y *38* de ellas son *secretas*.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.abanico(540,1150,lt,7)+P.cifra(lt,141,0,560,'','',200,'#fff')},
+{f:"Salió en España el *6 de noviembre*, y esta caja trae *9 sobres*.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.calendario(330,560,'NOV','2026',sg(lt,.1,.5),0)+[0,1,2].map(i=>P.sobre(180+i*250,1180,.8,'#2b4dbf','#7a3ad6',0,(i-1)*8)).join('')+P.chip('× 9',800,1500,sg(lt,1.6,2),PALETA.acento,'#0d1030',70)},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-76336-lobezno</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#140814,#4a0f1f 50%,#c2182e 90%)", "shader": ["#140814", "#4a0f1f", "#c2182e", "#1f3a8a", "#2b0a14"], "acento": "#ff5a6a", "suelo": "#1f0a14"};
+const JUEGO={"titulo": "Coche de Spider-Man contra Lobezno venomizado", "tituloCaja": "SPIDER-MAN VS.<br>LOBEZNO VENOM", "tiendaNombre": "Todo Consolas", "precio": 14.95, "pvp": 19.99, "plat": "LEGO", "platCorta": "SET 76336 · 134 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/274767-specific_photo2.jpg?20260806180201", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *14,95* euros, en *Todo Consolas*.", "fraseDescuento": "Su precio oficial es *19,99* euros: es un *25* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Venom* no es un villano cualquiera, sino un *simbionte* alienígena?", p:(lt)=>P.edificios('#1f0a14','#ff5a6a',5)+P.mancha(540,980,1.6,'#0a0a10',lt)+P.telarana(540,980,360,.3)},
+{f:"Se pega a un cuerpo y lo convierte en una versión *oscura* y más *fuerte*.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(540,1500,1.1,'sorpresa','#f0c39a','#3a5ad8','#3a2a1f',1)+P.mancha(540,1250,1.2*eo(sg(lt,.4,2)),'#0a0a10',lt)},
+{f:"En este set se ha pegado nada menos que a *Lobezno*, el de las *garras*.", p:(lt)=>P.suelo(PALETA.suelo)+P.mancha(540,1050,1.4,'#0a0a10',lt)+P.garras(380,700,1,sg(lt,.4,.9))+P.flash(lt,.5)},
+{f:"*134* piezas y *2* minifiguras, para jugar a partir de *7* años.", p:(lt)=>P.carretera(lt*4)+P.coche(160+lt*90,1480,1.1,'#c2182e')+P.cifra(lt,134,0,640,'','',220,'#fff')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

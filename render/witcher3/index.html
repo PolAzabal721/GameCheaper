@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>witcher3</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#1a2a4a,#4a7ab8 45%,#f2d9a8 85%)", "shader": ["#1a2a4a", "#4a7ab8", "#8ab8e0", "#f2d9a8", "#2a3a5a"], "acento": "#ffd36a", "suelo": "#3a5a2a"};
+const JUEGO={"titulo": "The Witcher 3: Wild Hunt", "tituloCaja": "THE WITCHER 3<br>WILD HUNT", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 13.19, "pvp": 49.99, "plat": "PC", "clave": "CLAVE GOG"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *The Witcher 3* ha vendido *más de 50 millones* de copias?", p:(lt)=>P.colinas('#3a5a2a',1250,lt*20)+P.suelo('#2b4a22')+P.cifra(lt,50,0,700,'+','M',260,PALETA.acento)},
+{f:"Viene de unos libros del escritor polaco *Andrzej Sapkowski*.", p:(lt)=>P.suelo(PALETA.suelo)+P.libroAbierto(240,720,1,sg(lt,.2,.7),'#3a2433')+P.espada(780,600,.8,30)},
+{f:"Salió en *2015*, y dentro tiene su propio juego de cartas: el *Gwent*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2015',320,640,sg(lt,.3,.7),200,'#fff')+P.cartas(260,1000,sg(lt,1,1.6))},
+{f:"Eres *Geralt*, un cazador de *monstruos*, buscando a la chica a la que crió como a una hija.", p:(lt)=>P.luna(820,540)+P.colinas('#1a2a1a',1250)+P.suelo('#1a2a1a')+P.dragon(560+Math.sin(lt*2)*40,700,.9,'#2a2238',0,Math.sin(lt*6))+P.espada(300,1200,1,-40)}
+];
+montar(); iniciar();
+</script></body></html>

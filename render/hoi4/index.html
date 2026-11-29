@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>hoi4</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#050505,#1a1a1f 50%,#4a4a52 90%)", "shader": ["#050505", "#1a1a1f", "#2b2b33", "#4a4a52", "#0f0f12"], "acento": "#e94a4a", "suelo": "#141418"};
+const JUEGO={"titulo": "Hearts of Iron IV", "tituloCaja": "HEARTS OF<br>IRON IV", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 11.99, "pvp": 49.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Hearts of Iron IV* puedes llevar a *cualquier país* del mundo?", p:(lt)=>P.suelo(PALETA.suelo)+P.mapa(160,620,760,520,sg(lt,.1,.6))+[0,1,2,3,4].map(i=>P.bandera(220+i*150,1300,.5,lt+i)).join('')},
+{f:"La partida empieza en *1936* y llega hasta la *Segunda Guerra Mundial*.", p:(lt)=>P.suelo(PALETA.suelo)+P.calendario(330,640,'ENE','1936',sg(lt,.1,.5),0)},
+{f:"Y puedes cambiar la historia: ganar donde se perdió, o al revés.", p:(lt)=>P.suelo(PALETA.suelo)+P.mapa(160,620,760,520,1)+P.flash(lt,.6,'#e94a4a')},
+{f:"Es de *Paradox*, el mismo estudio de *Crusader Kings*, y salió en *2016*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2016',320,760,sg(lt,.3,.7),220,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

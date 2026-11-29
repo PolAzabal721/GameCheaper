@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-etb-mascarada</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0a1a12,#1f4a2f 50%,#9ad08a 92%)", "shader": ["#0a1a12", "#1f4a2f", "#2f7a4a", "#9ad08a", "#14301f"], "acento": "#b8ff6a", "suelo": "#163020"};
+const JUEGO={"titulo": "Elite Trainer Box Mascarada Crepuscular (ES)", "tituloCaja": "ETB<br>MASCARADA CREPUSCULAR", "tiendaNombre": "Todo Consolas", "precio": 64.95, "pvp": 64.95, "plat": "CARTAS", "platCorta": "ETB MASCARADA CREPUSCULAR", "foto": "https://images.todoconsolas.com/specific_photos/1600/213465-specific_photo1.jpg?20260727162940", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy la tienes a *64,95* euros, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Ogerpon*, la estrella de *Mascarada Crepuscular*, tiene *4* máscaras?", p:(lt)=>P.suelo(PALETA.suelo)+[0,1,2,3].map(i=>P.orbe(200+i*230,900,90*eo(sg(lt,.2+i*.3,.6+i*.3)),['#2fb36e','#3a7bd5','#e94a2a','#8a8f9e'][i],lt)).join('')},
+{f:"Según la máscara que se ponga, *cambia de tipo*: Planta, Agua, Fuego o Roca.", p:(lt)=>P.suelo(PALETA.suelo)+P.orbe(540,950,180,['#2fb36e','#3a7bd5','#e94a2a','#8a8f9e'][Math.floor(lt*1.2)%4],lt)},
+{f:"La colección salió en *mayo de 2024*.", p:(lt)=>P.suelo(PALETA.suelo)+P.calendario(330,640,'MAY','2024',sg(lt,.1,.5),0)},
+{f:"Esta caja trae *9 sobres* y todo lo que necesitas para jugar.", p:(lt)=>P.suelo(PALETA.suelo)+[0,1,2].map(i=>P.sobre(180+i*250,900,.8,'#1f4a2f','#9ad08a',0,(i-1)*8)).join('')+P.chip('× 9',800,1200,sg(lt,1,1.4),PALETA.acento,'#0a1a12',70)},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

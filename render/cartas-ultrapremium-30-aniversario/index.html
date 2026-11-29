@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-ultrapremium-30-aniversario</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#14203f,#2b4dbf 45%,#f2c94c 90%)", "shader": ["#14203f", "#2b4dbf", "#3a7bd5", "#f2c94c", "#e94a63"], "acento": "#ffe14a", "suelo": "#1b2550"};
+const JUEGO={"titulo": "Colección Ultra Premium 30 Aniversario (ES)", "tituloCaja": "ULTRA PREMIUM<br>30 ANIVERSARIO", "tiendaNombre": "Todo Consolas", "precio": 249.95, "pvp": 249.95, "plat": "CARTAS", "platCorta": "ULTRA PREMIUM 30 ANIVERSARIO", "foto": "https://images.todoconsolas.com/specific_photos/1600/274029-specific_photo1.jpg?20260730105949", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy la tienes a *249,95* euros, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que la *Colección Ultra Premium* es la caja *más grande* del 30 aniversario de Pokémon?", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.cifra(lt,30,0,680,'','',360,PALETA.acento)+P.corona(390,560,.9)},
+{f:"Trae nada menos que *29 sobres*.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+[...Array(29)].map((_,i)=>P.sobre(60+(i%6)*160,620+Math.floor(i/6)*190-(1-eo(sg(lt,.05*i,.05*i+.4)))*200,.45,'#2b4dbf','#f2c94c',0,(i%3-1)*6)).join('')},
+{f:"Hay dos versiones, *día* y *noche*: una con *Espeon ex* y otra con *Umbreon ex*.", p:(lt)=>P.sol(330,850,140,'#ffcf5a')+P.estrellas(60)+P.luna(780,820)+P.carta(180,1080,.8,'#ffcf5a',lt,-6,'ex')+P.carta(620,1080,.8,'#3a3a6a',lt,6,'ex')},
+{f:"Y además, una carta de *Pikachu ex* y un sobre de la *Colección Clásica*.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.carta(380,680,1.2,'#ffe14a',lt,-4,'ex')+P.rayo(820,700,.9,'#ffe14a',.6+Math.sin(lt*6)*.4)},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

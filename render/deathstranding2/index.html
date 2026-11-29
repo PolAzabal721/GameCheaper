@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>deathstranding2</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#020208,#0f1430 55%,#2a1f55)", "shader": ["#020208", "#0f1430", "#2a1f55", "#3a6aa8", "#0a0a1a"], "acento": "#7fd3ff", "suelo": "#10132a"};
+const JUEGO={"titulo": "DEATH STRANDING 2: ON THE BEACH", "tituloCaja": "DEATH STRANDING 2<br>ON THE BEACH", "titCaja": 0.11, "tiendaNombre": "eBay", "precio": 16.99, "pvp": 79.99, "plat": "PS5", "clave": "SEGUNDA MANO", "frasePrecio": "Hoy lo tienes de *segunda mano* a *16,99* euros en *eBay*, para PS5.", "fraseDescuento": "Nuevo costaba *79,99*: es un *79* por ciento menos."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Death Stranding 2* es de *Hideo Kojima*, el creador de *Metal Gear*?", p:(lt)=>P.estrellas(100)+P.montana(300,1500,700,700,'#2a3a5a')+P.suelo('#1a2238')},
+{f:"En el juego viajas por *México* y por *Australia*, llevando paquetes de un lado a otro.", p:(lt)=>P.estrellas(80)+P.mapa(160,620,760,520,sg(lt,.1,.6))+P.mochila(540,1450,4+Math.floor(lt),Math.sin(lt*3))},
+{f:"El protagonista es el actor *Norman Reedus*.", p:(lt)=>P.estrellas(60)+P.suelo('#1a2238')+P.mochila(540,1500,6,Math.sin(lt*2))},
+{f:"Salió en *PS5* en *junio de 2025*.", p:(lt)=>P.estrellas(80)+P.calendario(330,640,'JUN','2025',sg(lt,.1,.5),0)}
+];
+montar(); iniciar();
+</script></body></html>

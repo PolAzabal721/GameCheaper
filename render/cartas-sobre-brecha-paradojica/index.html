@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-sobre-brecha-paradojica</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120606,#3a0f0a 50%,#d9431a 85%,#ffb347)", "shader": ["#120606", "#3a0f0a", "#8a1f0a", "#d9431a", "#ffb347"], "acento": "#ffb347", "suelo": "#2a0f0a"};
+const JUEGO={"titulo": "Sobre en cartón Brecha Paradójica (ES)", "tituloCaja": "SOBRE<br>BRECHA PARADÓJICA", "tiendaNombre": "Todo Consolas", "precio": 9.9, "pvp": 9.9, "plat": "CARTAS", "platCorta": "SOBRE BRECHA PARADÓJICA", "foto": "https://images.todoconsolas.com/specific_photos/1600/252173-specific_photo1.jpg?20260210101221", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy lo tienes a *9,90* euros con el envío, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Brecha Paradójica* llenó las cartas de Pokémon que *viajan en el tiempo*?", p:(lt)=>P.estrellas(60)+P.reloj(540,880,-lt*3,200,'#ffb347')},
+{f:"Salió en *noviembre de 2023*.", p:(lt)=>P.estrellas(60)+P.calendario(330,640,'NOV','2023',sg(lt,.1,.5),0)},
+{f:"Sus estrellas son *Bramaluna*, del pasado, y *Ferropaladín*, del futuro.", p:(lt)=>P.estrellas(60)+P.orbe(300,950,150,'#d9431a',lt)+P.orbe(780,950,150,'#9fd3ff',lt+1)+P.chip('PASADO',170,1200,sg(lt,.6,1),'#d9431a','#fff',50)+P.chip('FUTURO',640,1200,sg(lt,1.4,1.8),'#9fd3ff','#120606',50)},
+{f:"Este sobre viene en su *expositor de cartón*, perfecto para regalar.", p:(lt)=>P.estrellas(60)+P.sobre(330,700,1.2,'#8a1f0a','#ffb347',sg(lt,.6,1.6))},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

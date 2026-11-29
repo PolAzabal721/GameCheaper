@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>daysgone</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120606,#3a0f0a 50%,#d9431a 85%,#ffb347)", "shader": ["#120606", "#3a0f0a", "#8a1f0a", "#d9431a", "#ffb347"], "acento": "#ffb347", "suelo": "#2a0f0a"};
+const JUEGO={"titulo": "Days Gone", "tituloCaja": "DAYS<br>GONE", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 9.99, "pvp": 39.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Days Gone* te pueden perseguir *hordas* de hasta *500* infectados a la vez?", p:(lt)=>P.colinas('#3a2a1f',1250)+P.suelo('#2a1a10')+[...Array(40)].map((_,i)=>`<div style="position:absolute;left:${(rnd(i)*1300-200+lt*80)%1200}px;top:${1300+rnd(i+3)*200}px;width:30px;height:90px;border-radius:15px 15px 4px 4px;background:#1a0f0a"></div>`).join('')+P.cifra(lt,500,0,620,'','',240,PALETA.acento)},
+{f:"Vas en *moto*, y si te quedas sin *gasolina* en mitad de la carretera… estás perdido.", p:(lt)=>P.carretera(lt*6)+P.velocidad(lt)+P.moto(220,1480,1.1,'#5a4a3a',lt*3)},
+{f:"Lo hizo *Bend Studio*, de *Oregón*, en Estados Unidos.", p:(lt)=>P.colinas('#3a2a1f',1250)+[0,1,2,3].map(i=>P.arbol(140+i*260,500+rnd(i)*200,'#2f4a2a')).join('')+P.suelo('#2a1a10')},
+{f:"Salió en *PS4* en *2019* y llegó a *PC* en *2021*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2019',140,700,sg(lt,.3,.7),180,'rgba(255,255,255,.5)')+P.texto('2021',560,1000,sg(lt,1.2,1.6),200,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

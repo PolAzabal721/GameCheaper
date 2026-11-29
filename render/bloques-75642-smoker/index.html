@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-75642-smoker</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#081428,#1c3a68 50%,#8ab8e0 90%)", "shader": ["#081428", "#1c3a68", "#3a6aa8", "#8ab8e0", "#12284a"], "acento": "#9fd3ff", "suelo": "#14284a"};
+const JUEGO={"titulo": "Duelo con el Capitán Smoker (One Piece)", "tituloCaja": "DUELO CON EL<br>CAPITÁN SMOKER", "tiendaNombre": "Todo Consolas", "precio": 44.95, "pvp": 59.99, "plat": "LEGO", "platCorta": "SET 75642 · 547 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/282933-specific_photo1.jpg?20261106102323", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *44,95* euros, en *Todo Consolas*.", "fraseDescuento": "Su precio oficial es *59,99* euros: es un *25* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *One Piece* tiene el *récord Guinness* de manga más publicado de un mismo autor?", p:(lt)=>P.mar(lt,1380,'#1f6aa8')+P.libroAbierto(240,720,1,sg(lt,.2,.7),'#c94a4a')+P.copa(780,520,.5)},
+{f:"Lo empezó *Eiichiro Oda* en *1997*… y aún no ha terminado.", p:(lt)=>P.mar(lt,1380,'#1f6aa8')+P.texto('1997',320,760,sg(lt,.2,.6),220,PALETA.acento)},
+{f:"*Smoker* es un capitán de la *Marina* que se convierte en *humo* y persigue a Luffy desde el principio.", p:(lt)=>P.mar(lt,1380,'#1f6aa8')+[0,1,2,3,4,5].map(i=>P.nube(120+rnd(i)*700+Math.sin(lt*2+i)*40,600+rnd(i+3)*600,1+rnd(i)*.6,'rgba(230,235,245,.8)')).join('')},
+{f:"El set es de la *segunda temporada* de la serie de *Netflix*: *547* piezas y *4* minifiguras.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.cifra(lt,547,0,620,'','',220,'#fff')+P.chip('TEMPORADA 2',290,940,sg(lt,1,1.4),PALETA.acento,'#081428',60)},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

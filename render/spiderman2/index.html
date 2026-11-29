@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>spiderman2</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#140814,#4a0f1f 50%,#c2182e 90%)", "shader": ["#140814", "#4a0f1f", "#c2182e", "#1f3a8a", "#2b0a14"], "acento": "#ff5a6a", "suelo": "#1f0a14"};
+const JUEGO={"titulo": "Marvel's Spider-Man 2", "tituloCaja": "SPIDER-MAN<br>2", "titCaja": 0.11, "tiendaNombre": "CJS CD Keys", "precio": 24.26, "pvp": 59.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Spider-Man 2* puedes cambiar entre *dos* Spider-Man en cualquier momento?", p:(lt)=>P.edificios('#1f0a14','#ffd36a',5)+P.orbe(330,900,120,'#c2182e',lt)+P.orbe(760,900,120,'#14121c',lt+1)+P.texto('⇄',480,830,sg(lt,.6,1),140,'#fff')},
+{f:"Uno es *Peter Parker* y el otro, *Miles Morales*, y cada uno tiene sus *poderes*.", p:(lt)=>P.edificios('#1f0a14','#ffd36a',5)+P.rayo(760,800,1,'#ffe14a',.6+Math.sin(lt*6)*.4)+P.telarana(300,900,240,.5)},
+{f:"El gran villano es *Venom*, el simbionte negro.", p:(lt)=>P.edificios('#1f0a14','#ff5a6a',5)+P.mancha(540,1000,1.6,'#0a0a10',lt)},
+{f:"Salió en *PS5* en *2023* y llegó a *PC* en *2025*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2023',140,700,sg(lt,.3,.7),180,'rgba(255,255,255,.5)')+P.texto('2025',560,1000,sg(lt,1.2,1.6),200,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

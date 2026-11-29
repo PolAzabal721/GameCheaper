@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>spiderman-remastered</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#140814,#4a0f1f 50%,#c2182e 90%)", "shader": ["#140814", "#4a0f1f", "#c2182e", "#1f3a8a", "#2b0a14"], "acento": "#ff5a6a", "suelo": "#1f0a14"};
+const JUEGO={"titulo": "Marvel's Spider-Man Remastered", "tituloCaja": "SPIDER-MAN<br>REMASTERED", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 16.79, "pvp": 59.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Marvel's Spider-Man* sale *Stan Lee*, el creador del personaje?", p:(lt)=>P.edificios('#1f0a14','#ffd36a',5)+P.telarana(540,900,360,.4)+P.texto('?',480,760,sg(lt,.4,.8),220,'#fff')},
+{f:"Hace un *cameo*: es el dueño de una *cafetería* y charla con Peter.", p:(lt)=>P.suelo(PALETA.suelo)+P.casita(140,1500,1.3,'#c2182e','#4a0f1f')+P.bocadillo('☕',420,820,sg(lt,.4,.8))},
+{f:"Lo hizo *Insomniac Games* y salió en *2018*.", p:(lt)=>P.edificios('#1f0a14','#ffd36a',5)+P.texto('2018',320,760,sg(lt,.3,.7),220,PALETA.acento)},
+{f:"Te balanceas por un *Nueva York* enorme, con *cientos* de cosas que hacer.", p:(lt)=>P.edificios('#1f0a14','#ffd36a',8)+`<svg style="position:absolute;left:0;top:0" width="1080" height="1600"><path d="M${540+Math.sin(lt*2)*300} 300 L 540 ${900+Math.cos(lt*2)*60}" stroke="#fff" stroke-width="6"/></svg>`+P.orbe(540,900+Math.cos(lt*2)*60,40,'#c2182e',lt)}
+];
+montar(); iniciar();
+</script></body></html>

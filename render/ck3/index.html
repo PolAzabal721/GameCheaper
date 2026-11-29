@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ck3</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120a06,#3a2412 50%,#a8791f 92%)", "shader": ["#120a06", "#3a2412", "#6b4423", "#a8791f", "#2b1a0e"], "acento": "#f2c94c", "suelo": "#24160c"};
+const JUEGO={"titulo": "Crusader Kings III", "tituloCaja": "CRUSADER<br>KINGS III", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 7.66, "pvp": 49.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Crusader Kings III* no juegas con un país, sino con una *familia*?", p:(lt)=>P.suelo(PALETA.suelo)+[0,1,2].map(i=>P.persona(260+i*280,1500,.8,'feliz','#f0c39a',['#8a1f0a','#3a5ad8','#2fb36e'][i],'#3a2a1f',i%2)).join('')+P.corona(420,700,.8)},
+{f:"Cuando tu personaje *muere*, sigues jugando con su *heredero*.", p:(lt)=>P.suelo(PALETA.suelo)+P.corona(420,700+eo(sg(lt,.3,1.4))*200,.8)+P.persona(540,1500,1,'feliz','#f0c39a','#8a1f0a','#3a2a1f',1)},
+{f:"Puedes empezar en el año *867* o en el *1066*.", p:(lt)=>P.suelo(PALETA.suelo)+P.mapa(160,620,760,520,sg(lt,.1,.6))+P.texto('867',180,1250,sg(lt,.6,1),160,'#fff')+P.texto('1066',580,1250,sg(lt,1.2,1.6),160,PALETA.acento)},
+{f:"Lo hizo *Paradox*, un estudio de *Suecia*, y salió en *2020*.", p:(lt)=>P.suelo(PALETA.suelo)+P.castillo(280,1500,1,'#6b6f80','#f2c94c')+P.texto('2020',360,640,sg(lt,.3,.7),180,'#fff')}
+];
+montar(); iniciar();
+</script></body></html>

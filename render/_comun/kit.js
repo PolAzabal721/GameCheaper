@@ -64,9 +64,9 @@ function sol(x,y,c="#ffe08a"){return `<div style="position:absolute;left:${x}px;
 function etiq(txt,glow=1,fondo="#d8ff1f",col="#1a0b33"){return `<div style="display:inline-block;padding:14px 26px;border-radius:20px;background:${fondo};color:${col};font:900 84px 'Inter Display';letter-spacing:-.04em;box-shadow:0 0 ${50*glow}px ${16*glow}px ${fondo}88">${txt}</div>`}
 function portada(src,x,y,w,rot=0,borde="#d8ff1f"){return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w*1.5}px;border-radius:12px;background:url(${src}) center/cover;box-shadow:0 0 0 6px ${borde},0 30px 60px rgba(0,0,0,.5);transform:rotate(${rot}deg)"></div>`}
 function contador(t,t0,t1,de,a){return eur(de+(a-de)*eo(sg(t,t0,t1)))}
-function cierre(lt,acento="#d8ff1f"){const k=eo(sg(lt,.3,1));
- return `<div style="position:absolute;left:0;right:0;top:${760+(1-k)*40}px;text-align:center;opacity:${k};font:900 110px 'Inter Display';letter-spacing:-.04em;color:#fff">pillaojuegos<span style="color:${acento}">.com</span></div>
-  <div style="position:absolute;left:0;right:0;top:910px;text-align:center;opacity:${sg(lt,.8,1.2)};font:700 34px 'DejaVu Sans Mono';color:#ffd0ec;letter-spacing:.08em">TELEGRAM: PILLAO CHOLLOS</div>`}
+function cierre(lt,acento="#d8ff1f",web="pillaojuegos",tele="TELEGRAM: PILLAO CHOLLOS"){const k=eo(sg(lt,.3,1));
+ return `<div style="position:absolute;left:0;right:0;top:${760+(1-k)*40}px;text-align:center;opacity:${k};font:900 ${web.length>12?96:110}px 'Inter Display';letter-spacing:-.04em;color:#fff">${web}<span style="color:${acento}">.com</span></div>
+  ${tele?`<div style="position:absolute;left:0;right:0;top:910px;text-align:center;opacity:${sg(lt,.8,1.2)};font:700 34px 'DejaVu Sans Mono';color:#ffd0ec;letter-spacing:.08em">${tele}</div>`:""}`}
 // Karaoke: los precios y cifras tardan más (el locutor tarda más en decirlos)
 function peso(w){const x=w.replace(/[*¿?¡!.,:…]/g,""); if(/\d/.test(x)) return x.length>3?3.6:2.2; if(/^(euros?|por|ciento|%)$/i.test(x)) return 1.4; return .7+Math.min(x.length,10)*.06}
 function subt(t){const f=FRASES.find(f=>t>=f[0]&&t<f[1]+.25); if(!f) return "";

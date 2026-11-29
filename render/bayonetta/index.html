@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bayonetta</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)", "shader": ["#0a0618", "#2a0f4a", "#5a1f8a", "#d92a8a", "#1f0a3a"], "acento": "#ff6ad5", "suelo": "#1a0a2a"};
+const JUEGO={"titulo": "Bayonetta", "tituloCaja": "BAYONETTA", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 4.99, "pvp": 19.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que el *pelo* de *Bayonetta* es a la vez su *ropa* y su *arma*?", p:(lt)=>P.estrellas(80)+P.mancha(540,950,1.4,'#14121c',lt)+P.destellos(lt,8,'#ff6ad5')},
+{f:"En sus ataques más fuertes usa el pelo para invocar *demonios* gigantes.", p:(lt)=>P.estrellas(80)+P.mancha(540,950,.6+eo(sg(lt,.3,1.6))*1.6,'#14121c',lt)+P.flash(lt,1.6,'#ff6ad5')},
+{f:"Lo hizo *PlatinumGames* y lo dirigió *Hideki Kamiya*, el creador de *Devil May Cry*.", p:(lt)=>P.estrellas(80)+P.espada(380,800,1.2,-40)+P.espada(700,800,1.2,40)},
+{f:"Salió en *2009*, y es uno de los juegos de acción más *locos* que hay.", p:(lt)=>P.estrellas(80)+P.texto('2009',320,760,sg(lt,.3,.7),220,PALETA.acento)+P.particulas(lt%1.6,30,540,900,'#ff6ad5',700)}
+];
+montar(); iniciar();
+</script></body></html>

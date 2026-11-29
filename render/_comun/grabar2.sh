@@ -4,7 +4,7 @@
 # Copia antes kit.js, historia.js y las fuentes comunes a la carpeta del proyecto.
 set -eu
 NOMBRE="$1"
-cp -r ../_comun/fuentes ../_comun/kit.js ../_comun/historia.js .
+cp -r ../_comun/fuentes ../_comun/kit.js ../_comun/historia.js ../_comun/piezas2.js .
 rm -rf voz voz.json
 python3 -m http.server 8744 >/dev/null 2>&1 & SRV=$!
 sleep 1

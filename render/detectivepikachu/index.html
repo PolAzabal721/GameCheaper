@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>detectivepikachu</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#14203f,#2b4dbf 45%,#f2c94c 90%)", "shader": ["#14203f", "#2b4dbf", "#3a7bd5", "#f2c94c", "#e94a63"], "acento": "#ffe14a", "suelo": "#1b2550"};
+const JUEGO={"titulo": "Detective Pikachu: El regreso", "tituloCaja": "DETECTIVE PIKACHU<br>EL REGRESO", "titCaja": 0.11, "tiendaNombre": "Todo Consolas", "precio": 19.95, "pvp": 49.99, "plat": "Switch", "clave": "IMPORTACIÓN"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Detective Pikachu* hay un Pikachu que *habla*… y le encanta el *café*?", p:(lt)=>P.suelo(PALETA.suelo)+`<div style="position:absolute;left:400px;top:820px;width:280px;height:300px;border-radius:0 0 60px 60px;background:#fff;border:14px solid #e9e4da"></div><div style="position:absolute;left:660px;top:880px;width:110px;height:150px;border-radius:0 60px 60px 0;border:18px solid #e9e4da;border-left:none"></div>`+[0,1,2].map(i=>`<div style="position:absolute;left:${470+i*60}px;top:${740-((lt*80+i*40)%140)}px;width:18px;height:60px;border-radius:9px;background:rgba(255,255,255,.4)"></div>`).join('')},
+{f:"Solo su compañero, *Tim*, entiende lo que dice.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(330,1500,1,'sorpresa','#f0c39a','#3a7bd5','#3a2a1f',1)+P.bocadillo('¿…?',540,760,sg(lt,.4,.8))},
+{f:"En *2019* tuvo película, y la voz de Pikachu la ponía *Ryan Reynolds*.", p:(lt)=>P.estrellas(60)+P.texto('2019',320,760,sg(lt,.3,.7),220,'#fff')},
+{f:"*El regreso* salió en *2023*, y aquí resuelves casos buscando *pistas*.", p:(lt)=>P.suelo(PALETA.suelo)+P.lupa(540,900,1.4,-30+Math.sin(lt*2)*10)+P.texto('2023',360,1250,sg(lt,.8,1.2),160,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

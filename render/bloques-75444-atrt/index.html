@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-75444-atrt</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#05060f,#121a3a 55%,#2a2f5a)", "shader": ["#05060f", "#121a3a", "#2a2f5a", "#4a5aa8", "#0a0d1f"], "acento": "#9fd3ff", "suelo": "#1a1d33"};
+const JUEGO={"titulo": "Ataque del AT-RT", "tituloCaja": "ATAQUE<br>DEL AT-RT", "tiendaNombre": "Todo Consolas", "precio": 29.95, "pvp": 44.99, "plat": "LEGO", "platCorta": "SET 75444 · 297 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/275708-specific_photo1.jpg?20260824185506", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *29,95* euros, en *Todo Consolas*.", "fraseDescuento": "Su precio oficial es *44,99* euros: es un *33* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *AT-RT* significa *transporte de reconocimiento todoterreno*?", p:(lt)=>P.estrellas(70)+P.suelo('#3a4a2a')+P.chip('A T - R T',300,760,sg(lt,.2,.6),'#e9eef7','#14121c',110)},
+{f:"Es un andador de *dos patas* con un solo piloto, pensado para *explorar*.", p:(lt)=>P.estrellas(70)+P.arbol(160,420,'#2f5a3a')+P.arbol(920,380,'#2f5a3a')+P.suelo('#3a4a2a')+P.mech(300+lt*80,1500,.9,'#c9cfe0','#ffb347',lt*5)},
+{f:"Ya salía en *La venganza de los Sith*, y ahora vuelve con *The Mandalorian and Grogu*.", p:(lt)=>P.estrellas(90)+P.texto('2005',150,700,sg(lt,.3,.7),180,'rgba(255,255,255,.5)')+P.texto('2026',560,1000,sg(lt,1.4,1.8),200,PALETA.acento)},
+{f:"El set tiene *297* piezas y *3* minifiguras.", p:(lt)=>P.estrellas(60)+P.suelo(PALETA.suelo)+P.torre(400,1500,lt,6,['#c9cfe0','#8a8f9e','#ffb347'],1.2,4)+P.cifra(lt,297,0,620,'','',220,'#fff')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

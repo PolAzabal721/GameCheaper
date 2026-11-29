@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>deadbydaylight</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#050505,#1a1a1f 50%,#4a4a52 90%)", "shader": ["#050505", "#1a1a1f", "#2b2b33", "#4a4a52", "#0f0f12"], "acento": "#e94a4a", "suelo": "#141418"};
+const JUEGO={"titulo": "Dead by Daylight", "tituloCaja": "DEAD BY<br>DAYLIGHT", "titCaja": 0.11, "tiendaNombre": "Instant Gaming", "precio": 6.89, "pvp": 19.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Dead by Daylight* juegan *cuatro* contra *uno*?", p:(lt)=>P.luna(820,540)+P.suelo(PALETA.suelo)+[0,1,2,3].map(i=>P.persona(150+i*170,1500,.55,'sorpresa','#f0c39a',['#3a5ad8','#2fb36e','#d9a43a','#8a4ab8'][i],'#3a2a1f',i%2)).join('')+P.persona(880,1500,1,'enfadado','#8a8f9e','#14121c','#14121c',0)},
+{f:"Cuatro intentan *escapar*… y uno es el *asesino* que los persigue.", p:(lt)=>P.luna(820,540)+P.lluvia(lt)+P.suelo(PALETA.suelo)+P.persona(260+lt*40,1500,.8,'sorpresa','#f0c39a','#3a5ad8','#3a2a1f',1)+P.persona(760+lt*20,1500,1,'enfadado','#8a8f9e','#14121c','#14121c',0)},
+{f:"Lo hizo *Behaviour*, un estudio de *Canadá*, y salió en *2016*.", p:(lt)=>P.luna(820,540)+P.suelo(PALETA.suelo)+P.texto('2016',320,760,sg(lt,.3,.7),220,'#fff')},
+{f:"Y han ido llegando asesinos de películas de terror, como *Michael Myers* o *Freddy Krueger*.", p:(lt)=>P.luna(820,540)+P.suelo(PALETA.suelo)+P.flash(lt,.4,'#e94a4a')+P.garras(380,800,1,sg(lt,.5,1))}
+];
+montar(); iniciar();
+</script></body></html>

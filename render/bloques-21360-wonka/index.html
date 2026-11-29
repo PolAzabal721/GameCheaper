@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-21360-wonka</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#1a1040,#4a2a7a 50%,#f2b8d8 92%)", "shader": ["#1a1040", "#4a2a7a", "#8a4ab8", "#f2b8d8", "#2a1a5a"], "acento": "#ffd36a", "suelo": "#2a1a4a"};
+const JUEGO={"titulo": "Willy Wonka y la fábrica de chocolate", "tituloCaja": "WILLY WONKA<br>FÁBRICA DE CHOCOLATE", "tiendaNombre": "LEGO", "precio": 219.99, "pvp": 219.99, "plat": "LEGO", "platCorta": "SET 21360 · 2.025 PIEZAS", "foto": "https://images.brickset.com/sets/images/21360-1.jpg", "web": "pillaobloques", "telegram": "", "frasePrecio": "Ahora mismo está a *219,99* euros en la tienda oficial de *LEGO*.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Charlie y la fábrica de chocolate* la escribió *Roald Dahl* en *1964*?", p:(lt)=>P.estrellas(60)+P.libroAbierto(240,760,1,sg(lt,.2,.7),'#8a4a7a')+P.texto('1964',360,600,sg(lt,.8,1.2),160,PALETA.acento)},
+{f:"En la fábrica hay un *río de chocolate* y unos trabajadores muy peculiares: los *Oompa Loompas*.", p:(lt)=>P.estrellas(40)+P.fabrica(130,1440,1,lt)+P.rioChocolate(lt)},
+{f:"Este set de *LEGO Ideas* tiene *2.025* piezas.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.cifra(lt,2025,0,700,'','',200,'#fff')},
+{f:"Salió en *2025*, y está previsto que LEGO lo *retire* a final de este año.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.calendario(360,640,'DIC','2026',sg(lt,.1,.5),sg(lt,1.2,1.8))},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

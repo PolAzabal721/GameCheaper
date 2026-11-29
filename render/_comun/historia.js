@@ -10,9 +10,9 @@ function durFrase(f) { const ws = f.split(" "); return Math.max(3.3, 0.7 + ws.re
 function montar() {
   const J = JUEGO, dto = J.pvp > J.precio ? Math.round((1 - J.precio / J.pvp) * 100) : 0;
   const finales = [
-    J.sinPrecio ? null : { f: `Hoy lo tienes a *${fmtE(J.precio)}* euros en *${J.tiendaNombre}*, para ${J.plat}.`, p: (lt, k) => escenaPrecio(lt, k) },
-    !J.sinPrecio && dto >= 10 ? { f: `Costaba *${fmtE(J.pvp)}*: es un *${dto}* por ciento menos.`, p: (lt, k) => escenaDescuento(lt, k, dto) } : null,
-    { f: `Compara todas las tiendas en *pillaojuegos.com* y pilla el más barato.`, p: (lt, k) => fondoSuave() + cierre(lt, PALETA.acento) },
+    J.sinPrecio ? null : { f: J.frasePrecio || `Hoy lo tienes a *${fmtE(J.precio)}* euros en *${J.tiendaNombre}*, para ${J.plat}.`, p: (lt, k) => escenaPrecio(lt, k) },
+    !J.sinPrecio && dto >= 10 ? { f: J.fraseDescuento || `Costaba *${fmtE(J.pvp)}*: es un *${dto}* por ciento menos.`, p: (lt, k) => escenaDescuento(lt, k, dto) } : null,
+    { f: J.fraseCierre || `Compara todas las tiendas en *pillaojuegos.com* y pilla el más barato.`, p: (lt, k) => fondoSuave() + cierre(lt, PALETA.acento, J.web, J.telegram) },
   ].filter(Boolean);
   // si hay voz grabada (voz.json), cada frase dura lo que su audio
   let VOZ = null; if (!/sinvoz/.test(location.search)) try { const x = new XMLHttpRequest(); x.open("GET", "voz.json", false); x.send(); if (x.status == 200) VOZ = JSON.parse(x.responseText).d; } catch (e) {}
@@ -29,6 +29,7 @@ function sacude(t) { let a = 0; for (const c of window.SACUDIDAS || []) { const 
 function fondoSuave() { return `<div style="position:absolute;left:0;right:0;top:1500px;bottom:0;background:${PALETA.suelo || "rgba(0,0,0,.35)"}"></div>`; }
 function caja(x, y, w, rot = 0) {
   const h = w * 1.25, J = JUEGO;
+  if (J.foto) return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg);border-radius:22px;background:#fff;box-shadow:0 0 0 6px ${PALETA.acento},0 30px 60px rgba(0,0,0,.5);overflow:hidden"><img src="${J.foto}" style="position:absolute;inset:18px;width:calc(100% - 36px);height:calc(100% - 36px);object-fit:contain"></div>`;
   const banda = { PC: ["#1b2838", "PC"], PS5: ["#0b3fd0", "PS5"], "Xbox Series": ["#107c10", "XBOX"], Switch: ["#e60012", "SWITCH"] }[J.plat] || ["#333", J.plat];
   return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg);border-radius:12px;overflow:hidden;box-shadow:0 0 0 6px ${PALETA.acento},0 30px 60px rgba(0,0,0,.5);background:${J.cajaFondo || PALETA.cielo}">
    <div style="position:absolute;left:0;right:0;top:0;height:${h * .09}px;background:${banda[0]};color:#fff;font:900 ${w * .08}px 'Inter Display';display:flex;align-items:center;padding-left:${w * .05}px">${banda[1]}</div>
@@ -40,7 +41,7 @@ function escenaPrecio(lt, k) {
   return fondoSuave() + caja(120, 640, 380, -4) +
     `<div style="position:absolute;left:560px;top:760px;font:800 30px 'DejaVu Sans Mono';color:rgba(255,255,255,.8)">HOY · ${J.tiendaNombre.toUpperCase()}</div>
      <div style="position:absolute;left:550px;top:800px;font:900 ${J.precio >= 10 ? 150 : 170}px 'Inter Display';color:${PALETA.acento};letter-spacing:-.05em;text-shadow:0 0 40px ${PALETA.acento}88">${contador(lt, .6, 2.2, J.pvp, J.precio).replace(" €", "€")}</div>
-     <div style="position:absolute;left:560px;top:1000px;font:800 36px 'Inter';color:#fff;opacity:${sg(lt, 1.6, 2)}">${J.plat}${J.clave ? " · " + J.clave : ""}</div>`;
+     <div style="position:absolute;left:560px;top:1000px;font:800 36px 'Inter';color:#fff;opacity:${sg(lt, 1.6, 2)}">${J.platCorta || J.plat}${J.clave ? " · " + J.clave : ""}</div>`;
 }
 function escenaDescuento(lt, k, dto) {
   const J = JUEGO;

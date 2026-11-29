@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>kcd2</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#1a2a4a,#4a7ab8 45%,#f2d9a8 85%)", "shader": ["#1a2a4a", "#4a7ab8", "#8ab8e0", "#f2d9a8", "#2a3a5a"], "acento": "#ffd36a", "suelo": "#3a5a2a"};
+const JUEGO={"titulo": "Kingdom Come: Deliverance II", "tituloCaja": "KINGDOM COME<br>DELIVERANCE II", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 18.59, "pvp": 59.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Kingdom Come: Deliverance II* tienes que *lavarte*… o la gente te trata *peor*?", p:(lt)=>P.colinas('#3a5a2a',1250,lt*20)+P.suelo('#3a5a2a')+P.persona(540,1500,1.1,'sorpresa','#f0c39a','#6b4a2a','#5a3a22',1)+[0,1,2,3].map(i=>`<div style="position:absolute;left:${380+i*90}px;top:${900-((lt*120+i*60)%240)}px;width:20px;height:60px;border-radius:10px;background:rgba(140,170,80,.6);transform:rotate(${Math.sin(lt*3+i)*20}deg)"></div>`).join('')},
+{f:"Si vas sucio o con la ropa manchada de *sangre*, los vecinos te *miran mal* y los comerciantes te *cobran más*.", p:(lt)=>P.suelo('#3a5a2a')+P.casita(140,1500,1)+P.persona(780,1500,1,'enfadado','#f0c39a','#6b4a2a','#3a2a1f',0)+P.billete(420,800,sg(lt,.8,1.2),-8)+P.billete(520,860,sg(lt,1.1,1.5),10)},
+{f:"Pasa en la *Bohemia* del siglo *XV*, y hasta puedes visitar una ciudad real: *Kutná Hora*.", p:(lt)=>P.colinas('#3a5a2a',1250,lt*20)+P.suelo('#3a5a2a')+P.castillo(280,1500,1,'#8a8070','#d9433a')+P.texto('1403',360,640,sg(lt,.6,1),170,PALETA.acento)},
+{f:"Lo hizo *Warhorse*, un estudio de *Praga*, y salió en *febrero de 2025*.", p:(lt)=>P.suelo('#3a5a2a')+P.calendario(330,640,'FEB','2025',sg(lt,.1,.5),0)+P.caballo(540,1500,.9,'#7a4a2a',lt*5)}
+];
+montar(); iniciar();
+</script></body></html>

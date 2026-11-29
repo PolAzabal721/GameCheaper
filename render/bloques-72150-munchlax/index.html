@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-72150-munchlax</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#14203f,#2b4dbf 45%,#f2c94c 90%)", "shader": ["#14203f", "#2b4dbf", "#3a7bd5", "#f2c94c", "#e94a63"], "acento": "#ffe14a", "suelo": "#1b2550"};
+const JUEGO={"titulo": "Munchlax", "tituloCaja": "MUNCHLAX", "tiendaNombre": "Todo Consolas", "precio": 54.95, "pvp": 69.99, "plat": "LEGO", "platCorta": "SET 72150 · 757 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/282613-specific_photo1.jpg?20261102175114", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *54,95* euros, en *Todo Consolas*.", "fraseDescuento": "Su precio oficial es *69,99* euros: es un *21* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Munchlax* es la *preevolución* de *Snorlax*?", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.orbe(380,900,110,'#3a8aa8',lt)+P.texto('➜',490,840,sg(lt,.5,.9),140,'#fff')+P.orbe(760,900,180*eo(sg(lt,.8,1.4)),'#1f5a6a',lt)},
+{f:"Se pasa el día buscando comida: puede zamparse *su propio peso* en un solo día.", p:(lt)=>P.suelo(PALETA.suelo)+P.balanza(540,1400,lt,Math.sin(lt*2)*6)+P.pizza(260,800,.8)+P.pizza(640,820,.7)},
+{f:"Y cuando es *feliz* con su entrenador, evoluciona en *Snorlax*.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.orbe(540,1000,120+eo(sg(lt,.3,1.6))*140,'#ffe14a',lt)+P.destellos(lt,10,'#ffe14a')},
+{f:"Esta figura de LEGO tiene *757* piezas.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.cifra(lt,757,0,700,'','',240,'#fff')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

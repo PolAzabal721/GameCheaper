@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-72151-eevee</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#14203f,#2b4dbf 45%,#f2c94c 90%)", "shader": ["#14203f", "#2b4dbf", "#3a7bd5", "#f2c94c", "#e94a63"], "acento": "#ffe14a", "suelo": "#1b2550"};
+const JUEGO={"titulo": "Eevee", "tituloCaja": "EEVEE", "tiendaNombre": "eBay", "precio": 49.99, "pvp": 59.99, "plat": "LEGO", "platCorta": "SET 72151 · 587 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/267722-specific_photo1.jpg?20260522123744", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *49,99* euros con el envío, en *eBay*.", "fraseDescuento": "Su precio oficial es *59,99* euros: es un *17* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Eevee* puede evolucionar de *8* formas distintas?", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.cifra(lt,8,0,700,'','',360,PALETA.acento)},
+{f:"Según la piedra o el momento del día, se convierte en un Pokémon de *agua*, de *fuego*, *eléctrico*…", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.orbe(260,900,110,'#3a7bd5',lt)+P.orbe(540,820,110,'#e94a2a',lt+1)+P.orbe(820,900,110,'#ffe14a',lt+2)},
+{f:"Por eso le llaman el Pokémon *Evolución*.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.orbe(540,980,160,'#c99a6a',lt)+P.destellos(lt,10,'#ffe14a')},
+{f:"La figura tiene *587* piezas, y le puedes mover la *cabeza*, la *cola* y las *patas*.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.cifra(lt,587,0,640,'','',220,'#fff')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

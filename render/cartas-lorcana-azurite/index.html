@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-lorcana-azurite</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#1a1040,#4a2a7a 50%,#f2b8d8 92%)", "shader": ["#1a1040", "#4a2a7a", "#8a4ab8", "#f2b8d8", "#2a1a5a"], "acento": "#ffd36a", "suelo": "#2a1a4a"};
+const JUEGO={"titulo": "Sobre Azurite Sea de Lorcana (EN)", "tituloCaja": "LORCANA<br>AZURITE SEA", "tiendaNombre": "Todo Consolas", "precio": 8.9, "pvp": 8.9, "plat": "CARTAS", "platCorta": "LORCANA AZURITE SEA", "foto": "https://images.todoconsolas.com/specific_photos/1600/275722-specific_photo1.jpg?20260818180425", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy lo tienes a *8,90* euros con el envío, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Lorcana* es el juego de cartas de *Disney*?", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.abanico(540,1050,lt,5,['#8a4ab8','#f2b8d8','#ffd36a','#3a7bd5','#2fb36e'])},
+{f:"Lo hacen con *Ravensburger*, la de los puzles, y salió en *2023*.", p:(lt)=>P.estrellas(60)+P.texto('2023',320,760,sg(lt,.3,.7),220,PALETA.acento)},
+{f:"En el juego, los personajes se llaman *Destellos*: versiones *mágicas* de los de las películas.", p:(lt)=>P.estrellas(80)+P.destellos(lt,14,'#ffd36a')+P.orbe(540,950,140,'#f2b8d8',lt)},
+{f:"*Azurite Sea* es la *sexta* colección, de *2024*.", p:(lt)=>P.mar(lt,1250,'#2b6fe3')+P.cifra(lt,6,0,700,'','ª',300,PALETA.acento)},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

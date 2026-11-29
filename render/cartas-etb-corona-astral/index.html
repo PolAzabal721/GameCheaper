@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-etb-corona-astral</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#020208,#0f1430 55%,#2a1f55)", "shader": ["#020208", "#0f1430", "#2a1f55", "#3a6aa8", "#0a0a1a"], "acento": "#7fd3ff", "suelo": "#10132a"};
+const JUEGO={"titulo": "Elite Trainer Box Corona Astral (ES)", "tituloCaja": "ETB<br>CORONA ASTRAL", "tiendaNombre": "Todo Consolas", "precio": 67.95, "pvp": 67.95, "plat": "CARTAS", "platCorta": "ETB CORONA ASTRAL", "foto": "https://images.todoconsolas.com/specific_photos/1600/252168-specific_photo1.jpg?20251118154859", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy la tienes a *67,95* euros, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Corona Astral* gira en torno a *Terapagos*, el Pokémon del *teracristal*?", p:(lt)=>P.estrellas(120)+P.orbe(540,950,180,'#7fd3ff',lt)+P.destellos(lt,10,'#ffffff')},
+{f:"La *teracristalización* hace que un Pokémon brille como una *joya* y cambie de tipo.", p:(lt)=>P.estrellas(120)+`<div style="position:absolute;left:390px;top:780px;width:300px;height:300px;transform:rotate(45deg) scale(${eb(sg(lt,.2,.8))});background:linear-gradient(135deg,#9fd3ff,#ff6ad5,#ffe14a);box-shadow:0 0 90px #9fd3ff"></div>`},
+{f:"La colección salió en *septiembre de 2024*.", p:(lt)=>P.estrellas(80)+P.calendario(330,640,'SEP','2024',sg(lt,.1,.5),0)},
+{f:"Esta caja trae *9 sobres*, fundas y todo para jugar.", p:(lt)=>P.estrellas(80)+[0,1,2].map(i=>P.sobre(180+i*250,900,.8,'#0f1430','#7fd3ff',0,(i-1)*8)).join('')+P.chip('× 9',800,1200,sg(lt,1,1.4),PALETA.acento,'#020208',70)},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

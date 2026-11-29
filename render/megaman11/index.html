@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>megaman11</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#081428,#1c3a68 50%,#8ab8e0 90%)", "shader": ["#081428", "#1c3a68", "#3a6aa8", "#8ab8e0", "#12284a"], "acento": "#9fd3ff", "suelo": "#14284a"};
+const JUEGO={"titulo": "Mega Man 11", "tituloCaja": "MEGA MAN<br>11", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 5.66, "pvp": 29.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en Japón *Mega Man* se llama *Rockman*?", p:(lt)=>P.estrellas(60)+P.suelo(PALETA.suelo)+P.chip('ROCKMAN',280,760,sg(lt,.3,.7),'#9fd3ff','#081428',110)},
+{f:"Viene de la música *rock*… y por eso su hermana se llama *Roll*: *rock and roll*.", p:(lt)=>P.estrellas(60)+P.suelo(PALETA.suelo)+P.chip('ROCK',170,720,sg(lt,.2,.6),'#9fd3ff','#081428',100)+P.chip('ROLL',600,900,sg(lt,.8,1.2),'#ff6ad5','#fff',100)+P.texto('♪',480,1150,sg(lt,1.2,1.6),200,'#fff')},
+{f:"*Mega Man 11* salió en *2018*, *ocho años* después del anterior.", p:(lt)=>P.estrellas(60)+P.calendario(330,620,'OCT','2018',sg(lt,.1,.5),0)+P.cifra(lt,8,0,1180,'','AÑOS',160,'#fff',1,2)},
+{f:"Y trae un truco nuevo: puedes *frenar el tiempo* con el sistema de *doble engranaje*.", p:(lt)=>P.estrellas(60)+P.reloj(540,900,lt*.4,200,'#9fd3ff')}
+];
+montar(); iniciar();
+</script></body></html>

@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-43017-piastri</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0e0e14,#2b2b38 55%,#ff6a1f 95%)", "shader": ["#0e0e14", "#2b2b38", "#4a4a5a", "#ff6a1f", "#1a1a22"], "acento": "#ff8a2a", "suelo": "#1d1d26"};
+const JUEGO={"titulo": "Casco de Oscar Piastri (McLaren F1)", "tituloCaja": "CASCO DE<br>OSCAR PIASTRI", "tiendaNombre": "Todo Consolas", "precio": 64.95, "pvp": 89.99, "plat": "LEGO", "platCorta": "SET 43017 · 793 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/279500-specific_photo1.jpg?20260929101936", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *64,95* euros, en *Todo Consolas*.", "fraseDescuento": "Su precio oficial es *89,99* euros: es un *28* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Oscar Piastri* ganó la *Fórmula 2* en su *primera* temporada?", p:(lt)=>P.carretera(lt*4)+P.velocidad(lt)+P.coche(340,1480,1.2,'#ff8000')+P.copa(380,560,.9)},
+{f:"Un año antes ya había ganado la *Fórmula 3*: *dos títulos* en *dos años*.", p:(lt)=>P.suelo(PALETA.suelo)+P.copa(160,700,.9)+P.copa(620,700,.9,'#e9eef7')+P.texto('F3',260,1100,sg(lt,.2,.6),120,'#fff')+P.texto('F2',720,1100,sg(lt,1,1.4),120,'#fff')},
+{f:"Es *australiano* y corre con *McLaren*.", p:(lt)=>P.carretera(lt*5)+P.velocidad(lt)+P.coche(200+lt*60,1480,1.3,'#ff8000')+P.bandera(620,560,1,lt)},
+{f:"Este casco de la colección *Editions* tiene *793* piezas.", p:(lt)=>P.suelo(PALETA.suelo)+P.casco(310,620,1,'#ff8000','#1f2a44',sg(lt,.1,.6))+P.cifra(lt,793,0,1140,'','',200,'#fff')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

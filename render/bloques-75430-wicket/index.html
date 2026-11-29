@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-75430-wicket</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0a1a12,#1f4a2f 50%,#9ad08a 92%)", "shader": ["#0a1a12", "#1f4a2f", "#2f7a4a", "#9ad08a", "#14301f"], "acento": "#b8ff6a", "suelo": "#163020"};
+const JUEGO={"titulo": "Wicket el ewok", "tituloCaja": "WICKET<br>EL EWOK", "tiendaNombre": "LEGO", "precio": 119.99, "pvp": 119.99, "plat": "LEGO", "platCorta": "SET 75430 · 1.010 PIEZAS", "foto": "https://images.brickset.com/sets/images/75430-1.jpg", "web": "pillaobloques", "telegram": "", "frasePrecio": "Ahora mismo está a *119,99* euros en la tienda oficial de *LEGO*.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que a *Wicket*, el ewok más famoso, lo interpretó un niño de *11 años*?", p:(lt)=>[0,1,2,3,4].map(i=>P.arbol(100+i*220,700+rnd(i)*200,'#1f5a2f')).join('')+P.suelo('#163020')+P.cifra(lt,11,0,640,'','',300,PALETA.acento)},
+{f:"Se llama *Warwick Davis*, y años después protagonizó *Willow*.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(540,1500,1.1,'feliz','#f0c39a','#2f5a3a','#3a2a1f',1)+P.texto('WILLOW',300,640,sg(lt,.8,1.2),120,PALETA.acento)},
+{f:"Los ewoks viven en los árboles de la luna de *Endor*, en *El retorno del Jedi*, de *1983*.", p:(lt)=>P.estrellas(80)+P.planeta(540,820,200,'#4a8a4a','#1a3a1a')+P.texto('1983',360,1180,sg(lt,.8,1.2),180,'#fff')},
+{f:"Este Wicket de LEGO tiene *1.010* piezas, y LEGO tiene previsto *retirarlo* a final de año.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.cifra(lt,1010,0,560,'','',170,'#fff')+P.calendario(360,820,'DIC','2026',sg(lt,1.4,1.8),sg(lt,2.2,2.8))},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

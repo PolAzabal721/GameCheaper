@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>hollowknight</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#05060f,#141a3a 50%,#3a2f5a 85%,#ff8a5a)", "shader": ["#05060f", "#141a3a", "#3a2f5a", "#ff8a5a", "#0a0d1f"], "acento": "#ffb36a", "suelo": "#141626"};
+const JUEGO={"titulo": "Hollow Knight", "tituloCaja": "HOLLOW<br>KNIGHT", "titCaja": 0.11, "tiendaNombre": "CJS CD Keys", "precio": 8.14, "pvp": 17.17, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Hollow Knight* lo hicieron solo *tres personas*?", p:(lt)=>P.suelo(PALETA.suelo)+[0,1,2].map(i=>P.persona(260+i*280,1500,.75,'feliz','#f0c39a',['#3a5ad8','#2fb36e','#d9433a'][i],'#3a2a1f',i%2)).join('')+P.cifra(lt,3,0,600,'','',240,PALETA.acento)},
+{f:"Su estudio, *Team Cherry*, es de *Australia*, y pidió dinero en *Kickstarter* en *2014*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2014',320,700,sg(lt,.2,.6),220,'#fff')+[0,1,2,3,4].map(i=>P.billete(140+i*170,1150+Math.sin(lt*3+i)*20,sg(lt,.8+i*.15,1.2+i*.15),(i-2)*10)).join('')},
+{f:"El juego salió en *2017*, y su segunda parte, *Silksong*, tardó *ocho años* más: llegó en *2025*.", p:(lt)=>P.suelo(PALETA.suelo)+P.calendario(330,620,'SEP','2025',sg(lt,.1,.5),0)+P.cifra(lt,8,0,1180,'','AÑOS',160,'#fff',1,2)},
+{f:"Exploras un reino de *insectos* bajo tierra, lleno de cuevas y *jefes* durísimos.", p:(lt)=>P.suelo('#0e0e18')+P.montana(200,1500,500,600,'#1a1a2e')+P.montana(860,1500,600,800,'#141428')+P.espada(540,900,1,-30+Math.sin(lt*3)*10)}
+];
+montar(); iniciar();
+</script></body></html>

@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>sonicmania</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#081428,#1c3a68 50%,#8ab8e0 90%)", "shader": ["#081428", "#1c3a68", "#3a6aa8", "#8ab8e0", "#12284a"], "acento": "#9fd3ff", "suelo": "#14284a"};
+const JUEGO={"titulo": "Sonic Mania", "tituloCaja": "SONIC<br>MANIA", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 1.89, "pvp": 19.99, "plat": "Xbox Series", "clave": "CLAVE XBOX"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Sonic Mania* lo hizo un *fan*… al que acabó contratando *SEGA*?", p:(lt)=>P.colinas('#2f7a4a',1200,lt*40)+P.suelo('#8a5a2a')+P.texto('FAN',380,700,sg(lt,.3,.7),200,PALETA.acento)},
+{f:"Se llama *Christian Whitehead*, y empezó haciendo versiones de Sonic por su cuenta.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(540,1500,1,'feliz','#f0c39a','#3a5ad8','#c9a26a',1)+`<div style="position:absolute;left:640px;top:900px;width:300px;height:200px;border-radius:14px;background:#14121c;border:8px solid #3a3a44"></div>`},
+{f:"A SEGA le gustó tanto que le encargó un Sonic *oficial*.", p:(lt)=>P.colinas('#2f7a4a',1200,lt*40)+P.suelo('#8a5a2a')+P.copa(380,620,.9)+P.destellos(lt,8,'#ffe14a')},
+{f:"Salió en *2017* y es uno de los Sonic *mejor valorados* de la historia.", p:(lt)=>P.colinas('#2f7a4a',1200,lt*80)+P.suelo('#8a5a2a')+P.velocidad(lt)+P.texto('2017',320,760,sg(lt,.3,.7),220,'#fff')}
+];
+montar(); iniciar();
+</script></body></html>

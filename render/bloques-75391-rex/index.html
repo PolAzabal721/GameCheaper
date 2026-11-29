@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-75391-rex</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#05060f,#121a3a 55%,#2a2f5a)", "shader": ["#05060f", "#121a3a", "#2a2f5a", "#4a5aa8", "#0a0d1f"], "acento": "#9fd3ff", "suelo": "#1a1d33"};
+const JUEGO={"titulo": "Ala-Y del Capitán Rex (Microfighter)", "tituloCaja": "ALA-Y<br>DEL CAPITÁN REX", "tiendaNombre": "Todo Consolas", "precio": 7.95, "pvp": 12.99, "plat": "LEGO", "platCorta": "SET 75391 · 99 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/276590-specific_photo2.jpg?20260828190129", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *7,95* euros, en *Todo Consolas*.", "fraseDescuento": "Su precio oficial es *12,99* euros: es un *39* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que el *Capitán Rex* es un *clon*?", p:(lt)=>P.estrellas(90)+P.suelo(PALETA.suelo)+[0,1,2,3,4].map(i=>P.persona(160+i*190,1500,.55,'normal','#f0c39a','#e9eef7','#3a2a1f',0)).join('')+P.texto('?',480,620,sg(lt,.5,.9),220,PALETA.acento)},
+{f:"Su número es *CT-7567*, pero todos le llaman *Rex*.", p:(lt)=>P.estrellas(90)+P.suelo(PALETA.suelo)+P.chip('CT-7567',260,720,sg(lt,.2,.6),'#e9eef7','#14121c',110)+P.chip('REX',380,1000,sg(lt,1.2,1.6),PALETA.acento,'#05060f',120)},
+{f:"Era el capitán de la *501*, a las órdenes de *Anakin Skywalker*, en *The Clone Wars*.", p:(lt)=>P.estrellas(90)+P.planeta(780,780,170,'#6a8ad8','#1a2a5a')+P.cifra(lt,501,0,1050,'','',260,'#9fd3ff')+P.nave(300+lt*120,700,.9,'#c9cfe0',1)},
+{f:"Este set es un *Microfighter*: una nave en miniatura con su piloto, de solo *99* piezas.", p:(lt)=>P.estrellas(90)+P.suelo(PALETA.suelo)+P.nave(540,860+Math.sin(lt*3)*20,1.5,'#f6c435',1)+P.cifra(lt,99,0,1120,'','',240,'#fff')+P.chip('PIEZAS',400,1380,sg(lt,1.4,1.8),PALETA.acento,'#05060f',54)},
+{f:"Lo montas en un momento… y cabe en la palma de la mano.", p:(lt)=>P.estrellas(90)+P.suelo(PALETA.suelo)+P.torre(300,1500,lt,4,['#f6c435','#e9eef7','#2b6fe3'],2,4)+P.reloj(820,680,lt,130)},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

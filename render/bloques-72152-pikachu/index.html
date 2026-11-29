@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-72152-pikachu</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#14203f,#2b4dbf 45%,#f2c94c 90%)", "shader": ["#14203f", "#2b4dbf", "#3a7bd5", "#f2c94c", "#e94a63"], "acento": "#ffe14a", "suelo": "#1b2550"};
+const JUEGO={"titulo": "Pikachu y Poké Ball", "tituloCaja": "PIKACHU<br>Y POKÉ BALL", "tiendaNombre": "eBay", "precio": 109.54, "pvp": 199.99, "plat": "LEGO", "platCorta": "SET 72152 · 2.050 PIEZAS", "foto": "https://images.todoconsolas.com/specific_photos/1600/267721-specific_photo1.jpg?20260522123811", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *109,54* euros con el envío, en *eBay*.", "fraseDescuento": "Su precio oficial es *199,99* euros: es un *45* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que el nombre de *Pikachu* sale de *dos sonidos* en japonés?", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.rayo(420+Math.sin(lt*8)*6,640,1.4,'#ffe14a')+P.texto('?',700,700,sg(lt,.4,.8),260,'#ffe14a')},
+{f:"*Pika* es el chispazo de la electricidad, y *chu*, el chillido de un ratón.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.chip('PIKA ⚡',170,760,sg(lt,.2,.6),'#ffe14a','#14121c',90)+P.chip('CHU 🐭',520,1000,sg(lt,1.2,1.6),'#fff','#14121c',90)+P.rayo(160,1100,.8,'#ffe14a',sg(lt,.3,.6))},
+{f:"Por eso en la base de este set aparece el número *25*: su número en la Pokédex.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.cifra(lt,25,0,700,'Nº ','',300,'#ffe14a')+P.chip('POKÉDEX',360,1080,sg(lt,1,1.4),'#e94a63','#fff',54)},
+{f:"Son *2.050* piezas, y salió en *2026*, entre los *primeros* sets de LEGO de Pokémon.", p:(lt)=>P.suelo(PALETA.suelo)+P.torre(380,1500,lt,9,['#f6c435','#f6c435','#e3352b','#ffffff','#14121c'],1.3,5)+P.cifra(lt,2050,0,560,'','',170,'#fff')},
+{f:"Pikachu sale *saltando* de la Poké Ball… o lo dejas *sentado* con la bola cerrada.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.orbe(540,1120,180+Math.sin(lt*4)*10,'#ffe14a',lt)+P.rayo(380,620+Math.sin(lt*6)*20,1,'#ffe14a')+P.rayo(620,680+Math.cos(lt*6)*20,.8,'#ffe14a')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

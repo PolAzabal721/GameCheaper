@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>hogwarts</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#05060f,#141a3a 50%,#3a2f5a 85%,#ff8a5a)", "shader": ["#05060f", "#141a3a", "#3a2f5a", "#ff8a5a", "#0a0d1f"], "acento": "#ffb36a", "suelo": "#141626"};
+const JUEGO={"titulo": "Hogwarts Legacy", "tituloCaja": "HOGWARTS<br>LEGACY", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 4.79, "pvp": 59.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Hogwarts Legacy* fue el juego *más vendido* de *2023* en Estados Unidos?", p:(lt)=>P.estrellas(100)+P.luna(820,540)+P.castillo(280,1500,1,'#3a3a5a','#c9a24a')+P.copa(780,1000,.6)},
+{f:"Ganó a juegos como *Zelda* o *Call of Duty*.", p:(lt)=>P.estrellas(100)+P.copa(370,620,1)+P.destellos(lt,10,'#ffe14a')},
+{f:"Eres un estudiante de *quinto curso* en el colegio de magia, y puedes recorrer el castillo *entero*.", p:(lt)=>P.estrellas(100)+P.castillo(280,1500,1,'#3a3a5a','#c9a24a')+P.persona(830,1500,.8,'feliz','#f0c39a','#2a2a3a','#5a3a22',1)+P.destellos(lt,6,'#ffd36a')},
+{f:"La historia pasa en el siglo *XIX*, unos *cien años* antes de los libros.", p:(lt)=>P.estrellas(80)+P.texto('1890',320,760,sg(lt,.3,.7),240,PALETA.acento)+P.libroAbierto(240,1100,.9,sg(lt,.8,1.3),'#3a2433')}
+];
+montar(); iniciar();
+</script></body></html>

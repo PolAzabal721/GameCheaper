@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-sobre-dominio-delta</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0d1030,#2b1f6a 45%,#1f8f8a 90%)", "shader": ["#0d1030", "#2b1f6a", "#5a2ba8", "#1f8f8a", "#7fe0c9"], "acento": "#7fe0c9", "suelo": "#1a1640"};
+const JUEGO={"titulo": "Sobre Dominio Delta (ES)", "tituloCaja": "SOBRE<br>DOMINIO DELTA", "tiendaNombre": "Todo Consolas", "precio": 8.9, "pvp": 8.9, "plat": "CARTAS", "platCorta": "SOBRE DOMINIO DELTA", "foto": "https://images.todoconsolas.com/specific_photos/1600/280705-specific_photo1.jpg?20261014094555", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy lo tienes a *8,90* euros con el envío, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que las *Megaevoluciones* nacieron en un videojuego de *2013*?", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.texto('2013',300,700,sg(lt,.3,.7),240,PALETA.acento)+P.destellos(lt,8,'#ffe14a')},
+{f:"Fue en *Pokémon X e Y*: algunos Pokémon se transformaban *en mitad del combate*.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.orbe(540,980,100+eo(sg(lt,.4,1.6))*160,'#b06ad8',lt)+P.flash(lt,1.6,'#e6d6ff')},
+{f:"Volvieron a las cartas en *2025*, con su propia serie: *Megaevolución*.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.carta(250,800,1,'#b06ad8',lt,-8,'M')+P.carta(560,840,1,'#2fb36e',lt+.5,8,'M')+P.texto('2025',380,1380,sg(lt,1.4,1.8),150,'#fff')},
+{f:"Cada sobre trae *10* cartas, y en cualquiera puede salir una *rara*.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.sobre(320,700,1.3,'#2b4dbf','#7a3ad6',sg(lt,.3,1.2))+P.cifra(lt,10,0,1250,'','',220,'#fff',1,1.8)},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

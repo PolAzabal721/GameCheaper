@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>starfield</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#020208,#0f1430 55%,#2a1f55)", "shader": ["#020208", "#0f1430", "#2a1f55", "#3a6aa8", "#0a0a1a"], "acento": "#7fd3ff", "suelo": "#10132a"};
+const JUEGO={"titulo": "Starfield", "tituloCaja": "STARFIELD", "titCaja": 0.11, "tiendaNombre": "CJS CD Keys", "precio": 17.95, "pvp": 49.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Starfield* tiene *más de 1.000* planetas para explorar?", p:(lt)=>P.estrellas(140)+[...Array(8)].map((_,i)=>P.planeta(120+rnd(i)*840,600+rnd(i+4)*900,30+rnd(i+8)*60,['#7fd3ff','#ffb347','#9ad08a','#ff6ad5'][i%4],'#0f1430')).join('')+P.cifra(lt,1000,0,1500,'+','',170,'#fff')},
+{f:"Es el *primer* universo nuevo de *Bethesda* en *25 años*.", p:(lt)=>P.estrellas(140)+P.cifra(lt,25,0,700,'','AÑOS',220,PALETA.acento)},
+{f:"Puedes diseñar tu propia *nave*, pieza a pieza.", p:(lt)=>P.estrellas(140)+P.nave(540,900+Math.sin(lt*2)*20,1.2*eo(sg(lt,.1,1)),'#c9cfe0',sg(lt,1,1.6))},
+{f:"Salió en *2023*, y es de los creadores de *Skyrim* y *Fallout*.", p:(lt)=>P.estrellas(120)+P.planeta(540,900,240,'#7fd3ff','#0f1430',true)+P.texto('2023',360,1250,sg(lt,.8,1.2),180,'#fff')}
+];
+montar(); iniciar();
+</script></body></html>

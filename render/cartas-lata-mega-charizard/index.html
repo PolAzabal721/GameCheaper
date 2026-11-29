@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-lata-mega-charizard</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120606,#3a0f0a 50%,#d9431a 85%,#ffb347)", "shader": ["#120606", "#3a0f0a", "#8a1f0a", "#d9431a", "#ffb347"], "acento": "#ffb347", "suelo": "#2a0f0a"};
+const JUEGO={"titulo": "Lata Mega Charizard (LAT)", "tituloCaja": "LATA<br>MEGA CHARIZARD", "tiendaNombre": "Todo Consolas", "precio": 39.95, "pvp": 39.95, "plat": "CARTAS", "platCorta": "LATA MEGA CHARIZARD", "foto": "https://images.todoconsolas.com/specific_photos/1600/279646-specific_photo1.jpg?20260930135006", "web": "pillaocartas", "telegram": "", "frasePrecio": "Hoy la tienes a *39,95* euros, en *Todo Consolas*.", "fraseCierre": "Compara todas las tiendas en *pillaocartas.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Charizard* tiene *dos* megaevoluciones distintas?", p:(lt)=>P.particulas(lt%1.6,26,540,900,'#ffb347',700)+P.texto('X',260,760,sg(lt,.3,.7),300,'#7fd3ff')+P.texto('Y',640,760,sg(lt,.7,1.1),300,'#ffb347')},
+{f:"*Mega-Charizard X* se vuelve *negro* con llamas *azules* y pasa a ser de tipo *Dragón*.", p:(lt)=>P.suelo(PALETA.suelo)+P.orbe(540,900,200,'#2a2a3a',lt)+P.particulas(lt%1.6,30,540,900,'#4ab8ff',600)},
+{f:"Y es una de las cartas *más buscadas*: una de las primeras se ha vendido por *cientos de miles* de dólares.", p:(lt)=>P.suelo(PALETA.suelo)+P.carta(380,620,1.2,'#ff7a1f',lt,-4,'★')+[0,1,2,3,4].map(i=>P.billete(140+i*170,1300+Math.sin(lt*3+i)*20,sg(lt,.8+i*.15,1.2+i*.15),(i-2)*10,'$')).join('')},
+{f:"Esta lata es la edición de *Latinoamérica*: las cartas vienen *en español*.", p:(lt)=>P.suelo(PALETA.suelo)+P.lata(340,700,1.2,'#d9431a','#6a1f0a','MEGA',sg(lt,.1,.6))+P.chip('ESPAÑOL',360,1350,sg(lt,1,1.4),PALETA.acento,'#120606',60)},
+{f:"Y así se ve por fuera, recién salido de fábrica.", p:(lt)=>P.destellos(lt,9,'#ffffffaa')+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

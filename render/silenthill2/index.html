@@ -1,0 +1,16 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>silenthill2</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#050505,#1a1a1f 50%,#4a4a52 90%)", "shader": ["#050505", "#1a1a1f", "#2b2b33", "#4a4a52", "#0f0f12"], "acento": "#e94a4a", "suelo": "#141418"};
+const JUEGO={"titulo": "SILENT HILL 2", "tituloCaja": "SILENT HILL<br>2", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 17.39, "pvp": 69.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que la famosa *niebla* de *Silent Hill* nació por los *límites* de la PlayStation?", p:(lt)=>P.edificios('#2b2b33','#4a4a52',3)+[0,1,2,3,4,5].map(i=>P.nube(-200+rnd(i)*1000+Math.sin(lt+i)*60,700+rnd(i+5)*800,3,'rgba(200,200,210,.55)')).join('')},
+{f:"La consola no podía dibujar la ciudad *muy lejos*, así que la *taparon con niebla*… y dio *más miedo*.", p:(lt)=>P.edificios('#2b2b33','#4a4a52',3)+`<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(200,200,210,${.2+sg(lt,.3,2)*.7}),rgba(200,200,210,.2) 80%)"></div>`},
+{f:"Este es el *remake* de *2024* del juego original de *2001*.", p:(lt)=>P.edificios('#2b2b33','#4a4a52',3)+P.texto('2001',140,700,sg(lt,.3,.7),180,'rgba(255,255,255,.5)')+P.texto('2024',560,1000,sg(lt,1.2,1.6),200,PALETA.acento)},
+{f:"Lo hizo *Bloober Team*, un estudio de *Polonia*.", p:(lt)=>P.edificios('#2b2b33','#4a4a52',3)+P.lluvia(lt)+P.persona(540,1500,1,'sorpresa','#f0c39a','#4a5a3a','#3a2a1f',0)}
+];
+montar(); iniciar();
+</script></body></html>
