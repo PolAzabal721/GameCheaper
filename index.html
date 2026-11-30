@@ -1192,7 +1192,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       '<input type="search" id="ti-q" placeholder="Busca una tienda…" autocomplete="off" spellcheck="false" value="' + esc(tiQ) + '"></label>' +
       '<button type="button" class="m-cerrar" data-ti="cerrar" aria-label="Cerrar">×</button></div>';
     grupos.forEach(function (g) {
-      var ts = datos.tiendas.filter(function (t) { return !vistas[t.id] && (conOf[t.id] || TIENDAS_INFO[t.id]) && g[1](t, TIENDAS_INFO[t.id]); })
+      var ts = datos.tiendas.filter(function (t) { return !vistas[t.id] && (conOf[t.id] || TIENDAS_INFO[t.id]) && !(!conOf[t.id] && datos.tiendas.some(function (u) { return u.id !== t.id && u.nombre === t.nombre && conOf[u.id]; })) && g[1](t, TIENDAS_INFO[t.id]); })
         .sort(function (a, b) { return (conOf[b.id] || 0) - (conOf[a.id] || 0); });
       if (!ts.length) return;
       ts.forEach(function (t) { vistas[t.id] = 1; });

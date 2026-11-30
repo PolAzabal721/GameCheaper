@@ -659,7 +659,44 @@ for (const [nom, re] of SAGAS) OFERTAS.push({
   desc: `Precio de todos los juegos de ${nom} para PC, PS5, PS4, Xbox y Switch, comparando más de 40 tiendas españolas. Mira cuál está más barato hoy.`,
   cta: { href: "?q=" + encodeURIComponent(nom), texto: `Buscar ${nom} en el comparador` },
   preguntas: [[`¿Cuál es el juego de ${nom} más barato?`, `El primero de cada plataforma en esta página: están ordenados de más barato a más caro con los precios de hoy.`], P_MINIMO, P_CADA] });
-const BANNERS = {
+// Una página de chollos por cada tienda con la que somos afiliados (las que no tienen texto propio arriba), con textos generados
+const AFILIADAS_PAG = [
+  ["loaded", "Loaded", "Claves de PC y consolas", "#ff4f00", "#7a1f00", "loaded.com", TODAS_PLATS],
+  ["licencias", "La Tienda de las Licencias", "Licencias de software", "#1d4ed8", "#1e3a8a", "latiendadelaslicencias.com", ["PC"]],
+  ["mrkeyshop", "Mr Key Shop", "Licencias de software", "#0f766e", "#134e4a", "mrkeyshop.com", ["PC"]],
+  ["g2a", "G2A", "Mercado de claves", "#f05f00", "#1b1b1b", "g2a.com", TODAS_PLATS],
+  ["gamivo", "Gamivo", "Mercado de claves", "#1f2937", "#7c3aed", "gamivo.com", TODAS_PLATS],
+  ["cjs", "CJS CD Keys", "Claves de PC y consolas", "#0369a1", "#0c4a6e", "cjs-cdkeys.com", TODAS_PLATS],
+  ["gamebillet", "GameBillet", "Claves oficiales de PC", "#ea580c", "#7c2d12", "gamebillet.com", ["PC"]],
+  ["driffle", "Driffle", "Mercado de claves", "#7c3aed", "#312e81", "driffle.com", TODAS_PLATS],
+  ["voidu", "Voidu", "Claves oficiales de PC", "#e11d48", "#881337", "voidu.com", ["PC"]],
+  ["ubisoft", "Ubisoft Store", "La tienda oficial de Ubisoft", "#1e40af", "#0f172a", "ubisoft.com", ["PC"]],
+  ["itad-indiegalastore", "IndieGala", "Claves de PC", "#dc2626", "#7f1d1d", "indiegala.com", ["PC"]],
+  ["itad-playsum", "Playsum", "Claves de PC", "#7c3aed", "#4c1d95", "playsum.live", ["PC"]],
+  ["gamesporium", "Gamesporium", "Claves oficiales", "#a16207", "#1c1917", "gamesporium.com", TODAS_PLATS],
+  ["ggpick", "GGPick", "Claves de PC y consolas", "#16a34a", "#14532d", "ggpick.com", TODAS_PLATS],
+  ["aussui", "Aussui", "Claves y tarjetas regalo", "#0ea5e9", "#0c4a6e", "aussui.com", TODAS_PLATS],
+  ["todoconsolas", "Todo Consolas", "Juegos en disco", "#1d4ed8", "#1e3a8a", "todoconsolas.com", TODAS_PLATS],
+  ["pcbox", "PCbox", "Juegos en disco", "#0891b2", "#164e63", "pcbox.com", TODAS_PLATS],
+  ["ebay", "eBay", "Juegos en disco de segunda mano", "#e53238", "#0064d2", "ebay.com", TODAS_PLATS],
+];
+const RUTA_T = (c) => "chollos-" + c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const BANNERS_AF = {};
+for (const [tienda, corto, sub, c1, c2, logo, plataformas] of AFILIADAS_PAG) {
+  if (OFERTAS.some((o) => o.tienda === tienda)) continue;
+  const ruta = RUTA_T(corto);
+  OFERTAS.push({ ruta, corto, h1: `Chollos de ${corto}`, tienda, plataformas,
+    titulo: `Chollos de ${corto} hoy: juegos baratos y mejores precios | Pillao`,
+    intro: `Las mejores ofertas de hoy en ${corto}, comparadas con el resto de tiendas para que sepas cuándo es de verdad el mejor precio.`,
+    desc: `Juegos baratos en ${corto} hoy: por menos de 5, 10 y 20 €, en su mínimo histórico y con los mayores descuentos, comparados con más de 40 tiendas.`,
+    cta: { href: "?tienda=" + tienda, texto: `Ver todo ${corto} en el comparador` },
+    preguntas: [
+      [`¿Cuáles son los mejores juegos baratos de ${corto}?`, `Los de esta página: los juegos conocidos con más descuento hoy en ${corto}, ordenados por popularidad y por precio. Cambian varias veces al día con las ofertas de la tienda.`],
+      [`¿Siempre es lo más barato?`, `No siempre. En cada juego te decimos si ${corto} es la más barata de todas las tiendas que comparamos; si no lo es, en la ficha del juego ves dónde está mejor.`],
+      P_MINIMO, P_CADA] });
+  BANNERS_AF[ruta] = { t: `Chollos de ${corto}`, sub, c1, c2, logo };
+}
+const BANNERS_BASE = {
   "juegos-por-menos-de-5-euros": { t: "Juegos por menos de 5 €", sub: "Todas las plataformas", c1: "#b45309", c2: "#7c2d12", ico: EURO5_ICO },
   "juegos-en-su-minimo-historico": { t: "En su mínimo histórico", sub: "Nunca habían estado tan baratos", c1: "#0f766e", c2: "#134e4a", ico: MIN_ICO },
   "chollos-instant-gaming": { t: "Chollos de Instant Gaming", sub: "PC y consolas", c1: "#ff5a00", c2: "#c2185b", logo: "instant-gaming.com" },
@@ -673,6 +710,13 @@ const BANNERS = {
   "juegos-baratos-xbox": { t: "Chollos de Xbox", sub: "Xbox Series X|S", c1: "#107c10", c2: "#0b4f0b", logo: "xbox.com" },
   "juegos-baratos-nintendo-switch": { t: "Chollos de Nintendo", sub: "Switch y Switch 2", c1: "#e60012", c2: "#a3000d", logo: "nintendo.com" },
 };
+// Orden: menos de 5 €, mínimo histórico, tiendas afiliadas (de más a menos beneficio) y luego plataformas
+const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-ebay"];
+const TODOS_B = { ...BANNERS_BASE, ...BANNERS_AF };
+const BANNERS = {};
+for (const k of ["juegos-por-menos-de-5-euros", "juegos-en-su-minimo-historico", ...ORDEN_AF]) if (TODOS_B[k]) BANNERS[k] = TODOS_B[k];
+for (const k of Object.keys(TODOS_B)) if (!BANNERS[k]) BANNERS[k] = TODOS_B[k];
+
 function paginaChollos(datos) {
   const eur = (n) => MONEDA !== "EUR" ? FMT(n, "\u00a0") : n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€";
   const banners = Object.entries(BANNERS).map(([ruta, b]) => {
