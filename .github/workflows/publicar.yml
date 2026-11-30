@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: 20
       - name: Construir
-        run: node scripts/paginas.mjs
+        run: node --max-old-space-size=12288 scripts/paginas.mjs
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
