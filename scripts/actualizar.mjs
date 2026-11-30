@@ -462,6 +462,13 @@ function precioCreible(j, total) {
 }
 // Afiliado de eBay Partner Network: con la campaña, eBay devuelve itemAffiliateWebUrl ya con el seguimiento
 const EPN_CAMPID = (process.env.EPN_CAMPID || "").trim();
+// eBay a veces devuelve el enlace normal sin seguimiento: le añadimos siempre nuestro código de EPN
+function conEpn(url) {
+  if (!EPN_CAMPID || !url || /[?&]campid=/.test(url)) return url;
+  const u = new URL(url);
+  for (const [k, v] of Object.entries({ mkevt: "1", mkcid: "1", mkrid: "1185-53479-19255-0", campid: EPN_CAMPID, customid: "juegos", toolid: "10049" })) u.searchParams.set(k, v);
+  return u.toString();
+}
 async function ebay(j) {
   const consolas = [...j.plataformas].filter((p) => p !== "PC");
   if (!consolas.length) return 0;
@@ -480,7 +487,7 @@ async function ebay(j) {
     const precio = parseFloat(it.price?.value), envio = parseFloat(it.shippingOptions?.[0]?.shippingCost?.value || 0);
     if (!(precio > 0) || !precioCreible(j, precio + (envio || 0))) continue;
     const antes = j.ofertas.length;
-    ofertar(j, { tienda: "ebay", plataforma: plat, formato: "fisico", estado: "usado", precio, envio: redondear(envio), condicion: estadoEbay(it), calidad: calidadEbay(it), url: it.itemAffiliateWebUrl || it.itemWebUrl, fuente: "ebay" });
+    ofertar(j, { tienda: "ebay", plataforma: plat, formato: "fisico", estado: "usado", precio, envio: redondear(envio), condicion: estadoEbay(it), calidad: calidadEbay(it), url: conEpn(it.itemAffiliateWebUrl || it.itemWebUrl), fuente: "ebay" });
     if (j.ofertas.length > antes) n++;
   }
   return n;
