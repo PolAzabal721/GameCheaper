@@ -1,5 +1,21 @@
 [
  {
+  "t": "g2a",
+  "c": "G2ACM",
+  "pct": 25,
+  "hasta": "2026-11-30",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "25% sale in G2A only for Cyber Monday!"
+ },
+ {
   "t": "gamesporium",
   "c": "BLACKFRIDAY",
   "pct": 18,
