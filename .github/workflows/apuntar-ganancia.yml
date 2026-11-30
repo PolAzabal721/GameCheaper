@@ -8,6 +8,8 @@ on:
       fecha: { description: "Fecha AAAA-MM-DD", required: true }
       importe: { description: "Comisión (vacío = borrar)", required: false }
       moneda: { description: "EUR, GBP o USD", required: true, default: "EUR" }
+      ventas: { description: "Número de ventas", required: true, default: "1" }
+      confirmada: { description: "¿Comisión ya confirmada? (si/no)", required: true, default: "no" }
 permissions:
   contents: read
 jobs:
@@ -20,6 +22,8 @@ jobs:
       F: ${{ inputs.fecha }}
       I: ${{ inputs.importe }}
       M: ${{ inputs.moneda }}
+      N: ${{ inputs.ventas }}
+      C: ${{ inputs.confirmada }}
     steps:
       - run: |
           TK=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]'); AC=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')
@@ -34,4 +38,4 @@ jobs:
           [ "$M" != "EUR" ] && R=$(curl -sL "https://open.er-api.com/v6/latest/$M" | jq -r '.rates.EUR')
           E=$(python3 -c "print(round(float('$I')*float('$R'),2))")
           echo "Apunto $K: $I $M → $E € (cambio $R)"
-          curl -s -X PUT -H "$H" "$API/storage/kv/namespaces/$ID/values/$K" -F "value=" -F "metadata={\"tienda\":\"$T\",\"f\":\"$F\",\"eur\":$E}" | jq -c '{success, errors}'
+          curl -s -X PUT -H "$H" "$API/storage/kv/namespaces/$ID/values/$K" -F "value=" -F "metadata={\"tienda\":\"$T\",\"f\":\"$F\",\"eur\":$E,\"n\":${N:-0},\"conf\":$([ "$C" = si ] && echo true || echo false)}" | jq -c '{success, errors}'
