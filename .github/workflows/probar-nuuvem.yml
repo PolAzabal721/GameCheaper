@@ -49,6 +49,15 @@ jobs:
           fi
           echo "Nuuvem: bajado $(stat -c %s "feeds/$F" 2>/dev/null || echo 0) bytes"; head -c 120 "feeds/$F" | od -c | head -3 || true
           python3 scripts/nuuvem_feed.py "feeds/$F" feeds/nuuvem.json || rm -f feeds/nuuvem.json
+          python3 - "feeds/$F" <<'PY' || true
+          import gzip, sys, re, collections, zlib
+          b = open(sys.argv[1], "rb").read()
+          d = zlib.decompressobj(16 + zlib.MAX_WBITS); t = d.decompress(b).decode("utf-8", "replace")
+          print("DESCOMPRIMIDO", len(t), "caracteres")
+          print("INICIO", re.sub(r"\s+", " ", t[:1200]))
+          print("ETIQUETAS", collections.Counter(re.findall(r"<([A-Za-z:_]+)[\s>]", t)).most_common(25))
+          print("FINAL", re.sub(r"\s+", " ", t[-400:]))
+          PY
           rm -f "feeds/$F"
           # Si sale vacío no se guarda en la caché (así la siguiente actualización lo vuelve a intentar)
           python3 -c "import json,sys; sys.exit(0 if len(json.load(open('feeds/nuuvem.json'))) > 100 else 1)" 2>/dev/null || rm -f feeds/nuuvem.json
