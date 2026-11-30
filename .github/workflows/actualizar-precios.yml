@@ -247,7 +247,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: feeds/nuuvem.json
-          key: nuuvem-${{ steps.hoy.outputs.d }}
+          key: nuuvem-v2-${{ steps.hoy.outputs.d }}
       - name: Descargar el catálogo de Nuuvem (SFTP de Rakuten, en reales)
         if: steps.cache-nuuvem.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -276,8 +276,10 @@ jobs:
             curl -sS --max-time 400 -u "$U:$P" -o "feeds/$F" "sftp://aftp.linksynergy.com/${d:+$d/}$F" && gzip -t "feeds/$F" 2>/dev/null && break
             echo "Nuuvem: descarga incompleta, reintento $i"; sleep 10
           done
-          python3 scripts/nuuvem_feed.py "feeds/$F" feeds/nuuvem.json
+          python3 scripts/nuuvem_feed.py "feeds/$F" feeds/nuuvem.json || rm -f feeds/nuuvem.json
           rm -f "feeds/$F"
+          # Si sale vacío no se guarda en la caché (así la siguiente actualización lo vuelve a intentar)
+          python3 -c "import json,sys; sys.exit(0 if len(json.load(open('feeds/nuuvem.json'))) > 100 else 1)" 2>/dev/null || rm -f feeds/nuuvem.json
       - name: Catálogo de K4G por CJ (con enlace de afiliado cuando CJ nos acepte)
         continue-on-error: true
         env:

@@ -48,6 +48,34 @@ export function partir(salida) {
 // Guarda un catálogo en una o varias partes de como mucho MAX_PARTE bytes (GitHub no deja subir archivos de más de 100 MB):
 // base.json (los más populares, con «partes») y base-2.json, base-3.json… Borra las partes que sobren de la vez anterior.
 export const MAX_PARTES = 6;
+// Una sola «Ubisoft Store» con nuestro enlace de Daisycon en todas las regiones: la que llega por IsThereAnyDeal se pasa a «ubisoft»,
+// siguiendo su enlace hasta la ficha del juego en store.ubisoft.com (guardado en data/ubisoft-enlaces.json para no repetirlo)
+export async function ubisoftNuestra(juegos) {
+  const ruta = join(RAIZ, "data", "ubisoft-enlaces.json");
+  let cache = {}; try { cache = JSON.parse(readFileSync(ruta, "utf8")); } catch {}
+  const aUbi = (u) => "https://lt45.net/c/?si=14538&li=1633178&wi=448219&dl=" + encodeURIComponent("c/1418078/1945243/12050?u=" + encodeURIComponent(u) + "&intsrc=CATF_15704") + "&ws=";
+  const pend = [];
+  for (const j of juegos || []) {
+    if (!j.ofertas || !j.ofertas.some((o) => o.tienda === "itad-ubisoftstore")) continue;
+    const ya = j.ofertas.some((o) => o.tienda === "ubisoft");
+    j.ofertas = j.ofertas.filter((o) => !(ya && o.tienda === "itad-ubisoftstore"));
+    for (const o of j.ofertas) if (o.tienda === "itad-ubisoftstore") { o.tienda = "ubisoft"; o.fuente = "itad-ubisoftstore"; pend.push(o); }
+  }
+  let bien = 0;
+  for (let i = 0; i < pend.length; i += 10) await Promise.all(pend.slice(i, i + 10).map(async (o) => {
+    const clave = String(o.url).replace(/[?#].*$/, "");
+    let ficha = cache[clave];
+    if (!ficha) try {
+      const r = await fetch(o.url, { redirect: "follow", signal: AbortSignal.timeout(15000) });
+      const m = /^(https:\/\/store\.ubisoft\.com\/[a-z]{2}(?:-[a-z]{2})?\/[^?#]+\.html)/i.exec(r.url);
+      if (m) ficha = cache[clave] = m[1];
+    } catch {}
+    if (ficha) { o.url = aUbi(ficha); bien++; }
+  }));
+  try { writeFileSync(ruta, JSON.stringify(cache)); } catch {}
+  if (pend.length) console.log(`Ubisoft Store: ${pend.length} ofertas de IsThereAnyDeal pasadas a la nuestra (${bien} con nuestro enlace)`);
+}
+
 export function guardarPartes(archivo, salida) {
   // Tarjetas de saldo y packs de monedas con nombres distintos según la tienda: una sola ficha
   const reg = (archivo.match(/precios-(de|fr|us|latam)\.json/) || [])[1] || "es";

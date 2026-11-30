@@ -10,7 +10,7 @@
 //   - Microsoft Store, PlayStation Store y Nintendo eShop de EE. UU.
 //   - Instant Gaming (claves Worldwide en dólares), Yuplay (las que se activan en EE. UU.), Driffle y GamersGate (feed de EE. UU.)
 // Las fotos, los nombres y la popularidad se toman del catálogo de España (precios.json) cuando es el mismo juego.
-import { completar, guardarPartes } from "./completar.mjs";
+import { completar, guardarPartes, ubisoftNuestra } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -488,6 +488,7 @@ async function main() {
   const lista = [...juegos.values()].filter((j) => j.ofertas.length).sort((a, b) => a.pop - b.pop)
     .map((j) => ({ ...j, plataformas: [...j.plataformas], minimo: Math.min(...j.ofertas.map((o) => o.precio)) }));
   const salida = { region: "us", moneda: "USD", cambio, actualizado: new Date().toISOString(), tiendas, juegos: lista };
+  await ubisoftNuestra(salida.juegos);
   guardarPartes("precios-us.json", salida);
   console.log(`EE. UU.: ${lista.length} productos, ${lista.reduce((n, j) => n + j.ofertas.length, 0)} ofertas · ${JSON.stringify(cuenta)} · 1 € = ${cambio.toFixed(3)} US$`);
 }

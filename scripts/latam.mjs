@@ -8,7 +8,7 @@
 //   - PlayStation Store: sus precios en México (pesos mexicanos → dólares)
 //   - Loaded: su catálogo en dólares (feeds/loaded-latam.json), solo claves globales o de Latinoamérica
 // Pendiente: Nintendo eShop de México (usa otros números de producto que la de España).
-import { completar, guardarPartes } from "./completar.mjs";
+import { completar, guardarPartes, ubisoftNuestra } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -591,6 +591,7 @@ async function main() {
   const lista = [...juegos.values()].filter((j) => j.ofertas.length).sort((a, b) => a.pop - b.pop)
     .map((j) => ({ ...j, plataformas: [...j.plataformas], minimo: Math.min(...j.ofertas.map((o) => o.precio)) }));
   const salida = { region: "latam", moneda: "USD", cambio, monedas: { MXN: tasas.MXN, ARS: tasas.ARS, BRL: tasas.BRL, CLP: tasas.CLP, COP: tasas.COP, PEN: tasas.PEN, VES: tasas.VES, PYG: tasas.PYG }, actualizado: new Date().toISOString(), tiendas, juegos: lista };
+  await ubisoftNuestra(salida.juegos);
   guardarPartes("precios-latam.json", salida);
   console.log(`LATAM: ${lista.length} productos, ${lista.reduce((n, j) => n + j.ofertas.length, 0)} ofertas · ${JSON.stringify(cuenta)} · 1 € = ${cambio.toFixed(3)} US$ · 1 MXN = ${tasas.MXN.toFixed(4)} US$ · 1000 ARS = ${((tasas.ARS || 0) * 1000).toFixed(2)} US$`);
 }

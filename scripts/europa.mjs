@@ -2,7 +2,7 @@
 // Uso: PAIS=pt|it|be node scripts/europa.mjs → precios-<pais>.json. Precios en euros y solo digital.
 // De los catálogos de claves se usan las globales y las de Europa (las que son solo de otro país se descartan); GamersGate con su
 // feed del país; tiendas de PC por IsThereAnyDeal (país del mercado), Microsoft Store, PlayStation Store y Nintendo eShop del país.
-import { completar, guardarPartes } from "./completar.mjs";
+import { completar, guardarPartes, ubisoftNuestra } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -356,6 +356,7 @@ async function main() {
       // Lo que la web ya supone por defecto no se guarda (digital, nuevo y en stock): el archivo no puede pasar de 100 MB
       ofertas: j.ofertas.map(({ formato, estado, stock, ...o }) => ({ ...o, ...(formato && formato !== "digital" ? { formato } : {}), ...(estado && estado !== "nuevo" ? { estado } : {}), ...(stock === false ? { stock } : {}) })) }));
   const salida = { region: CFG.id, moneda: "EUR", actualizado: new Date().toISOString(), tiendas, juegos: lista };
+  await ubisoftNuestra(salida.juegos);
   guardarPartes(`precios-${CFG.id}.json`, salida);
   console.log(`${CFG.nombre}: ${lista.length} productos, ${lista.reduce((n, j) => n + j.ofertas.length, 0)} ofertas · ${JSON.stringify(cuenta)}`);
 }
