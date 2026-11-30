@@ -528,8 +528,16 @@ async function mapaGame() {
   if (mapa.size < 500) throw new Error(`el mapa de productos de GAME trae muy pocos juegos (${mapa.size})`);
   return mapa;
 }
+// GAME frena con HTTP 500 si se le piden muchas fichas seguidas: navegador normal, más despacio y reintentos con pausa
+const NAVEGADOR = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Accept-Language": "es-ES,es;q=0.9", Accept: "text/html,application/xhtml+xml" };
+async function pedirGame(url) {
+  for (let intento = 1; ; intento++) {
+    try { return await pedir(url, { headers: NAVEGADOR }); }
+    catch (e) { if (intento >= 3 || !/HTTP (5\d\d|429)/.test(e.message)) throw e; await esperar(intento * 20000); }
+  }
+}
 async function fichaGame(url) {
-  const html = await (await pedir(url)).text();
+  const html = await (await pedirGame(url)).text();
   const ld = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => { try { return JSON.parse(m[1]); } catch { return null; } }).find((x) => x && x["@type"] === "Product");
   const of = [].concat(ld?.offers || [])[0];
@@ -548,7 +556,7 @@ async function game(j, fichas) {
   let n = 0;
   for (const f of fichas) {
     const r = await fichaGame(f.url);
-    await esperar(500);
+    await esperar(1500);
     if (!r) continue;
     const plat = f.plataforma || PLAT_GAME[limpiar(r.plataformaTxt)];
     if (!plat) continue;
