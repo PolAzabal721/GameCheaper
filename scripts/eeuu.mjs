@@ -216,7 +216,7 @@ async function main() {
     if (!f.gl || f.t === "tarjeta" || !(f.p > 0) || !tasas.BRL ) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
     if (!j.img && f.img) j.img = f.img;
-    tienda("nuuvem", "Nuuvem", "oficial");
+    tienda("nuuvem", "Nuuvem", "revendedor");
     const conv = (n) => Math.round(n * tasas.BRL * 100) / 100;
     ofertar(j, { tienda: "nuuvem", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
       condicion: `Clave ${f.pl} · Global`, url: f.u });
