@@ -13,6 +13,7 @@ for (const w of webs) {
   const d = await (await fetch(`https://api.admitad.com/coupons/website/${w.id}/?limit=500`, { headers: H })).json();
   for (const c of d.results || []) {
     const nombre = c.campaign?.name || "", tienda = (TIENDA.find(([re]) => re.test(nombre)) || [])[1];
+    if (/miravia/i.test(nombre)) console.log("Miravia (todos):", JSON.stringify({ cod: c.promocode, dto: c.discount, ini: c.date_start, fin: c.date_end, nom: c.name, desc: String(c.description || "").slice(0, 300), url: c.goto_link ? "sí" : "no" }));
     const cod = String(c.promocode || "").trim();
     if (!tienda || !cod || !/^[A-Za-z0-9_-]{3,30}$/.test(cod)) continue;   // fuera «no hace falta código» (en cualquier idioma) y raros
     if (c.date_start && String(c.date_start).slice(0, 10) > hoy) continue;   // aún no ha empezado: entrará el día que empiece
