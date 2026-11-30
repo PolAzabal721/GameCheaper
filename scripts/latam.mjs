@@ -236,7 +236,7 @@ async function main() {
       condicion: `Clave ${f.d || f.pl}`, url: f.u });
     cuenta.gamebillet = (cuenta.gamebillet || 0) + 1; gbN++;
   }
-  // La Tienda de las Licencias BR (Tradedoubler): licencias de software en reales → dólares, solo para Brasil
+  // La Tienda de las Licencias BR (Tradedoubler): licencias de software (valen en cualquier país) en reales → dólares, para toda Latinoamérica
   for (const f of await leer("feeds/licencias-br.json", [])) {
     if (!(f.p > 0) || !tasas.BRL || f.m !== "BRL") continue;
     const j = juego(html2txt(f.n), "software"); if (!j) continue;
@@ -244,7 +244,7 @@ async function main() {
     tienda("licencias", "La Tienda de las Licencias", "oficial");
     const conv = (n) => Math.round(n * tasas.BRL * 100) / 100;
     ofertar(j, { tienda: "licencias", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
-      condicion: `Licencia digital · Solo Brasil · R$ ${f.p.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} ≈ en dólares`, url: f.u });
+      condicion: `Licencia digital · Global · R$ ${f.p.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} ≈ en dólares`, url: f.u });
     cuenta.licencias = (cuenta.licencias || 0) + 1;
   }
   // Nuuvem (Rakuten): tienda de Brasil, precios en reales → dólares; sus claves son para Brasil («Solo Brasil»)

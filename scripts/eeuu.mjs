@@ -35,13 +35,13 @@ const K4G_RUIDO = /\s+(?:(?:RU\/CIS|CIS|Latam|LATAM|EU|Europe|EMEA|Global|Worldw
 
 async function cambios() {
   // Dólares que vale 1 unidad de cada moneda. Primero open.er-api.com; si falla, el BCE (frankfurter)
-  const c = { USD: 1, EUR: 1.08, MXN: 0.055 };
+  const c = { USD: 1, EUR: 1.08, MXN: 0.055, BRL: 0.18 };
   try {
     const d = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
     for (const [k, v] of Object.entries(d.rates || {})) if (v > 0) c[k] = 1 / v;
   } catch {
     try {
-      const d = await (await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,MXN")).json();
+      const d = await (await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,MXN,BRL")).json();
       for (const [k, v] of Object.entries(d.rates || {})) if (v > 0) c[k] = 1 / v;
     } catch {}
   }
@@ -210,6 +210,16 @@ async function main() {
     ofertar(j, { tienda: "gamebillet", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: `Clave ${f.d || f.pl}`, url: f.u });
     suma("gamebillet"); gbN++;
+  }
+  // La Tienda de las Licencias BR (Tradedoubler): licencias de software que valen en cualquier país; en reales → dólares
+  for (const f of await leer("feeds/licencias-br.json", [])) {
+    if (!(f.p > 0) || !tasas.BRL || f.m !== "BRL") continue;
+    const j = juego(html2txt(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("licencias", "La Tienda de las Licencias", "oficial");
+    const conv = (n) => Math.round(n * tasas.BRL * 100) / 100;
+    ofertar(j, { tienda: "licencias", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
+      condicion: `Licencia digital · Global · R$ ${f.p.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} ≈ en dólares`, url: f.u });
   }
   // GamersGate: su feed de EE. UU. (en dólares)
   for (const f of await leer("feeds/gamersgate-usa.json", [])) {

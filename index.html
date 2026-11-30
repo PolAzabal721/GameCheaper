@@ -55,7 +55,7 @@
 .reg-menu .apar button { display: flex; width: auto; min-height: 0; text-align: center; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .apar svg { width: 14px; height: 14px; }
 .reg-menu .apar button[aria-checked="true"] { background: var(--accent); color: #fff; }
-@media (min-width: 1280px) { html { zoom: 1.15; } }   /* ordenador: todo un 15 % más grande */
+@media (min-width: 1280px) { html { zoom: 1.15; --z: 1.15; } }   /* ordenador: todo un 15 % más grande */
 .cu-explica details{width:100%}.cu-explica summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.cu-explica summary::-webkit-details-marker{display:none}
 .cu-explica u{text-underline-offset:3px;font-weight:600}.cu-explica p{margin:8px 0;font-size:13px;line-height:1.5;max-width:70ch}
 </style>
@@ -189,7 +189,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 
 /* Distribución */
 .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; padding-block: 20px 48px; align-items: start; }
-.panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 128px); display: flex; flex-direction: column; gap: 22px; max-height: calc(100vh - 150px); overflow-y: auto; padding-right: 4px; }
+.panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 128px); display: flex; flex-direction: column; gap: 22px; max-height: calc(100vh / var(--z, 1) - 150px); overflow-y: auto; padding-right: 4px; }
 .panel-head { display: none; }
 .grupo { display: flex; flex-direction: column; gap: 10px; }
 .grupo h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
@@ -417,7 +417,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .campana.con { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .campana .n { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; border-radius: 99px; background: var(--accent); color: var(--surface); font-size: 10.5px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
 .modal { position: fixed; inset: 0; z-index: 80; background: rgba(8,10,20,.55); display: grid; place-items: center; padding: 16px; }
-.modal-in { background: var(--surface); color: var(--ink); width: 100%; max-width: 760px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.modal-in { background: var(--surface); color: var(--ink); width: 100%; max-width: 760px; max-height: calc(100vh / var(--z, 1) - 32px); max-height: calc(100dvh / var(--z, 1) - 32px); overflow: auto; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.35); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .modal-in > * { flex-shrink: 0; }
 .m-cab { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
 .m-cab h2 { margin: 0; font-family: var(--f-display); font-size: 22px; line-height: 1.15; letter-spacing: -.01em; }
@@ -702,7 +702,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .ti-cupones li .btn { grid-area: copiar; padding: 6px 14px; border-radius: 999px; }
 /* Ventana de GTA VI al entrar (una vez por pestaña, hasta el 31 de diciembre) */
 .gta-fondo { position: fixed; inset: 0; z-index: 90; background: rgba(6,8,18,.62); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 20px; animation: gtaIn .25s ease both; }
-.gta { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow: auto; border-radius: 22px; background: #0d0f1c; color: #f4f1ff; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 80px rgba(0,0,0,.55); animation: gtaSube .35s cubic-bezier(.2,.8,.2,1) both; overscroll-behavior: contain; }
+.gta { position: relative; width: min(560px, 100%); max-height: calc(100dvh / var(--z, 1) - 40px); overflow: auto; border-radius: 22px; background: #0d0f1c; color: #f4f1ff; border: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 80px rgba(0,0,0,.55); animation: gtaSube .35s cubic-bezier(.2,.8,.2,1) both; overscroll-behavior: contain; }
 .gta-arte { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
 .gta-arte img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; display: block; transform: scale(1.04); animation: gtaZoom 12s ease-in-out infinite alternate; }
 .gta-arte::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(120% 90% at 0% 100%, rgba(255,77,141,.55), transparent 55%), radial-gradient(90% 80% at 100% 0%, rgba(31,209,193,.35), transparent 60%); mix-blend-mode: screen; }
@@ -796,7 +796,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .reg-cod { width: 28px; text-align: center; font-weight: 800; font-size: 13px; color: var(--muted); }
 .reg-menu button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .reg-auto { margin: 8px 8px 2px; padding: 9px 10px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: 12.5px; }
-.reg-menu { max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; }
+.reg-menu { max-height: calc(100dvh / var(--z, 1) - 90px); overflow: auto; overscroll-behavior: contain; }
 .reg-tit { margin: 12px 8px 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .reg-menu button { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .reg-menu button:hover { background: var(--surface-2); }
