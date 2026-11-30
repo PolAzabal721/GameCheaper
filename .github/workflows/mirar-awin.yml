@@ -1,0 +1,32 @@
+name: Mirar catálogo de Awin
+# Descarga un catálogo de Awin (por nombre de secreto) y enseña columnas, categorías y unas filas (para preparar su lector)
+on:
+  workflow_dispatch:
+    inputs:
+      secreto: { description: "Nombre del secreto con el enlace del feed", required: true, default: "AWIN_MRKEYSHOP_FEED" }
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    env:
+      F: ${{ secrets[inputs.secreto] }}
+    steps:
+      - run: |
+          [ -n "$F" ] || { echo "SECRETO VACÍO"; exit 1; }
+          U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --max-time 300 -o f.bin "$U"; ls -la f.bin; file f.bin
+          python3 - <<'PY'
+          import csv, collections, zipfile, gzip, io
+          csv.field_size_limit(10**9)
+          b=open('f.bin','rb').read()
+          if b[:2]==b'PK': z=zipfile.ZipFile(io.BytesIO(b)); b=z.read(z.namelist()[0])
+          elif b[:2]==b'\x1f\x8b': b=gzip.decompress(b)
+          t=b.decode('utf-8','replace'); d=csv.Sniffer().sniff(t[:5000]).delimiter
+          rows=list(csv.DictReader(io.StringIO(t),delimiter=d))
+          print('FILAS',len(rows)); print('COLUMNAS',list(rows[0].keys()) if rows else t[:500])
+          for r in rows[:5]: print({k:(v[:80] if isinstance(v,str) else v) for k,v in r.items() if v and 'url' not in k.lower()})
+          for col in ('merchant_category','category_name','product_type','currency','language','in_stock','brand_name'):
+            if rows and col in rows[0]: print(col, collections.Counter(r[col][:50] for r in rows).most_common(25))
+          for r in rows[:60]: print('-', r.get('product_name','')[:100], r.get('search_price'))
+          PY
