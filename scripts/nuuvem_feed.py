@@ -50,4 +50,5 @@ with abrir(origen) as f:
             if not precios: continue
             meter(c[1], c[3] + " " + c[4], link, img, min(precios), max(precios), "")
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
+if not filas: print("Nuuvem: 0 productos, no se guarda (así no se queda vacío en la caché del día)"); sys.exit(1)
 print(f"Nuuvem: {len(filas)} productos ({sum(1 for x in filas if x['t'] == 'tarjeta')} tarjetas, {sum(1 for x in filas if x['gl'])} con clave global)")

@@ -201,7 +201,7 @@ async function main() {
   for (const f of await leer("feeds/mrkeyshop-it.json", [])) {
     const j = juego(html2txt(f.n), "software"); if (!j) continue;
     j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
-    tienda("mrkeyshop", "Mr Key Shop", "oficial");
+    tienda("mrkeyshop", "Mr Key Shop", "revendedor");
     ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: "Licencia digital · Global", url: f.u });
     suma("mrkeyshop");
   }
@@ -210,7 +210,7 @@ async function main() {
     if (!/^(|eu|europe|global|ww|worldwide|world|de|germany|dach)$/i.test(f.reg || "")) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
     if (!j.img && f.img) j.img = f.img;
-    tienda("voidu", "Voidu", "oficial");
+    tienda("voidu", "Voidu", "revendedor");
     ofertar(j, { tienda: "voidu", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: `Clave ${f.d || f.pl} · ${/^(de|germany|dach)$/i.test(f.reg) ? "Alemania" : /^(eu|europe)$/i.test(f.reg) ? "Europa" : "Global"}`, url: f.u });
     suma("voidu"); voiduN++;
@@ -219,7 +219,7 @@ async function main() {
   let gbN = 0;
   for (const f of await leer("feeds/gamebillet.json", [])) {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    tienda("gamebillet", "GameBillet", "oficial");
+    tienda("gamebillet", "GameBillet", "revendedor");
     ofertar(j, { tienda: "gamebillet", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: `Clave ${f.d || f.pl} · Europa`, url: f.u });
     suma("gamebillet"); gbN++;

@@ -222,7 +222,7 @@ async function main() {
     if (!/^(global|ww|worldwide|world|latam)$/i.test(f.reg || "")) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
     if (!j.img && f.img) j.img = f.img;
-    tienda("voidu", "Voidu", "oficial");
+    tienda("voidu", "Voidu", "revendedor");
     ofertar(j, { tienda: "voidu", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: usd(f.p), regular: f.r > f.p ? usd(f.r) : undefined,
       condicion: `Clave ${f.d || f.pl} · ${/^latam$/i.test(f.reg) ? "Latam" : "Global"}`, url: f.u });
     cuenta.voidu = (cuenta.voidu || 0) + 1; voiduN++;
@@ -231,7 +231,7 @@ async function main() {
   let gbN = 0;
   for (const f of await leer("feeds/gamebillet-usd.json", [])) {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    tienda("gamebillet", "GameBillet", "oficial");
+    tienda("gamebillet", "GameBillet", "revendedor");
     ofertar(j, { tienda: "gamebillet", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: `Clave ${f.d || f.pl}`, url: f.u });
     cuenta.gamebillet = (cuenta.gamebillet || 0) + 1; gbN++;
@@ -241,7 +241,7 @@ async function main() {
     if (!(f.p > 0) || f.m !== "EUR") continue;
     const j = juego(html2txt(f.n), "software"); if (!j) continue;
     j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
-    tienda("mrkeyshop", "Mr Key Shop", "oficial");
+    tienda("mrkeyshop", "Mr Key Shop", "revendedor");
     const conv = (n) => Math.round(n * tasas.EUR * 100) / 100;
     ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
       condicion: `Licencia digital · Global · ${f.p.toLocaleString("es-ES", { minimumFractionDigits: 2 })} € ≈ en dólares`, url: f.u });
@@ -251,7 +251,7 @@ async function main() {
     if (!(f.p > 0) || !tasas.BRL || f.m !== "BRL") continue;
     const j = juego(html2txt(f.n), "software"); if (!j) continue;
     j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
-    tienda("licencias", "La Tienda de las Licencias", "oficial");
+    tienda("licencias", "La Tienda de las Licencias", "revendedor");
     const conv = (n) => Math.round(n * tasas.BRL * 100) / 100;
     ofertar(j, { tienda: "licencias", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
       condicion: `Licencia digital · Global · R$ ${f.p.toLocaleString("pt-BR", { minimumFractionDigits: 2 })} ≈ en dólares`, url: f.u });

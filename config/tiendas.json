@@ -79,7 +79,7 @@
  {
   "id": "gamebillet",
   "nombre": "GameBillet",
-  "tipo": "oficial",
+  "tipo": "revendedor",
   "formatos": [
    "digital"
   ]
@@ -87,7 +87,7 @@
  {
   "id": "voidu",
   "nombre": "Voidu",
-  "tipo": "oficial",
+  "tipo": "revendedor",
   "formatos": [
    "digital"
   ]
@@ -340,7 +340,7 @@
  {
   "id": "mrkeyshop",
   "nombre": "Mr Key Shop",
-  "tipo": "oficial",
+  "tipo": "revendedor",
   "formatos": [
    "digital"
   ]
@@ -348,7 +348,7 @@
  {
   "id": "licencias",
   "nombre": "La Tienda de las Licencias",
-  "tipo": "oficial",
+  "tipo": "revendedor",
   "formatos": [
    "digital"
   ]
