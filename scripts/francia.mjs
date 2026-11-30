@@ -187,6 +187,16 @@ async function main() {
     suma("gamivo");
   }
   // Voidu (Daisycon): tienda oficial de claves, en euros y con nuestro enlace
+  // Nuuvem (Rakuten, Brasil): solo sus claves globales (las de Brasil no valen aquí), de reales a euros
+  for (const f of await leer("feeds/nuuvem.json", [])) {
+    if (!f.gl || f.t === "tarjeta" || !(f.p > 0) || !tasas.BRL || !tasas.EUR) continue;
+    const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
+    if (!j.img && f.img) j.img = f.img;
+    tienda("nuuvem", "Nuuvem", "oficial");
+    const conv = (n) => Math.round(n * tasas.BRL / tasas.EUR * 100) / 100;
+    ofertar(j, { tienda: "nuuvem", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
+      condicion: `Clave ${f.pl} · Global`, url: f.u });
+  }
   // Mr Key Shop (Awin): licencias de software (Windows, Office, antivirus); valen en cualquier país, se usa su feed en euros
   for (const f of await leer("feeds/mrkeyshop-it.json", [])) {
     const j = juego(html2txt(f.n), "software"); if (!j) continue;

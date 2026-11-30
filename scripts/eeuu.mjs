@@ -211,6 +211,16 @@ async function main() {
       condicion: `Clave ${f.d || f.pl}`, url: f.u });
     suma("gamebillet"); gbN++;
   }
+  // Nuuvem (Rakuten, Brasil): solo sus claves globales (las de Brasil no valen aquí), de reales a dólares
+  for (const f of await leer("feeds/nuuvem.json", [])) {
+    if (!f.gl || f.t === "tarjeta" || !(f.p > 0) || !tasas.BRL ) continue;
+    const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
+    if (!j.img && f.img) j.img = f.img;
+    tienda("nuuvem", "Nuuvem", "oficial");
+    const conv = (n) => Math.round(n * tasas.BRL * 100) / 100;
+    ofertar(j, { tienda: "nuuvem", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
+      condicion: `Clave ${f.pl} · Global`, url: f.u });
+  }
   // Mr Key Shop (Awin): licencias de software que valen en cualquier país; su feed en euros, pasado a dólares
   for (const f of await leer("feeds/mrkeyshop-it.json", [])) {
     if (!(f.p > 0) || f.m !== "EUR") continue;

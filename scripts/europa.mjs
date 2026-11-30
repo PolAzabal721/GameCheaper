@@ -228,6 +228,16 @@ async function main() {
     ofertar(j, { tienda: "gamersgate", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: `Clave ${f.d || "PC"}`, url: f.u, _loc: 1 });
     suma("gamersgate");
   }
+  // Nuuvem (Rakuten, Brasil): solo sus claves globales (las de Brasil no valen aquí), de reales a euros
+  for (const f of await leer("feeds/nuuvem.json", [])) {
+    if (!f.gl || f.t === "tarjeta" || !(f.p > 0) || !tasas.BRL || !tasas.EUR) continue;
+    const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
+    if (!j.img && f.img) j.img = f.img;
+    tienda("nuuvem", "Nuuvem", "oficial");
+    const conv = (n) => Math.round(n * tasas.BRL / tasas.EUR * 100) / 100;
+    ofertar(j, { tienda: "nuuvem", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
+      condicion: `Clave ${f.pl} · Global`, url: f.u });
+  }
   // Mr Key Shop (Awin): licencias de software de su feed del país (Italia en euros, Reino Unido en libras)
   for (const f of (await leer(`feeds/mrkeyshop-${CFG.id}.json`, null)) || (MON === "EUR" ? await leer("feeds/mrkeyshop-it.json", []) : [])) {
     const j = juego(html2txt(f.n), "software"); if (!j) continue;
