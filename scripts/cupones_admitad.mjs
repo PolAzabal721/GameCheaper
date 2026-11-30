@@ -2,7 +2,7 @@
 // Solo cupones con código (promocode) de las tiendas que tenemos en Pillao.
 import { writeFileSync } from "node:fs";
 const ID = (process.env.ADMITAD_CLIENT_ID || "").trim(), SEC = (process.env.ADMITAD_CLIENT_SECRET || "").trim();
-const TIENDA = [[/kinguin/i, "kinguin"], [/^g2a/i, "g2a"], [/ggpick/i, "ggpick"], [/gamesporium/i, "gamesporium"], [/gamivo/i, "gamivo"], [/godlike/i, "godlike"], [/k4g/i, "k4g"], [/difmark/i, "difmark"], [/ggsel/i, "ggsel"]];
+const TIENDA = [[/kinguin/i, "kinguin"], [/^g2a/i, "g2a"], [/ggpick/i, "ggpick"], [/gamesporium/i, "gamesporium"], [/gamivo/i, "gamivo"], [/godlike/i, "godlike"], [/k4g/i, "k4g"], [/difmark/i, "difmark"], [/ggsel/i, "ggsel"], [/miravia/i, "miravia"]];
 const t = await (await fetch("https://api.admitad.com/token/", { method: "POST", headers: { Authorization: "Basic " + Buffer.from(ID + ":" + SEC).toString("base64"), "Content-Type": "application/x-www-form-urlencoded" },
   body: new URLSearchParams({ grant_type: "client_credentials", client_id: ID, scope: "coupons_for_website websites" }) })).json();
 if (!t.access_token) { console.log("Sin token:", JSON.stringify(t).slice(0, 200)); process.exit(1); }
