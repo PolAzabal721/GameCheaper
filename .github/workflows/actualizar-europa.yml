@@ -72,8 +72,8 @@ jobs:
             feeds/cjs-us.json
             feeds/cjs-de.json
             feeds/cjs-fr.json
-          key: cjs5-ninguna
-          restore-keys: cjs5-
+          key: cjs6-ninguna
+          restore-keys: cjs6-
       - uses: actions/cache/restore@v4
         with:
           path: |

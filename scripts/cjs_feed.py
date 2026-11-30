@@ -31,17 +31,31 @@ try:
     GBP_EUR = float(json.load(urllib.request.urlopen("https://api.frankfurter.app/latest?from=GBP&to=EUR", timeout=20))["rates"]["EUR"])
 except Exception:
     GBP_EUR = 1.17
-print(f"CJS: precios en libras → euros a {GBP_EUR}")
+print(f"CJS: precios en libras → euros a {GBP_EUR} (solo si falta el precio real en euros)")
+# Su feed en euros (TSV, currency=eur): el precio de verdad que cobra CJS en euros y el enlace a su web en euros (/eur/).
+# Se cruza por id con el XML (que trae la categoría); si un producto no está en el de euros, se pasa de libras con el cambio del día.
+import os, csv
+EUR = {}
+ruta_eur = os.environ.get("CJS_EUR", "")
+if ruta_eur and os.path.exists(ruta_eur):
+    csv.field_size_limit(10**9)
+    for x in csv.DictReader(open(ruta_eur, encoding="utf-8", errors="replace"), delimiter="\t"):
+        try: EUR[x["merchant_product_id"]] = (float(x["price"]), x["merchantDeepLink"])
+        except (ValueError, KeyError): pass
+print(f"CJS: {len(EUR)} precios reales en euros")
 es, la, us, de, fr = [], [], [], [], []
 for ev, el in ET.iterparse(origen):
     if el.tag != "product": continue
     g = lambda k: (el.findtext(k) or "").strip()
+    pid = g("id")
     n, cat, reg, plat, drm, st = g("name"), g("category"), g("region"), g("platform"), g("drm"), g("stock")
     precio_txt, link, img = g("price"), g("link"), g("image")
     el.clear()
     if st not in ("in stock", "preorder") or cat in CAT_FUERA or FUERA.search(n): continue
-    try: pr = round(float(precio_txt or 0) * GBP_EUR, 2)
-    except ValueError: continue
+    if pid in EUR: pr, link = EUR[pid]
+    else:
+        try: pr = round(float(precio_txt or 0) * GBP_EUR, 2)
+        except ValueError: continue
     if not (0 < pr < 1000): continue
     tarjeta = bool(TARJETA.search(n)) and not re.search(r"\b(edition|bundle|upgrade|dlc|season pass)\b", n, re.I)
     if cat in SOFT: t, pl = "software", "PC"
