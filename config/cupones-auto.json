@@ -249,5 +249,49 @@
   ],
   "txt": "En toda la tienda",
   "nombre": "GTA VI cheaper with a discount code The code gives you a 12% discount on GTA VI when purchased with SMART. The code is v"
+ },
+ {
+  "t": "mrkeyshop",
+  "c": "BLACK10",
+  "pct": 10,
+  "hasta": "2026-12-06",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "BLACK FRIDAY - EXTRA 10% OFF the rest of the catalogue An EXTRA 10% DISCOUNT on all catalogue products excluded from the"
+ },
+ {
+  "t": "mrkeyshop",
+  "c": "BLACK40",
+  "pct": 40,
+  "hasta": "2026-12-06",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "BLACK FRIDAY - EXTRA 40% OFF An EXTRA 40% DISCOUNT on already discounted prices of selected software products."
+ },
+ {
+  "t": "mrkeyshop",
+  "c": "BLACK30",
+  "pct": 30,
+  "hasta": "2026-12-06",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "BLACK FRIDAY - EXTRA 30% OFF An EXTRA 30% DISCOUNT on already discounted prices of selected software products."
  }
 ]
