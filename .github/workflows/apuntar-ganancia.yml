@@ -31,7 +31,7 @@ jobs:
           T=$(printf '%s' "$T" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9'); K="g:$T:$F"
           if [ -z "$I" ]; then curl -s -X DELETE -H "$H" "$API/storage/kv/namespaces/$ID/values/$K" | jq -c '{success, errors}'; echo "Borrado $K"; exit 0; fi
           I=$(printf '%s' "$I" | tr ',' '.'); R=1
-          [ "$M" != "EUR" ] && R=$(curl -s "https://api.frankfurter.app/latest?from=$M&to=EUR" | jq -r '.rates.EUR')
+          [ "$M" != "EUR" ] && R=$(curl -sL "https://open.er-api.com/v6/latest/$M" | jq -r '.rates.EUR')
           E=$(python3 -c "print(round(float('$I')*float('$R'),2))")
           echo "Apunto $K: $I $M → $E € (cambio $R)"
           curl -s -X PUT -H "$H" "$API/storage/kv/namespaces/$ID/values/$K" -F "value=" -F "metadata={\"tienda\":\"$T\",\"f\":\"$F\",\"eur\":$E}" | jq -c '{success, errors}'
