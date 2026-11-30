@@ -33,7 +33,8 @@ with abrir(origen) as f:
             except (EOFError, OSError, ET.ParseError) as e:
                 print("Nuuvem: archivo cortado al final, se usa lo leído hasta ahí:", e)
         for ev, el in eventos():
-            if el.tag != "product": continue
+            # Ojo: dentro de cada <product> hay otro <product> (el enlace, en <URL><product>): solo cuenta el que lleva product_id
+            if el.tag != "product" or el.get("product_id") is None: continue
             g = lambda ruta: (el.findtext(ruta) or "").strip()
             pr = el.find("price")
             venta, normal = (num(pr.findtext("sale")), num(pr.findtext("retail"))) if pr is not None else (0, 0)
