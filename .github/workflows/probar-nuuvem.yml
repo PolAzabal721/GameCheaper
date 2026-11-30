@@ -1,0 +1,61 @@
+name: Probar el catálogo de Nuuvem
+# Solo baja el catálogo de Nuuvem del SFTP de Rakuten y dice cuántos productos salen (para probar sin esperar a «Actualizar precios»)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar el catálogo de Nuuvem (SFTP de Rakuten, en reales)
+        if: steps.cache-nuuvem.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          U: ${{ secrets.RAKUTEN_FTP_USER }}
+          P: ${{ secrets.RAKUTEN_FTP_PASS }}
+        run: |
+          [ -n "$U" ] || exit 0
+          U=$(printf '%s' "$U" | tr -d '[:space:]'); P=$(printf '%s' "$P" | tr -d '[:space:]')
+          mkdir -p feeds ~/.ssh && ssh-keyscan -T 20 aftp.linksynergy.com >> ~/.ssh/known_hosts 2>/dev/null
+          # El archivo de Nuuvem (anunciante 46796) aparece en la carpeta de Brasil cuando Rakuten lo genera
+          # Se busca en la raíz y en todas sus carpetas (y subcarpetas): Rakuten no siempre lo deja en el mismo sitio
+          RAIZ=$(curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/" | awk '$1 ~ /^d/ && $NF !~ /^\./ {print $NF}'); echo "Carpetas del SFTP: $RAIZ"
+          F=$(curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/" | awk '{print $NF}' | grep '^46796_' | grep -v delta | head -1); d=""
+          if [ -z "$F" ]; then
+            for d in GLOBAL/PT-BR_BRL GLOBAL/EN-US_BRL ADDITIONAL $RAIZ $(for r in $RAIZ; do curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/$r/" | awk -v r="$r" '$1 ~ /^d/ && $NF !~ /^\./ {print r"/"$NF}'; done); do
+              F=$(curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/$d/" | awk '{print $NF}' | grep '^46796_' | grep -v delta | head -1)
+              [ -n "$F" ] && break
+            done
+          fi
+          [ -n "$F" ] || { echo "Nuuvem: Rakuten todavía no ha dejado el catálogo en el SFTP"; exit 0; }
+          echo "Nuuvem: ${d:-raíz}/$F"
+          curl -sS --max-time 60 -u "$U:$P" "sftp://aftp.linksynergy.com/${d:+$d/}" | grep "46796_" || true
+          # El SFTP de Rakuten corta a veces la descarga: se reintenta hasta que el .gz esté entero
+          for i in 1 2 3 4 5; do
+            curl -sS --max-time 400 -u "$U:$P" -o "feeds/$F" "sftp://aftp.linksynergy.com/${d:+$d/}$F" && gzip -t "feeds/$F" 2>/dev/null && break
+            echo "Nuuvem: descarga incompleta, reintento $i"; sleep 10
+          done
+          # Si curl no lo baja entero, se prueba con otro cliente SFTP (paramiko); si aun así llega cortado, se aprovecha lo leído
+          if ! gzip -t "feeds/$F" 2>/dev/null; then
+            pip install -q paramiko >/dev/null 2>&1 && python3 - "$U" "$P" "${d:+$d/}$F" "feeds/$F" <<'PY' || true
+          import paramiko, sys
+          u, p, rem, loc = sys.argv[1:5]
+          t = paramiko.Transport(("aftp.linksynergy.com", 22)); t.connect(username=u, password=p)
+          s = paramiko.SFTPClient.from_transport(t); s.get(rem, loc); t.close()
+          print("Nuuvem: descargado con paramiko")
+          PY
+          fi
+          echo "Nuuvem: bajado $(stat -c %s "feeds/$F" 2>/dev/null || echo 0) bytes"; head -c 120 "feeds/$F" | od -c | head -3 || true
+          python3 scripts/nuuvem_feed.py "feeds/$F" feeds/nuuvem.json || rm -f feeds/nuuvem.json
+          rm -f "feeds/$F"
+          # Si sale vacío no se guarda en la caché (así la siguiente actualización lo vuelve a intentar)
+          python3 -c "import json,sys; sys.exit(0 if len(json.load(open('feeds/nuuvem.json'))) > 100 else 1)" 2>/dev/null || rm -f feeds/nuuvem.json
+      - name: Cuántos productos salen
+        run: |
+          python3 - <<'PY' || echo "Nuuvem: sin catálogo"
+          import json
+          d = json.load(open("feeds/nuuvem.json"))
+          print("Nuuvem:", len(d), "productos;", sum(1 for x in d if x.get("gl")), "globales")
+          PY
