@@ -24,7 +24,9 @@ jobs:
       - run: |
           TK=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]'); AC=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')
           API="https://api.cloudflare.com/client/v4/accounts/$AC"; H="Authorization: Bearer $TK"
-          ID=$(curl -s -H "$H" "$API/storage/kv/namespaces?per_page=100" | jq -r '.result[]? | select(.title=="pillao-anadidos") | .id')
+          [ -n "$TK" ] && [ -n "$AC" ] || { echo "Faltan los secretos de Cloudflare en este repo"; exit 1; }
+          L=$(curl -s -H "$H" "$API/storage/kv/namespaces?per_page=100"); echo "$L" | head -c 300 | sed -E 's/"id":"[^"]+"/"id":"…"/g'; echo
+          ID=$(echo "$L" | jq -r '.result[]? | select(.title=="pillao-anadidos") | .id')
           [ -n "$ID" ] || { echo "No encuentro el KV"; exit 1; }
           T=$(printf '%s' "$T" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9'); K="g:$T:$F"
           if [ -z "$I" ]; then curl -s -X DELETE -H "$H" "$API/storage/kv/namespaces/$ID/values/$K" | jq -c '{success, errors}'; echo "Borrado $K"; exit 0; fi
