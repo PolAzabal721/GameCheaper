@@ -26,7 +26,13 @@ def meter(nombre, cat, link, img, venta, normal, disp, desc=""):
 with abrir(origen) as f:
     cabeza = f.read(200); f.seek(0)
     if cabeza.lstrip().startswith(b"<"):
-        for ev, el in ET.iterparse(f):
+        # Si el .gz llega cortado (al SFTP de Rakuten a veces le faltan unos KB del final), se aprovecha todo lo que se pudo leer
+        def eventos():
+            try:
+                yield from ET.iterparse(f)
+            except (EOFError, OSError, ET.ParseError) as e:
+                print("Nuuvem: archivo cortado al final, se usa lo leído hasta ahí:", e)
+        for ev, el in eventos():
             if el.tag != "product": continue
             g = lambda ruta: (el.findtext(ruta) or "").strip()
             pr = el.find("price")

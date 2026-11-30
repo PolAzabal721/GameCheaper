@@ -1,6 +1,7 @@
 # Catálogo de CJS CD Keys (feed XML público con nuestro utm_source=pillao) → JSON.
 # Uso: python3 scripts/cjs_feed.py <feed.xml> <españa.json> <latam.json>
-# Precios en euros. Solo lo que está en stock o en reserva (lo agotado viene a 200 € de relleno).
+# Ojo: el feed da los precios en LIBRAS (una tarjeta PSN de 10 GBP vale 10; una de 50 EUR, unos 43). Aquí se pasan a euros,
+# que es lo que esperan todos los lectores (Reino Unido los vuelve a pasar a libras). Solo lo que está en stock o en reserva (lo agotado viene a 200 € de relleno).
 # España: claves Global, Europe y Spain. Latinoamérica: Global, Latin America y de cada país (Argentina, México, Brasil…).
 # Fuera: cuentas y accesos, «Altergift», películas, Meta Quest, Xbox 360/3DS, skins al azar y DVD en caja.
 import xml.etree.ElementTree as ET, json, re, sys
@@ -24,6 +25,13 @@ def limpia(n):
     n = re.sub(r"\b(?:EU|EUROPE|GLOBAL|UNITED KINGDOM|XBOX One / Xbox Series X\|S|Xbox One / Series X\|S|Xbox Series X\|S|PS4 & PS5|PS5|PS4)\b", " ", n)
     n = re.sub(r"\(\s*(?:without\s*)?\)|\s-\s*$|\s*-\s*(?=\s|$)", " ", n)
     return re.sub(r"\s+", " ", n).strip(" -:")
+# Cambio libra → euro del día (si falla, uno aproximado)
+import urllib.request
+try:
+    GBP_EUR = float(json.load(urllib.request.urlopen("https://api.frankfurter.app/latest?from=GBP&to=EUR", timeout=20))["rates"]["EUR"])
+except Exception:
+    GBP_EUR = 1.17
+print(f"CJS: precios en libras → euros a {GBP_EUR}")
 es, la, us, de, fr = [], [], [], [], []
 for ev, el in ET.iterparse(origen):
     if el.tag != "product": continue
@@ -32,7 +40,7 @@ for ev, el in ET.iterparse(origen):
     precio_txt, link, img = g("price"), g("link"), g("image")
     el.clear()
     if st not in ("in stock", "preorder") or cat in CAT_FUERA or FUERA.search(n): continue
-    try: pr = float(precio_txt or 0)
+    try: pr = round(float(precio_txt or 0) * GBP_EUR, 2)
     except ValueError: continue
     if not (0 < pr < 1000): continue
     tarjeta = bool(TARJETA.search(n)) and not re.search(r"\b(edition|bundle|upgrade|dlc|season pass)\b", n, re.I)

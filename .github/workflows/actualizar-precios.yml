@@ -109,7 +109,7 @@ jobs:
             feeds/cjs-us.json
             feeds/cjs-de.json
             feeds/cjs-fr.json
-          key: cjs4-${{ steps.hoy.outputs.d }}
+          key: cjs5-${{ steps.hoy.outputs.d }}
       - name: Descargar el catálogo de CJS CD Keys (feed público con nuestro enlace de afiliado)
         if: steps.cache-cjs.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -135,8 +135,8 @@ jobs:
             feeds/cjs-us.json
             feeds/cjs-de.json
             feeds/cjs-fr.json
-          key: cjs4-ninguna
-          restore-keys: cjs4-
+          key: cjs5-ninguna
+          restore-keys: cjs5-
       - name: Descargar el catálogo de Aussui (Awin)
         continue-on-error: true
         timeout-minutes: 8
@@ -297,6 +297,16 @@ jobs:
             curl -sS --max-time 400 -u "$U:$P" -o "feeds/$F" "sftp://aftp.linksynergy.com/${d:+$d/}$F" && gzip -t "feeds/$F" 2>/dev/null && break
             echo "Nuuvem: descarga incompleta, reintento $i"; sleep 10
           done
+          # Si curl no lo baja entero, se prueba con otro cliente SFTP (paramiko); si aun así llega cortado, se aprovecha lo leído
+          if ! gzip -t "feeds/$F" 2>/dev/null; then
+            pip install -q paramiko >/dev/null 2>&1 && python3 - "$U" "$P" "${d:+$d/}$F" "feeds/$F" <<'PY' || true
+          import paramiko, sys
+          u, p, rem, loc = sys.argv[1:5]
+          t = paramiko.Transport(("aftp.linksynergy.com", 22)); t.connect(username=u, password=p)
+          s = paramiko.SFTPClient.from_transport(t); s.get(rem, loc); t.close()
+          print("Nuuvem: descargado con paramiko")
+          PY
+          fi
           python3 scripts/nuuvem_feed.py "feeds/$F" feeds/nuuvem.json || rm -f feeds/nuuvem.json
           rm -f "feeds/$F"
           # Si sale vacío no se guarda en la caché (así la siguiente actualización lo vuelve a intentar)
