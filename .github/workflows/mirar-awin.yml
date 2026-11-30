@@ -22,7 +22,10 @@ jobs:
           b=open('f.bin','rb').read()
           if b[:2]==b'PK': z=zipfile.ZipFile(io.BytesIO(b)); b=z.read(z.namelist()[0])
           elif b[:2]==b'\x1f\x8b': b=gzip.decompress(b)
-          t=b.decode('utf-8','replace'); d=csv.Sniffer().sniff(t[:5000]).delimiter
+          t=b.decode('utf-8','replace')
+          if t.lstrip().startswith('{'):
+            import json,re; j=json.loads(t); print('RESPUESTA JSON', {k:(re.sub(r'apikey/[0-9a-f]+','apikey/***',str(v))[-300:]) for k,v in j.items()}); raise SystemExit(1)
+          d=csv.Sniffer().sniff(t[:5000]).delimiter
           rows=list(csv.DictReader(io.StringIO(t),delimiter=d))
           print('FILAS',len(rows)); print('COLUMNAS',list(rows[0].keys()) if rows else t[:500])
           for r in rows[:5]: print({k:(v[:80] if isinstance(v,str) else v) for k,v in r.items() if v and 'url' not in k.lower()})
