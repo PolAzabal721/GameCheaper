@@ -336,5 +336,13 @@
   "formatos": [
    "digital"
   ]
+ },
+ {
+  "id": "mrkeyshop",
+  "nombre": "Mr Key Shop",
+  "tipo": "oficial",
+  "formatos": [
+   "digital"
+  ]
  }
 ]

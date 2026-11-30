@@ -102,8 +102,7 @@ jobs:
           mkdir -p feeds; ls -la feeds
           curl -sSL --max-time 300 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/gamersgate-${{ matrix.pais }}.xml "https://feeds.gamersgate.com/feeds/products?country=${{ matrix.gg }}&aff=15600f04623a9a73fa267b81bfec59911a3e5263" && python3 scripts/gamersgate_feed.py feeds/gamersgate-${{ matrix.pais }}.xml feeds/gamersgate-${{ matrix.pais }}.json || true
           rm -f feeds/gamersgate-${{ matrix.pais }}.xml
-      - name: Catálogo de Mr Key Shop (Awin, licencias de software; solo Italia y Reino Unido)
-        if: matrix.pais == 'it' || matrix.pais == 'uk'
+      - name: Catálogo de Mr Key Shop (Awin, licencias de software; Reino Unido el suyo en libras, el resto el de Italia en euros)
         continue-on-error: true
         env:
           F: ${{ matrix.pais == 'uk' && secrets.AWIN_MRKEYSHOP_UK_FEED || secrets.AWIN_MRKEYSHOP_FEED }}

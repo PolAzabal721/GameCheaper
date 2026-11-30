@@ -1532,6 +1532,22 @@ async function gamebilletFeed(juegos) {
 // ---------- Voidu, catálogo de Daisycon (JSON, en euros y con el enlace de afiliado) ----------
 let VOIDU_DIRECTO = false;
 const VOIDU_ES = /^(|eu|europe|global|ww|worldwide|world|es|spain)$/i;
+// Mr Key Shop (Awin, feed de Italia en euros): licencias de software que valen en cualquier país
+async function mrkeyshopFeed(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "mrkeyshop-it.json"), "utf8")); } catch { return 0; }
+  const porLlave = new Map(); for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0;
+  for (const f of filas) {
+    const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim(); if (!nombre) continue;
+    let j = porLlave.get(llave(nombre));
+    if (!j) { j = juego(nombre, { pop: 99999, tipo: "software" }); if (!j) continue; porLlave.set(llave(nombre), j); }
+    if (f.img) ponerImagen(j, "mrkeyshop", f.img);
+    ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, condicion: "Licencia digital · Global", url: f.u, fuente: "mrkeyshop" });
+    j.revisado.add("mrkeyshop"); visitar("mrkeyshop", j); n++;
+  }
+  console.log(`Mr Key Shop: ${n} licencias de software`);
+  return n;
+}
 async function voiduFeed(juegos) {
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "voidu.json"), "utf8")); } catch { return 0; }
   if (!filas.length) return 0;
@@ -2234,6 +2250,7 @@ async function main() {
   try { cuenta.godlike = await godlikeServidores(juegos); } catch (e) { avisos.push("godlike: " + e.message); }
   try { cuenta.gamivo = await gamivoFeed(juegos); } catch (e) { avisos.push("gamivo: " + e.message); caidas.add("gamivo"); }
   try { cuenta.gamesporium = await gamesporiumFeed(juegos); } catch (e) { avisos.push("gamesporium: " + e.message); caidas.add("gamesporium"); }
+  try { cuenta.mrkeyshop = await mrkeyshopFeed(juegos); } catch (e) { avisos.push("mrkeyshop: " + e.message); }
   try { cuenta.voidu = await voiduFeed(juegos); } catch (e) { avisos.push("voidu: " + e.message); caidas.add("voidu"); }
   try { cuenta.gamebillet = await gamebilletFeed(juegos); } catch (e) { avisos.push("gamebillet: " + e.message); caidas.add("gamebillet"); }
   try { cuenta.g2a = await g2aFeed(juegos); } catch (e) { avisos.push("g2a: " + e.message); caidas.add("g2a"); }

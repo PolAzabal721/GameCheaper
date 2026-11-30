@@ -100,6 +100,15 @@ jobs:
         env:
           CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
         run: python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj.json && python3 scripts/gamivo_feed.py feeds/gamivo-cj.json feeds/gamivo.json
+      - name: Catálogo de Mr Key Shop en euros (Awin, licencias de software que valen en todos los países)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.AWIN_MRKEYSHOP_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/mrkeyshop.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/mrkeyshop.zip feeds/mrkeyshop-it.json
+          rm -f feeds/mrkeyshop.zip
       - name: Catálogo de Francia (precios-fr.json)
         timeout-minutes: 45
         run: node scripts/francia.mjs

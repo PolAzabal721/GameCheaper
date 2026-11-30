@@ -155,6 +155,15 @@ jobs:
           mkdir -p feeds
           curl -sSL --retry 2 --max-time 200 -o feeds/ubisoft-dc.json "${F:-https://daisycon.io/datafeed/?media_id=448219&standard_id=1&language_code=es&locale_id=17&type=JSON&program_id=14538&html_transform=none&rawdata=false&encoding=utf8&general=false}" && python3 scripts/ubisoft_feed.py feeds/ubisoft-dc.json feeds/ubisoft.json
           rm -f feeds/ubisoft-dc.json
+      - name: Catálogo de Mr Key Shop en euros (Awin, licencias de software que valen en todos los países)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.AWIN_MRKEYSHOP_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/mrkeyshop.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/mrkeyshop.zip feeds/mrkeyshop-it.json
+          rm -f feeds/mrkeyshop.zip
       - name: Descargar el catálogo de Todo Consolas (Awin)
         continue-on-error: true
         timeout-minutes: 8
