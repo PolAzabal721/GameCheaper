@@ -49,7 +49,8 @@ try {
   const T = (process.env.CJ_TOKEN || "").trim();
   if (T) for (let pg = 1; pg <= 5; pg++) {
     const x = await (await fetch(`https://link-search.api.cj.com/v2/link-search?website-id=101929112&advertiser-ids=joined&promotion-type=coupon&records-per-page=100&page-number=${pg}`, { headers: { Authorization: "Bearer " + T } })).text();
-    const links = x.match(/<link>[\s\S]*?<\/link>/g) || []; if (!links.length) break;
+    const links = x.match(/<link>[\s\S]*?<\/link>/g) || []; if (pg === 1) console.log(`CJ: ${links.length} enlaces con cupón` + (links.length ? " · anunciantes: " + [...new Set(links.map((l) => (l.match(/<advertiser-name>([^<]*)/) || [])[1]))].join(", ") : " · respuesta: " + x.slice(0, 200)));
+    if (!links.length) break;
     for (const l of links) {
       const g = (t) => ((l.match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`)) || [])[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
       meter(tiendaDe(g("advertiser-name")), g("coupon-code"), g("link-name") + " " + g("description"), (g("promotion-end-date") || "").slice(0, 10) || null, (g("promotion-start-date") || "").slice(0, 10) || null);
@@ -63,6 +64,7 @@ try {
     const r = await fetch(`https://api.awin.com/publisher/3149016/promotions?accessToken=${encodeURIComponent(T)}`, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ filters: { membership: "joined", type: "voucher", status: "active" }, pagination: { page: 1, pageSize: 200 } }) });
     const d = await r.json();
+    console.log(`Awin: ${(d.data || []).length} cupones` + ((d.data || []).length ? " · anunciantes: " + [...new Set(d.data.map((v) => v.advertiser?.name))].join(", ") : ""));
     for (const v of d.data || []) meter(tiendaDe(v.advertiser?.name), v.voucher?.code, (v.title || "") + " " + (v.description || ""), (v.endDate || "").slice(0, 10) || null, (v.startDate || "").slice(0, 10) || null);
     if (!d.data) console.log("Awin:", JSON.stringify(d).slice(0, 200));
   }
@@ -86,6 +88,8 @@ try {
     if (!t.access_token) console.log("Tradedoubler:", JSON.stringify(t).slice(0, 200));
     else {
       const d = await (await fetch("https://connect.tradedoubler.com/publisher/vouchers?limit=200", { headers: { Authorization: "Bearer " + t.access_token } })).json();
+      const lv = d.items || d.vouchers || (Array.isArray(d) ? d : []);
+      console.log(`Tradedoubler: ${lv.length} vales` + (lv.length ? " · programas: " + [...new Set(lv.map((v) => v.programName || v.program?.name))].join(", ") : " · respuesta: " + JSON.stringify(d).slice(0, 200)));
       // «hasta el 30/11 00:00» = vale hasta el 29/11 incluido
       const fin = (x) => { if (!x) return null; const f = String(x).slice(0, 10); return /T00:00|\s00:00/.test(String(x)) ? new Date(Date.parse(f + "T12:00:00Z") - 864e5).toISOString().slice(0, 10) : f; };
       for (const v of d.items || d.vouchers || d || []) {
