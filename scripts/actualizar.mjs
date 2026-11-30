@@ -19,6 +19,7 @@
 import { completar, compactar, partir, guardarPartes } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { guardarHistorial } from "./historial.mjs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -1325,7 +1326,7 @@ async function mediamarkt(juegos, avisos) {
   let ultima = null;
   try { ultima = (await (await pedir(`https://api.tradedoubler.com/1.0/productsUnlimited/lastUpdated.json;compress=zip;fid=${MM_FEED}?token=${token}`)).json()).lastUpdatedTime || null; }
   catch (e) { console.warn("MediaMarkt: no se sabe cuándo cambió el feed (" + e.message.slice(0, 80) + ")"); }
-  if (!cache.productos || !ultima || ultima !== cache.ultima) {
+  if (!cache.productos || !ultima || ultima !== cache.ultima || !existsSync(join(RAIZ, "data", "mediamarkt-otros.json"))) {
     try {
       const r = await fetch(`https://api.tradedoubler.com/1.0/productsUnlimited.json;compress=zip;fid=${MM_FEED}?token=${token}`, { redirect: "follow" });
       if (r.status !== 200) throw new Error("HTTP " + r.status);
@@ -1347,6 +1348,17 @@ async function mediamarkt(juegos, avisos) {
       }
       cache = { ultima: ultima || new Date().toISOString(), descargado: new Date().toISOString(), productos };
       await writeFile(CACHE_MM, JSON.stringify(cache));
+      // LEGO y cartas coleccionables para Pillao Bloques y Pillao Cartas: leen este archivo en vez de bajar el feed otra vez (límite de descargas de Tradedoubler)
+      const otros = [];
+      for (const p of d.products || []) {
+        const n = html2txt(p.name || ""); if (!/\blego\b|pok[eé]mon|magic:? the gathering|one piece|yu-?gi-?oh|lorcana|dragon ball|digimon/i.test(n)) continue;
+        const o = (p.offers || [])[0]; if (!o) continue;
+        const precio = +(o.priceHistory?.[0]?.price?.value || 0); if (!(precio > 0)) continue;
+        otros.push({ nombre: n, precio, url: enlaceTD(o.productUrl), img: p.productImage?.url || undefined, ean: p.identifiers?.ean || undefined, stock: o.availability !== "out of stock",
+          cat: [campo(p, "category_first_level"), campo(p, "category_second_level"), campo(p, "category_third_level")].filter(Boolean).join(" / ") });
+      }
+      await writeFile(join(RAIZ, "data", "mediamarkt-otros.json"), JSON.stringify({ descargado: cache.descargado, productos: otros }));
+      console.log(`MediaMarkt: ${otros.length} productos de LEGO y cartas guardados para Bloques y Cartas`);
       console.log(`MediaMarkt: feed nuevo descargado (${(d.products || []).length} productos, ${productos.length} juegos)`);
     } catch (e) {
       avisos.push("mediamarkt: " + e.message.slice(0, 120));
