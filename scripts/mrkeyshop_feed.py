@@ -2,7 +2,7 @@
 # Licencias de software (Windows, Office, antivirus…): van a Pillao como «software», PC. Precio en la moneda del feed (IT en euros, UK en libras).
 import csv, io, json, re, sys, zipfile
 # Nombres del feed italiano → español (el inglés del de Reino Unido se deja)
-IT_ES = [(r"\bAggiornare e fare un Upgrade a\b", "Actualización a"), (r"\bLicenza originale\b", "Licencia original"), (r"\bLicenze?\b", "Licencia"), (r"\ba [Vv]ita\b", "de por vida"),
+IT_ES = [(r"\bAggiornare e fare un Upgrade a\b", "Actualización a"), (r"\bLicenza originale\b", "Licencia original"), (r"\bLicenz[ae]\b", "Licencia"), (r"\ba [Vv]ita\b", "de por vida"),
          (r"\bper\b", "para"), (r"\be\b", "y"), (r"\banni\b", "años"), (r"\banno\b", "año"), (r"\bdispositivi\b", "dispositivos"), (r"\bdispositivo\b", "dispositivo"), (r"\butenti\b", "usuarios"), (r"\butente\b", "usuario")]
 es = lambda n: n if not re.search(r"\b(licenza|per|aggiornare|anni|vita)\b", n, re.I) else __import__("functools").reduce(lambda a, x: re.sub(x[0], x[1], a), IT_ES, n)
 origen, destino = sys.argv[1], sys.argv[2]
