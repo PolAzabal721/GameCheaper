@@ -344,5 +344,13 @@
   "formatos": [
    "digital"
   ]
+ },
+ {
+  "id": "licencias",
+  "nombre": "La Tienda de las Licencias",
+  "tipo": "oficial",
+  "formatos": [
+   "digital"
+  ]
  }
 ]

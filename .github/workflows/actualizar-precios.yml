@@ -164,6 +164,18 @@ jobs:
           mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
           curl -sSL --retry 2 --max-time 300 -o feeds/mrkeyshop.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/mrkeyshop.zip feeds/mrkeyshop-it.json
           rm -f feeds/mrkeyshop.zip
+      - name: Catálogos de La Tienda de las Licencias (Tradedoubler, licencias de software; España y Brasil)
+        continue-on-error: true
+        env:
+          ES: ${{ secrets.TD_LICENCIAS_ES_FEED }}
+          BR: ${{ secrets.TD_LICENCIAS_BR_FEED }}
+        run: |
+          mkdir -p feeds
+          for P in es br; do
+            U=$([ $P = es ] && printf '%s' "$ES" || printf '%s' "$BR"); U=$(printf '%s' "$U" | tr -d '[:space:]'); [ -n "$U" ] || continue
+            curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-$P.json || rm -f feeds/licencias-$P.json
+            rm -f feeds/licencias.zip
+          done
       - name: Descargar el catálogo de Todo Consolas (Awin)
         continue-on-error: true
         timeout-minutes: 8
