@@ -759,7 +759,10 @@ function totalesWeb(juegos, pais) {
     if (!ofs.length) continue;
     n++; of += ofs.length;
   }
-  return { juegos: n, ofertas: of };
+  // Ofertas por tienda con todo el catálogo: así los contadores del filtro de tiendas salen bien desde el primer momento
+  const porTienda = {};
+  if (!pais) for (const j of juegos) if (j && Array.isArray(j.ofertas)) for (const o of j.ofertas) if (o && o.tienda) porTienda[o.tienda] = (porTienda[o.tienda] || 0) + 1;
+  return pais ? { juegos: n, ofertas: of } : { juegos: n, ofertas: of, porTienda };
 }
 const PAISES_LATAM = { MX: "México", AR: "Argentina", BR: "Brasil", CL: "Chile", CO: "Colombia", PE: "Perú", VE: "Venezuela", PY: "Paraguay" };
 

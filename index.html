@@ -1513,7 +1513,9 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     }).join(""));
     // tiendas agrupadas por tipo (solo las que tienen algún precio)
     conOfertas = {};
-    datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { conOfertas[o.tienda] = (conOfertas[o.tienda] || 0) + 1; }); });
+    // Mientras llega el resto del catálogo se usan los contadores del catálogo entero (así no saltan a los 2 segundos)
+    if (restoPendiente && datos.totales && datos.totales.porTienda) conOfertas = Object.assign({}, datos.totales.porTienda);
+    else datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { conOfertas[o.tienda] = (conOfertas[o.tienda] || 0) + 1; }); });
     // Bloques de tiendas; los grandes (como los revendedores de claves) van plegados en un desplegable
     var BLOQUES = [
       { id: "oficial", titulo: "Oficiales", tipos: ["oficial"] },
