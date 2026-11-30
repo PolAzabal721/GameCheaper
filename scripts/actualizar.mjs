@@ -2369,6 +2369,9 @@ async function main() {
   // Productos que no son el juego (mejoras, DLC…): su precio NORMAL es muy inferior al del resto de tiendas.
   // Las rebajas reales conservan un precio normal alto, así que no se ven afectadas.
   // (PlayStation Store no da precio normal, solo el actual, así que no la juzgamos por esto.)
+  // Todos los enlaces de eBay (también los guardados de antes) con el código de afiliado.
+  for (const j of juegos.values()) for (const o of j.ofertas) if (o.tienda === "ebay") o.url = conEpn(o.url);
+
   let descartadas = 0;
   for (const j of juegos.values()) {
     const nuevas = j.ofertas.filter((o) => o.estado !== "usado" && o.tienda !== "psstore");
