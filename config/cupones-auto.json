@@ -140,6 +140,54 @@
   "nombre": "Code gives 5% discount on all in-game items"
  },
  {
+  "t": "miravia",
+  "c": "14BF02",
+  "pct": 14,
+  "hasta": "2026-12-03",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Black Friday Coupon (November 19 to December 3)\r\n-€14 discount from €100 — Code: 14BF02"
+ },
+ {
+  "t": "miravia",
+  "c": "12BF02",
+  "pct": 16,
+  "hasta": "2026-12-03",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Black Friday Coupon (November 19 to December 3)\r\n-€12 discount from €75 — Code: 12BF02"
+ },
+ {
+  "t": "miravia",
+  "c": "04BF02",
+  "pct": 8,
+  "hasta": "2026-12-03",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "MegaPromo Coupon:\r\n-€4 discount on purchases from €49 — Code: 04BF02"
+ },
+ {
   "t": "gamivo",
   "c": "TOP-UP-SMART",
   "pct": null,
