@@ -84,9 +84,9 @@ const PAISES_PAG = [
   { id: "py", iso: "PY", nombre: "Paraguay", cod: "PYG", sim: "₲", loc: "es-PY", lang: "es-PY", mon: "guaraníes" },
 ];
 const PAG_POR_COD = Object.fromEntries(PAISES_PAG.map((p) => [p.cod, p]));
-const SIM = () => PAG_POR_COD[MONEDA] ? PAG_POR_COD[MONEDA].sim : "US$";
-const NOMMON = () => MONEDA === "EUR" ? "en euros" : PAG_POR_COD[MONEDA] ? "en " + PAG_POR_COD[MONEDA].mon : "en dólares";
-const FMT = (n, sep) => { const pg = PAG_POR_COD[MONEDA]; const dec = pg && n >= 100 ? 0 : 2; return SIM() + sep + new Intl.NumberFormat(pg ? pg.loc : "es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n); };
+const SIM = () => MONEDA === "GBP" ? "£" : PAG_POR_COD[MONEDA] ? PAG_POR_COD[MONEDA].sim : "US$";
+const NOMMON = () => MONEDA === "EUR" ? "en euros" : MONEDA === "GBP" ? "en libras" : PAG_POR_COD[MONEDA] ? "en " + PAG_POR_COD[MONEDA].mon : "en dólares";
+const FMT = (n, sep) => { const pg = PAG_POR_COD[MONEDA]; const dec = pg && n >= 100 ? 0 : 2; return (MONEDA === "GBP" ? "£" : SIM() + sep) + new Intl.NumberFormat(pg ? pg.loc : MONEDA === "GBP" ? "en-GB" : "es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n); };
 let MONEDA = "EUR", PRE = "", RUTAS_OK = null, NREG = "Latinoamérica", EN_REGION = false;   // NREG: nombre de la región en dólares que se está generando   // PRE: "" o "latam/" (páginas de Latinoamérica)
 // Textos de las páginas de chollos en Latinoamérica: sin España y con los precios en dólares
 const LAT_TXT = (t) => !EN_REGION ? t : String(t).replace(/>5€</g, MONEDA !== "EUR" ? ">5" + SIM() + "<" : ">5€<").replace(/(\d+) €/g, MONEDA !== "EUR" ? SIM() + " $1" : "$1 €").replace(/ válidas en España/g, "").replace(/ que se (pueden )?activan? en España/g, " que valen en " + NREG)
@@ -111,10 +111,12 @@ async function cargarTraductor() {
   const base = ctx.PILLAO_TRADUCIR;
   // Precios en dólares («US$ 19.79»): el diccionario tiene las frases con euros; se traducen como «19,79 €» y se vuelve a poner US$
   TRADUCIR = (t, l) => {
-    if (!/US\$\s?\d/.test(t)) return base(t, l);
-    const x = t.replace(/US\$\s?(\d+)(?:\.(\d{2}))?/g, (m, e, c) => e + (c ? "," + c : "") + " €");
+    // Igual con las libras («£19.79», Reino Unido)
+    const sim = /US\$\s?\d/.test(t) ? "US$" : /£\s?\d/.test(t) ? "£" : null;
+    if (!sim) return base(t, l);
+    const x = t.replace(/(?:US\$|£)\s?(\d+)(?:\.(\d{2}))?/g, (m, e, c) => e + (c ? "," + c : "") + " €");
     const v = base(x, l);
-    return v === x ? t : v.replace(/€\s?(\d+)(?:[.,](\d{2}))?|(\d+)(?:[.,](\d{2}))?\s?€/g, (m, a, b, c, d) => "US$" + (a || c) + ((b || d) ? "." + (b || d) : ""));
+    return v === x ? t : v.replace(/€\s?(\d+)(?:[.,](\d{2}))?|(\d+)(?:[.,](\d{2}))?\s?€/g, (m, a, b, c, d) => sim + (a || c) + ((b || d) ? "." + (b || d) : ""));
   };
   return TRADUCIR;
 }
@@ -298,7 +300,7 @@ function plantilla({ titulo, descripcion, canonica, raiz, cuerpo, jsonld, imagen
 <link rel="stylesheet" href="${raiz}fonts/fuentes.css"><link rel="stylesheet" href="${raiz}paginas.css">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 <script src="/idiomas.js" defer></script><script src="/aviso-ficha.js" defer></script>
-</head><body><header><div class="wrap"><a class="logo" href="${inicio || raiz}">Pillao<span>${MONEDA === "EUR" ? "€" : "$"}</span></a><a class="ir-app" href="${inicio || raiz}">Ir al comparador →</a></div></header>
+</head><body><header><div class="wrap"><a class="logo" href="${inicio || raiz}">Pillao<span>${MONEDA === "EUR" ? "€" : MONEDA === "GBP" ? "£" : "$"}</span></a><a class="ir-app" href="${inicio || raiz}">Ir al comparador →</a></div></header>
 <main class="wrap">${cuerpo}</main>
 <footer><div class="wrap">Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.
 <nav><a href="${raiz}legal.html#aviso-legal">Aviso legal</a><a href="${raiz}legal.html#condiciones">Condiciones de uso</a><a href="${raiz}legal.html#privacidad">Privacidad</a><a href="${raiz}legal.html#cookies">Cookies</a></nav></div></footer>
@@ -735,6 +737,7 @@ async function main() {
     { id: "pt", archivo: "precios-pt.json", nombre: "Portugal", lang: "pt-PT", marca: "PILLAO_PT", fichas: +(process.env.PT_FICHAS || 3000), moneda: "EUR" },
     { id: "it", archivo: "precios-it.json", nombre: "Italia", lang: "it-IT", marca: "PILLAO_IT", fichas: +(process.env.IT_FICHAS || 3000), moneda: "EUR" },
     { id: "be", archivo: "precios-be.json", nombre: "Bélgica", lang: "fr-BE", marca: "PILLAO_BE", fichas: +(process.env.BE_FICHAS || 3000), moneda: "EUR" },
+    { id: "uk", archivo: "precios-uk.json", nombre: "Reino Unido", lang: "en-GB", marca: "PILLAO_UK", fichas: +(process.env.UK_FICHAS || 4000), moneda: "GBP" },
     ...PAISES_PAG.map((p) => ({ id: p.id, pais: p, archivo: "precios-latam.json", nombre: p.nombre, lang: p.lang, marca: "PILLAO_LATAM", fichas: +(process.env.PAIS_FICHAS || 500), moneda: p.cod })),
   ];
   for (const r of REGIONES) { if (r.pais) continue; try { r.datos = completar(JSON.parse(await readFile(join(RAIZ, r.archivo), "utf8"))); } catch {} r.hay = !!(r.datos && r.datos.juegos && r.datos.juegos.length); r.fichasL = []; r.chollosL = []; }
@@ -859,8 +862,8 @@ async function main() {
 
   // 3b. Google: cada página dice cuáles son sus versiones para las otras regiones (hreflang), para que en cada país
   // salga la buena (Venezuela → /latam/, EE. UU. → /us/, España → la raíz). x-default: la de España.
-  const IDIOMA_REG = { "": "es-ES", latam: "es-419", us: "en-US", de: "de-DE", fr: "fr-FR", pt: "pt-PT", it: "it-IT", be: "fr-BE", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang])) };
-  const LOCALE_REG = { "": "es_ES", latam: "es_LA", us: "en_US", de: "de_DE", fr: "fr_FR", pt: "pt_PT", it: "it_IT", be: "fr_BE", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang.replace("-", "_")])) };
+  const IDIOMA_REG = { "": "es-ES", latam: "es-419", us: "en-US", de: "de-DE", fr: "fr-FR", pt: "pt-PT", it: "it-IT", be: "fr-BE", uk: "en-GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang])) };
+  const LOCALE_REG = { "": "es_ES", latam: "es_LA", us: "en_US", de: "de_DE", fr: "fr_FR", pt: "pt_PT", it: "it_IT", be: "fr_BE", uk: "en_GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang.replace("-", "_")])) };
   const hayRegion = { "": true }; for (const r of REGIONES) hayRegion[r.id] = r.hay;
   const conPagina = new Map();   // ruta relativa (sin región) → regiones con esa página
   const apuntar = (ruta, reg) => { if (!conPagina.has(ruta)) conPagina.set(ruta, new Set()); conPagina.get(ruta).add(reg); };
@@ -886,7 +889,7 @@ async function main() {
 
   // 3c. Cada país en su idioma: todas las páginas de /de/, /fr/, /pt/, /it/, /be/, /us/ y /latam/ traducidas en el HTML (lo que lee Google)
   const tr = await cargarTraductor();
-  const LANG_REG = { de: "de", fr: "fr", pt: "pt-PT", it: "it", be: "fr", us: "en", latam: "es-419", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.id === "br" ? "pt" : "es-419"])) };
+  const LANG_REG = { de: "de", fr: "fr", pt: "pt-PT", it: "it", be: "fr", uk: "en", us: "en", latam: "es-419", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.id === "br" ? "pt" : "es-419"])) };
   for (const r of REGIONES) {
     if (!r.hay || !LANG_REG[r.id] || !tr) continue;
     const dir = join(SALIDA, r.id); if (!existsSync(dir)) continue;

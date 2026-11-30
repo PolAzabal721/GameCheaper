@@ -1,6 +1,6 @@
-name: Actualizar precios de Portugal, Italia y Bélgica
+name: Actualizar precios de Portugal, Italia, Bélgica y Reino Unido
 
-# pillaojuegos.com/pt/, /it/ y /be/ (Portugal, Italia y Bélgica, dentro de Europa): precios en euros y solo digital.
+# pillaojuegos.com/pt/, /it/, /be/ y /uk/ (Portugal, Italia, Bélgica y Reino Unido): precios en euros (Reino Unido en libras) y solo digital.
 # Va aparte de «Actualizar precios» para no alargarlo: usa los catálogos que esa ejecución deja guardados (los de Alemania valen
 # quitando las claves solo de Alemania), más el feed de GamersGate de cada país y las tiendas oficiales de cada país.
 on:
@@ -25,6 +25,7 @@ jobs:
           - { pais: pt, gg: PRT }
           - { pais: it, gg: ITA }
           - { pais: be, gg: BEL }
+          - { pais: uk, gg: GBR }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

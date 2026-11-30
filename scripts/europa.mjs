@@ -11,10 +11,13 @@ const PAISES = {
   pt: { id: "pt", nombre: "Portugal", iso: "PT", re: /portugal|\bpt\b/i, cjs: "Portugal", loc: "pt-pt", locU: "pt-PT", lang: "pt", gg: "PRT", al: "pt-PT,pt;q=0.9,en;q=0.8" },
   it: { id: "it", nombre: "Italia", iso: "IT", re: /ital(y|ia)|\bit\b/i, cjs: "Italy", loc: "it-it", locU: "it-IT", lang: "it", gg: "ITA", al: "it-IT,it;q=0.9,en;q=0.8" },
   be: { id: "be", nombre: "Bélgica", iso: "BE", re: /belgi|\bbe\b/i, cjs: "Belgium", loc: "fr-be", locU: "fr-BE", lang: "fr", gg: "BEL", al: "fr-BE,fr;q=0.9,nl;q=0.8,en;q=0.7" },
+  // Reino Unido: precios en libras. Lo que llega en euros (catálogos de claves) se pasa a libras; las tiendas oficiales ya dan libras
+  uk: { id: "uk", nombre: "Reino Unido", iso: "GB", re: /united kingdom|\buk\b|\bgb\b|great britain|reino unido/i, cjs: "United Kingdom", loc: "en-gb", locU: "en-GB", lang: "en", gg: "GBR", al: "en-GB,en;q=0.9", mon: "GBP" },
 };
 const CFG = PAISES[process.env.PAIS || ""];
-if (!CFG) { console.error("Falta PAIS=pt|it|be"); process.exit(1); }
-const OTROS = /Alemania|Francia|Portugal|Italia|Bélgica/;
+if (!CFG) { console.error("Falta PAIS=pt|it|be|uk"); process.exit(1); }
+const MON = CFG.mon || "EUR";
+const OTROS = /Alemania|Francia|Portugal|Italia|Bélgica|Reino Unido/;
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = async (r, d) => { try { return JSON.parse(await readFile(join(RAIZ, r), "utf8")); } catch { return d; } };
 
@@ -35,13 +38,13 @@ const K4G_RUIDO = /\s+(?:(?:RU\/CIS|CIS|Latam|LATAM|EU|Europe|EMEA|Global|Worldw
 
 async function cambios() {
   // Dólares que vale 1 unidad de cada moneda. Primero open.er-api.com; si falla, el BCE (frankfurter)
-  const c = { USD: 1, EUR: 1.08, MXN: 0.055 };
+  const c = { USD: 1, EUR: 1.08, MXN: 0.055, GBP: 1.27 };
   try {
     const d = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
     for (const [k, v] of Object.entries(d.rates || {})) if (v > 0) c[k] = 1 / v;
   } catch {
     try {
-      const d = await (await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,MXN")).json();
+      const d = await (await fetch("https://api.frankfurter.app/latest?from=USD&to=EUR,MXN,GBP")).json();
       for (const [k, v] of Object.entries(d.rates || {})) if (v > 0) c[k] = 1 / v;
     } catch {}
   }
@@ -51,7 +54,7 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const CABECERAS = { "User-Agent": "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)", "Accept-Language": CFG.al };
 const OFICIALES_PC = /^(steam|gog|epic|microsoft|ea app|ea store|origin|ubisoft|battle\.net|blizzard|rockstar|bethesda|square enix|nintendo)/i;
 // Región de la clave, en palabras de la web: «Global», «EE. UU.» o «Norteamérica»
-const zonaDE = (txt) => CFG.re.test(txt || "") ? CFG.nombre : /germany|deutschland|\bde\b|dach/i.test(txt || "") ? "Alemania" : /france|\bfr\b/i.test(txt || "") ? "Francia" : /portugal|\bpt\b/i.test(txt || "") ? "Portugal" : /ital(y|ia)|\bit\b/i.test(txt || "") ? "Italia" : /belgi|\bbe\b/i.test(txt || "") ? "Bélgica" : /europe|\beu\b|emea/i.test(txt || "") ? "Europa" : "Global";
+const zonaDE = (txt) => CFG.re.test(txt || "") ? CFG.nombre : /germany|deutschland|\bde\b|dach/i.test(txt || "") ? "Alemania" : /france|\bfr\b/i.test(txt || "") ? "Francia" : /portugal|\bpt\b/i.test(txt || "") ? "Portugal" : /ital(y|ia)|\bit\b/i.test(txt || "") ? "Italia" : /belgi|\bbe\b/i.test(txt || "") ? "Bélgica" : /united kingdom|\buk\b|great britain/i.test(txt || "") ? "Reino Unido" : /europe|\beu\b|emea/i.test(txt || "") ? "Europa" : "Global";
 
 
 // Catálogo de Francia de cada tienda si existe; si no, el de Alemania (las claves solo de Alemania se descartan al ofertar)
@@ -78,6 +81,9 @@ async function main() {
   const ofertar = (j, o) => {
     const otro = (o.condicion || "").match(OTROS); if (otro && otro[0] !== CFG.nombre) return;   // claves solo de otro país: no valen aquí
     if (o.url) o = { ...o, url: o.url.replace(/\/(de-de|fr-fr|es-es)\//i, `/${CFG.loc}/`) };
+    // Precios en euros → moneda del país (Reino Unido: libras). Lo que ya viene en la moneda del país lleva _loc
+    if (o._loc) { const { _loc, ...x } = o; o = x; }
+    else if (MON !== "EUR") { const k = tasas.EUR / tasas[MON], c = (n) => n > 0 ? Math.round(n * k * 100) / 100 : n; o = { ...o, precio: c(o.precio), regular: o.regular ? c(o.regular) : undefined }; }
     const zona = (c) => ((c || "").match(new RegExp("Global|Europa|" + CFG.nombre)) || [""])[0];
     const igual = j.ofertas.find((x) => x.tienda === o.tienda && x.plataforma === o.plataforma && zona(x.condicion) === zona(o.condicion));
     if (igual && igual.precio <= o.precio) return;
@@ -219,7 +225,7 @@ async function main() {
     const j = juego(html2txt(f.n), f.t === "dlc" ? "dlc" : undefined); if (!j) continue;
     if (!j.img && f.img) j.img = f.img;
     tienda("gamersgate", "GamersGate", "oficial");
-    ofertar(j, { tienda: "gamersgate", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: `Clave ${f.d || "PC"}`, url: f.u });
+    ofertar(j, { tienda: "gamersgate", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: `Clave ${f.d || "PC"}`, url: f.u, _loc: 1 });
     suma("gamersgate");
   }
   // De España: Instant Gaming y Driffle con claves globales o europeas (mismo precio en euros en toda la UE)
@@ -251,7 +257,7 @@ async function main() {
         for (const g of lista) {
           const e = ids[g.id]; if (!e) continue;
           for (const x of g.deals || []) {
-            if (!(x.price?.amount > 0) || x.price.currency !== "EUR") continue;
+            if (!(x.price?.amount > 0) || x.price.currency !== MON) continue;
             const nombre = x.shop?.name || String(x.shop?.id), id0 = /^steam$/i.test(nombre) ? "steam" : "itad-" + nombre.toLowerCase().replace(/[^a-z0-9]+/g, "");
             if (id0 === "itad-gamersgate" || (id0 === "itad-voidu" && voiduN) || (id0 === "itad-gamebillet" && gbN) || (id0 === "itad-gamesporium" && gspN)) continue;   // ya viene de su feed, con nuestro enlace
             const id = { "itad-microsoftstore": "xbox" }[id0] || id0;
@@ -259,7 +265,7 @@ async function main() {
             const j = juego(e.titulo, e.tipo); if (!j) continue;
             tienda(id, nombre, oficial ? "oficial" : "revendedor");
             ofertar(j, { tienda: id, plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: x.price.amount,
-              regular: x.regular?.amount > x.price.amount ? x.regular.amount : undefined, condicion: oficial ? undefined : "Clave PC · Global", url: x.url || undefined });
+              regular: x.regular?.amount > x.price.amount ? x.regular.amount : undefined, condicion: oficial ? undefined : "Clave PC · Global", url: x.url || undefined, _loc: 1 });
             suma(id === "steam" ? "steam" : "pc (itad)");
           }
         }
@@ -282,14 +288,14 @@ async function main() {
           let mejor = null;
           for (const sk of p.DisplaySkuAvailabilities || []) for (const a of sk.Availabilities || []) {
             const pr = a.OrderManagementData?.Price;
-            if (!pr || !(pr.ListPrice > 0) || pr.CurrencyCode !== "EUR" || !(a.Actions || []).includes("Purchase")) continue;
+            if (!pr || !(pr.ListPrice > 0) || pr.CurrencyCode !== MON || !(a.Actions || []).includes("Purchase")) continue;
             if (!mejor || pr.ListPrice < mejor.ListPrice) mejor = pr;
           }
           if (!mejor) continue;
           const j = juego(x.e.titulo, x.e.tipo); if (!j) continue;
           tienda("xbox", "Microsoft Store", "oficial");
           for (const plat of x.plats) ofertar(j, { tienda: "xbox", plataforma: plat, formato: "digital", estado: "nuevo", stock: true, precio: mejor.ListPrice,
-            regular: mejor.MSRP > mejor.ListPrice ? mejor.MSRP : undefined, url: `https://www.xbox.com/${CFG.locU}/games/store/p/${p.ProductId}` });
+            regular: mejor.MSRP > mejor.ListPrice ? mejor.MSRP : undefined, url: `https://www.xbox.com/${CFG.locU}/games/store/p/${p.ProductId}`, _loc: 1 });
           suma("xbox");
         }
       } catch (e) { if (i === 0) console.warn(`${CFG.nombre} Xbox: ${e.message}`); }
@@ -309,10 +315,10 @@ async function main() {
           const r = await fetch(url, { headers: CABECERAS }); if (!r.ok) continue;
           const m = (await r.text()).match(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/); if (!m) continue;
           const ld = JSON.parse(m[1]), of = [].concat(ld.offers || [])[0];
-          if (!of || !(of.price > 0) || of.priceCurrency !== "EUR") continue;
+          if (!of || !(of.price > 0) || of.priceCurrency !== MON) continue;
           const j = juego(e.titulo, e.tipo); if (!j) break;
           tienda("psstore", "PlayStation Store", "oficial");
-          ofertar(j, { tienda: "psstore", plataforma: (e.plataformas || []).includes("PS5") ? "PS5" : "PS4", formato: "digital", estado: "nuevo", stock: true, precio: +of.price, url });
+          ofertar(j, { tienda: "psstore", plataforma: (e.plataformas || []).includes("PS5") ? "PS5" : "PS4", formato: "digital", estado: "nuevo", stock: true, precio: +of.price, url, _loc: 1 });
           suma("psstore");
           break;
         } catch {}
@@ -331,12 +337,12 @@ async function main() {
         const lote = sw.slice(i, i + 50);
         const d = await (await fetch(`https://api.ec.nintendo.com/v1/price?country=${CFG.iso}&lang=${CFG.lang}&ids=${lote.map((x) => x.o.ns).join(",")}`)).json();
         for (const p of d.prices || []) {
-          if (p.sales_status !== "onsale" || p.regular_price?.currency !== "EUR") continue;
+          if (p.sales_status !== "onsale" || p.regular_price?.currency !== MON) continue;
           const x = lote.find((y) => y.o.ns === String(p.title_id)); if (!x) continue;
           const reg = +p.regular_price.raw_value, pr = +(p.discount_price?.raw_value ?? reg);
           const j = juego(x.e.titulo, x.e.tipo); if (!j) continue;
           tienda("eshop", "Nintendo eShop", "oficial");
-          ofertar(j, { tienda: "eshop", plataforma: x.o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: pr, regular: reg > pr ? reg : undefined, url: (x.o.url || "").replace("/es-es/", `/${CFG.loc}/`) });
+          ofertar(j, { tienda: "eshop", plataforma: x.o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: pr, regular: reg > pr ? reg : undefined, url: (x.o.url || "").replace("/es-es/", `/${CFG.loc}/`), _loc: 1 });
           suma("eshop");
         }
       } catch (e) { if (i === 0) console.warn(`${CFG.nombre} eShop: ${e.message}`); }
@@ -355,7 +361,7 @@ async function main() {
     .map((j) => ({ ...j, plataformas: [...j.plataformas], minimo: Math.min(...j.ofertas.map((o) => o.precio)),
       // Lo que la web ya supone por defecto no se guarda (digital, nuevo y en stock): el archivo no puede pasar de 100 MB
       ofertas: j.ofertas.map(({ formato, estado, stock, ...o }) => ({ ...o, ...(formato && formato !== "digital" ? { formato } : {}), ...(estado && estado !== "nuevo" ? { estado } : {}), ...(stock === false ? { stock } : {}) })) }));
-  const salida = { region: CFG.id, moneda: "EUR", actualizado: new Date().toISOString(), tiendas, juegos: lista };
+  const salida = { region: CFG.id, moneda: MON, actualizado: new Date().toISOString(), tiendas, juegos: lista };
   await ubisoftNuestra(salida.juegos);
   guardarPartes(`precios-${CFG.id}.json`, salida);
   console.log(`${CFG.nombre}: ${lista.length} productos, ${lista.reduce((n, j) => n + j.ofertas.length, 0)} ofertas · ${JSON.stringify(cuenta)}`);

@@ -856,6 +856,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
             <button type="button" role="radio" data-paiseu="pt" aria-checked="false"><span class="reg-flag ri-band"><svg viewBox="0 0 30 20" width="28" height="19" aria-hidden="true"><rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#ff0000"/><circle cx="12" cy="10" r="3" fill="#ffcc00"/></svg></span><span><b>Portugal</b><small>Claves de Portugal, Europa y globales · solo digital</small></span><i aria-hidden="true">✓</i></button>
             <button type="button" role="radio" data-paiseu="it" aria-checked="false"><span class="reg-flag ri-band"><svg viewBox="0 0 30 20" width="28" height="19" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/></svg></span><span><b>Italia</b><small>Claves de Italia, Europa y globales · solo digital</small></span><i aria-hidden="true">✓</i></button>
             <button type="button" role="radio" data-paiseu="be" aria-checked="false"><span class="reg-flag ri-band"><svg viewBox="0 0 30 20" width="28" height="19" aria-hidden="true"><rect width="10" height="20" fill="#000"/><rect x="10" width="10" height="20" fill="#fae042"/><rect x="20" width="10" height="20" fill="#ed2939"/></svg></span><span><b>Bélgica</b><small>Claves de Bélgica, Europa y globales · solo digital</small></span><i aria-hidden="true">✓</i></button>
+            <button type="button" role="radio" data-paiseu="uk" aria-checked="false"><span class="reg-flag ri-band"><svg viewBox="0 0 60 40" width="28" height="19" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></svg></span><span><b>Reino Unido</b><small>Claves de Reino Unido, Europa y globales · en libras · solo digital</small></span><i aria-hidden="true">✓</i></button>
           </div></div>
           </div>
           <div id="bloque-pais" hidden>
@@ -1078,8 +1079,9 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   // Región: Europa (raíz, euros) o Latinoamérica (/latam/, dólares). Misma web; cada una carga su archivo de precios.
   // Estados Unidos (/us/, dólares) funciona igual que Latinoamérica, sin elegir país
   var VIENE_AVISO = /[?&]aviso=/.test(location.search);   // llega desde la campana de la página de un juego
-  var REGION = /^(latam|us|de|fr|pt|it|be)$/.test(window.PILLAO_REGION || "") ? window.PILLAO_REGION : "es";
+  var REGION = /^(latam|us|de|fr|pt|it|be|uk)$/.test(window.PILLAO_REGION || "") ? window.PILLAO_REGION : "es";
   var DOLAR = REGION === "latam" || REGION === "us";   // regiones en dólares
+  var LIBRA = REGION === "uk";   // Reino Unido: libras
   var DIGITAL = REGION !== "es";   // todas menos España: solo claves digitales, sin disco ni segunda mano (Alemania, en euros)
   var DATOS_REGION = DIGITAL ? REGION + "/" : "";
   // País en Latinoamérica: el guardado a mano o el de la zona horaria (México, Argentina, Brasil); si no, toda la región
@@ -1094,7 +1096,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   var PAIS_INFO = { MX: { n: "México", m: "MXN", s: "MX$", l: "es-MX" }, AR: { n: "Argentina", m: "ARS", s: "AR$", l: "es-AR" }, BR: { n: "Brasil", m: "BRL", s: "R$", l: "pt-BR" },
     CL: { n: "Chile", m: "CLP", s: "CLP$", l: "es-CL" }, CO: { n: "Colombia", m: "COP", s: "COL$", l: "es-CO" }, PE: { n: "Perú", m: "PEN", s: "S/", l: "es-PE" }, VE: { n: "Venezuela", m: "VES", s: "Bs.", l: "es-VE" }, PY: { n: "Paraguay", m: "PYG", s: "₲", l: "es-PY" } };
   var TASA_PAIS = 0;   // dólares por unidad de la moneda del país (llega con los precios)
-  var eur = DOLAR ? { format: function (n) { var pi = PAIS_INFO[PAIS]; if (pi && TASA_PAIS > 0) return pi.s + "\u00a0" + new Intl.NumberFormat(pi.l, { maximumFractionDigits: n / TASA_PAIS >= 100 ? 0 : 2, minimumFractionDigits: n / TASA_PAIS >= 100 ? 0 : 2 }).format(n / TASA_PAIS); return "US$\u00a0" + new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); } } : new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+  var eur = DOLAR ? { format: function (n) { var pi = PAIS_INFO[PAIS]; if (pi && TASA_PAIS > 0) return pi.s + "\u00a0" + new Intl.NumberFormat(pi.l, { maximumFractionDigits: n / TASA_PAIS >= 100 ? 0 : 2, minimumFractionDigits: n / TASA_PAIS >= 100 ? 0 : 2 }).format(n / TASA_PAIS); return "US$\u00a0" + new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); } } : LIBRA ? new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }) : new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
   var $ = function (id) { return document.getElementById(id); };
 
   var datos = null, origen = "servidor", tiendaPorId = {}, abiertos = {}, otrasAbiertas = {}, desplegados = {}, bloquesAbiertos = {}, subtipos = {}, tiendasDeBloque = function () { return []; };
@@ -1142,7 +1144,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   TIENDAS_INFO.godlike = { of: 1, d: "Proveedor de servidores para jugar online con tus amigos (Minecraft, Rust, ARK…).", v: ["Servidores para muchos juegos, además de VPS", "Códigos de descuento para el primer pedido"], x: ["Es un alquiler mensual: se paga cada mes"], l: "godlike.host" };
   // En Latinoamérica, lo que dicen las fichas de las tiendas sobre España vale para el país de cada uno
   if (DIGITAL) Object.keys(TIENDAS_INFO).forEach(function (k) {
-    var i = TIENDAS_INFO[k], cambia = function (t) { return String(t).replace(/que valga en España/g, "que valga en tu país").replace(/se activan en España/g, REGION === "us" ? "se activan en Estados Unidos" : REGION === "de" ? "se activan en Alemania" : REGION === "fr" ? "se activan en Francia" : REGION === "pt" ? "se activan en Portugal" : REGION === "it" ? "se activan en Italia" : REGION === "be" ? "se activan en Bélgica" : "se activan en Latinoamérica").replace(/ en España/g, " en tu país"); };
+    var i = TIENDAS_INFO[k], cambia = function (t) { return String(t).replace(/que valga en España/g, "que valga en tu país").replace(/se activan en España/g, REGION === "us" ? "se activan en Estados Unidos" : REGION === "de" ? "se activan en Alemania" : REGION === "fr" ? "se activan en Francia" : REGION === "pt" ? "se activan en Portugal" : REGION === "it" ? "se activan en Italia" : REGION === "be" ? "se activan en Bélgica" : REGION === "uk" ? "se activan en Reino Unido" : "se activan en Latinoamérica").replace(/ en España/g, " en tu país"); };
     if (i.d) i.d = cambia(i.d); if (i.v) i.v = i.v.map(cambia); if (i.x) i.x = i.x.map(cambia);
   });
   var TP_FECHA = "11 de noviembre de 2026";
@@ -1543,7 +1545,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var max = 10;
     datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { if (total(o) > max) max = total(o); }); });
     max = Math.ceil(max / 5) * 5;
-    var r = $("pmax"); r.max = max; $("pmax-top").textContent = DOLAR ? "US$ " + max : max + " €"; if (DOLAR) $("pmax-min").textContent = "US$ 5";
+    var r = $("pmax"); r.max = max; $("pmax-top").textContent = DOLAR ? "US$ " + max : LIBRA ? "£" + max : max + " €"; if (DOLAR) $("pmax-min").textContent = "US$ 5"; if (LIBRA) $("pmax-min").textContent = "£5";
     if (f.pmax != null && f.pmax >= max) f.pmax = null;
     r.value = f.pmax == null ? max : f.pmax;
     $("pmax-out").textContent = f.pmax == null ? "Sin límite" : "Hasta " + eur.format(f.pmax);
@@ -2116,7 +2118,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var X = function (d) { return izq + (aFecha(d).getTime() - t0) / (t1 - t0) * w; };
     var Y = function (v) { return arr + (1 - (v - lo) / (hi - lo)) * h; };
     var out = "";
-    for (var y = lo; y <= hi + 1e-9; y += paso) out += '<line class="rejilla" x1="' + izq + '" x2="' + (izq + w) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '"/><text class="eje" x="' + (izq - 6) + '" y="' + (Y(y) + 4).toFixed(1) + '" text-anchor="end">' + (paso < 1 ? y.toFixed(2).replace(".", ",") : Math.round(y)) + " €</text>";
+    for (var y = lo; y <= hi + 1e-9; y += paso) out += '<line class="rejilla" x1="' + izq + '" x2="' + (izq + w) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '"/><text class="eje" x="' + (izq - 6) + '" y="' + (Y(y) + 4).toFixed(1) + '" text-anchor="end">' + (paso < 1 ? y.toFixed(2).replace(".", ",") : Math.round(y)) + (LIBRA ? " £" : " €") + "</text>";
     var largo = (t1 - t0) > 200 * 86400000, vistas = {};
     var nTicks = Math.max(1, Math.min(3, Math.floor((t1 - t0) / 86400000)));
     for (var k = 0; k <= nTicks; k++) {
@@ -2689,7 +2691,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   // ---------- Selector de región y aviso de región según la zona horaria del dispositivo ----------
   (function () {
     var btn = $("reg-btn"), menu = $("reg-menu");
-    var regionP = REGION, NOMBRE_REG = { es: "Europa", latam: "Latinoamérica", us: "Estados Unidos", de: "Alemania", fr: "Francia", pt: "Portugal", it: "Italia", be: "Bélgica" }, PAISES_EU = /^(de|fr|pt|it|be)$/;
+    var regionP = REGION, NOMBRE_REG = { es: "Europa", latam: "Latinoamérica", us: "Estados Unidos", de: "Alemania", fr: "Francia", pt: "Portugal", it: "Italia", be: "Bélgica", uk: "Reino Unido" }, PAISES_EU = /^(de|fr|pt|it|be|uk)$/;
     var regMenu = PAISES_EU.test(REGION) ? "es" : REGION;   // Alemania es un país de la región Europa
     // La bandera de la UE en dibujo: Windows no pinta las banderas emoji (salía «EU»)
     var BANDERA_EU = '<svg class="flag-eu" viewBox="0 0 30 20" width="22" height="15" aria-hidden="true" focusable="false"><rect width="30" height="20" rx="2" fill="#003399"/><polygon points="15.00,2.45 15.32,3.36 16.28,3.38 15.52,3.97 15.79,4.89 15.00,4.35 14.21,4.89 14.48,3.97 13.72,3.38 14.68,3.36" fill="#FFCC00"/><polygon points="18.10,3.28 18.42,4.19 19.38,4.21 18.62,4.80 18.89,5.72 18.10,5.18 17.31,5.72 17.58,4.80 16.82,4.21 17.78,4.19" fill="#FFCC00"/><polygon points="20.37,5.55 20.69,6.46 21.65,6.48 20.89,7.07 21.16,7.99 20.37,7.45 19.58,7.99 19.85,7.07 19.09,6.48 20.05,6.46" fill="#FFCC00"/><polygon points="21.20,8.65 21.52,9.56 22.48,9.58 21.72,10.17 21.99,11.09 21.20,10.55 20.41,11.09 20.68,10.17 19.92,9.58 20.88,9.56" fill="#FFCC00"/><polygon points="20.37,11.75 20.69,12.66 21.65,12.68 20.89,13.27 21.16,14.19 20.37,13.65 19.58,14.19 19.85,13.27 19.09,12.68 20.05,12.66" fill="#FFCC00"/><polygon points="18.10,14.02 18.42,14.92 19.38,14.95 18.62,15.54 18.89,16.46 18.10,15.92 17.31,16.46 17.58,15.54 16.82,14.95 17.78,14.92" fill="#FFCC00"/><polygon points="15.00,14.85 15.32,15.76 16.28,15.78 15.52,16.37 15.79,17.29 15.00,16.75 14.21,17.29 14.48,16.37 13.72,15.78 14.68,15.76" fill="#FFCC00"/><polygon points="11.90,14.02 12.22,14.92 13.18,14.95 12.42,15.54 12.69,16.46 11.90,15.92 11.11,16.46 11.38,15.54 10.62,14.95 11.58,14.92" fill="#FFCC00"/><polygon points="9.63,11.75 9.95,12.66 10.91,12.68 10.15,13.27 10.42,14.19 9.63,13.65 8.84,14.19 9.11,13.27 8.35,12.68 9.31,12.66" fill="#FFCC00"/><polygon points="8.80,8.65 9.12,9.56 10.08,9.58 9.32,10.17 9.59,11.09 8.80,10.55 8.01,11.09 8.28,10.17 7.52,9.58 8.48,9.56" fill="#FFCC00"/><polygon points="9.63,5.55 9.95,6.46 10.91,6.48 10.15,7.07 10.42,7.99 9.63,7.45 8.84,7.99 9.11,7.07 8.35,6.48 9.31,6.46" fill="#FFCC00"/><polygon points="11.90,3.28 12.22,4.19 13.18,4.21 12.42,4.80 12.69,5.72 11.90,5.18 11.11,5.72 11.38,4.80 10.62,4.21 11.58,4.19" fill="#FFCC00"/></svg>';
@@ -2697,16 +2699,16 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       $("reg-flag").innerHTML = regionP === "latam" ? "🌎" : regionP === "us" ? menu.querySelector('[data-reg="us"] .reg-flag').innerHTML : PAISES_EU.test(regionP) ? menu.querySelector('[data-paiseu="' + regionP + '"] .reg-flag').innerHTML : BANDERA_EU;
       $("reg-txt").textContent = NOMBRE_REG[regionP];
       document.documentElement.lang = regionP === "latam" ? "es-419" : regionP === "us" ? "es-US" : "es-ES";
-      $("logo-mon").textContent = DOLAR ? "$" : "€";
+      $("logo-mon").textContent = DOLAR ? "$" : LIBRA ? "£" : "€";
       [].forEach.call(menu.querySelectorAll("[data-reg]"), function (b) { b.setAttribute("aria-checked", b.dataset.reg === regMenu); });
       [].forEach.call(menu.querySelectorAll("[data-paiseu]"), function (b) { b.setAttribute("aria-checked", b.dataset.paiseu === regionP); });
     }
-    function irRegion(r) { location.href = (r === "latam" ? "/latam/" : r === "us" ? "/us/" : PAISES_EU.test(r) ? "/" + r + "/" : "/") + location.search.replace(/[?&](latam|us|de|fr|pt|it|be)\b/, ""); }
+    function irRegion(r) { location.href = (r === "latam" ? "/latam/" : r === "us" ? "/us/" : PAISES_EU.test(r) ? "/" + r + "/" : "/") + location.search.replace(/[?&](latam|us|de|fr|pt|it|be|uk)\b/, ""); }
     // País dentro de Europa (España o Alemania): solo si hay precios de Alemania
-    if ((window.PILLAO_DE || window.PILLAO_FR || window.PILLAO_PT || window.PILLAO_IT || window.PILLAO_BE || PAISES_EU.test(REGION)) && regMenu === "es") $("bloque-pais-eu").hidden = false;
+    if ((window.PILLAO_DE || window.PILLAO_FR || window.PILLAO_PT || window.PILLAO_IT || window.PILLAO_BE || window.PILLAO_UK || PAISES_EU.test(REGION)) && regMenu === "es") $("bloque-pais-eu").hidden = false;
     if (!window.PILLAO_FR && REGION !== "fr") { var bf = menu.querySelector('[data-paiseu="fr"]'); if (bf) bf.hidden = true; }
     if (!window.PILLAO_DE && REGION !== "de") { var bd = menu.querySelector('[data-paiseu="de"]'); if (bd) bd.hidden = true; }
-    ["pt", "it", "be"].forEach(function (c) { if (!window["PILLAO_" + c.toUpperCase()] && REGION !== c) { var bx = menu.querySelector('[data-paiseu="' + c + '"]'); if (bx) bx.hidden = true; } });
+    ["pt", "it", "be", "uk"].forEach(function (c) { if (!window["PILLAO_" + c.toUpperCase()] && REGION !== c) { var bx = menu.querySelector('[data-paiseu="' + c + '"]'); if (bx) bx.hidden = true; } });
     menu.addEventListener("click", function (e) { var b = e.target.closest("[data-paiseu]"); if (!b) return; e.stopPropagation(); if (b.dataset.paiseu === regionP) return; irRegion(b.dataset.paiseu); });
     if (!window.PILLAO_LATAM && REGION !== "latam") { var opL = menu.querySelector('[data-reg="latam"]'); if (opL) opL.hidden = true; }
     if (!window.PILLAO_US && REGION !== "us") { var opU = menu.querySelector('[data-reg="us"]'); if (opU) opU.hidden = true; }
@@ -2719,7 +2721,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var manual = !!lang;
     if (!lang && window.PILLAO_PAIS === "BR") lang = "pt-BR";   // la página de Brasil, en portugués
     // Robots (Google…): siempre el idioma del país de la página, no el de su navegador (que es inglés de EE. UU.)
-    if (!lang && /bot|crawl|spider|inspectiontool|lighthouse|headless/i.test(navigator.userAgent || "")) lang = { es: "es-ES", latam: "es-419", us: "en", de: "de", fr: "fr", pt: "pt-PT", it: "it", be: "fr" }[REGION];
+    if (!lang && /bot|crawl|spider|inspectiontool|lighthouse|headless/i.test(navigator.userAgent || "")) lang = { es: "es-ES", latam: "es-419", us: "en", de: "de", fr: "fr", pt: "pt-PT", it: "it", be: "fr", uk: "en" }[REGION];
     if (!lang) lang = /^pt-PT/i.test(langNav) || (REGION === "pt" && /^pt/i.test(langNav)) ? "pt-PT" : /^pt/i.test(langNav) ? "pt-BR" : /^en/i.test(langNav) ? "en" : /^de/i.test(langNav) ? "de" : /^fr/i.test(langNav) ? "fr" : /^it/i.test(langNav) ? "it" : /^es-(ES)?$/i.test(langNav) || /^es$/i.test(langNav) ? (DOLAR ? "es-419" : "es-ES") : /^es/i.test(langNav) ? "es-419" : DOLAR ? "es-419" : "es-ES";
     function marcarIdioma() { [].forEach.call(menu.querySelectorAll("[data-lang]"), function (b) { b.setAttribute("aria-checked", b.dataset.lang === lang); }); if ($("reg-auto")) $("reg-auto").textContent = manual ? "Idioma elegido por ti." : "Elegido según el idioma de tu " + (matchMedia("(max-width: 700px)").matches ? "teléfono" : "navegador") + ". Puedes cambiarlo cuando quieras."; }
     marcarIdioma();
@@ -2754,8 +2756,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
     var NORTE = /^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Detroit|Indiana|Kentucky|Boise|Juneau|Adak|Nome|Sitka|Yakutat|Metlakatla|Menominee|North_Dakota|Moncton|Glace_Bay|Goose_Bay|Iqaluit|Whitehorse|Dawson|Yellowknife|Inuvik|Cambridge_Bay|Rankin_Inlet|Resolute|Atikokan|Creston|Fort_Nelson|Swift_Current|Rainy_River|Nipigon|Thunder_Bay|Pangnirtung)/;
     var EEUU_TZ = /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Kentucky|Boise|Juneau|Adak|Nome|Sitka|Yakutat|Metlakatla|Menominee|North_Dakota)|Pacific\/Honolulu)/;
-    var detectada = EEUU_TZ.test(tz) ? "us" : /^America\//.test(tz) && !NORTE.test(tz) ? "latam" : /^Europe\/(Berlin|Busingen)$/.test(tz) ? "de" : /^Europe\/Paris$/.test(tz) ? "fr" : /^(Europe\/Lisbon|Atlantic\/(Madeira|Azores))$/.test(tz) ? "pt" : /^Europe\/(Rome|Vatican|San_Marino)$/.test(tz) ? "it" : /^Europe\/Brussels$/.test(tz) ? "be" : /^(Europe\/|Atlantic\/Canary|Africa\/Ceuta)/.test(tz) ? "es" : null;
-    var hayReg = { es: true, latam: !!window.PILLAO_LATAM || REGION === "latam", us: !!window.PILLAO_US || REGION === "us", de: !!window.PILLAO_DE || REGION === "de", fr: !!window.PILLAO_FR || REGION === "fr", pt: !!window.PILLAO_PT || REGION === "pt", it: !!window.PILLAO_IT || REGION === "it", be: !!window.PILLAO_BE || REGION === "be" };
+    var detectada = EEUU_TZ.test(tz) ? "us" : /^America\//.test(tz) && !NORTE.test(tz) ? "latam" : /^Europe\/(Berlin|Busingen)$/.test(tz) ? "de" : /^Europe\/Paris$/.test(tz) ? "fr" : /^(Europe\/Lisbon|Atlantic\/(Madeira|Azores))$/.test(tz) ? "pt" : /^Europe\/(Rome|Vatican|San_Marino)$/.test(tz) ? "it" : /^Europe\/Brussels$/.test(tz) ? "be" : /^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(tz) ? "uk" : /^(Europe\/|Atlantic\/Canary|Africa\/Ceuta)/.test(tz) ? "es" : null;
+    var hayReg = { es: true, latam: !!window.PILLAO_LATAM || REGION === "latam", us: !!window.PILLAO_US || REGION === "us", de: !!window.PILLAO_DE || REGION === "de", fr: !!window.PILLAO_FR || REGION === "fr", pt: !!window.PILLAO_PT || REGION === "pt", it: !!window.PILLAO_IT || REGION === "it", be: !!window.PILLAO_BE || REGION === "be", uk: !!window.PILLAO_UK || REGION === "uk" };
     if (detectada === "es" && PAISES_EU.test(regionP)) detectada = null;   // desde otro país de Europa, Alemania también vale
     if (detectada && detectada !== regionP && hayReg[detectada]) {
       var av = document.createElement("div"); av.className = "reg-aviso"; av.setAttribute("role", "dialog"); av.setAttribute("aria-label", "Cambiar de región");
@@ -2763,7 +2765,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       av.innerHTML = detectada === "latam"
         ? '<p>🌎 Parece que estás en Latinoamérica</p><small>¿Quieres ver los precios en dólares y solo claves que funcionan allí?</small><div class="acc"><button class="si" type="button" data-ir="latam">Ver Latinoamérica</button>' + seguir + '</div>'
         : PAISES_EU.test(detectada)
-        ? '<p>' + menu.querySelector('[data-paiseu="' + detectada + '"] .reg-flag').innerHTML + ' Parece que estás en ' + NOMBRE_REG[detectada] + '</p><small>¿Quieres ver solo las claves que funcionan allí, en euros?</small><div class="acc"><button class="si" type="button" data-ir="' + detectada + '">Ver ' + NOMBRE_REG[detectada] + '</button>' + seguir + '</div>'
+        ? '<p>' + menu.querySelector('[data-paiseu="' + detectada + '"] .reg-flag').innerHTML + ' Parece que estás en ' + NOMBRE_REG[detectada] + '</p><small>¿Quieres ver solo las claves que funcionan allí, en ' + (detectada === "uk" ? "libras" : "euros") + '?</small><div class="acc"><button class="si" type="button" data-ir="' + detectada + '">Ver ' + NOMBRE_REG[detectada] + '</button>' + seguir + '</div>'
         : detectada === "us"
         ? '<p>' + menu.querySelector('[data-reg="us"] .reg-flag').innerHTML + ' Parece que estás en Estados Unidos</p><small>¿Quieres ver los precios en dólares y solo claves que funcionan allí?</small><div class="acc"><button class="si" type="button" data-ir="us">Ver Estados Unidos</button>' + seguir + '</div>'
         : '<p>' + BANDERA_EU + ' Parece que estás en España o en Europa</p><small>¿Quieres ver los precios en euros y las claves que funcionan allí?</small><div class="acc"><button class="si" type="button" data-ir="es">Ver Europa</button>' + seguir + '</div>';
