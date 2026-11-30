@@ -502,7 +502,8 @@ ${secciones.map((s) => `<h2 id="${s.id}">${s.t}</h2><ul class="ofertas">${s.xs.m
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: preguntas.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })),
   }];
-  return plantilla({ titulo: PRE ? LAT_TXT(titulo).replace(/ \| Pillao$/, ` en ${NREG} | Pillao`) : titulo, descripcion: PRE ? LAT_TXT(desc) : desc, canonica: `${SITIO}${PRE}${ruta}/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo), jsonld });
+  const mT = /^Chollos de (.+?) hoy: /.exec(titulo);
+  return plantilla({ titulo: PRE ? (mT ? `Chollos de ${mT[1]} hoy en ${NREG} | Pillao` : LAT_TXT(titulo).replace(/ \| Pillao$/, ` en ${NREG} | Pillao`)) : titulo, descripcion: PRE ? LAT_TXT(desc) : desc, canonica: `${SITIO}${PRE}${ruta}/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo), jsonld });
 }
 
 const P_MINIMO = ["¿Qué significa «mínimo histórico»?", "Que el juego nunca había estado tan barato desde que lo seguimos. Si no te corre prisa, puedes poner un aviso en la ficha del juego y te escribimos cuando baje al precio que tú digas."];
