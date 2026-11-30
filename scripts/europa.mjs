@@ -228,6 +228,15 @@ async function main() {
     ofertar(j, { tienda: "gamersgate", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: `Clave ${f.d || "PC"}`, url: f.u, _loc: 1 });
     suma("gamersgate");
   }
+  // Mr Key Shop (Awin): licencias de software de su feed del país (Italia en euros, Reino Unido en libras)
+  for (const f of await leer(`feeds/mrkeyshop-${CFG.id}.json`, [])) {
+    const j = juego(html2txt(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("mrkeyshop", "Mr Key Shop", "oficial");
+    ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
+      condicion: "Licencia digital", url: f.u, ...(f.m === MON ? { _loc: 1 } : {}) });
+    suma("mrkeyshop");
+  }
   // De España: Instant Gaming y Driffle con claves globales o europeas (mismo precio en euros en toda la UE)
   for (const e of es.juegos) for (const o of e.ofertas) {
     if (!["instantgaming", "driffle", "aussui"].includes(o.tienda) || !/worldwide|global|europ/i.test(o.condicion || "")) continue;

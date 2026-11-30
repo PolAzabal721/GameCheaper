@@ -33,7 +33,7 @@ for (const w of webs) {
 }
 
 // ---------- Las demás redes: CJ, Awin e Impact (cada una por su lado: si una falla, las otras siguen) ----------
-const TIENDA2 = [[/pc ?box/i, "pcbox"], [/media ?markt/i, "mediamarkt"], [/driffle/i, "driffle"], [/ubisoft/i, "ubisoft"], [/dreamgame/i, "dreamgame"], [/gamersgate/i, "gamersgate"], [/yuplay/i, "yuplay"], [/gamivo/i, "gamivo"], [/todo ?consolas/i, "todoconsolas"], [/cjs/i, "cjs"], [/loaded|cdkeys/i, "loaded"], [/voidu/i, "voidu"], [/xtralife/i, "xtralife"], [/media ?markt/i, "mediamarkt"], [/pcbox/i, "pcbox"], [/k4g/i, "k4g"], [/nuuvem/i, "nuuvem"], [/instant/i, "instantgaming"]];
+const TIENDA2 = [[/pc ?box/i, "pcbox"], [/media ?markt/i, "mediamarkt"], [/driffle/i, "driffle"], [/ubisoft/i, "ubisoft"], [/dreamgame/i, "dreamgame"], [/gamersgate/i, "gamersgate"], [/yuplay/i, "yuplay"], [/gamivo/i, "gamivo"], [/todo ?consolas/i, "todoconsolas"], [/cjs/i, "cjs"], [/loaded|cdkeys/i, "loaded"], [/voidu/i, "voidu"], [/xtralife/i, "xtralife"], [/media ?markt/i, "mediamarkt"], [/pcbox/i, "pcbox"], [/k4g/i, "k4g"], [/nuuvem/i, "nuuvem"], [/instant/i, "instantgaming"], [/mr ?key ?shop/i, "mrkeyshop"]];
 const meter = (tienda, cod, texto, hasta, inicio) => {
   cod = String(cod || "").trim();
   if (!tienda || !/^[A-Za-z0-9_-]{3,30}$/.test(cod)) return;
