@@ -211,6 +211,16 @@ async function main() {
       condicion: `Clave ${f.d || f.pl}`, url: f.u });
     suma("gamebillet"); gbN++;
   }
+  // Mr Key Shop (Awin): licencias de software que valen en cualquier país; su feed en euros, pasado a dólares
+  for (const f of await leer("feeds/mrkeyshop-it.json", [])) {
+    if (!(f.p > 0) || f.m !== "EUR") continue;
+    const j = juego(html2txt(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("mrkeyshop", "Mr Key Shop", "oficial");
+    const conv = (n) => Math.round(n * tasas.EUR * 100) / 100;
+    ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
+      condicion: `Licencia digital · Global · ${f.p.toLocaleString("es-ES", { minimumFractionDigits: 2 })} € ≈ en dólares`, url: f.u });
+  }
   // La Tienda de las Licencias BR (Tradedoubler): licencias de software que valen en cualquier país; en reales → dólares
   for (const f of await leer("feeds/licencias-br.json", [])) {
     if (!(f.p > 0) || !tasas.BRL || f.m !== "BRL") continue;
