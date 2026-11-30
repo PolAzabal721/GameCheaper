@@ -1355,6 +1355,23 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     return d;
   }
 
+  // Prepara la búsqueda en ratos libres (a trozos, sin trabar la página): las palabras de cada título y su clave.
+  // Así, al escribir en el buscador, no hay que calcularlo todo de golpe y no va a trompicones.
+  function prepararBusqueda(d) {
+    if (d._preparando) return; d._preparando = true;
+    var js = d.juegos, i = d._prepI || 0, ric = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 30); };
+    function trozo(dl) {
+      while (i < js.length && dl.timeRemaining() > 2) {
+        for (var k = 0; k < 200 && i < js.length; k++, i++) { var j = js[i]; if (!j._idx) j._idx = indiceBusq(j.titulo); if (!j._nb) j._nb = normBusq(j.titulo); if (!j._cu) j._cu = claveUnir(j.titulo); }
+      }
+      d._prepI = i;
+      if (i < js.length && datos === d) { ric(trozo); return; }
+      d._preparando = false;
+      // Al acabar, el índice por título para unir lo que trae la búsqueda en vivo
+      if (datos === d && (!d._porTitulo || d._porTituloN !== js.length)) { d._porTitulo = {}; d._porTituloN = js.length; js.forEach(function (c) { d._porTitulo[c._cu] = c; }); }
+    }
+    ric(trozo);
+  }
   function usarDatos(d, de) {
     if (DIGITAL) d.buscador = null; // la búsqueda en vivo y los avisos por email son de las tiendas de España
     if (de === "servidor") setTimeout(function () { if (datos) ventanaGTA(); }, 900);
@@ -1373,6 +1390,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     pintar();
     pintarEstado();
     buscarEnVivo();
+    prepararBusqueda(datos);
   }
 
   // El catálogo llega en dos partes: los más populares primero (se ven al momento) y el resto justo después
@@ -1394,7 +1412,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     setTimeout(function () {
       traerResto(archivo).then(function (r) {
         libre(function () {
-          unirResto(r); restoPendiente = false;
+          unirResto(r); restoPendiente = false; prepararBusqueda(datos);
           aplicarAvisoDeLaUrl();
           suave = true; try { pintarControles(); pintar(); } finally { suave = false; }
         }, { timeout: 2000 });
@@ -3023,7 +3041,12 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
           var v = validar({ juegos: d.juegos || [], tiendas: [] });
           // Si el juego ya está en el catálogo, sus precios en vivo se suman a la ficha (no la sustituyen:
           // así no se pierden las demás tiendas ni lo que ya sabemos que cada tienda tiene o no tiene)
-          var porTitulo = {}; datos.juegos.forEach(function (c) { porTitulo[claveUnir(c.titulo)] = c; });
+          // Índice por título: se hace una vez (no en cada búsqueda) y se rehace solo si cambia el catálogo
+          if (!datos._porTitulo || datos._porTituloN !== datos.juegos.length) {
+            datos._porTitulo = {}; datos._porTituloN = datos.juegos.length;
+            datos.juegos.forEach(function (c) { datos._porTitulo[c._cu || (c._cu = claveUnir(c.titulo))] = c; });
+          }
+          var porTitulo = datos._porTitulo;
           var nuevos = [];
           v.juegos.forEach(function (j) {
             var c = porTitulo[claveUnir(j.titulo)];
