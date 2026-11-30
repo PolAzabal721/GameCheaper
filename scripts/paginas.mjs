@@ -255,6 +255,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .volver{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;margin:0 0 4px}
 .volver:hover{border-color:var(--accent)}
 .mas-ch{margin-top:26px}.saltos.otras{gap:10px 12px;margin:0 0 36px}.saltos.otras a{padding:8px 16px}
+.saga-l{margin:18px 0 6px}.saga-l a{font-weight:600;color:var(--accent,inherit);text-underline-offset:3px}
 .faq{margin-bottom:8px}
 .banners{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
 .banner{position:relative;display:flex;align-items:center;gap:16px;min-height:150px;padding:22px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(120deg,var(--c1),var(--c2));box-shadow:0 10px 28px rgba(0,0,0,.18);transition:transform .15s}
@@ -387,6 +388,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
     (minimo ? ` · Mínimo histórico <b>${eur(minimo)}</b>` : "") + (j.pvp && j.pvp > total(mejor) ? ` · Precio normal <b>${eur(j.pvp)}</b>` : "") + ` · Actualizado el ${fecha}</p></div>
 <div class="precio-fila"><div class="etiqueta"><small>Mejor precio</small><b>${eur(total(mejor))}</b><span>${esc(tm)} · ${esc(mejor.plataforma || "")}</span>${dtoPoster >= 5 ? `<i class="poster-dto">−${dtoPoster}%</i>` : ""}</div><a class="campana" rel="nofollow" href="${INI}?aviso=${encodeURIComponent(j.id)}" data-id="${esc(j.id)}" data-titulo="${esc(j.titulo)}" data-ahora="${total(mejor).toFixed(2)}"${minimo ? ` data-min="${(+minimo).toFixed(2)}"` : ""} data-moneda="${MONEDA}" data-api="${esc(BUSCADOR)}"${EN_REGION ? "" : ' data-hist="1"'} aria-label="Ver historial y crear aviso de precio" title="Ver historial y crear aviso de precio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a></div>${termometro}</div></section>
 <div class="lista-of"><ul>${filas}</ul>${resto ? `<details><summary><span class="c">Ver las ${todas40.length} ofertas</span><span class="a">Ver menos</span></summary><ul>${resto}</ul></details>` : ""}</div>
+${(() => { const sg = !pre && SAGAS_OK.find((o) => o.saga.test(j.titulo)); return sg ? `<p class="saga-l"><a href="${R}${sg.ruta}/">Todos los juegos de ${esc(sg.corto)} y su precio →</a></p>` : ""; })()}
 ${relacionados.length ? `<h2>Otros juegos</h2><ul class="mas">${relacionados.map((r) => `<li><a href="../${r.id}/">${esc(r.titulo)}</a></li>`).join("")}</ul>` : ""}`;
   return plantilla({ titulo, descripcion, canonica, raiz: R, cuerpo, jsonld, imagen: imgPoster, inicio: INI });
 }
@@ -419,7 +421,7 @@ function esExpansion(titulo, titulos) {
 
 const volver = (destino) => `<a class="volver" href="${destino}" onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false}">← Volver</a>`;
 
-function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin }) {
+function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga }) {
   const total = (o) => o.precio + (o.envio || 0);
   const eur = (n) => MONEDA !== "EUR" ? FMT(n, " ") : n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   const titulos = new Set(datos.juegos.map((j) => norm(j.titulo)));
@@ -428,7 +430,7 @@ function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin }) {
   const filas = [];
   for (const j of datos.juegos) {
     if (j.tipo && j.tipo !== "juego") continue;
-    if ((j.pop || 99999) > 6000) continue;                         // juegos conocidos
+    if (saga ? !saga.test(j.titulo) : (j.pop || 99999) > 6000) continue;   // juegos conocidos (en las sagas, todos los de la saga)
     if (esExpansion(j.titulo, titulos)) continue;
     const todas = j.ofertas.filter(vale);
     const ofs = tienda ? todas.filter((o) => o.tienda === tienda) : todas;
@@ -443,6 +445,15 @@ function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin }) {
       elMejor: rivales.every((o) => total(o) >= total(m) - 0.005) });
   }
   const porPop = (a, b) => (a.j.pop || 99999) - (b.j.pop || 99999);
+  // Páginas de saga: todos los juegos de la saga, por plataforma y del más barato al más caro (con o sin rebaja)
+  if (saga) {
+    const PL = [["PC", ["PC"]], ["PlayStation", ["PS5", "PS4"]], ["Xbox", ["Xbox Series"]], ["Nintendo Switch", ["Switch", "Switch 2"]]];
+    // fuera claves raras de mercados: «RU/CN language only», «Mystery», «… for» cortados, regiones (NCSA, LATAM…), y lo que solo vende una tienda sin popularidad
+    const RARO = /\b(languages? only|ru|cn|tw|ncsa|latam|asia|row|mystery|random|surprise|key only)\b|\bfor$|\bor\b/i;
+    const buenas = filas.filter((x) => !RARO.test(x.j.titulo) && ((x.j.pop || 99999) <= 30000 || x.tiendas >= 3));
+    const secciones = PL.map(([t, ps]) => ({ id: t.toLowerCase().replace(/\s+/g, "-"), t, xs: buenas.filter((x) => ps.includes(x.m.plataforma)).sort((a, b) => a.p - b.p).slice(0, 24) })).filter((s) => s.xs.length);
+    return { filas: buenas, secciones, vale, variasPlat, total, eur };
+  }
   // Páginas por precio o por mínimo histórico: los juegos que cumplen, agrupados por plataforma
   if (maxPrecio || soloMin) {
     const fs = filas.filter((x) => (!maxPrecio || x.p < maxPrecio) && (!soloMin || x.minimo) && x.dto >= 20);
@@ -460,8 +471,8 @@ function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin }) {
   return { filas, secciones, vale, variasPlat, total, eur };
 }
 
-function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataformas, tienda, desc, cta, preguntas, maxPrecio, soloMin }) {
-  const { filas, secciones, vale, variasPlat, total, eur } = chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin });
+function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataformas, tienda, desc, cta, preguntas, maxPrecio, soloMin, saga }) {
+  const { filas, secciones, vale, variasPlat, total, eur } = chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga });
   const tarjeta = (x) => {
     const t = tiendaPorId[x.m.tienda] || { nombre: x.m.tienda }, img = imagenDe(x.j);
     const plat = variasPlat ? `${esc(x.m.plataforma)} · ` : "";
@@ -474,7 +485,7 @@ function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataforma
   };
   const fecha = new Date(datos.actualizado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
   const nTiendas = new Set(filas.flatMap((x) => x.j.ofertas.filter(vale).map((o) => o.tienda))).size;
-  const otras = OFERTAS.filter((o) => o.ruta !== ruta && (!RUTAS_OK || RUTAS_OK.has(o.ruta))).map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("");
+  const otras = OFERTAS.filter((o) => o.ruta !== ruta && !o.saga && (!RUTAS_OK || RUTAS_OK.has(o.ruta))).map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("");
   const cuerpo = `${volver("../chollos/")}
 <section class="hero"><h1>${esc(h1)}</h1><p class="resumen">${intro} Precios actualizados el ${fecha}${tienda ? "" : `, de ${nTiendas} tiendas`}.</p>
 <nav class="saltos">${secciones.map((s) => `<a href="#${s.id}">${s.t}</a>`).join("")}</nav></section>
@@ -618,6 +629,34 @@ const OFERTAS = [
 const PC_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
 const EURO5_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="800" font-family="Bricolage Grotesque,Arial Black,sans-serif" fill="currentColor">5€</text></svg>';
 const MIN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6 6 4-4 8 8"/><path d="M21 11v5h-5"/></svg>';
+
+// ---------- Más páginas de búsqueda: precio máximo por plataforma y sagas ----------
+let SAGAS_OK = [];
+const GRUPOS_PL = [["pc", "PC", ["PC"], "?plat=PC"], ["ps5-y-ps4", "PS5 y PS4", ["PS5", "PS4"], "?plat=PS5,PS4"], ["xbox", "Xbox Series", ["Xbox Series"], "?plat=Xbox%20Series"], ["switch", "Nintendo Switch", ["Switch", "Switch 2"], "?plat=Switch,Switch%202"]];
+for (const [sl, nom, plats, href] of GRUPOS_PL) for (const max of [10, 20, 30]) OFERTAS.push({
+  ruta: `juegos-${sl}-por-menos-de-${max}-euros`, corto: `${nom} < ${max} €`, h1: `Juegos de ${nom} por menos de ${max} €`, plataformas: plats, maxPrecio: max, franja: true,
+  titulo: `Juegos de ${nom} por menos de ${max} € hoy | Pillao`,
+  intro: `Juegos conocidos de ${nom} rebajados por debajo de ${max} € hoy, comparando todas las tiendas que venden en España.`,
+  desc: `Juegos de ${nom} por menos de ${max} euros hoy, con al menos un 20 % de descuento, comparando más de 40 tiendas españolas. Actualizado varias veces al día.`,
+  cta: { href, texto: `Ver todos los juegos de ${nom} en el comparador` },
+  preguntas: [[`¿Qué juegos de ${nom} hay por menos de ${max} €?`, `Los de esta página: juegos conocidos de ${nom} que hoy cuestan menos de ${max} € en alguna tienda y tienen al menos un 20 % de descuento. Cambian varias veces al día.`], P_MINIMO, P_CADA] });
+const SAGAS = [["Assassin's Creed", /^assassin'?s creed/i], ["Call of Duty", /^call of duty/i], ["Far Cry", /^far cry/i], ["Grand Theft Auto", /^(grand theft auto|gta)\b/i], ["Resident Evil", /^resident evil/i],
+  ["Final Fantasy", /^final fantasy/i], ["The Legend of Zelda", /^the legend of zelda/i], ["Super Mario", /^(super )?mario\b/i], ["Pokémon", /^pok[eé]mon/i], ["Battlefield", /^battlefield/i],
+  ["Need for Speed", /^need for speed/i], ["Tomb Raider", /tomb raider/i], ["Hitman", /^hitman/i], ["Dark Souls", /^dark souls/i], ["Mortal Kombat", /^mortal kombat/i], ["Street Fighter", /^street fighter/i],
+  ["Tekken", /^tekken/i], ["Batman Arkham", /batman:? arkham/i], ["Borderlands", /^borderlands/i], ["Fallout", /^fallout/i], ["The Elder Scrolls", /^the elder scrolls/i], ["The Witcher", /^the witcher/i],
+  ["Metro", /^metro (2033|last light|exodus|awakening)/i], ["Halo", /^halo\b/i], ["Gears of War", /^gears( of war)?\b/i], ["Forza", /^forza/i], ["Spider-Man", /spider-?man/i], ["God of War", /^god of war/i],
+  ["Uncharted", /^uncharted/i], ["Persona", /^persona \d/i], ["Yakuza y Like a Dragon", /^(yakuza|like a dragon)/i], ["Devil May Cry", /^devil may cry/i], ["Monster Hunter", /^monster hunter/i], ["Doom", /^doom\b/i],
+  ["Wolfenstein", /^wolfenstein/i], ["Crash Bandicoot", /^crash/i], ["Sonic", /^sonic/i], ["Dragon Ball", /^dragon ball/i], ["Naruto", /^naruto/i], ["Star Wars", /^star wars/i], ["Diablo", /^diablo/i],
+  ["Total War", /^total war/i], ["Civilization", /civilization/i], ["Los Sims", /^the sims|^los sims/i], ["Mass Effect", /^mass effect/i], ["Dragon Age", /^dragon age/i], ["BioShock", /^bioshock/i],
+  ["Dead Space", /^dead space/i], ["Watch Dogs", /^watch dogs/i], ["Kingdom Hearts", /^kingdom hearts/i], ["Metal Gear", /^metal gear/i], ["Silent Hill", /^silent hill/i], ["Mafia", /^mafia\b/i],
+  ["Tom Clancy's", /^tom clancy/i], ["Ratchet & Clank", /^ratchet/i], ["Kirby", /^kirby/i], ["Mario Kart", /^mario kart/i], ["Dying Light", /^dying light/i], ["Saints Row", /^saints row/i]];
+for (const [nom, re] of SAGAS) OFERTAS.push({
+  ruta: `saga-${nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`, corto: nom, saga: re, plataformas: TODAS_PLATS,
+  h1: `Juegos de ${nom}: todos al mejor precio`, titulo: `${nom}: todos los juegos y su precio más barato | Pillao`,
+  intro: `Todos los juegos de la saga ${nom} que comparamos, del más barato al más caro en cada plataforma.`,
+  desc: `Precio de todos los juegos de ${nom} para PC, PS5, PS4, Xbox y Switch, comparando más de 40 tiendas españolas. Mira cuál está más barato hoy.`,
+  cta: { href: "?q=" + encodeURIComponent(nom), texto: `Buscar ${nom} en el comparador` },
+  preguntas: [[`¿Cuál es el juego de ${nom} más barato?`, `El primero de cada plataforma en esta página: están ordenados de más barato a más caro con los precios de hoy.`], P_MINIMO, P_CADA] });
 const BANNERS = {
   "juegos-por-menos-de-5-euros": { t: "Juegos por menos de 5 €", sub: "Todas las plataformas", c1: "#b45309", c2: "#7c2d12", ico: EURO5_ICO },
   "juegos-en-su-minimo-historico": { t: "En su mínimo histórico", sub: "Nunca habían estado tan baratos", c1: "#0f766e", c2: "#134e4a", ico: MIN_ICO },
@@ -652,7 +691,9 @@ function paginaChollos(datos) {
   }).join("\n");
   const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
 <section class="hero"><h1>Chollos de hoy</h1><p class="resumen">Las mejores ofertas de videojuegos de hoy, por plataforma y por tienda. Se actualizan solas varias veces al día.</p></section>
-<div class="banners">${banners}</div>`;
+<div class="banners">${banners}</div>
+${PRE ? "" : `<h2>Por precio</h2><nav class="saltos otras">${OFERTAS.filter((o) => o.franja).map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("")}</nav>
+<h2>Por saga</h2><nav class="saltos otras">${SAGAS_OK.map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("")}</nav>`}`;
   return plantilla({ titulo: PRE ? `Ofertas de videojuegos hoy en ${NREG}: PC, PlayStation, Xbox y Switch | Pillao` : "Chollos de videojuegos hoy: PC, PlayStation, Xbox, Switch e Instant Gaming | Pillao",
     descripcion: PRE ? `Las mejores ofertas de videojuegos de hoy en ${NREG} para PC, PS5, PS4, Xbox y Nintendo Switch, ${NOMMON()} y comparando más de 30 tiendas.` : "Los mejores chollos de videojuegos de hoy para PC, PS5, PS4, Xbox y Nintendo Switch, y las ofertas de Instant Gaming, comparando más de 30 tiendas.",
     canonica: `${SITIO}${PRE}chollos/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo) });
@@ -677,6 +718,9 @@ const PAISES_LATAM = { MX: "México", AR: "Argentina", BR: "Brasil", CL: "Chile"
 
 async function main() {
   const datos = completar(JSON.parse(await readFile(join(RAIZ, "precios.json"), "utf8")));
+  // Sagas con menos de 4 juegos: no merece la pena una página (Google las ve vacías)
+  for (let i = OFERTAS.length - 1; i >= 0; i--) if (OFERTAS[i].saga && chollosDe(datos, OFERTAS[i]).filas.length < 4) OFERTAS.splice(i, 1);
+  SAGAS_OK = OFERTAS.filter((o) => o.saga);
   // Skins: solo mercados de compra o cambio de skins (como en la web), para que el total de juegos sea el mismo desde el principio
   const MERC_SKINS = /^(dmarket|skinsmonkey|skinflow\.gg|swap\.gg|cs\.trade|shadowpay(\.com)?|qqskins|skinswap|tradeit(\.gg)?|cs\.money|skinport|waxpeer|skinbaron|lis-skins|rapidskins)\b/i;
   datos.juegos = datos.juegos.filter((j) => j.tipo !== "skins" || MERC_SKINS.test(j.titulo || ""));
