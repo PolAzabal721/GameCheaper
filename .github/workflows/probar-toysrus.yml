@@ -1,0 +1,13 @@
+name: Probar feed de Toys"R"Us (solo diagnóstico)
+on: workflow_dispatch
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          F: ${{ secrets.TD_TOYSRUS_FEED }}
+        run: |
+          U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL -o t.zip "$U" && python3 scripts/toysrus_feed.py t.zip t.json
+          python3 -c "import json;[print(x['pl'],x['p'],x['n']) for x in json.load(open('t.json'))[:40]]"

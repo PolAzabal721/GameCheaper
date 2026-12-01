@@ -15,9 +15,9 @@ d = csv.Sniffer().sniff(texto[:5000]).delimiter
 filas, cats = [], collections.Counter()
 for x in csv.DictReader(io.StringIO(texto), delimiter=d):
     n, cat = (x.get("name") or "").strip(), (x.get("MerchantCategoryName") or "") + " " + (x.get("categories") or "")
-    if not CAT.search(cat): continue
-    cats[(x.get("MerchantCategoryName") or "")[:80]] += 1
     pl = next((p for p, r in PLAT if re.search(r"\b(" + r + r")\b", n, re.I)), None)
+    if pl: cats[(x.get("MerchantCategoryName") or "")[:90]] += 1
+    if not CAT.search(x.get("MerchantCategoryName") or ""): continue
     if not pl or NO.search(n): continue
     try: p = float(x.get("price") or 0); env = float(re.sub(r"[^\d.]", "", (x.get("shippingCost") or "").replace(",", ".")) or 0)
     except ValueError: continue
@@ -28,4 +28,4 @@ for x in csv.DictReader(io.StringIO(texto), delimiter=d):
                   "u": x["productUrl"], "img": x.get("productImage") or ""})
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
 print(f'Toys"R"Us: {len(filas)} juegos en disco')
-print("Categorías de videojuegos:", cats.most_common(15))
+print("Categorías de los productos con plataforma en el nombre:", cats.most_common(25))
