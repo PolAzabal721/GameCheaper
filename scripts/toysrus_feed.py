@@ -9,7 +9,7 @@ else:
     texto = open(origen, encoding="utf-8", errors="replace").read()
 PLAT = [("Switch 2", r"switch ?2"), ("Switch", r"switch"), ("PS5", r"ps5|playstation ?5"), ("PS4", r"ps4|playstation ?4"), ("Xbox Series", r"xbox series|xbox one|xbox")]
 NO = re.compile(r"consola|mando|controller|auricular|headset|cargador|cable|funda|estuche|bolsa|volante|soporte|base de carga|bater[ií]a|tarjeta|memoria|amiibo|figura|peluche|"
-                r"camiseta|mochila|l[aá]mpara|reloj|altavoz|gafas|protector|grip|kit|pack de accesorios|joy-?con|dock|alfombrilla|silla|lego|libro|puzzle|taza|juego de mesa", re.I)
+                r"thrustmaster|pedal|servo|hotas|yoke|sidestick|quadrant|joystick|camiseta|mochila|l[aá]mpara|reloj|altavoz|gafas|protector|grip|kit|pack de accesorios|joy-?con|dock|alfombrilla|silla|lego|libro|puzzle|taza|juego de mesa", re.I)
 CAT = re.compile(r"videojueg|games? consol|consolas? y videojuegos|gaming", re.I)
 d = csv.Sniffer().sniff(texto[:5000]).delimiter
 filas, cats = [], collections.Counter()
