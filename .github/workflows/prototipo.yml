@@ -20,11 +20,12 @@ jobs:
               b = p.chromium.launch()
               for nom, w, h in (("escritorio", 1280, 900), ("movil", 390, 844)):
                   pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=2)
-                  pg.goto("http://localhost:8000/"); pg.wait_for_timeout(6000)
+                  pg.add_init_script("try{sessionStorage.setItem('pillao-gta','1')}catch(e){}"); pg.goto("http://localhost:8000/"); pg.wait_for_timeout(9000)
                   pg.add_style_tag(content="[class*=cookies]{display:none!important}")
-                  pg.evaluate("document.querySelector('button[data-v=software]').click()"); pg.wait_for_timeout(4000)
+                  pg.evaluate("document.querySelector('#tipo-f button[data-v=software]').click()"); pg.wait_for_timeout(4000)
                   pg.wait_for_timeout(4000)
                   print(nom, pg.evaluate("(()=>{var d=document.getElementById('destacados');return [d.hidden, d.innerText.slice(0,300), location.href]})()"))
+                  pg.evaluate("document.getElementById('destacados').scrollIntoView({block:'start'})"); pg.wait_for_timeout(2500)
                   pg.screenshot(path=f"software-{nom}.png", full_page=False)
           P
       - run: |
