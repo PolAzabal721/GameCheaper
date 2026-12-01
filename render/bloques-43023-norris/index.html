@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-43023-norris</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0e0e14,#2b2b38 55%,#ff6a1f 95%)", "shader": ["#0e0e14", "#2b2b38", "#4a4a5a", "#ff6a1f", "#1a1a22"], "acento": "#ff8a2a", "suelo": "#1d1d26"};
+const JUEGO={"titulo": "Casco de Lando Norris (McLaren F1)", "tituloCaja": "CASCO DE<br>LANDO NORRIS", "tiendaNombre": "eBay", "precio": 62.0, "pvp": 89.99, "plat": "LEGO", "platCorta": "SET 43023 · 793 PIEZAS", "foto": "https://images.brickset.com/sets/images/43023-1.jpg", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *62,00* euros con el envío, en *eBay*.", "fraseDescuento": "Su precio oficial es *89,99* euros: es un *31* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Lando Norris* ganó el Mundial de *Fórmula 1* por solo *2 puntos*?", p:(lt)=>P.carretera(lt*6)+P.velocidad(lt)+P.coche(300,1480,1.3,'#ff8000')+P.cifra(lt,2,0,700,'',' PUNTOS',180,'#fff')},
+{f:"Fue en *2025*, en la última carrera, en *Abu Dabi*, contra *Max Verstappen*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2025',300,640,sg(lt,.2,.6),220,PALETA.acento)+P.copa(380,950,.9)},
+{f:"Fue su *primer* título, y todas sus temporadas en la F1 las ha corrido con *McLaren*.", p:(lt)=>P.carretera(lt*5)+P.velocidad(lt)+P.coche(200+lt*60,1480,1.3,'#ff8000')+P.bandera(620,560,1,lt)},
+{f:"Este casco de la colección *Editions* tiene *793* piezas.", p:(lt)=>P.suelo(PALETA.suelo)+P.casco(310,620,1,'#ff8000','#1f2a44',sg(lt,.1,.6))+P.cifra(lt,793,0,1140,'','',200,'#fff')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>

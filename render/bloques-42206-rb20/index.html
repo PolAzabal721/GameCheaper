@@ -1,0 +1,18 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bloques-42206-rb20</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#05060f,#121a3a 55%,#2a2f5a)", "shader": ["#05060f", "#121a3a", "#2a2f5a", "#4a5aa8", "#0a0d1f"], "acento": "#9fd3ff", "suelo": "#1a1d33"};
+const JUEGO={"titulo": "Red Bull Racing RB20 de F1", "tituloCaja": "RED BULL<br>RB20 F1", "tiendaNombre": "eBay", "precio": 169.95, "pvp": 229.99, "plat": "LEGO", "platCorta": "SET 42206 · 1.639 PIEZAS", "foto": "https://images.brickset.com/sets/images/42206-1.jpg", "web": "pillaobloques", "telegram": "", "frasePrecio": "Hoy lo tienes a *169,95* euros, en *eBay*.", "fraseDescuento": "Su precio oficial es *229,99* euros: es un *26* por ciento menos.", "fraseCierre": "Compara todas las tiendas en *pillaobloques.com* y pilla el más barato."};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que con el *RB20* *Max Verstappen* ganó su *cuarto* Mundial seguido?", p:(lt)=>P.carretera(lt*6)+P.velocidad(lt)+P.coche(300,1480,1.3,'#1e2a5a')+P.copa(380,560,.9)+P.cifra(lt,4,0,900,'','º',200,'#ffd36a')},
+{f:"Fue en *2024*, y este LEGO Technic lo reproduce a escala *1:8*: mide *63* centímetros.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('1:8',340,640,sg(lt,.2,.6),220,'#9fd3ff')+P.cifra(lt,63,0,1050,'',' CM',200,'#fff')},
+{f:"Quitas la tapa y ves el motor *V6* con los *pistones* moviéndose.", p:(lt)=>P.suelo(PALETA.suelo)+[0,1,2].map(i=>P.ladrillo(260+i*200,900+Math.sin(lt*10+i*2)*60,2,'#c9cfe0',1.6)).join('')+[0,1,2].map(i=>P.ladrillo(260+i*200,1150-Math.sin(lt*10+i*2)*60,2,'#e3352b',1.6)).join('')+P.chip('V6',420,600,sg(lt,.2,.6),'#ffd36a','#05060f',100)},
+{f:"Y el alerón trasero se abre, como el *DRS* para adelantar.", p:(lt)=>P.carretera(lt*8)+P.velocidad(lt)+P.coche(260,1480,1.3,'#1e2a5a')+P.chip('DRS',600,700,sg(lt,.3,.7),'#2fa84f','#fff',90)},
+{f:"Son *1.639* piezas, y la decoración va *impresa*: no lleva pegatinas.", p:(lt)=>P.suelo(PALETA.suelo)+P.torre(380,1500,lt,9,['#1e2a5a','#e3352b','#ffd36a','#1e2a5a'],1.3,5)+P.cifra(lt,1639,0,560,'','',170,'#fff')},
+{f:"Y aquí lo tienes, listo para montar.", p:(lt)=>P.lluviaLadrillos(lt,9)+P.suelo(PALETA.suelo)+P.foto(JUEGO.foto,140,620,800,800,sg(lt,.1,.8),-2,PALETA.acento)}
+];
+montar(); iniciar();
+</script></body></html>
