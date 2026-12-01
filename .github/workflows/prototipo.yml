@@ -1,0 +1,32 @@
+name: Capturas del prototipo
+on:
+  push:
+    branches: [prototipo-software]
+    paths-ignore: ['prototipo/capturas/**']
+permissions:
+  contents: write
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          python - <<'P'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              for nom, w, h in (("escritorio", 1280, 900), ("movil", 390, 844)):
+                  pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=2)
+                  pg.goto("http://localhost:8000/"); pg.wait_for_timeout(6000)
+                  pg.add_style_tag(content="[class*=cookies]{display:none!important}")
+                  pg.locator('button[data-v="software"]:visible').first.click(); pg.wait_for_timeout(4000)
+                  el = pg.locator("#destacados"); el.scroll_into_view_if_needed(); pg.wait_for_timeout(2500)
+                  el.screenshot(path=f"software-{nom}.png")
+          P
+      - run: |
+          mkdir -p prototipo/capturas && mv ./software-*.png prototipo/capturas/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add prototipo/capturas && git commit -m "Capturas [skip ci]" && git push
