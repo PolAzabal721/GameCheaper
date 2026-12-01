@@ -189,6 +189,16 @@ jobs:
           U=$(printf '%s' "$F" | tr -d '[:space:]')
           curl -sSL --retry 2 --max-time 300 -o feeds/todoconsolas.zip "$U" && python3 scripts/todoconsolas_feed.py feeds/todoconsolas.zip feeds/todoconsolas.json
           rm -f feeds/todoconsolas.zip
+      - name: Catálogo de Toys"R"Us España (Tradedoubler, juegos en disco; solo envían a España)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.TD_TOYSRUS_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds
+          U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/toysrus.zip "$U" && python3 scripts/toysrus_feed.py feeds/toysrus.zip feeds/toysrus.json || rm -f feeds/toysrus.json
+          rm -f feeds/toysrus.zip
       - name: Descargar el catálogo de GamersGate para España (feed público con el enlace de afiliado)
         continue-on-error: true
         run: |

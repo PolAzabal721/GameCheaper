@@ -306,6 +306,15 @@
   "busqueda": "https://www.awin1.com/cread.php?awinmid=106903&awinaffid=3149016"
  },
  {
+  "id": "toysrus",
+  "nombre": "Toys\"R\"Us",
+  "tipo": "tienda",
+  "formatos": [
+   "fisico"
+  ],
+  "busqueda": "https://www.toysrus.es/"
+ },
+ {
   "id": "godlike",
   "nombre": "Godlike",
   "tipo": "oficial",

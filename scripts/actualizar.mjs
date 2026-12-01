@@ -452,7 +452,7 @@ function estadoEbay(it) {
   return estado + desde;
 }
 export const ACCESORIO = /\b(auriculares?|headset|disco duro|ssd|sdd|nvme|funda|fundas|grips|cable|cargador|bater[ií]a|soporte|pedales|gamepad|mando y volante|base de carga|estaci[oó]n de carga|tarjeta de memoria|micro ?sd)\b/i;
-const TIENDAS_FISICAS = new Set(["game", "gameseminuevos", "mediamarkt", "xtralife", "todoconsolas", "alcampo", "ebay"]);
+const TIENDAS_FISICAS = new Set(["game", "gameseminuevos", "mediamarkt", "xtralife", "todoconsolas", "toysrus", "alcampo", "ebay"]);
 const NO_JUEGO = /\b(solo caja|caja vacia|caja|portada|caratula|manual|sin juego|sin cartucho|sin disco|steelbook|funda|protector|codigo|code|key|clave|dlc|figura|amiibo|poster|lote|pack|consola|mando|moneda|coin|guia|guide|artbook|precinto|download|descarga|digital|voucher|bundle|card|tarjeta)\b/;
 // Un anuncio de segunda mano por menos de una cuarta parte del juego nuevo más barato no suele ser el juego (caja, portada…)
 function precioCreible(j, total) {
@@ -1818,6 +1818,26 @@ async function todoConsolas(juegos) {
   return n;
 }
 
+// ---------- Toys"R"Us España (Tradedoubler; lo pasa a JSON scripts/toysrus_feed.py) ----------
+// Juegos en disco nuevos; solo envían a España. El envío va aparte (según su feed)
+async function toysrus(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "toysrus.json"), "utf8")); } catch { return 0; }
+  const porLlave = new Map();
+  for (const j of juegos.values()) if (j.tipo !== "tarjeta") { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0, nuevos = 0;
+  for (const f of filas) {
+    const nombre = nombreTD(f.n);
+    if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
+    let j = porLlave.get(llave(nombre));
+    if (!j) { j = juego(nombre, { pop: 99999 }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
+    if (f.img) ponerImagen(j, "toysrus", f.img);
+    ofertar(j, { tienda: "toysrus", plataforma: f.pl, formato: "fisico", estado: "nuevo", precio: f.p, envio: f.env || undefined, stock: f.stock, url: f.u, fuente: "toysrus" });
+    j.revisado.add("toysrus"); visitar("toysrus", j); n++;
+  }
+  console.log(`Toys"R"Us: ${n} precios de juegos en disco (${nuevos} juegos nuevos en el catálogo)`);
+  return n;
+}
+
 // ---------- Alcampo (juegos en disco) ----------
 // Su tienda online tiene un buscador con los datos de cada producto (nombre, precio, disponibilidad y sección).
 // Su robots.txt permite consultarlo. Solo cogemos productos de la sección «Videojuegos» que no sean consolas ni accesorios,
@@ -2284,6 +2304,7 @@ async function main() {
   try { cuenta.ggpick = await ggpickFeed(juegos); } catch (e) { avisos.push("ggpick: " + e.message); caidas.add("ggpick"); }
   try { cuenta.cjs = await cjsFeed(juegos); } catch (e) { avisos.push("cjs: " + e.message); caidas.add("cjs"); }
   try { cuenta.todoconsolas = await todoConsolas(juegos); } catch (e) { avisos.push("todoconsolas: " + e.message); caidas.add("todoconsolas"); }
+  try { cuenta.toysrus = await toysrus(juegos); } catch (e) { avisos.push("toysrus: " + e.message); }
   try { cuenta.gamersgate = await gamersgateFeed(juegos); } catch (e) { avisos.push("gamersgate: " + e.message); caidas.add("gamersgate"); }
   if (!(await intentar("tarjetas regalo", () => tarjetasRegalo((j) => visitar("tarjetas", j))))) caidas.add("tarjetas");
   if (ENV.EBAY_CLIENT_ID && ENV.EBAY_CLIENT_SECRET) {
