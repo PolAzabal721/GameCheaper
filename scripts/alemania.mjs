@@ -201,6 +201,14 @@ async function main() {
     ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: "Licencia digital · Global", url: f.u });
     suma("mrkeyshop");
   }
+  // La Tienda de las Licencias ES (Tradedoubler): licencias de software en euros que valen en cualquier país
+  for (const f of await leer("feeds/licencias-es.json", [])) {
+    const j = juego(html2txt(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("licencias", "La Tienda de las Licencias", "revendedor");
+    ofertar(j, { tienda: "licencias", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: "Licencia digital · Global", url: f.u });
+    suma("licencias");
+  }
   let voiduN = 0;
   for (const f of await leer("feeds/voidu.json", [])) {
     if (!/^(|eu|europe|global|ww|worldwide|world|de|germany|dach)$/i.test(f.reg || "")) continue;

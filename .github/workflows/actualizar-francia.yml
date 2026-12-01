@@ -116,6 +116,15 @@ jobs:
           mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
           curl -sSL --retry 2 --max-time 300 -o feeds/mrkeyshop.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/mrkeyshop.zip feeds/mrkeyshop-it.json
           rm -f feeds/mrkeyshop.zip
+      - name: Catálogo de La Tienda de las Licencias España (Tradedoubler, licencias de software globales en euros)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.TD_LICENCIAS_ES_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-es.json || rm -f feeds/licencias-es.json
+          rm -f feeds/licencias.zip
       - name: Catálogo de Francia (precios-fr.json)
         timeout-minutes: 45
         run: node scripts/francia.mjs
