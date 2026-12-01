@@ -2534,14 +2534,14 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     if (!filas.length) { caja.hidden = true; return; }
     // La tira sigue los filtros de arriba: digital/en disco y nuevo/segunda mano ya vienen en «filas» (la mejor oferta que encaja);
     // aquí se ajusta qué tipo de producto sale y cuánto tiene que estar rebajado
-    var usado = f.estado === "usado", tipoF = f.tipo === "dlc" || f.tipo === "tarjeta" ? f.tipo : "juego";
+    var usado = f.estado === "usado", tipoF = f.tipo === "dlc" || f.tipo === "tarjeta" || f.tipo === "software" ? f.tipo : "juego";
     var popMax = tipoF === "juego" && !usado ? 600 : 4000, dtoMin = tipoF === "tarjeta" ? 3 : tipoF === "juego" && !usado ? 50 : 25;
     var xs = filas.filter(function (r) {
       var tt = (tiendaPorId[r.mejor.tienda] || {}).tipo, tipoJ = (r.j.tipo === "edicion" ? "juego" : r.j.tipo) || "juego";
       if (tt === "marketplace" || (tt === "particulares" && !usado)) return false;
       if ((r.mejor.estado === "usado") !== usado && f.estado !== "todos") return false;
       if (f.estado === "todos" && r.mejor.estado === "usado") return false;
-      return tipoJ === tipoF && (r.j.pop || 99999) <= popMax && r.dto >= dtoMin && ((urlsImagen(r.j, false) || []).length || (tipoF === "tarjeta" && r.j.marca));
+      return tipoJ === tipoF && (tipoF === "software" || (r.j.pop || 99999) <= popMax) && r.dto >= dtoMin && ((urlsImagen(r.j, false) || []).length || (tipoF === "tarjeta" && r.j.marca));
     })
       .sort(function (a, b) { return b.dto - a.dto; }).slice(0, 10);
     caja.hidden = false;
