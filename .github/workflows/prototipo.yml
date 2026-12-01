@@ -23,8 +23,9 @@ jobs:
                   pg.goto("http://localhost:8000/"); pg.wait_for_timeout(6000)
                   pg.add_style_tag(content="[class*=cookies]{display:none!important}")
                   pg.evaluate("document.querySelector('button[data-v=software]').click()"); pg.wait_for_timeout(4000)
-                  el = pg.locator("#destacados"); el.scroll_into_view_if_needed(); pg.wait_for_timeout(2500)
-                  el.screenshot(path=f"software-{nom}.png")
+                  pg.wait_for_timeout(4000)
+                  print(nom, pg.evaluate("(()=>{var d=document.getElementById('destacados');return [d.hidden, d.innerText.slice(0,300), location.href]})()"))
+                  pg.screenshot(path=f"software-{nom}.png", full_page=False)
           P
       - run: |
           mkdir -p prototipo/capturas && mv ./software-*.png prototipo/capturas/
