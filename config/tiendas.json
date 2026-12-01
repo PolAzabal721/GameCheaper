@@ -355,6 +355,14 @@
   ]
  },
  {
+  "id": "keysworld",
+  "nombre": "Keysworld",
+  "tipo": "revendedor",
+  "formatos": [
+   "digital"
+  ]
+ },
+ {
   "id": "licencias",
   "nombre": "La Tienda de las Licencias",
   "tipo": "revendedor",

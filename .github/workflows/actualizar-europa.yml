@@ -118,6 +118,15 @@ jobs:
           mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
           curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-es.json || rm -f feeds/licencias-es.json
           rm -f feeds/licencias.zip
+      - name: Catálogo de Keysworld (Awin, licencias de software en euros)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.AWIN_KEYSWORLD_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/keysworld.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/keysworld.zip feeds/keysworld.json
+          rm -f feeds/keysworld.zip
       - name: Catálogo de Mr Key Shop (Awin, licencias de software; Reino Unido el suyo en libras, el resto el de Italia en euros)
         continue-on-error: true
         env:

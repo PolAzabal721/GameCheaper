@@ -246,6 +246,15 @@ async function main() {
     ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: "Licencia digital · Global", url: f.u, ...(f.m === MON ? { _loc: 1 } : {}) });
     suma("mrkeyshop");
+  }  // Keysworld (Awin, en euros): licencias de software; las «EU» solo valen en Europa
+  for (const f of await leer("feeds/keysworld.json", [])) {
+    if (!(f.p > 0) || f.m !== "EUR" || MON !== "EUR") continue;
+    const j = juego(html2txt(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("keysworld", "Keysworld", "revendedor");
+    ofertar(j, { tienda: "keysworld", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
+      condicion: /\bEU\b/.test(f.n) ? "Licencia digital · Europa" : "Licencia digital · Global", url: f.u });
+    suma("keysworld");
   }
   // La Tienda de las Licencias ES (Tradedoubler): licencias de software en euros que valen en cualquier país
   for (const f of await leer("feeds/licencias-es.json", [])) {

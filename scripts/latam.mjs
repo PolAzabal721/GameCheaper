@@ -245,6 +245,15 @@ async function main() {
     const conv = (n) => Math.round(n * tasas.EUR * 100) / 100;
     ofertar(j, { tienda: "mrkeyshop", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
       condicion: `Licencia digital · Global · ${f.p.toLocaleString("es-ES", { minimumFractionDigits: 2 })} € ≈ en dólares`, url: f.u });
+  }  // Keysworld (Awin, en euros): licencias de software; las «EU» solo valen en Europa
+  for (const f of await leer("feeds/keysworld.json", [])) {
+    if (!(f.p > 0) || f.m !== "EUR" || /\bEU\b/.test(f.n)) continue;
+    const j = juego(html2txt(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("keysworld", "Keysworld", "revendedor");
+    const conv = (n) => Math.round(n * tasas.EUR * 100) / 100;
+    ofertar(j, { tienda: "keysworld", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
+      condicion: `Licencia digital · Global · ${f.p.toLocaleString("es-ES", { minimumFractionDigits: 2 })} € ≈ en dólares`, url: f.u });
   }
   // La Tienda de las Licencias BR (Tradedoubler): licencias de software (valen en cualquier país) en reales → dólares, para toda Latinoamérica
   for (const f of await leer("feeds/licencias-br.json", [])) {
