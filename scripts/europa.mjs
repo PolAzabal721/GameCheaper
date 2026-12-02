@@ -256,6 +256,16 @@ async function main() {
       condicion: /\bEU\b/.test(f.n) ? "Licencia digital · Europa" : "Licencia digital · Global", url: f.u });
     suma("keysworld");
   }
+  // MBO Tech (Tradedoubler): su software y licencias solo vienen en el feed de Reino Unido, en libras; ninguno es global, así que solo en /uk/
+  if (CFG.id === "uk") for (const f of await leer("feeds/mbo-uk.json", [])) {
+    if (!(f.p > 0) || f.m !== MON) continue;
+    const j = juego(html2txt(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("mbo", "MBO Tech", "revendedor");
+    ofertar(j, { tienda: "mbo", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p,
+      condicion: f.caja ? "Licencia en caja · Reino Unido" : "Licencia · Reino Unido", url: f.u, _loc: 1 });
+    suma("mbo");
+  }
   // La Tienda de las Licencias ES (Tradedoubler): licencias de software en euros que valen en cualquier país
   for (const f of await leer("feeds/licencias-es.json", [])) {
     const j = juego(html2txt(f.n), "software"); if (!j) continue;

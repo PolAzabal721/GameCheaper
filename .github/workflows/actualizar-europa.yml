@@ -136,6 +136,16 @@ jobs:
           mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
           curl -sSL --retry 2 --max-time 300 -o feeds/mrkeyshop.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/mrkeyshop.zip feeds/mrkeyshop-${{ matrix.pais }}.json
           rm -f feeds/mrkeyshop.zip
+      - name: Catálogo de MBO Tech Reino Unido (Tradedoubler, solo su software y licencias, en libras)
+        if: matrix.pais == 'uk'
+        continue-on-error: true
+        env:
+          F: ${{ secrets.TD_MBO_UK_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/mbo.zip "$U" && python3 scripts/mbo_feed.py feeds/mbo.zip feeds/mbo-uk.json || rm -f feeds/mbo-uk.json
+          rm -f feeds/mbo.zip
       - name: Catálogo de Gamivo por CJ
         continue-on-error: true
         env:
