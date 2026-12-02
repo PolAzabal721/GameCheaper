@@ -25,9 +25,9 @@ jobs:
           cat=collections.Counter((p.get('categories') or [{}])[0].get('tdCategoryName','?') for p in ps)
           top=collections.Counter(c.split(' > ')[0] for c in cat.elements())
           print('CATEGORIAS PRINCIPALES', top.most_common(30))
-          pat=re.compile(r'gam|jueg|playstation|ps5|ps4|xbox|nintendo|switch|console|consola|lego|pok[eé]mon|steam|gift ?card|tarjeta regalo|key|licen|software|windows|office|antivirus|mando|controller|joystick|vr|meta quest', re.I)
-          g=collections.Counter(c for c in cat.elements() if pat.search(c)); print('CATEGORIAS RELACIONADAS', g.most_common(60))
-          n=[p for p in ps if pat.search(p.get('name','')) and re.search(r'playstation|ps5|ps4|xbox|nintendo|switch 2|lego|pok[eé]mon|steam|windows|office|microsoft 365|antivirus|norton|kaspersky|mcafee|bitdefender|gift|regalo',p.get('name',''),re.I)]
-          print('NOMBRES RELACIONADOS',len(n))
-          for p in n[:80]: o=(p.get('offers') or [{}])[0]; print('-', p.get('name','')[:110], '|', (p.get('categories') or [{}])[0].get('tdCategoryName','')[:60], '|', (o.get('priceHistory') or [{}])[0].get('price',{}) if o else '')
+          sw=[p for p in ps if re.search(r'software|licen', (p.get('categories') or [{}])[0].get('tdCategoryName',''), re.I)]
+          print('SOFTWARE',len(sw))
+          for p in sw:
+            o=(p.get('offers') or [{}])[0]; pr=(o.get('priceHistory') or [{}])[0].get('price',{})
+            print('*', p.get('name','')[:140], '|', (p.get('categories') or [{}])[0].get('tdCategoryName','')[:50], '|', pr.get('value'), pr.get('currency'), '|', re.sub(r'\s+',' ',(p.get('description') or ''))[:260])
           PY
