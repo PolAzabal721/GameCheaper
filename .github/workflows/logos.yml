@@ -22,7 +22,9 @@ jobs:
           const fs=require("fs"), { execFileSync }=require("child_process");
           const mapa=JSON.parse(fs.readFileSync("config/logos.json","utf8"));
           const UA={"User-Agent":"Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)"};
+          let extra={}; try{ extra=JSON.parse(fs.readFileSync("config/logos-extra.json","utf8")); }catch(e){}
           const fuentes=(d)=>[
+            ...(extra[d]?[extra[d]]:[]),  // logo oficial que da la tienda a sus afiliados, cuando su web no tiene icono propio
             "https://www.google.com/s2/favicons?domain="+d+"&sz=64",
             "https://icons.duckduckgo.com/ip3/"+d+".ico",
             "https://"+d+"/apple-touch-icon.png",
