@@ -13,9 +13,11 @@ jobs:
     env:
       F: ${{ secrets[matrix.s] }}
     steps:
+      - uses: actions/checkout@v4
       - run: |
           U=$(printf '%s' "$F" | tr -d '[:space:]')
           curl -sSL --max-time 300 -o f.bin "$U"
+          python3 scripts/mbo_feed.py f.bin mbo.json && python3 -c "import json;d=json.load(open('mbo.json'));print(d[:3]);print(sum(x['caja'] for x in d),'en caja'); print(set(x['m'] for x in d)); print([x['u'][:60] for x in d[:2]])"
           python3 - <<'PY'
           import json, zipfile, io, collections, re
           b=open('f.bin','rb').read()
