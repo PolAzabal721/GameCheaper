@@ -17,14 +17,16 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ENV = process.env;
 const DESCUBRIR = +(ENV.PS_DESCUBRIR || 200);   // juegos nuevos a buscar en cada ejecución
 const PRECIOS = +(ENV.PS_PRECIOS || 300);       // fichas a las que se actualiza el precio en cada ejecución
-const REINTENTAR_DIAS = 30;                      // si no encontramos un juego, volvemos a probar al mes
+const REINTENTAR_DIAS = 30;
+const INICIO = Date.now(), MIN = (n) => Date.now() - INICIO > n * 60000;   // el flujo corta a los 45 min: paramos antes y guardamos lo hecho
+const MIN_PRECIOS = +(ENV.PS_MIN_PRECIOS || 25), MIN_TOTAL = +(ENV.PS_MIN_TOTAL || 38);                      // si no encontramos un juego, volvemos a probar al mes
 const CABECERAS = { "User-Agent": "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://github.com/PolAzabal721/GameCheaper)", "Accept-Language": "es-ES,es;q=0.9" };
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const leer = async (ruta, porDefecto) => { try { return JSON.parse(await readFile(join(RAIZ, ruta), "utf8")); } catch { return porDefecto; } };
 const limpiar = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[™®©]/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 
 async function texto(url) {
-  const r = await fetch(url, { headers: CABECERAS, redirect: "follow" });
+  const r = await fetch(url, { headers: CABECERAS, redirect: "follow", signal: AbortSignal.timeout(20000) });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`HTTP ${r.status} en ${new URL(url).host}`);
   return r.text();
@@ -96,7 +98,7 @@ async function main() {
   const catalogo = completar(await leer("precios.json", { juegos: [] }));
   const estado = await leer("data/playstation.json", { juegos: {} });
   const ahora = Date.now();
-  const cuenta = { descubiertos: 0, sinFicha: 0, precios: 0, fallos: 0 };
+  const cuenta = { descubiertos: 0, sinFicha: 0, precios: 0, fallos: 0, revisados: 0 };
   const avisos = [];
 
   // Candidatos a descubrir: primero los que ya sabemos que salen en PlayStation (GAME, Instant Gaming, eBay…),
@@ -109,18 +111,11 @@ async function main() {
     return pa - pb || (a.pop || 99999) - (b.pop || 99999);
   }).slice(0, DESCUBRIR);
 
-  for (const j of pendientes) {
-    try {
-      const ids = await descubrir(j.titulo);
-      estado.juegos[j.id] = { titulo: j.titulo, ids, v: 3, buscado: new Date().toISOString(), ofertas: estado.juegos[j.id]?.ofertas || [] };
-      ids.length ? cuenta.descubiertos++ : cuenta.sinFicha++;
-    } catch (e) { cuenta.fallos++; if (avisos.length < 10) avisos.push(`descubrir ${j.titulo}: ${e.message}`); }
-  }
-
-  // Precios: los que llevan más tiempo sin actualizar primero
+  // Primero los precios (los que llevan más tiempo sin actualizar), para que nunca se queden viejos
   const conFicha = Object.entries(estado.juegos).filter(([, e]) => e.ids?.length)
     .sort((a, b) => Date.parse(a[1].actualizado || 0) - Date.parse(b[1].actualizado || 0)).slice(0, PRECIOS);
   for (const [, e] of conFicha) {
+    if (MIN(MIN_PRECIOS)) { avisos.push(`sin tiempo: ${cuenta.precios} precios actualizados`); break; }
     let p = null;
     // Primero los códigos de producto (EP…: una edición concreta) y después las fichas de concepto (agrupan ediciones)
     for (const id of [...e.ids].sort((x, y) => /^\d+$/.test(x) - /^\d+$/.test(y))) {
@@ -130,7 +125,17 @@ async function main() {
     }
     e.actualizado = new Date().toISOString();
     e.ofertas = p ? p.plataformas.map((plat) => ({ tienda: "psstore", plataforma: plat, formato: "digital", estado: "nuevo", stock: true, precio: p.precio, url: p.url, fuente: "psstore" })) : [];
-    if (p) cuenta.precios++;
+    cuenta.revisados++; if (p) cuenta.precios++;
+  }
+
+  // Después, con el tiempo que quede, buscar juegos nuevos
+  for (const j of pendientes) {
+    if (MIN(MIN_TOTAL)) { avisos.push("sin tiempo para buscar más juegos nuevos"); break; }
+    try {
+      const ids = await descubrir(j.titulo);
+      estado.juegos[j.id] = { titulo: j.titulo, ids, v: 3, buscado: new Date().toISOString(), ofertas: estado.juegos[j.id]?.ofertas || [] };
+      ids.length ? cuenta.descubiertos++ : cuenta.sinFicha++;
+    } catch (e) { cuenta.fallos++; if (avisos.length < 10) avisos.push(`descubrir ${j.titulo}: ${e.message}`); }
   }
 
   await mkdir(join(RAIZ, "data"), { recursive: true });

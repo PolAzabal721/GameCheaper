@@ -2159,6 +2159,8 @@ async function main() {
   let nPs = 0;
   for (const [id, e] of Object.entries(ps.juegos || {})) {
     // Solo cuenta como «PS Store no lo vende» si encontramos su ficha y no tiene precio (si no la encontramos, no sabemos)
+    // Un precio de PS Store de hace más de 3 días puede ser una rebaja ya terminada (Hogwarts Legacy salía a 7,49 € con la oferta acabada): no se enseña
+    if (e.ofertas?.length && Date.now() - Date.parse(e.actualizado || 0) > 3 * 86400000) continue;
     if (!e.ofertas?.length) { const jx = [...juegos.values()].find((x) => x.id === id); if (jx && e.ids?.length && e.actualizado) jx.revisado.add("psstore"); continue; }
     const j = [...juegos.values()].find((x) => x.id === id) || juego(e.titulo);
     for (const o of e.ofertas) { ofertar(j, o); nPs++; }
