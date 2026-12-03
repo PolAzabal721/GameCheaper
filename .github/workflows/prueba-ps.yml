@@ -1,0 +1,14 @@
+name: Prueba PS Store
+on: { push: { branches: [prueba-ps] } }
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL -A "Mozilla/5.0 (compatible; Pillao/2.0; +https://pillaojuegos.com)" -H "Accept-Language: es-ES" "https://store.playstation.com/es-es/product/EP1018-PPSA01603_00-HOGWARTSLEGACY01" -o p.html
+          wc -c p.html
+          grep -o '<script[^>]*ld+json[^>]*>[^<]*' p.html | head -c 800; echo
+          grep -o '"[a-zA-Z]*[Pp]rice[a-zA-Z]*":"\?[^,"]*"\?' p.html | sort | uniq -c | head -40
+          grep -o '"endTime":"\?[0-9]*' p.html | sort | uniq -c | head
+          grep -o '.\{300\}endTime.\{300\}' p.html | head -3
+          grep -o 'finaliza el[^<]*' p.html | head -3
