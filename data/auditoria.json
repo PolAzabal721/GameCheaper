@@ -1,37 +1,37 @@
 {
  "cobertura": {
   "instantgaming (clave digital)": {
-   "pendientes": 949,
+   "pendientes": 231,
    "ejemplos": [
     "The Brave Few",
-    "PAYDAY: Aces High",
-    "Beyond the Map",
+    "Garden of Witches",
     "Reentry - A Space Flight Simulator",
-    "KONOSUBA - God's Blessing on this Wonderful World! Love For These Clothes Of Desire!"
+    "The Great Villainess: Strategy of Lily",
+    "PAYDAY: Aces High"
    ]
   },
   "xbox (PC o Xbox)": {
-   "pendientes": 67118,
+   "pendientes": 66709,
    "ejemplos": [
-    "Death Mark",
-    "Lost in Harmony",
-    "The Elder Scrolls V: Skyrim VR",
-    "When Chests Rain Tons of Loot",
-    "Demon's Crystals"
+    "Flood of Light",
+    "Freedom Planet",
+    "Old School Musical",
+    "Bad North",
+    "Death Mark"
    ]
   },
   "game (consola)": {
-   "pendientes": 33571,
+   "pendientes": 33673,
    "ejemplos": [
     "Xenoblade Chronicles 3",
-    "ACA NEOGEO SAMURAI SHODOWN IV",
-    "One More Dungeon",
-    "EA Sports FC 27 Ultimate Edition",
-    "Call of Duty: Modern Warfare 4 - Actualización de la Edición de Archivo"
+    "Songbringer",
+    "RIVE: Ultimate Edition",
+    "Travis Strikes Again: No More Heroes",
+    "Milanoir"
    ]
   },
   "psstore (PS4 o PS5)": {
-   "pendientes": 5308,
+   "pendientes": 5277,
    "ejemplos": [
     "Football Manager 27",
     "FINAL FANTASY VII REBIRTH",
@@ -41,278 +41,277 @@
    ]
   },
   "ebay (consola, 2ª mano)": {
-   "pendientes": 16059,
+   "pendientes": 16036,
    "ejemplos": [
-    "Winx Club - Moonlight Quest",
+    "Grab the Bottle",
     "Transistor",
+    "GRIDD: Retroenhanced",
     "Tesla vs Lovecraft",
-    "Desert Child",
-    "Gal*Gun 2"
+    "Desert Child"
    ]
   }
  },
  "playstation": {
-  "sinPrecio": 5308,
-  "sinFicha": 4711,
+  "sinPrecio": 5277,
+  "sinFicha": 4683,
   "fichasEncontradas": 1723
  },
  "fotos": {
   "juego": {
-   "total": 77951,
-   "con": 76359,
+   "total": 78009,
+   "con": 76400,
    "porcentaje": 98
   },
   "edicion": {
-   "total": 11091,
-   "con": 10854,
+   "total": 11121,
+   "con": 10870,
    "porcentaje": 98
   },
   "dlc": {
-   "total": 16003,
-   "con": 15926,
-   "porcentaje": 100
+   "total": 16058,
+   "con": 15961,
+   "porcentaje": 99
   },
   "tarjeta": {
-   "total": 8554,
+   "total": 8648,
    "nota": "las tarjetas llevan un dibujo hecho por la web"
   }
  },
  "fotosComprobadas": {
   "steam (antiguas)": {
-   "total": 3859,
+   "total": 3702,
    "probadas": 12,
-   "fallan": 4,
+   "fallan": 1,
    "ejemplos": [
-    "Stellar Blade x GODDESS OF VICTORY: NIKKE → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3596190/header.jpg",
-    "FrameCinema → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5493950/header.jpg",
-    "Steal & Sell Simulator → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4754910/header.jpg"
+    "Train Sim World 7: Airedale & Wharfedale Network: Leeds & Bradford - Skipton & Ilkley Route Add-On → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4714890/header.jpg"
    ]
   },
   "steam (nuevas)": {
-   "total": 1782,
+   "total": 1828,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "nintendo": {
-   "total": 9962,
+   "total": 9971,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "microsoft": {
-   "total": 12265,
+   "total": 12366,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "otras": {
-   "total": 80240,
+   "total": 80341,
    "probadas": 12,
-   "fallan": 3,
+   "fallan": 2,
    "ejemplos": [
-    "SILENT HILL f Deluxe PL → 403 https://cdn.aussui.com/products/silent-hill-f-deluxe-edition-pl-xbox-series-x-s-pc_cover_697c23c92f68b.jpg",
-    "Pseudoregalia (valid until December 2026) → 403 https://cdn.aussui.com/products/pseudoregalia-pc-steam-cd-key-valid-until-december_cover_69c5551ee2f87.jpg",
-    "Survival Kingdom → 403 https://cdn.aussui.com/products/survival-kingdom-steam-cd-key_cover_68f17d855f58a.jpg"
+    "Assault On Proxima → 403 https://cdn.aussui.com/products/assault-on-proxima-steam-cd-key_cover_6911cbed713f1.jpg",
+    "Crazy Scientist → 403 https://cdn.aussui.com/products/crazy-scientist-steam-cd-key_cover_1761041146.jpg"
    ]
   }
  },
  "enlaces": {
   "steam": {
-   "ofertas": 9319,
+   "ofertas": 9200,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "instantgaming": {
-   "ofertas": 8363,
+   "ofertas": 8998,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "driffle": {
-   "ofertas": 18209,
+   "ofertas": 18223,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "aussui": {
-   "ofertas": 39115,
+   "ofertas": 39070,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "yuplay": {
-   "ofertas": 13281,
+   "ofertas": 13477,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "kinguin": {
-   "ofertas": 61335,
+   "ofertas": 61707,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "loaded": {
-   "ofertas": 11209,
+   "ofertas": 11214,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "voidu": {
-   "ofertas": 4759,
+   "ofertas": 4757,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "g2a": {
-   "ofertas": 22678,
+   "ofertas": 22642,
    "probadas": 6,
    "fallan": 6,
    "bloqueados": 0,
    "ejemplos": [
-    "DreadHaunt → 0",
-    "Roombattle → 0",
-    "Hellboy Web of Wyrd → 0"
+    "Pokemon Quest - Whack-Whack Stone DLC → 0",
+    "Star Ocean: The Divine Force Digital Deluxe Edition → 0",
+    "Among Us 3D → 0"
    ]
   },
   "cjs": {
-   "ofertas": 48186,
+   "ofertas": 48109,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "gamersgate": {
-   "ofertas": 10208,
+   "ofertas": 10211,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "eshop": {
-   "ofertas": 18524,
+   "ofertas": 18616,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "psstore": {
-   "ofertas": 1169,
+   "ofertas": 1176,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "game": {
-   "ofertas": 1559,
+   "ofertas": 1579,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "xbox": {
-   "ofertas": 16237,
+   "ofertas": 16218,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "alcampo": {
-   "ofertas": 17,
+   "ofertas": 16,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "mediamarkt": {
-   "ofertas": 1048,
+   "ofertas": 1051,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "xtralife": {
-   "ofertas": 5746,
+   "ofertas": 5698,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "gamivo": {
-   "ofertas": 16241,
+   "ofertas": 16266,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "ebay": {
-   "ofertas": 1242,
+   "ofertas": 1263,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "todoconsolas": {
-   "ofertas": 4759,
+   "ofertas": 4661,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "k4g": {
-   "ofertas": 2690,
+   "ofertas": 2697,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "gamebillet": {
-   "ofertas": 6779,
+   "ofertas": 6783,
    "probadas": 6,
-   "fallan": 0,
+   "fallan": 1,
    "bloqueados": 0,
-   "ejemplos": []
+   "ejemplos": [
+    "Scum: Danny Trejo Character Pack → 404"
+   ]
   },
   "ggpick": {
-   "ofertas": 1265,
+   "ofertas": 1264,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "gameseminuevos": {
-   "ofertas": 389,
+   "ofertas": 402,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "gamesporium": {
-   "ofertas": 2491,
+   "ofertas": 2512,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "ubisoft": {
-   "ofertas": 301,
+   "ofertas": 299,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "nuuvem": {
-   "ofertas": 112,
+   "ofertas": 114,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
@@ -358,21 +357,21 @@
   "instantGamingSinCodigo": 0
  },
  "preciosRaros": {
-  "total": 10,
+  "total": 11,
   "ejemplos": [
    "MechWarrior 5: Mercenaries: kinguin con región que no vale en España (Clave Steam · United States)",
    "Tarjeta regalo Xbox 5 €: cjs 6.84 € para una tarjeta de 5 €",
-   "Tarjeta regalo Xbox 5 €: cjs 8.18 € para una tarjeta de 5 €",
+   "Tarjeta regalo Xbox 5 €: cjs 8.19 € para una tarjeta de 5 €",
+   "Tarjeta regalo Xbox 10 €: cjs 13.17 € para una tarjeta de 10 €",
    "Tarjeta regalo Netflix 55 €: kinguin 82.89 € para una tarjeta de 55 €",
    "Tarjeta regalo Netflix 90 €: kinguin 135.53 € para una tarjeta de 90 €",
    "Tarjeta regalo Netflix 80 €: kinguin 120.48 € para una tarjeta de 80 €",
-   "Tarjeta regalo Netflix 65 €: kinguin 96.71 € para una tarjeta de 65 €",
-   "Tarjeta regalo Steam 50 €: kinguin 0.89 € para una tarjeta de 50 €"
+   "Tarjeta regalo Netflix 65 €: kinguin 96.6 € para una tarjeta de 65 €"
   ]
  },
  "actualizado": {
-  "precios": "2026-12-01T17:39:38.706Z",
-  "diasDesdeLaUltima": 0.27
+  "precios": "2026-12-02T13:36:23.481Z",
+  "diasDesdeLaUltima": 0.67
  },
  "historial": {
   "series": 90977,
@@ -386,20 +385,21 @@
   "sinConexion": false
  },
  "resumen": {
-  "juegos": 118422,
-  "ofertas": 370321,
+  "juegos": 118668,
+  "ofertas": 370741,
   "tiendas": 59,
   "conFoto": "91 %"
  },
- "fecha": "2026-12-02T00:15:29.466Z",
+ "fecha": "2026-12-03T05:34:09.267Z",
  "graves": [
-  "g2a: fallan todos los enlaces probados (DreadHaunt → 0)",
+  "g2a: fallan todos los enlaces probados (Pokemon Quest - Whack-Whack Stone DLC → 0)",
+  "los precios llevan 0.7 días sin actualizarse",
   "el historial no se escribe desde el 2026-11-17"
  ],
  "avisos": [
-  "xbox (PC o Xbox): 380 juegos populares aún sin consultar (p. ej. Death Mark, Lost in Harmony, The Elder Scrolls V: Skyrim VR)",
-  "game (consola): 1920 juegos populares aún sin consultar (p. ej. Xenoblade Chronicles 3, ACA NEOGEO SAMURAI SHODOWN IV, One More Dungeon)",
-  "psstore (PS4 o PS5): 286 juegos populares aún sin consultar (p. ej. Football Manager 27, FINAL FANTASY VII REBIRTH, EA Sports FC 27 Ultimate Edition)",
-  "ebay (consola, 2ª mano): 492 juegos populares aún sin consultar (p. ej. Winx Club - Moonlight Quest, Transistor, Tesla vs Lovecraft)"
+  "xbox (PC o Xbox): 379 juegos populares aún sin consultar (p. ej. Flood of Light, Freedom Planet, Old School Musical)",
+  "game (consola): 1973 juegos populares aún sin consultar (p. ej. Xenoblade Chronicles 3, Songbringer, RIVE: Ultimate Edition)",
+  "psstore (PS4 o PS5): 290 juegos populares aún sin consultar (p. ej. Football Manager 27, FINAL FANTASY VII REBIRTH, EA Sports FC 27 Ultimate Edition)",
+  "ebay (consola, 2ª mano): 502 juegos populares aún sin consultar (p. ej. Grab the Bottle, Transistor, GRIDD: Retroenhanced)"
  ]
 }
