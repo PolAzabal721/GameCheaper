@@ -7,24 +7,30 @@ jobs:
       - uses: actions/checkout@v4
       - env: { F: "${{ secrets.AWIN_K4G_FEED }}" }
         run: |
-          [ -z "$F" ] && { echo "SIN SECRETO"; exit 1; }
-          curl -sSL --retry 2 --max-time 300 -o k.bin "$F"; ls -la k.bin; file k.bin
+          curl -sSL --retry 2 --max-time 600 -o k.zip "$F"; ls -la k.zip; unzip -l k.zip | head; unzip -q k.zip -d k; ls -la k
           python3 - <<'P'
-          import gzip, zipfile, io, csv, json, collections, re
-          b = open("k.bin","rb").read()
-          if b[:2]==b"\x1f\x8b": t = gzip.decompress(b).decode("utf-8","replace")
-          elif b[:2]==b"PK": z=zipfile.ZipFile(io.BytesIO(b)); t=z.read(z.namelist()[0]).decode("utf-8","replace")
-          else: t=b.decode("utf-8","replace")
-          print(t[:300])
-          rows=list(csv.DictReader(io.StringIO(t), delimiter="," if t.count(",")>t.count("|") else "|"))
-          print("FILAS", len(rows)); print("COLUMNAS", list(rows[0].keys()))
-          for r in rows[:3]: print({k:v[:90] for k,v in r.items() if v})
-          for col in ("merchant_category","category_name","currency","product_type","platform","language","in_stock","condition"):
-              if col in rows[0]: print(col, collections.Counter(r[col] for r in rows).most_common(12))
-          pr=[float(r.get("search_price") or 0) for r in rows if (r.get("search_price") or "").replace(".","",1).isdigit()]
-          print("precios", len(pr), min(pr) if pr else None, max(pr) if pr else None)
-          k=json.load(open("feeds/k4g.json")) if __import__("os").path.exists("feeds/k4g.json") else []
-          print("CJ k4g filas", len(k), (k[:1] if k else ""))
-          reg=collections.Counter(m.group(0).upper() for r in rows for m in [re.search(r"\b(EU|EUROPE|GLOBAL|WORLDWIDE|ROW|US|NA|UK|LATAM|ROW)\b", r.get("product_name",""), re.I)] if m)
-          print("regiones en nombres", reg.most_common())
+          import csv, glob, collections, re, sys
+          csv.field_size_limit(10**9)
+          f = glob.glob("k/*")[0]
+          head = open(f, encoding="utf-8", errors="replace").read(2000); print(head[:600])
+          d = "," if head.count(",") > head.count("|") else "|"
+          c = {k: collections.Counter() for k in ("merchant_category","category_name","currency","in_stock","merchant_product_category_path","custom_1","custom_2","custom_3")}
+          n = 0; ej = []; reg = collections.Counter(); precios = []; drm = collections.Counter()
+          for r in csv.DictReader(open(f, encoding="utf-8", errors="replace"), delimiter=d):
+              n += 1
+              if n == 1: print("COLUMNAS", list(r.keys()))
+              if n <= 3: ej.append({k: (v or "")[:100] for k, v in r.items() if v})
+              for k in c:
+                  if k in r: c[k][(r[k] or "")[:60]] += 1
+              nm = r.get("product_name", "")
+              m = re.search(r"\b(EU|EUROPE|GLOBAL|WORLDWIDE|ROW|US|NA|UK|LATAM|EMEA|ASIA|RU|CIS|TR|IN)\b", nm, re.I); reg[m.group(1).upper() if m else "-"] += 1
+              m = re.search(r"\b(Steam|GOG|Epic|Origin|EA App|Ubisoft|Uplay|Xbox|PSN|PlayStation|Nintendo|Battle\.net|Rockstar)\b", nm, re.I); drm[m.group(1) if m else "-"] += 1
+              try: precios.append(float(r.get("search_price") or 0))
+              except: pass
+          print("FILAS", n)
+          for e in ej: print(e)
+          for k, v in c.items():
+              if sum(v.values()): print(k, v.most_common(15))
+          print("REGIONES", reg.most_common(20)); print("TIENDAS", drm.most_common(15))
+          print("PRECIOS", len(precios), min(precios), max(precios))
           P
