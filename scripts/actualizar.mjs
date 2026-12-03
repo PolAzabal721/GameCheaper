@@ -16,6 +16,7 @@
 //   - config/manual.json: ofertas que metes a mano.
 // Si una fuente falla, se conservan sus ofertas anteriores para no dejar huecos.
 
+import { k4gFilas } from "./k4g.mjs";
 import { completar, compactar, partir, guardarPartes } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -883,26 +884,25 @@ function leerK4G(u) {
 let K4G_CJ = false;
 const K4G_RUIDO = /\s+(?:(?:RU\/CIS|CIS|Latam|LATAM|EU|Europe|EMEA|Global|Worldwide|US|ROW)\s+)?(?:Steam|Xbox(?: One)?(?: \/ Series X\|S)?(?: Series X\|S)?|Xbox Live|Nintendo Switch(?: 2)?|EA App|Origin|Uplay|Ubisoft Connect|GOG(?:\.com)?|Epic Games|Battle\.net|Rockstar(?: Games)?|Microsoft Store|Windows(?: 10| 11)?)?\s*(?:CD\s*)?Key$/i;
 async function k4gCJ(juegos) {
-  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "k4g.json"), "utf8")); } catch { return 0; }
-  if (!filas.length) return 0;
+  // K4G por Awin (feeds/k4g-eur.json, de scripts/k4g_awin.py): enlaces de afiliado; claves, regalos de Steam, DLC y tarjetas; sin cuentas
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "k4g-eur.json"), "utf8")); } catch { return 0; }
+  const ofs = k4gFilas(filas, { Global: "Global", Europe: "Europa", Spain: "España" });
+  if (!ofs.length) return 0;
   const porLlave = new Map();
-  for (const j of juegos.values()) if (j.tipo !== "tarjeta") { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  for (const j of juegos.values()) { const k = (j.tipo === "tarjeta" ? "t:" : "") + llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
   let n = 0, nuevos = 0;
-  for (const f of filas) {
-    const p = leerK4G(f.l); if (!p) continue;
-    let j = porLlave.get(p.llave);
+  for (const o of ofs) {
+    const k = (o.tipo === "tarjeta" ? "t:" : "") + llave(o.nombre);
+    let j = porLlave.get(k);
     if (!j) {
-      const nombre = html2txt(f.n).replace(K4G_RUIDO, "").trim() || nombreDeSlug(p.llave);
-      if (NO_PRODUCTO.test(p.llave)) continue;
-      j = juego(nombre, { pop: 99999 }); if (!j) continue; porLlave.set(p.llave, j); nuevos++;
+      if (o.tipo !== "tarjeta" && NO_PRODUCTO.test(llave(o.nombre))) continue;
+      j = juego(o.nombre, { pop: 99999, ...(o.tipo === "tarjeta" ? { tipo: "tarjeta" } : {}) }); if (!j) continue; porLlave.set(k, j); nuevos++;
     }
-    ofertar(j, { tienda: "k4g", plataforma: p.plat, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: p.drm || undefined,
-      condicion: `Clave ${p.drm || (p.plat === "PC" ? "PC" : p.plat === "Xbox Series" ? "Xbox" : "Nintendo")} · ${p.region === "global" || p.region === "worldwide" ? "Global" : "Europa"}`,
-      url: f.cu || f.l, fuente: "k4g" });
+    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, precio: o.precio, regular: o.regular, stock: true, condicion: o.condicion, url: o.url, fuente: "k4g" });
     j.revisado.add("k4g"); visitar("k4g", j); n++;
   }
   K4G_CJ = n > 0;
-  console.log(`K4G (CJ): ${n} precios de su catálogo europeo (${nuevos} productos nuevos en el catálogo)${filas.some((f) => /glp8\.net/.test(f.u)) ? " · con enlace de afiliado (Daisycon)" : ""}`);
+  console.log(`K4G (Awin): ${n} precios (${nuevos} productos nuevos en el catálogo)`);
   return n;
 }
 // Driffle también por CJ: su catálogo en euros entero (feeds/driffle.json, lo deja en caché el workflow «Catálogo de Driffle»).

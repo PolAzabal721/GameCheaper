@@ -8,6 +8,7 @@
 //   - PlayStation Store: sus precios en México (pesos mexicanos → dólares)
 //   - Loaded: su catálogo en dólares (feeds/loaded-latam.json), solo claves globales o de Latinoamérica
 // Pendiente: Nintendo eShop de México (usa otros números de producto que la de España).
+import { k4gFilas } from "./k4g.mjs";
 import { completar, guardarPartes, ubisoftNuestra } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -120,22 +121,12 @@ async function main() {
       condicion: (tipo === "tarjeta" ? "Código digital" : `Clave ${f.p || ""}`) + " · " + (f.solo ? "Solo " + ES_PAIS[f.solo] : /region free/i.test(region) || !region ? "Region free" : region), url: f.u });
     cuenta.kinguin = (cuenta.kinguin || 0) + 1;
   }
-  // K4G
-  for (const f of await leer("feeds/k4g-latam.json", [])) {
-    const slug = (f.l.match(/k4g\.com\/product\/([a-z0-9-]+)-[A-F0-9]{8}$/) || [])[1];
-    if (!slug || !/-cd-key$/.test(slug) || /\b(account|gift|top-up)\b/.test(slug)) continue;
-    let p = null;
-    for (const [tok, plat, drm] of K4G_PLAT) {
-      const m = slug.match(new RegExp(`-${tok}-(latam|latin-america|global|worldwide|argentina|mexico|brazil|chile|colombia|peru)(?:-|$)`));
-      if (m) { p = { plat, drm, region: m[1] }; break; }
-    }
-    if (!p) continue;
-    const nombre = html2txt(f.n).replace(K4G_RUIDO, "").replace(/\s+(Latam|LATAM|Global)\b/g, "").trim();
-    const j = juego(nombre); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+  // K4G por Awin (enlaces de afiliado): claves, regalos de Steam, DLC y tarjetas de las regiones que valen aquí. Sin cuentas.
+  for (const o of k4gFilas(await leer("feeds/k4g-usd.json", []), { Global: "Global", Americas: "América", LATAM: "Latam", "Latin America": "Latam", Argentina: "Solo Argentina", Mexico: "Solo México", Brazil: "Solo Brasil", Chile: "Solo Chile", Colombia: "Solo Colombia", Peru: "Solo Perú" })) {
+    const j = juego(o.nombre, o.tipo); if (!j) continue;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("k4g", "K4G", "marketplace");
-    ofertar(j, { tienda: "k4g", plataforma: p.plat, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
-      condicion: `Clave ${p.drm} · ${/latam|latin/.test(p.region) ? "Latam" : /global|worldwide/.test(p.region) ? "Global" : "Solo " + ({ argentina: "Argentina", mexico: "México", brazil: "Brasil", chile: "Chile", colombia: "Colombia", peru: "Perú" })[p.region]}`, url: f.cu || f.l });
+    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
     cuenta.k4g = (cuenta.k4g || 0) + 1;
   }
 

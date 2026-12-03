@@ -2,6 +2,7 @@
 // Mismas fuentes que Alemania (scripts/alemania.mjs): de los catálogos de claves se usan las globales y las de Europa
 // (las solo de Alemania se descartan); GamersGate con su feed de Francia; tiendas de PC por IsThereAnyDeal (país FR),
 // Microsoft Store, PlayStation Store y Nintendo eShop de Francia.
+import { k4gFilas } from "./k4g.mjs";
 import { completar, guardarPartes, ubisoftNuestra } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -99,22 +100,12 @@ async function main() {
       condicion: (tipo === "tarjeta" ? "Código digital" : `Clave ${f.p || ""}`) + " · " + (/region free/i.test(region) || !region ? "Global" : zonaDE(region) === "Global" ? region : zonaDE(region)), url: f.u });
     suma("kinguin");
   }
-  // K4G (catálogo en euros): claves de Alemania, Europa o globales
-  for (const f of await leer("feeds/k4g.json", [])) {
-    const slug = (f.l.match(/k4g\.com\/product\/([a-z0-9-]+)-[A-F0-9]{8}$/) || [])[1];
-    if (!slug || !/-cd-key$/.test(slug) || /\b(account|gift|top-up)\b/.test(slug)) continue;
-    let p = null;
-    for (const [tok, plat, drm] of K4G_PLAT) {
-      const m = slug.match(new RegExp(`-${tok}-(germany|europe|eu|global|worldwide)(?:-|$)`));
-      if (m) { p = { plat, drm, region: m[1] }; break; }
-    }
-    if (!p) continue;
-    const nombre = html2txt(f.n).replace(K4G_RUIDO, "").replace(/\s+(EU|Europe|Germany|DE|Global)\b/g, "").trim();
-    const j = juego(nombre); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+  // K4G por Awin (enlaces de afiliado): claves, regalos de Steam, DLC y tarjetas de las regiones que valen aquí. Sin cuentas.
+  for (const o of k4gFilas(await leer("feeds/k4g-eur.json", []), { Global: "Global", Europe: "Europa", France: "Francia" })) {
+    const j = juego(o.nombre, o.tipo); if (!j) continue;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("k4g", "K4G", "marketplace");
-    ofertar(j, { tienda: "k4g", plataforma: p.plat, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
-      condicion: `Clave ${p.drm} · ${/global|worldwide/.test(p.region) ? "Global" : p.region === "germany" ? "Alemania" : "Europa"}`, url: f.cu || f.l });
+    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
     suma("k4g");
   }
   // G2A: su catálogo de Alemania (en euros): GLOBAL, EUROPE, EU y GERMANY

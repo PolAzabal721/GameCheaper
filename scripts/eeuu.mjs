@@ -10,6 +10,7 @@
 //   - Microsoft Store, PlayStation Store y Nintendo eShop de EE. UU.
 //   - Instant Gaming (claves Worldwide en dólares), Yuplay (las que se activan en EE. UU.), Driffle y GamersGate (feed de EE. UU.)
 // Las fotos, los nombres y la popularidad se toman del catálogo de España (precios.json) cuando es el mismo juego.
+import { k4gFilas } from "./k4g.mjs";
 import { completar, guardarPartes, ubisoftNuestra } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -103,22 +104,12 @@ async function main() {
       condicion: (tipo === "tarjeta" ? "Código digital" : `Clave ${f.p || ""}`) + " · " + (/region free/i.test(region) || !region ? "Global" : /\b(us|usa|united states|north america|na)\b/i.test(region) ? zonaUS(region) : region), url: f.u });
     suma("kinguin");
   }
-  // K4G (catálogo en dólares)
-  for (const f of await leer("feeds/k4g-latam.json", [])) {
-    const slug = (f.l.match(/k4g\.com\/product\/([a-z0-9-]+)-[A-F0-9]{8}$/) || [])[1];
-    if (!slug || !/-cd-key$/.test(slug) || /\b(account|gift|top-up)\b/.test(slug)) continue;
-    let p = null;
-    for (const [tok, plat, drm] of K4G_PLAT) {
-      const m = slug.match(new RegExp(`-${tok}-(us|usa|united-states|north-america|na|global|worldwide)(?:-|$)`));
-      if (m) { p = { plat, drm, region: m[1] }; break; }
-    }
-    if (!p) continue;
-    const nombre = html2txt(f.n).replace(K4G_RUIDO, "").replace(/\s+(US|USA|NA|North America|Global)\b/g, "").trim();
-    const j = juego(nombre); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+  // K4G por Awin (enlaces de afiliado): claves, regalos de Steam, DLC y tarjetas de las regiones que valen aquí. Sin cuentas.
+  for (const o of k4gFilas(await leer("feeds/k4g-usd.json", []), { Global: "Global", "United States": "EE. UU.", "North America": "Norteamérica", Americas: "América" })) {
+    const j = juego(o.nombre, o.tipo); if (!j) continue;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("k4g", "K4G", "marketplace");
-    ofertar(j, { tienda: "k4g", plataforma: p.plat, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
-      condicion: `Clave ${p.drm} · ${/global|worldwide/.test(p.region) ? "Global" : /north|^na$/.test(p.region) ? "Norteamérica" : "EE. UU."}`, url: f.cu || f.l });
+    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
     suma("k4g");
   }
   // G2A: solo las claves GLOBAL de su catálogo de México (en pesos, pasado a dólares)

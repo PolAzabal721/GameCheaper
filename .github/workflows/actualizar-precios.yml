@@ -64,6 +64,25 @@ jobs:
           curl -sL --max-time 900 -o feeds/kinguin.csv "$U"
           python3 scripts/kinguin_feed.py feeds/kinguin.csv feeds/kinguin.json feeds/kinguin-latam.json feeds/kinguin-us.json feeds/kinguin-de.json feeds/kinguin-fr.json
           rm feeds/kinguin.csv
+      - name: Catálogo de K4G por Awin (como mucho una descarga al día)
+        id: cache-k4g
+        uses: actions/cache@v4
+        with:
+          path: |
+            feeds/k4g-eur.json
+            feeds/k4g-gbp.json
+            feeds/k4g-usd.json
+          key: k4g1-${{ steps.hoy.outputs.d }}
+      - name: Descargar el catálogo de K4G (Awin, sin cuentas)
+        if: steps.cache-k4g.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          F: ${{ secrets.AWIN_K4G_FEED }}
+        run: |
+          mkdir -p feeds
+          curl -sSL --retry 2 --max-time 900 -o /tmp/k4g.zip "$F"
+          python3 scripts/k4g_awin.py /tmp/k4g.zip feeds
+          rm -f /tmp/k4g.zip
       - name: Catálogo de G2A (como mucho una descarga al día)
         id: cache-g2a
         uses: actions/cache@v4
@@ -334,14 +353,12 @@ jobs:
           rm -f "feeds/$F"
           # Si sale vacío no se guarda en la caché (así la siguiente actualización lo vuelve a intentar)
           python3 -c "import json,sys; sys.exit(0 if len(json.load(open('feeds/nuuvem.json'))) > 100 else 1)" 2>/dev/null || rm -f feeds/nuuvem.json
-      - name: Catálogo de K4G por CJ (con enlace de afiliado cuando CJ nos acepte)
+      - name: Catálogos de CJ (Yuplay y Gamivo)
         continue-on-error: true
         env:
           CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
         run: |
           mkdir -p feeds
-          python3 scripts/cj_catalogo.py 5923171 feeds/k4g.json
-          python3 scripts/cj_catalogo.py 5923171 feeds/k4g-latam.json USD
           python3 scripts/cj_catalogo.py 7145521 feeds/yuplay-cj.json || true   # Yuplay (unidos en CJ desde el 23 nov)
           python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj.json && python3 scripts/gamivo_feed.py feeds/gamivo-cj.json feeds/gamivo.json || true   # Gamivo (unidos en CJ desde el 25 nov)
           python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj-usd.json USD && python3 scripts/gamivo_feed.py feeds/gamivo-cj-usd.json feeds/gamivo-usd.json || true
