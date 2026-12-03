@@ -1,0 +1,30 @@
+name: Mirar K4G Awin
+on: { push: { branches: [mirar-k4g] } }
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { F: "${{ secrets.AWIN_K4G_FEED }}" }
+        run: |
+          [ -z "$F" ] && { echo "SIN SECRETO"; exit 1; }
+          curl -sSL --retry 2 --max-time 300 -o k.bin "$F"; ls -la k.bin; file k.bin
+          python3 - <<'P'
+          import gzip, zipfile, io, csv, json, collections, re
+          b = open("k.bin","rb").read()
+          if b[:2]==b"\x1f\x8b": t = gzip.decompress(b).decode("utf-8","replace")
+          elif b[:2]==b"PK": z=zipfile.ZipFile(io.BytesIO(b)); t=z.read(z.namelist()[0]).decode("utf-8","replace")
+          else: t=b.decode("utf-8","replace")
+          print(t[:300])
+          rows=list(csv.DictReader(io.StringIO(t), delimiter="," if t.count(",")>t.count("|") else "|"))
+          print("FILAS", len(rows)); print("COLUMNAS", list(rows[0].keys()))
+          for r in rows[:3]: print({k:v[:90] for k,v in r.items() if v})
+          for col in ("merchant_category","category_name","currency","product_type","platform","language","in_stock","condition"):
+              if col in rows[0]: print(col, collections.Counter(r[col] for r in rows).most_common(12))
+          pr=[float(r.get("search_price") or 0) for r in rows if (r.get("search_price") or "").replace(".","",1).isdigit()]
+          print("precios", len(pr), min(pr) if pr else None, max(pr) if pr else None)
+          k=json.load(open("feeds/k4g.json")) if __import__("os").path.exists("feeds/k4g.json") else []
+          print("CJ k4g filas", len(k), (k[:1] if k else ""))
+          reg=collections.Counter(m.group(0).upper() for r in rows for m in [re.search(r"\b(EU|EUROPE|GLOBAL|WORLDWIDE|ROW|US|NA|UK|LATAM|ROW)\b", r.get("product_name",""), re.I)] if m)
+          print("regiones en nombres", reg.most_common())
+          P
