@@ -52,6 +52,14 @@ jobs:
             feeds/kinguin-fr.json
           key: kinguin7-ninguna
           restore-keys: kinguin7-
+      - name: Catálogo de K4G (lo guarda «Actualizar precios»)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            feeds/k4g-eur.json
+            feeds/k4g-gbp.json
+          key: k4g1-ninguna
+          restore-keys: k4g1-
       - uses: actions/cache/restore@v4
         with:
           path: |

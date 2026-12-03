@@ -1,0 +1,26 @@
+name: Prueba K4G Awin
+on: { push: { branches: [k4g-awin] } }
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { F: "${{ secrets.AWIN_K4G_FEED }}" }
+        run: |
+          curl -sSL --retry 2 --max-time 600 -o /tmp/k.zip "$F"
+          python3 scripts/k4g_awin.py /tmp/k.zip feeds
+          cat > /tmp/c.mjs <<'J'
+          import { k4gFilas } from "/home/runner/work/GameCheaper/GameCheaper/scripts/k4g.mjs";
+          import { readFileSync } from "node:fs";
+          const L = (m) => JSON.parse(readFileSync(`feeds/k4g-${m}.json`, "utf8"));
+          const eur = L("eur"), gbp = L("gbp"), usd = L("usd");
+          const P = { "España": [eur, { Global: 1, Europe: 1, Spain: 1 }], "Alemania": [eur, { Global: 1, Europe: 1, Germany: 1 }], "Francia": [eur, { Global: 1, Europe: 1, France: 1 }],
+            "Portugal": [eur, { Global: 1, Europe: 1, Portugal: 1 }], "Italia": [eur, { Global: 1, Europe: 1, Italy: 1 }], "Bélgica": [eur, { Global: 1, Europe: 1, Belgium: 1 }],
+            "Países Bajos": [eur, { Global: 1, Europe: 1, Netherlands: 1 }], "Reino Unido": [gbp, { Global: 1, Europe: 1, "United Kingdom": 1 }],
+            "EE. UU.": [usd, { Global: 1, "United States": 1, "North America": 1, Americas: 1 }], "Latam": [usd, { Global: 1, Americas: 1, LATAM: 1, Argentina: 1, Mexico: 1, Brazil: 1, Chile: 1, Colombia: 1, Peru: 1 }] };
+          for (const [n, [f, z]] of Object.entries(P)) { const o = k4gFilas(f, Object.fromEntries(Object.keys(z).map((k) => [k, k]))); const t = {}; for (const x of o) t[x.tipo] = (t[x.tipo] || 0) + 1; console.log(n, o.length, JSON.stringify(t)); }
+          const o = k4gFilas(eur, { Global: "Global", Europe: "Europa", Spain: "España" });
+          for (const q of ["Hogwarts Legacy", "Elden Ring", "EA Sports FC 26", "Cyberpunk", "Steam Gift Card", "Xbox Game Pass", "PlayStation"]) console.log(q, JSON.stringify(o.filter((x) => x.nombre.includes(q)).slice(0, 3).map((x) => [x.nombre, x.plataforma, x.precio, x.condicion])));
+          J
+          node /tmp/c.mjs
+          for f in europa alemania francia eeuu latam actualizar; do node --check scripts/$f.mjs; done
