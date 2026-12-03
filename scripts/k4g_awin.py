@@ -1,0 +1,69 @@
+# Catálogo de K4G (Key4Games) por Awin → feeds/k4g-eur.json, k4g-gbp.json y k4g-usd.json (los leen los actualizadores de cada país).
+# Uso: python3 scripts/k4g_awin.py <feed.zip> feeds/
+# El CSV pesa ~2 GB: se lee fila a fila, sin cargarlo entero en memoria.
+# Fuera las cuentas («Game Accounts»), las tarjetas que no son de juegos (cripto, tiendas…) y las regiones que no usamos.
+import csv, io, json, os, re, sys, zipfile
+
+csv.field_size_limit(10**9)
+zipf, destino = sys.argv[1], sys.argv[2]
+MONEDAS = {"EUR": "eur", "GBP": "gbp", "USD": "usd"}
+TIPOS = {"Game Keys": "clave", "DLC & Add-ons": "dlc", "Game Gifts": "regalo", "Software": "programa",
+         "Subscriptions": "suscripcion", "Gift Cards & Wallet": "tarjeta"}
+REGIONES = {"Global", "Europe", "United Kingdom", "United States", "North America", "Americas", "LATAM", "Latin America",
+            "Argentina", "Mexico", "Brazil", "Chile", "Colombia", "Peru", "Spain", "Germany", "France", "Italy", "Portugal",
+            "Netherlands", "Belgium", "Austria", "Ireland", "Poland", "Sweden", "Denmark", "Finland", "Czech Republic", "Greece"}
+TARJETA_JUEGO = re.compile(r"\b(steam|playstation|psn|xbox|nintendo|eshop|roblox|v-?bucks|fortnite|riot|valorant|league of legends|"
+                           r"battle\.net|blizzard|ea play|ubisoft|gog|minecraft|apex|call of duty|cod points|fifa|fc points|genshin|pubg|razer gold)\b", re.I)
+CUENTA = re.compile(r"\b(accounts?|shared|offline activation|primary|secondary)\b", re.I)
+DRM = re.compile(r":\s*(.+?)\s+(?:CD\s*)?(?:Key|Gift|Code|Subscription|Gift Card|Top[- ]?Up|Voucher)\b", re.I)
+
+def plataforma(c1, nombre, desc):
+    t = nombre + " " + desc
+    if c1 == "PC": return "PC"
+    if c1 == "Xbox": return "Xbox Series"
+    if c1 == "Nintendo": return "Switch 2" if re.search(r"switch\s*2", t, re.I) else "Switch"
+    if c1 == "PlayStation": return "PS4" if re.search(r"\bps4\b", t, re.I) and not re.search(r"\bps5\b", t, re.I) else "PS5"
+    return None
+
+def limpiar(n):
+    n = re.sub(r"\s*\((?:PC|Xbox[^)]*|PS[45][^)]*|PlayStation[^)]*|Nintendo[^)]*|Switch[^)]*|Mac|Linux|Steam|EU|Global)\)\s*", " ", n, flags=re.I)
+    return re.sub(r"\s+", " ", n).strip()
+
+salida = {v: {} for v in MONEDAS.values()}
+with zipfile.ZipFile(zipf) as z:
+    nombre_csv = max(z.namelist(), key=lambda x: z.getinfo(x).file_size)
+    with z.open(nombre_csv) as b:
+        for r in csv.DictReader(io.TextIOWrapper(b, encoding="utf-8", errors="replace", newline="")):
+            mon = MONEDAS.get(r.get("currency"))
+            tipo = TIPOS.get(r.get("merchant_category"))
+            reg = (r.get("custom_2") or "").strip()
+            if not mon or not tipo or reg not in REGIONES or r.get("in_stock") == "0":
+                continue
+            nombre, desc = r.get("product_name") or "", r.get("description") or ""
+            if CUENTA.search(nombre) or re.search(r"\baccount\b", desc[:200], re.I):
+                continue
+            if tipo == "tarjeta":
+                if not TARJETA_JUEGO.search(nombre): continue
+                plat = plataforma(r.get("custom_1"), nombre, desc) or "PC"
+            else:
+                plat = plataforma(r.get("custom_1"), nombre, desc)
+                if not plat: continue
+            try:
+                p = float(r.get("search_price") or 0); viejo = float(r.get("product_price_old") or r.get("rrp_price") or 0)
+            except ValueError:
+                continue
+            if p <= 0: continue
+            m = DRM.search(desc[:300]); drm = (m.group(1).strip() if m else "")[:30]
+            clave = r.get("merchant_product_id") or r.get("aw_product_id")
+            ya = salida[mon].get(clave)
+            if ya and ya["p"] <= p: continue
+            salida[mon][clave] = {"n": limpiar(nombre), "p": p, "r": viejo if viejo > p else 0, "plat": plat, "drm": drm, "reg": reg,
+                                  "t": tipo, "ed": r.get("custom_3") or "", "img": r.get("merchant_image_url") or "", "u": r.get("aw_deep_link") or ""}
+
+os.makedirs(destino, exist_ok=True)
+for mon, filas in salida.items():
+    with open(os.path.join(destino, f"k4g-{mon}.json"), "w", encoding="utf-8") as f:
+        json.dump(list(filas.values()), f, ensure_ascii=False, separators=(",", ":"))
+    cuenta = {}
+    for x in filas.values(): cuenta[x["t"]] = cuenta.get(x["t"], 0) + 1
+    print(f"K4G Awin {mon.upper()}: {len(filas)} productos", cuenta)
