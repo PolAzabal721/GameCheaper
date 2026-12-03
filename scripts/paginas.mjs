@@ -100,7 +100,7 @@ const TIPO = { dlc: "DLC", edicion: "Edición especial", tarjeta: "Tarjeta regal
 // Política de seguridad (CSP): el navegador solo ejecuta los scripts de Pillao (por su huella exacta),
 // solo se conecta con la propia web y con el buscador, y no deja que otra web meta Pillao dentro ni envíe formularios fuera.
 // ---------- Páginas de cada país en su idioma (para Google) ----------
-// Se usa el mismo traductor que la web (idiomas.js): así las páginas de /de/, /fr/, /pt/, /it/, /be/, /us/ y /latam/ ya salen en alemán, francés,
+// Se usa el mismo traductor que la web (idiomas.js): así las páginas de /de/, /fr/, /pt/, /it/, /be/, /nl/, /us/ y /latam/ ya salen en alemán, francés,
 // inglés y español de América en el HTML que lee Google, sin esperar a que el navegador las traduzca.
 let TRADUCIR = null;
 async function cargarTraductor() {
@@ -785,6 +785,7 @@ async function main() {
     { id: "pt", archivo: "precios-pt.json", nombre: "Portugal", lang: "pt-PT", marca: "PILLAO_PT", fichas: +(process.env.PT_FICHAS || 3000), moneda: "EUR" },
     { id: "it", archivo: "precios-it.json", nombre: "Italia", lang: "it-IT", marca: "PILLAO_IT", fichas: +(process.env.IT_FICHAS || 3000), moneda: "EUR" },
     { id: "be", archivo: "precios-be.json", nombre: "Bélgica", lang: "fr-BE", marca: "PILLAO_BE", fichas: +(process.env.BE_FICHAS || 3000), moneda: "EUR" },
+    { id: "nl", archivo: "precios-nl.json", nombre: "Países Bajos", lang: "nl-NL", marca: "PILLAO_NL", fichas: +(process.env.NL_FICHAS || 3000), moneda: "EUR" },
     { id: "uk", archivo: "precios-uk.json", nombre: "Reino Unido", lang: "en-GB", marca: "PILLAO_UK", fichas: +(process.env.UK_FICHAS || 4000), moneda: "GBP" },
     ...PAISES_PAG.map((p) => ({ id: p.id, pais: p, archivo: "precios-latam.json", nombre: p.nombre, lang: p.lang, marca: "PILLAO_LATAM", fichas: +(process.env.PAIS_FICHAS || 500), moneda: p.cod })),
   ];
@@ -910,8 +911,8 @@ async function main() {
 
   // 3b. Google: cada página dice cuáles son sus versiones para las otras regiones (hreflang), para que en cada país
   // salga la buena (Venezuela → /latam/, EE. UU. → /us/, España → la raíz). x-default: la de España.
-  const IDIOMA_REG = { "": "es-ES", latam: "es-419", us: "en-US", de: "de-DE", fr: "fr-FR", pt: "pt-PT", it: "it-IT", be: "fr-BE", uk: "en-GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang])) };
-  const LOCALE_REG = { "": "es_ES", latam: "es_LA", us: "en_US", de: "de_DE", fr: "fr_FR", pt: "pt_PT", it: "it_IT", be: "fr_BE", uk: "en_GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang.replace("-", "_")])) };
+  const IDIOMA_REG = { "": "es-ES", latam: "es-419", us: "en-US", de: "de-DE", fr: "fr-FR", pt: "pt-PT", it: "it-IT", be: "fr-BE", nl: "nl-NL", uk: "en-GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang])) };
+  const LOCALE_REG = { "": "es_ES", latam: "es_LA", us: "en_US", de: "de_DE", fr: "fr_FR", pt: "pt_PT", it: "it_IT", be: "fr_BE", nl: "nl_NL", uk: "en_GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang.replace("-", "_")])) };
   const hayRegion = { "": true }; for (const r of REGIONES) hayRegion[r.id] = r.hay;
   const conPagina = new Map();   // ruta relativa (sin región) → regiones con esa página
   const apuntar = (ruta, reg) => { if (!conPagina.has(ruta)) conPagina.set(ruta, new Set()); conPagina.get(ruta).add(reg); };
@@ -935,9 +936,9 @@ async function main() {
   }
   console.log(`Google: ${nAlt} páginas con sus versiones de cada región (hreflang)`);
 
-  // 3c. Cada país en su idioma: todas las páginas de /de/, /fr/, /pt/, /it/, /be/, /us/ y /latam/ traducidas en el HTML (lo que lee Google)
+  // 3c. Cada país en su idioma: todas las páginas de /de/, /fr/, /pt/, /it/, /be/, /nl/, /us/ y /latam/ traducidas en el HTML (lo que lee Google)
   const tr = await cargarTraductor();
-  const LANG_REG = { de: "de", fr: "fr", pt: "pt-PT", it: "it", be: "fr", uk: "en", us: "en", latam: "es-419", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.id === "br" ? "pt" : "es-419"])) };
+  const LANG_REG = { de: "de", fr: "fr", pt: "pt-PT", it: "it", be: "fr", nl: "nl", uk: "en", us: "en", latam: "es-419", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.id === "br" ? "pt" : "es-419"])) };
   for (const r of REGIONES) {
     if (!r.hay || !LANG_REG[r.id] || !tr) continue;
     const dir = join(SALIDA, r.id); if (!existsSync(dir)) continue;

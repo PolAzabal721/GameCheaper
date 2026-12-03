@@ -1,0 +1,167 @@
+name: Prototipo Países Bajos
+
+on:
+  push:
+    branches: [paises-bajos]
+    paths-ignore: ["prototipo/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  europa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: precios-europa-${{ matrix.pais }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pais: nl, gg: NLD }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - name: Catálogo de GameBillet (lo descarga el servidor de IP fija, workflow «Catálogo de GameBillet»)
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            feeds/gamebillet.json
+            feeds/gamebillet-usd.json
+          key: gamebillet-ultimo
+          restore-keys: gamebillet-
+      - name: Catálogos guardados por «Actualizar precios» (el más reciente de cada uno)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            feeds/kinguin.json
+            feeds/kinguin-latam.json
+            feeds/kinguin-us.json
+            feeds/kinguin-de.json
+            feeds/kinguin-fr.json
+          key: kinguin7-ninguna
+          restore-keys: kinguin7-
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            feeds/g2a.json
+            feeds/g2a-latam.json
+            feeds/g2a-de.json
+          key: g2a2-ninguna
+          restore-keys: g2a2-
+      - uses: actions/cache/restore@v4
+        with:
+          path: feeds/ggpick.json
+          key: ggpick-ninguna
+          restore-keys: ggpick-
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            feeds/cjs.json
+            feeds/cjs-latam.json
+            feeds/cjs-us.json
+            feeds/cjs-de.json
+            feeds/cjs-fr.json
+          key: cjs6-ninguna
+          restore-keys: cjs6-
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            feeds/loaded.json
+            feeds/loaded-latam.json
+            feeds/loaded-us.json
+            feeds/loaded-de.json
+            feeds/loaded-fr.json
+          key: loaded5-ninguna
+          restore-keys: loaded5-
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            feeds/gamesporium.json
+            feeds/gamesporium-usd.json
+          key: gamesporium2-ninguna
+          restore-keys: gamesporium2-
+      - uses: actions/cache/restore@v4
+        with:
+          path: feeds/voidu.json
+          key: voidu1-ninguna
+          restore-keys: voidu1-
+      - name: Feed de GamersGate del país (con nuestro enlace)
+        continue-on-error: true
+        run: |
+          mkdir -p feeds; ls -la feeds
+          curl -sSL --max-time 300 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/gamersgate-${{ matrix.pais }}.xml "https://feeds.gamersgate.com/feeds/products?country=${{ matrix.gg }}&aff=15600f04623a9a73fa267b81bfec59911a3e5263" && python3 scripts/gamersgate_feed.py feeds/gamersgate-${{ matrix.pais }}.xml feeds/gamersgate-${{ matrix.pais }}.json || true
+          rm -f feeds/gamersgate-${{ matrix.pais }}.xml
+      - name: Catálogo de Nuuvem (el último que bajó «Actualizar precios»; solo se usan sus claves globales)
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: feeds/nuuvem.json
+          key: nuuvem-v2-ninguna
+          restore-keys: nuuvem-v2-
+      - name: Catálogo de La Tienda de las Licencias España (Tradedoubler, licencias de software globales en euros)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.TD_LICENCIAS_ES_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-es.json || rm -f feeds/licencias-es.json
+          rm -f feeds/licencias.zip
+      - name: Catálogo de Keysworld (Awin, licencias de software en euros)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.AWIN_KEYSWORLD_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/keysworld.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/keysworld.zip feeds/keysworld.json
+          rm -f feeds/keysworld.zip
+      - name: Catálogo de Mr Key Shop (Awin, licencias de software; Reino Unido el suyo en libras, el resto el de Italia en euros)
+        continue-on-error: true
+        env:
+          F: ${{ matrix.pais == 'uk' && secrets.AWIN_MRKEYSHOP_UK_FEED || secrets.AWIN_MRKEYSHOP_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/mrkeyshop.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/mrkeyshop.zip feeds/mrkeyshop-${{ matrix.pais }}.json
+          rm -f feeds/mrkeyshop.zip
+      - name: Catálogo de MBO Tech Reino Unido (Tradedoubler, solo su software y licencias, en libras)
+        if: matrix.pais == 'uk'
+        continue-on-error: true
+        env:
+          F: ${{ secrets.TD_MBO_UK_FEED }}
+        run: |
+          [ -n "$F" ] || exit 0
+          mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
+          curl -sSL --retry 2 --max-time 300 -o feeds/mbo.zip "$U" && python3 scripts/mbo_feed.py feeds/mbo.zip feeds/mbo-uk.json || rm -f feeds/mbo-uk.json
+          rm -f feeds/mbo.zip
+      - name: Catálogo de Gamivo por CJ
+        continue-on-error: true
+        env:
+          CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
+        run: python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj.json && python3 scripts/gamivo_feed.py feeds/gamivo-cj.json feeds/gamivo.json
+      - name: Catálogo del país (precios-${{ matrix.pais }}.json)
+        timeout-minutes: 45
+        run: node scripts/europa.mjs
+        env:
+          PAIS: ${{ matrix.pais }}
+          ITAD_KEY: ${{ secrets.ITAD_KEY }}
+      - name: Web con /nl/ (como «Publicar web»)
+        run: node --max-old-space-size=12288 scripts/paginas.mjs
+      - name: Capturas
+        run: |
+          pip install playwright >/dev/null && python -m playwright install --with-deps chromium >/dev/null
+          (cd _site && python -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2
+          python prototipo/capturas_nl.py
+      - name: Guardar capturas
+        run: |
+          git config user.name "pillao-bot"; git config user.email "bot@pillaojuegos.com"
+          mkdir -p prototipo/nl && mv cap-*.png prototipo/nl/ && git add prototipo/nl
+          ls _site/nl | head -50 > prototipo/nl/carpeta.txt; grep -o '<loc>[^<]*/nl/[^<]*</loc>' _site/sitemap*.xml | wc -l >> prototipo/nl/carpeta.txt; git add prototipo/nl/carpeta.txt precios-nl*.json
+          git commit -m "Prototipo Países Bajos: capturas [skip ci]" && git push origin HEAD:paises-bajos

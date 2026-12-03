@@ -1,4 +1,4 @@
-// Catálogo de un país de Europa que usa el mismo modelo que Francia (scripts/francia.mjs): Portugal, Italia o Bélgica.
+// Catálogo de un país de Europa que usa el mismo modelo que Francia (scripts/francia.mjs): Portugal, Italia, Bélgica o Países Bajos.
 // Uso: PAIS=pt|it|be node scripts/europa.mjs → precios-<pais>.json. Precios en euros y solo digital.
 // De los catálogos de claves se usan las globales y las de Europa (las que son solo de otro país se descartan); GamersGate con su
 // feed del país; tiendas de PC por IsThereAnyDeal (país del mercado), Microsoft Store, PlayStation Store y Nintendo eShop del país.
@@ -10,14 +10,15 @@ import { dirname, join } from "node:path";
 const PAISES = {
   pt: { id: "pt", nombre: "Portugal", iso: "PT", re: /portugal|\bpt\b/i, cjs: "Portugal", loc: "pt-pt", locU: "pt-PT", lang: "pt", gg: "PRT", al: "pt-PT,pt;q=0.9,en;q=0.8" },
   it: { id: "it", nombre: "Italia", iso: "IT", re: /ital(y|ia)|\bit\b/i, cjs: "Italy", loc: "it-it", locU: "it-IT", lang: "it", gg: "ITA", al: "it-IT,it;q=0.9,en;q=0.8" },
+  nl: { id: "nl", nombre: "Países Bajos", iso: "NL", re: /netherlands|nederland|holland|\bnl\b/i, cjs: "Netherlands", loc: "nl-nl", locU: "nl-NL", lang: "nl", gg: "NLD", al: "nl-NL,nl;q=0.9,en;q=0.8" },
   be: { id: "be", nombre: "Bélgica", iso: "BE", re: /belgi|\bbe\b/i, cjs: "Belgium", loc: "fr-be", locU: "fr-BE", lang: "fr", gg: "BEL", al: "fr-BE,fr;q=0.9,nl;q=0.8,en;q=0.7" },
   // Reino Unido: precios en libras. Lo que llega en euros (catálogos de claves) se pasa a libras; las tiendas oficiales ya dan libras
   uk: { id: "uk", nombre: "Reino Unido", iso: "GB", re: /united kingdom|\buk\b|\bgb\b|great britain|reino unido/i, cjs: "United Kingdom", loc: "en-gb", locU: "en-GB", lang: "en", gg: "GBR", al: "en-GB,en;q=0.9", mon: "GBP" },
 };
 const CFG = PAISES[process.env.PAIS || ""];
-if (!CFG) { console.error("Falta PAIS=pt|it|be|uk"); process.exit(1); }
+if (!CFG) { console.error("Falta PAIS=pt|it|be|nl|uk"); process.exit(1); }
 const MON = CFG.mon || "EUR";
-const OTROS = /Alemania|Francia|Portugal|Italia|Bélgica|Reino Unido/;
+const OTROS = /Alemania|Francia|Portugal|Italia|Bélgica|Países Bajos|Reino Unido/;
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const leer = async (r, d) => { try { return JSON.parse(await readFile(join(RAIZ, r), "utf8")); } catch { return d; } };
 
@@ -54,7 +55,7 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const CABECERAS = { "User-Agent": "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)", "Accept-Language": CFG.al };
 const OFICIALES_PC = /^(steam|gog|epic|microsoft|ea app|ea store|origin|ubisoft|battle\.net|blizzard|rockstar|bethesda|square enix|nintendo)/i;
 // Región de la clave, en palabras de la web: «Global», «EE. UU.» o «Norteamérica»
-const zonaDE = (txt) => CFG.re.test(txt || "") ? CFG.nombre : /germany|deutschland|\bde\b|dach/i.test(txt || "") ? "Alemania" : /france|\bfr\b/i.test(txt || "") ? "Francia" : /portugal|\bpt\b/i.test(txt || "") ? "Portugal" : /ital(y|ia)|\bit\b/i.test(txt || "") ? "Italia" : /belgi|\bbe\b/i.test(txt || "") ? "Bélgica" : /united kingdom|\buk\b|great britain/i.test(txt || "") ? "Reino Unido" : /europe|\beu\b|emea/i.test(txt || "") ? "Europa" : "Global";
+const zonaDE = (txt) => CFG.re.test(txt || "") ? CFG.nombre : /germany|deutschland|\bde\b|dach/i.test(txt || "") ? "Alemania" : /france|\bfr\b/i.test(txt || "") ? "Francia" : /portugal|\bpt\b/i.test(txt || "") ? "Portugal" : /ital(y|ia)|\bit\b/i.test(txt || "") ? "Italia" : /belgi|\bbe\b/i.test(txt || "") ? "Bélgica" : /netherlands|nederland|holland|\bnl\b/i.test(txt || "") ? "Países Bajos" : /united kingdom|\buk\b|great britain/i.test(txt || "") ? "Reino Unido" : /europe|\beu\b|emea/i.test(txt || "") ? "Europa" : "Global";
 
 
 // Catálogo de Francia de cada tienda si existe; si no, el de Alemania (las claves solo de Alemania se descartan al ofertar)
