@@ -2524,9 +2524,12 @@ async function main() {
       j.ofertas = j.ofertas.filter((o) => o.plataforma !== "Tarjeta regalo"); j.plataformas.delete("Tarjeta regalo"); reTipadas++;
     }
     if (j.ofertas.length > 1) {
-      const min = Math.min(...j.ofertas.map((o) => o.precio));
+      // Se compara con lo más barato de la misma plataforma (Hogwarts en PC a 4,79 € no hace absurdo su precio de PS5),
+      // y las tiendas oficiales nunca son «absurdas»: su precio es el precio oficial
+      const OFICIAL = new Set(["psstore", "xbox", "eshop", "steam"]);
+      const minPl = {}; for (const o of j.ofertas) minPl[o.plataforma] = Math.min(minPl[o.plataforma] ?? Infinity, o.precio);
       const n0 = j.ofertas.length;
-      j.ofertas = j.ofertas.filter((o) => !(o.precio > 30 && o.precio > min * 6));
+      j.ofertas = j.ofertas.filter((o) => OFICIAL.has(o.tienda) || !(o.precio > 30 && o.precio > minPl[o.plataforma] * 6));
       absurdas += n0 - j.ofertas.length;
     }
   }

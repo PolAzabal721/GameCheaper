@@ -2,7 +2,7 @@ name: Actualizar PlayStation
 
 on:
   schedule:
-    - cron: "47 2-23/6 * * *"   # cada 6 horas, a media hora de la actualización principal
+    - cron: "47 */3 * * *"   # cada 3 horas (GitHub se salta a veces las programadas; así ninguna ficha pasa de 3 días)
   workflow_dispatch:
 
 permissions:

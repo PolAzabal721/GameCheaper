@@ -15,6 +15,8 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+    outputs:
+      fuentes: ${{ steps.salud.outputs.fuentes }}
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -454,8 +456,19 @@ jobs:
             sleep 10
           done
           exit 1
+      # El aviso va en otro trabajo: si este acabara en rojo, GitHub no guardaría los catálogos bajados (K4G, Nuuvem, CJS…)
+      # y Francia, Italia, Portugal, Bélgica, Países Bajos y Reino Unido se quedarían sin ellos
+      - name: Apuntar si alguna tienda ha dejado de dar precios
+        id: salud
+        if: always()
+        run: echo "fuentes=${FUENTES_CON_PROBLEMAS:-0}" >> "$GITHUB_OUTPUT"
+
+  avisar:
+    needs: actualizar
+    if: always() && needs.actualizar.outputs.fuentes == '1'
+    runs-on: ubuntu-latest
+    steps:
       - name: Avisar si alguna tienda ha dejado de dar precios
-        if: env.FUENTES_CON_PROBLEMAS == '1'
         run: |
           echo "::error::Alguna tienda ha dejado de dar precios. Mira el resumen de la ejecución («Revisar que todas las tiendas dan precios»)."
           exit 1

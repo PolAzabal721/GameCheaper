@@ -16,7 +16,8 @@ import { dirname, join } from "node:path";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ENV = process.env;
 const DESCUBRIR = +(ENV.PS_DESCUBRIR || 200);   // juegos nuevos a buscar en cada ejecución
-const PRECIOS = +(ENV.PS_PRECIOS || 300);       // fichas a las que se actualiza el precio en cada ejecución
+const PRECIOS = +(ENV.PS_PRECIOS || 3000);   // todas las fichas si da tiempo: ninguna puede pasar de 3 días
+const HILOS = +(ENV.PS_HILOS || 4);           // fichas a la vez en store.playstation.com       // fichas a las que se actualiza el precio en cada ejecución
 const REINTENTAR_DIAS = 30;
 const INICIO = Date.now(), MIN = (n) => Date.now() - INICIO > n * 60000;   // el flujo corta a los 45 min: paramos antes y guardamos lo hecho
 const MIN_PRECIOS = +(ENV.PS_MIN_PRECIOS || 25), MIN_TOTAL = +(ENV.PS_MIN_TOTAL || 38);                      // si no encontramos un juego, volvemos a probar al mes
@@ -114,19 +115,26 @@ async function main() {
   // Primero los precios (los que llevan más tiempo sin actualizar), para que nunca se queden viejos
   const conFicha = Object.entries(estado.juegos).filter(([, e]) => e.ids?.length)
     .sort((a, b) => Date.parse(a[1].actualizado || 0) - Date.parse(b[1].actualizado || 0)).slice(0, PRECIOS);
-  for (const [, e] of conFicha) {
-    if (MIN(MIN_PRECIOS)) { avisos.push(`sin tiempo: ${cuenta.precios} precios actualizados`); break; }
-    let p = null;
-    // Primero los códigos de producto (EP…: una edición concreta) y después las fichas de concepto (agrupan ediciones)
-    for (const id of [...e.ids].sort((x, y) => /^\d+$/.test(x) - /^\d+$/.test(y))) {
-      try { p = await precio(e.titulo, id); } catch (err) { if (avisos.length < 10) avisos.push(`precio ${e.titulo}: ${err.message}`); }
-      await esperar(400);
-      if (p) break;
+  // Varias fichas a la vez (store.playstation.com aguanta bien 4 peticiones en paralelo), las más antiguas primero
+  let sig = 0, sinTiempo = false;
+  const trabajar = async () => {
+    while (sig < conFicha.length) {
+      if (MIN(MIN_PRECIOS)) { sinTiempo = true; return; }
+      const [, e] = conFicha[sig++];
+      let p = null;
+      // Primero los códigos de producto (EP…: una edición concreta) y después las fichas de concepto (agrupan ediciones)
+      for (const id of [...e.ids].sort((x, y) => /^\d+$/.test(x) - /^\d+$/.test(y))) {
+        try { p = await precio(e.titulo, id); } catch (err) { if (avisos.length < 10) avisos.push(`precio ${e.titulo}: ${err.message}`); }
+        await esperar(400);
+        if (p) break;
+      }
+      e.actualizado = new Date().toISOString();
+      e.ofertas = p ? p.plataformas.map((plat) => ({ tienda: "psstore", plataforma: plat, formato: "digital", estado: "nuevo", stock: true, precio: p.precio, url: p.url, fuente: "psstore" })) : [];
+      cuenta.revisados++; if (p) cuenta.precios++;
     }
-    e.actualizado = new Date().toISOString();
-    e.ofertas = p ? p.plataformas.map((plat) => ({ tienda: "psstore", plataforma: plat, formato: "digital", estado: "nuevo", stock: true, precio: p.precio, url: p.url, fuente: "psstore" })) : [];
-    cuenta.revisados++; if (p) cuenta.precios++;
-  }
+  };
+  await Promise.all(Array.from({ length: HILOS }, trabajar));
+  if (sinTiempo) avisos.push(`sin tiempo: ${cuenta.revisados} de ${conFicha.length} fichas revisadas`);
 
   // Después, con el tiempo que quede, buscar juegos nuevos
   for (const j of pendientes) {
