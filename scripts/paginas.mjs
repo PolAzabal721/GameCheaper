@@ -423,7 +423,7 @@ function esExpansion(titulo, titulos) {
 
 const volver = (destino) => `<a class="volver" href="${destino}" onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false}">← Volver</a>`;
 
-function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga }) {
+function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, software }) {
   const total = (o) => o.precio + (o.envio || 0);
   const eur = (n) => MONEDA !== "EUR" ? FMT(n, " ") : n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
   const titulos = new Set(datos.juegos.map((j) => norm(j.titulo)));
@@ -431,9 +431,9 @@ function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga }) {
   const variasPlat = plataformas.length > 1;
   const filas = [];
   for (const j of datos.juegos) {
-    if (j.tipo && j.tipo !== "juego") continue;
-    if (saga ? !saga.test(j.titulo) : (j.pop || 99999) > 6000) continue;   // juegos conocidos (en las sagas, todos los de la saga)
-    if (esExpansion(j.titulo, titulos)) continue;
+    if (software ? j.tipo !== "software" : j.tipo && j.tipo !== "juego") continue;
+    if (!software && (saga ? !saga.test(j.titulo) : (j.pop || 99999) > 6000)) continue;   // juegos conocidos (en las sagas, todos los de la saga)
+    if (!software && esExpansion(j.titulo, titulos)) continue;
     const todas = j.ofertas.filter(vale);
     const ofs = tienda ? todas.filter((o) => o.tienda === tienda) : todas;
     if (!ofs.length) continue;
@@ -447,6 +447,16 @@ function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga }) {
       elMejor: rivales.every((o) => total(o) >= total(m) - 0.005) });
   }
   const porPop = (a, b) => (a.j.pop || 99999) - (b.j.pop || 99999);
+  if (software) {   // licencias: por precio, sin pedir descuento
+    const porPrecio = (a, b) => a.p - b.p;
+    const secciones = [
+      { id: "menos-10", t: "Por menos de 10 €", xs: filas.filter((x) => x.p < 10).sort(porPrecio) },
+      { id: "menos-20", t: "Por menos de 20 €", xs: filas.filter((x) => x.p >= 10 && x.p < 20).sort(porPrecio) },
+      { id: "menos-50", t: "Por menos de 50 €", xs: filas.filter((x) => x.p >= 20 && x.p < 50).sort(porPrecio) },
+      { id: "descuentos", t: "Los mayores descuentos", xs: filas.filter((x) => x.dto >= 30).sort((a, b) => b.dto - a.dto) },
+    ].map((s) => ({ ...s, xs: s.xs.slice(0, 24) })).filter((s) => s.xs.length);
+    return { filas, secciones, vale, variasPlat, total, eur };
+  }
   // Páginas de saga: todos los juegos de la saga, por plataforma y del más barato al más caro (con o sin rebaja)
   if (saga) {
     const PL = [["PC", ["PC"]], ["PlayStation", ["PS5", "PS4"]], ["Xbox", ["Xbox Series"]], ["Nintendo Switch", ["Switch", "Switch 2"]]];
@@ -473,8 +483,8 @@ function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga }) {
   return { filas, secciones, vale, variasPlat, total, eur };
 }
 
-function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataformas, tienda, desc, cta, preguntas, maxPrecio, soloMin, saga }) {
-  const { filas, secciones, vale, variasPlat, total, eur } = chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga });
+function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataformas, tienda, desc, cta, preguntas, maxPrecio, soloMin, saga, software }) {
+  const { filas, secciones, vale, variasPlat, total, eur } = chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, software });
   const tarjeta = (x) => {
     const t = tiendaPorId[x.m.tienda] || { nombre: x.m.tienda }, img = imagenDe(x.j);
     const plat = variasPlat ? `${esc(x.m.plataforma)} · ` : "";
@@ -692,12 +702,26 @@ const AFILIADAS_PAG = [
   ["ebay", "eBay", "Juegos en disco de segunda mano", "#e53238", "#0064d2", "ebay.com", TODAS_PLATS],
   ["k4g", "K4G", "Claves y tarjetas regalo", "#22c55e", "#14532d", "k4g.com", TODAS_PLATS],
   ["nuuvem", "Nuuvem", "Claves oficiales de PC", "#7c3aed", "#1e1b4b", "nuuvem.com", ["PC"]],
+  ["keysworld", "Keysworld", "Licencias de software", "#2563eb", "#1e3a8a", "keysworld.com", ["PC"]],
 ];
 const RUTA_T = (c) => "chollos-" + c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const BANNERS_AF = {};
 for (const [tienda, corto, sub, c1, c2, logo, plataformas] of AFILIADAS_PAG) {
   if (OFERTAS.some((o) => o.tienda === tienda)) continue;
   const ruta = RUTA_T(corto);
+  if (sub === "Licencias de software") {   // tiendas de licencias: sus chollos son programas (Windows, Office, antivirus…)
+    OFERTAS.push({ ruta, corto, h1: `Chollos de ${corto}`, tienda, plataformas, software: true,
+      titulo: `Chollos de ${corto} hoy: licencias de Windows, Office y antivirus baratas | Pillao`,
+      intro: `Las licencias más baratas de hoy en ${corto} (Windows, Office, antivirus y más), comparadas con el resto de tiendas de licencias.`,
+      desc: `Licencias baratas en ${corto} hoy: Windows, Office, antivirus y programas por menos de 10, 20 y 50 €, comparados con el resto de tiendas.`,
+      cta: { href: "?tienda=" + tienda, texto: `Ver todo ${corto} en el comparador` },
+      preguntas: [
+        [`¿Las licencias de ${corto} son legales?`, `${corto} vende claves de licencia digitales. Antes de comprar, mira en su ficha para qué versión y cuántos dispositivos vale cada una.`],
+        [`¿Siempre es lo más barato?`, `No siempre. En cada programa te decimos si ${corto} es la más barata de las tiendas que comparamos.`],
+        P_CADA] });
+    BANNERS_AF[ruta] = { t: `Chollos de ${corto}`, sub, c1, c2, logo };
+    continue;
+  }
   OFERTAS.push({ ruta, corto, h1: `Chollos de ${corto}`, tienda, plataformas,
     titulo: `Chollos de ${corto} hoy: juegos baratos y mejores precios | Pillao`,
     intro: `Las mejores ofertas de hoy en ${corto}, comparadas con el resto de tiendas para que sepas cuándo es de verdad el mejor precio.`,
@@ -725,7 +749,7 @@ const BANNERS_BASE = {
   "juegos-baratos-nintendo-switch": { t: "Chollos de Nintendo", sub: "Switch y Switch 2", c1: "#e60012", c2: "#a3000d", logo: "nintendo.com" },
 };
 // Orden: menos de 5 €, mínimo histórico, tiendas afiliadas (de más a menos beneficio) y luego plataformas
-const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-difmark", "chollos-k4g", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-nuuvem", "chollos-ebay"];
+const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-difmark", "chollos-k4g", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-nuuvem", "chollos-keysworld", "chollos-ebay"];
 const TODOS_B = { ...BANNERS_BASE, ...BANNERS_AF };
 const BANNERS = {};
 for (const k of ["juegos-por-menos-de-5-euros", "juegos-en-su-minimo-historico", ...ORDEN_AF]) if (TODOS_B[k]) BANNERS[k] = TODOS_B[k];
