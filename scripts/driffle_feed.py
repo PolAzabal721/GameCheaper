@@ -8,7 +8,7 @@ origen, destino = sys.argv[1], sys.argv[2]
 filas = json.load(open(origen, encoding="utf-8"))
 PLAT = [(r"\bPS5\b|PlayStation 5", "PS5"), (r"\bPS4\b|PlayStation 4", "PS4"), (r"Xbox Series|Xbox One|\bXbox\b", "Xbox Series"),
         (r"Nintendo Switch 2|Switch 2", "Switch 2"), (r"Nintendo Switch|\bSwitch\b", "Switch"), (r"\bPC\b|Mac|Linux", "PC")]
-fuera = re.compile(r"\b(account|cuenta|gift|altergift|random|mystery|steam wallet|bundle of random)\b", re.I)
+fuera = re.compile(r"\b(account|cuenta|gift(?! ?card)|altergift|random|mystery|steam wallet|bundle of random)\b", re.I)
 out = []
 for f in filas:
     n = f.get("n") or ""
@@ -26,10 +26,11 @@ for f in filas:
     reg, plat_txt = grupos[-2].strip(), grupos[-1].strip()
     titulo = re.sub(r"\s*\([^()]*\)\s*\([^()]*\)\s*$", "", cabeza).strip()
     pl = next((p for r, p in PLAT if re.search(r, plat_txt, re.I)), None)
+    t = "tarjeta" if re.search(r"gift card|giftcard|voucher|wallet|points|credits|v-bucks|coins|top.?up|subscription|membership|game pass", titulo, re.I) else \
+        "dlc" if re.search(r"\bDLC\b|season pass|expansion|soundtrack|upgrade pack", titulo, re.I) else ""
+    if not pl and t == "tarjeta": pl = "PC"   # tarjetas regalo de tiendas (Zalando, H&M…): todas, aunque no sean de una consola
     if not pl or not titulo:
         continue
-    t = "tarjeta" if re.search(r"gift card|wallet|points|credits|v-bucks|coins|top.?up|subscription|membership|game pass", titulo, re.I) else \
-        "dlc" if re.search(r"\bDLC\b|season pass|expansion|soundtrack|upgrade pack", titulo, re.I) else ""
     out.append({"n": titulo, "t": t, "pl": pl, "d": drm, "reg": reg, "p": f["p"], "r": f.get("r") or 0, "u": f["l"], "img": f.get("img") or "", **({"cu": f["cu"]} if f.get("cu") else {})})
 json.dump(out, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
 from collections import Counter
