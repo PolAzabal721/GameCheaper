@@ -11,7 +11,7 @@
 <style>
 :root{
   --bg:#eceff3; --card:#ffffff; --card2:#f6f7f9; --ink:#12141b; --ink2:#5b6170; --ink3:#9aa0ad; --line:#e3e6ec;
-  --bar:#dde2ea; --hi:#12141b; --ok:#13a06f; --ko:#e2483d; --acc:#a78bfa; --marca:#ffcc1a; --sh:0 1px 2px rgba(16,20,30,.04),0 8px 24px -12px rgba(16,20,30,.12);
+  --bar:#dde2ea; --hi:#12141b; --ok:#3b82f6; --ko:#e2483d; --acc:#a78bfa; --marca:#ffcc1a; --sh:0 1px 2px rgba(16,20,30,.04),0 8px 24px -12px rgba(16,20,30,.12);
   --r:20px; --e:cubic-bezier(.2,.8,.2,1);
 }
 html.oscuro{--bg:#0b0d13; --card:#141721; --card2:#1a1e2a; --ink:#f2f4f8; --ink2:#a3a9b8; --ink3:#666d7d; --line:#232837; --bar:#262c3b; --hi:#a78bfa; --sh:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -14px rgba(0,0,0,.6)}
@@ -176,7 +176,8 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 
 @media (max-width:1050px){.kpis{grid-template-columns:repeat(2,1fr)}.dos,.tres{grid-template-columns:1fr}}
 @media (max-width:640px){.app{grid-template-columns:1fr}.rail{position:fixed;bottom:0;top:auto;height:64px;width:100%;flex-direction:row;justify-content:space-around;padding:0 8px;z-index:30;border-right:0;border-top:1px solid var(--line)}
-  .rail .logo,.rail .abajo,.rail .tip{display:none}#marca{top:9px}main{padding:16px 14px 90px}.kpis{grid-template-columns:1fr 1fr}.kpi .valor{font-size:24px}.spark{display:none}.seg button{padding:7px 10px}}
+  .rail .logo,.rail .abajo,.rail .tip{display:none}#marca{top:9px}main{padding:16px 14px 90px}.kpis{grid-template-columns:1fr 1fr}.kpi .valor{font-size:24px}.spark{display:none}.seg button{padding:7px 10px}
+  .top{justify-content:center}.top .esp{display:none}.hola{text-align:center}.web{width:100%;display:flex;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 
 /* panel real: entrada, filtros, formularios */
@@ -296,7 +297,7 @@ const bandera = (c) => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map
 const WEBS = [["t", "Todas las webs", "Juegos, Cartas y Bloques juntas", "Σ", ""], ["j", "Pillao Juegos", "pillaojuegos.com", "€", "juegos"], ["c", "Pillao Cartas", "pillaocartas.com", "♦", "cartas"], ["b", "Pillao Bloques", "pillaobloques.com", "▦", "bloques"]];
 const RED_DE = { driffle: "Daisycon", voidu: "Daisycon", ubisoft: "Daisycon", dreamgame: "Daisycon", difmark: "Daisycon", ebay: "eBay Partner Network", aussui: "Awin", k4g: "Awin", mrkeyshop: "Awin", todoconsolas: "Awin", kinguin: "Admitad", g2a: "Admitad", ggpick: "Admitad", aliexpress: "Admitad", gamersgate: "CJ", yuplay: "CJ", gamivo: "CJ", loaded: "Impact", nuuvem: "Rakuten", mediamarkt: "Tradedoubler", xtralife: "Tradedoubler", pcbox: "Tradedoubler", toysrus: "Tradedoubler" };
 const A_MANO = ["instantgaming", "cjs", "gamebillet", "indiegala", "playsum"];
-const COL_RED = { Impact: "#f87171", Admitad: "#a78bfa", Awin: "#f97316", CJ: "#166534", Daisycon: "#4ade80", Tradedoubler: "#7cc0ff", "CJS CD Keys": "#dc2626" };
+const COL_RED = { Impact: "#1e3a8a", Admitad: "#a78bfa", Awin: "#f97316", CJ: "#166534", Daisycon: "#4ade80", Tradedoubler: "#7cc0ff", "CJS CD Keys": "#dc2626" };
 const COL_RESTO = ["#ec4899", "#0f766e", "#1e40af", "#92400e", "#475569", "#c026d3", "#0891b2", "#ca8a04", "#65a30d", "#7c2d12", "#db2777", "#334155"];
 const PALETA = ["#a78bfa", "#12141b", "#7a4dff", "#13a06f", "#e5372d", "#2f6bff", "#ff8a1f", "#0aa3c2", "#d946ef", "#64748b"];
 const colorDe = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETA[h % PALETA.length]; };
@@ -408,7 +409,7 @@ function vResumen(D) {
     <div class="card"><div class="cab"><div><h3>Visitas y clics</h3><p class="sub">${textoMedia(D)}</p></div><div class="esp"></div>
       <div class="ley"><span><i style="background:var(--bar)"></i>Visitas</span><span><i style="background:var(--hi)"></i>Hoy</span><span><i style="background:var(--ok)"></i>Clics</span></div></div>
       ${D.dias.length === 1 ? `<div class="vistas-graf" role="group" aria-label="Cómo ver el día"><button data-horas="1" class="${porHoras ? "on" : ""}">Por horas</button><button data-horas="0" class="${porHoras ? "" : "on"}">Todo el día</button></div>` : ""}
-      <div class="graf" id="graf"></div><p class="sub" style="margin-top:6px">${D.dias.length === 1 ? (porHoras ? (tienda || pais ? "Por horas se ven todas las tiendas y países. " : "") + "Las horas se cuentan desde el 5 dic." : "") : "Pulsa una barra para ver ese día entero."}</p></div>
+      <div class="graf" id="graf"></div><p class="sub" style="margin-top:6px">${D.dias.length === 1 ? (porHoras ? (tienda || pais ? "Por horas se ven todas las tiendas y países. " : "") + (D.dias[0] === "2026-12-05" ? "Las horas se cuentan desde las 0:25 del 5 dic: las visitas de antes no tienen hora." : D.dias[0] < "2026-12-05" ? "Antes del 5 dic no se guardaba la hora." : "") : "") : "Pulsa una barra para ver ese día entero."}</p></div>
     <div class="card"><h3>Ganancias por red y tienda</h3><p class="sub">Redes de afiliados y tiendas con programa propio</p>${donut(G)}</div>
   </div>
   <div class="rejilla tres entra" style="animation-delay:.2s">
@@ -477,14 +478,17 @@ function grafico(el, D, modo) {
   const horas = modo !== "eur" && D.dias.length === 1 && porHoras;
   if (horas) { const f = D.dias[0], vh = (D.dd.visitasHora || {})[f] || {}, ch = (D.dd.clicsHora || {})[f] || {}, hh = (k) => String(k).padStart(2, "0");
     vis = [...Array(24)].map((_, h) => vh[hh(h)] || 0); cli = [...Array(24)].map((_, h) => ch[hh(h)] || 0); et = [...Array(24)].map((_, h) => h + "h");
+    const tv = vis.reduce((a, b) => a + b, 0); el.dataset.faltan = Math.max(0, D.vis[0] - tv);
     const ahora = f === D.hoy ? +new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(new Date()) : -1; hoyI = ahora; dias = et; }
   if (dias.length > 62) { const g = []; dias.forEach((f, i) => { if (i % 7 === 0) g.push({ f, et: "sem. " + fechaCorta(f), v: 0, c: 0 }); const u = g[g.length - 1]; u.v += vis[i]; if (cli) u.c += cli[i]; });
     et = g.map((x) => x.et); vis = g.map((x) => x.v); cli = cli ? g.map((x) => x.c) : null; dias = g.map((x) => x.f); hoyI = -1; }
   const draw = () => {
-    const W = el.clientWidth, H = el.clientHeight, pl = 44, pb = 26, n = vis.length, mx = Math.max(1, ...vis, ...(cli || [])) * 1.15;
+    const W = el.clientWidth, H = el.clientHeight, pl = 44, pb = 26, n = vis.length, bruto = Math.max(modo === "eur" ? 0.04 : 1, ...vis, ...(cli || [])) / 4, mag = Math.pow(10, Math.floor(Math.log10(bruto)));
+    let paso = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= bruto); if (modo !== "eur") paso = Math.max(1, Math.ceil(paso));
+    const mx = paso * 4;   // eje con saltos redondos (1, 2, 5, 10…), sin repetir números
     const bw = Math.max(2, Math.min(46, ((W - pl) / n) * .58)), x = (i) => pl + ((W - pl) / n) * (i + .5), y = (v) => (H - pb) - (v / mx) * (H - pb - 8);
     const yc = y;   // misma escala que las visitas
-    const fy = modo === "eur" ? (v) => oculto ? "•• €" : (mx < 10 ? v.toFixed(1).replace(".", ",") : Math.round(v)) + " €" : ent;
+    const fy = modo === "eur" ? (v) => oculto ? "•• €" : (paso < 1 ? v.toLocaleString("es-ES", { maximumFractionDigits: 2 }) : Math.round(v)) + " €" : ent;
     const cada = Math.ceil(n / Math.max(1, Math.floor((W - pl) / 64)));
     let s = `<g class="rej">${[0, .25, .5, .75, 1].map((f) => `<line x1="${pl}" x2="${W}" y1="${y(mx * f)}" y2="${y(mx * f)}"/><text x="0" y="${y(mx * f) + 4}">${fy(mx * f)}</text>`).join("")}</g>`;
     s += vis.map((v, i) => `<rect class="b${i === hoyI ? " hi" : ""}" x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, H - pb - y(v))}" rx="${Math.min(10, bw / 3)}" style="animation-delay:${(i * Math.min(.06, .6 / n)).toFixed(3)}s"/>`).join("");
