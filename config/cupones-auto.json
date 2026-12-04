@@ -1,5 +1,16 @@
 [
  {
+  "t": "g2a",
+  "c": "G2AXMAS",
+  "pct": 15,
+  "hasta": "2027-01-07",
+  "para": [
+   "software"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Additional 15% sale in G2A - Christmas deal with \"G2AXMAS\"  code"
+ },
+ {
   "t": "gamivo",
   "c": "BASKET-SMART",
   "pct": null,
@@ -95,122 +106,6 @@
   ],
   "txt": "En toda la tienda",
   "nombre": "Code gives 5% discount on all in-game items"
- },
- {
-  "t": "miravia",
-  "c": "14BF02",
-  "pct": 14,
-  "hasta": "2026-12-03",
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software",
-   "tarjeta",
-   "skins"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "Black Friday Coupon (November 19 to December 3)\r\n-€14 discount from €100 — Code: 14BF02"
- },
- {
-  "t": "miravia",
-  "c": "12BF02",
-  "pct": 16,
-  "hasta": "2026-12-03",
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software",
-   "tarjeta",
-   "skins"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "Black Friday Coupon (November 19 to December 3)\r\n-€12 discount from €75 — Code: 12BF02"
- },
- {
-  "t": "miravia",
-  "c": "04BF02",
-  "pct": 8,
-  "hasta": "2026-12-03",
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software",
-   "tarjeta",
-   "skins"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "MegaPromo Coupon:\r\n-€4 discount on purchases from €49 — Code: 04BF02"
- },
- {
-  "t": "gamivo",
-  "c": "TOP-UP-SMART",
-  "pct": 40,
-  "hasta": "2028-01-01",
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software",
-   "tarjeta",
-   "skins"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "Gamivo.com_Do 40% zniżki na przedmioty w grze dla nowych użytkowników SMART Do 40% zniżki na przedmioty w grze dla nowyc"
- },
- {
-  "t": "gamivo",
-  "c": "TOP-UP-BONUS",
-  "pct": null,
-  "hasta": "2028-01-01",
-  "para": [
-   "skins"
-  ],
-  "txt": "100 € de descuento",
-  "nombre": "Gamivo.com_2% off for in-game goods 2% off for in-game goods for basket value up to 100€."
- },
- {
-  "t": "gamivo",
-  "c": "4GAMERGIFT4",
-  "pct": 4,
-  "hasta": "2027-12-31",
-  "para": [
-   "tarjeta"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "Gamivo.com_4 % auf Abonnements und Geschenkkarten 4 % auf einen Warenkorb mit einem maximalen Wert von 100 € und 1 Produ"
- },
- {
-  "t": "gamivo",
-  "c": "7GamerGlee7",
-  "pct": 7,
-  "hasta": "2028-01-01",
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "7 % Rabatt mit Code auf Spiele, DLCs und Software Schnapp dir das Angebot und spar dir den vollen Preis. Nutze den Code "
- },
- {
-  "t": "gamivo",
-  "c": "VICE12",
-  "pct": 12,
-  "hasta": "2026-12-13",
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software",
-   "tarjeta",
-   "skins"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "GTA VI cheaper with a discount code The code gives you a 12% discount on GTA VI when purchased with SMART. The code is v"
  },
  {
   "t": "mrkeyshop",
