@@ -11,10 +11,10 @@
 <style>
 :root{
   --bg:#eceff3; --card:#ffffff; --card2:#f6f7f9; --ink:#12141b; --ink2:#5b6170; --ink3:#9aa0ad; --line:#e3e6ec;
-  --bar:#dde2ea; --hi:#12141b; --ok:#13a06f; --ko:#e2483d; --acc:#ffcc1a; --sh:0 1px 2px rgba(16,20,30,.04),0 8px 24px -12px rgba(16,20,30,.12);
+  --bar:#dde2ea; --hi:#12141b; --ok:#13a06f; --ko:#e2483d; --acc:#a78bfa; --marca:#ffcc1a; --sh:0 1px 2px rgba(16,20,30,.04),0 8px 24px -12px rgba(16,20,30,.12);
   --r:20px; --e:cubic-bezier(.2,.8,.2,1);
 }
-html.oscuro{--bg:#0b0d13; --card:#141721; --card2:#1a1e2a; --ink:#f2f4f8; --ink2:#a3a9b8; --ink3:#666d7d; --line:#232837; --bar:#262c3b; --hi:#ffcc1a; --sh:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -14px rgba(0,0,0,.6)}
+html.oscuro{--bg:#0b0d13; --card:#141721; --card2:#1a1e2a; --ink:#f2f4f8; --ink2:#a3a9b8; --ink3:#666d7d; --line:#232837; --bar:#262c3b; --hi:#a78bfa; --sh:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -14px rgba(0,0,0,.6)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:500 15px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .5s var(--e),color .5s}
 .num{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- intro ---------- */
 #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 50%,#2a2510,#0b0b08 70%)}
-#intro .sello{width:84px;height:84px;border-radius:24px;background:var(--acc);display:grid;place-items:center;font:800 44px "Inter Tight";color:#14130b;
+#intro .sello{width:84px;height:84px;border-radius:24px;background:var(--marca);display:grid;place-items:center;font:800 44px "Inter Tight";color:#14130b;
   box-shadow:0 0 0 0 rgba(255,204,26,.5);animation:latido 1.1s var(--e) infinite}
 #intro small{position:absolute;top:calc(50% + 64px);left:0;right:0;text-align:center;color:#bdb38a;font-size:13px;letter-spacing:.02em;opacity:0;animation:aparece .5s .2s forwards}
 @keyframes latido{0%{box-shadow:0 0 0 0 rgba(255,204,26,.45);transform:scale(1)}70%{box-shadow:0 0 0 34px rgba(255,204,26,0);transform:scale(1.04)}100%{transform:scale(1)}}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- estructura ---------- */
 .app{display:grid;grid-template-columns:84px 1fr;min-height:100vh}
 .rail{position:sticky;top:0;height:100vh;z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;background:var(--card);border-right:1px solid var(--line)}
-.rail .logo{width:42px;height:42px;border-radius:13px;background:var(--acc);display:grid;place-items:center;font:800 22px "Inter Tight";color:#14130b;margin-bottom:18px}
+.rail .logo{width:42px;height:42px;border-radius:13px;background:var(--marca);display:grid;place-items:center;font:800 22px "Inter Tight";color:#14130b;margin-bottom:18px}
 .rail .ir{position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--ink3);transition:color .25s}
 .rail .ir:hover{color:var(--ink)}
 .rail .ir.on{color:var(--card)}
@@ -69,7 +69,7 @@ main{padding:26px clamp(18px,3vw,48px) 64px;max-width:1560px;width:100%;margin:0
 .per-txt{min-width:168px;text-align:center;font-weight:700;font-size:13.5px;display:inline-block}
 .per-txt.cambia{animation:sube .35s var(--e)}
 .redondo:disabled{opacity:.35;cursor:default}
-.hoy-btn{font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:12px;background:var(--acc);color:#14130b}
+.hoy-btn{font-weight:700;font-size:12.5px;padding:9px 12px;border-radius:12px;background:var(--acc);color:#1e1236}
 #ojo .cerrado{display:none} html.oculto #ojo .abierto{display:none} html.oculto #ojo .cerrado{display:inline}
 html.oculto #ojo{background:var(--ink);color:var(--card)}
 @keyframes gira{to{transform:rotate(360deg)}}
@@ -151,7 +151,7 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 .tabla td{padding:10px;border-bottom:1px solid var(--line)} .tabla td.n{font-family:"JetBrains Mono";text-align:right} .tabla th.n{text-align:right}
 .tabla tr{opacity:0;animation:aparece .4s var(--e) forwards}
 .estado{font:700 11px "Inter Tight";padding:3px 8px;border-radius:999px}
-.estado.p{background:color-mix(in srgb,var(--acc) 25%,transparent);color:#8a6a00} html.oscuro .estado.p{color:var(--acc)}
+.estado.p{background:color-mix(in srgb,var(--acc) 25%,transparent);color:#5b3fb3} html.oscuro .estado.p{color:var(--acc)}
 .estado.c{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .boton{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--card);padding:9px 14px;border-radius:12px;font-weight:700;font-size:13px}
 
@@ -185,7 +185,7 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 .entrar{max-width:420px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh)}
 .entrar h1{font-size:24px;font-weight:800;letter-spacing:-.02em}.entrar p{color:var(--ink2);font-size:14px}.entrar label{font-size:12px;color:var(--ink3);font-weight:700}
 .entrar input,.apuntar input,.apuntar select{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;width:100%;font:inherit;color:var(--ink)}
-.sello-mini{width:44px;height:44px;border-radius:13px;background:var(--acc);display:grid;place-items:center;font-weight:800;font-size:22px;color:#14130b}
+.sello-mini{width:44px;height:44px;border-radius:13px;background:var(--marca);display:grid;place-items:center;font-weight:800;font-size:22px;color:#14130b}
 .error{color:var(--ko);font-size:13px}.vacio{color:var(--ink3);font-size:13.5px;padding:12px 4px}
 .resumen{color:var(--ink2);margin-top:14px;font-size:14px}.resumen b{color:var(--ink)}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -199,7 +199,7 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 .menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 .nav-per{display:flex;align-items:center;gap:8px}.per-txt{min-width:150px;text-align:center;font-weight:700;font-size:13.5px}
 .redondo:disabled{opacity:.35;cursor:default}
-.hoy-btn{font-weight:700;font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--acc);color:#14130b}
+.hoy-btn{font-weight:700;font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--acc);color:#1e1236}
 #ojo .cerrado{display:none} html.oculto #ojo .abierto{display:none} html.oculto #ojo .cerrado{display:inline} html.oculto #ojo{background:var(--ink);color:var(--card)}
 .vistas-graf{display:inline-flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-top:12px}.vistas-graf button{padding:6px 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--ink2)}.vistas-graf button.on{background:var(--ink);color:var(--card)}
 .graf.eur .b,.graf.eur .b.hi{fill:var(--acc)} .graf .b.conf{fill:var(--ok)}
@@ -296,9 +296,9 @@ const bandera = (c) => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map
 const WEBS = [["t", "Todas las webs", "Juegos, Cartas y Bloques juntas", "Σ", ""], ["j", "Pillao Juegos", "pillaojuegos.com", "€", "juegos"], ["c", "Pillao Cartas", "pillaocartas.com", "♦", "cartas"], ["b", "Pillao Bloques", "pillaobloques.com", "▦", "bloques"]];
 const RED_DE = { driffle: "Daisycon", voidu: "Daisycon", ubisoft: "Daisycon", dreamgame: "Daisycon", difmark: "Daisycon", ebay: "eBay Partner Network", aussui: "Awin", k4g: "Awin", mrkeyshop: "Awin", todoconsolas: "Awin", kinguin: "Admitad", g2a: "Admitad", ggpick: "Admitad", aliexpress: "Admitad", gamersgate: "CJ", yuplay: "CJ", gamivo: "CJ", loaded: "Impact", nuuvem: "Rakuten", mediamarkt: "Tradedoubler", xtralife: "Tradedoubler", pcbox: "Tradedoubler", toysrus: "Tradedoubler" };
 const A_MANO = ["instantgaming", "cjs", "gamebillet", "indiegala", "playsum"];
-const COL_RED = { Awin: "#2f6bff", Daisycon: "#13a06f", Admitad: "#ff8a1f", CJ: "#7a4dff", Tradedoubler: "#f0a500", Rakuten: "#8b1e3f", Impact: "#0aa3c2", "eBay Partner Network": "#86b817",
-  "CJS CD Keys": "#e5372d", "Instant Gaming": "#ff6a00", GameBillet: "#1f9d8b", IndieGala: "#d946ef", Playsum: "#5b5bd6" };
-const PALETA = ["#ffcc1a", "#12141b", "#7a4dff", "#13a06f", "#e5372d", "#2f6bff", "#ff8a1f", "#0aa3c2", "#d946ef", "#64748b"];
+const COL_RED = { Impact: "#f87171", Admitad: "#a78bfa", Awin: "#f97316", CJ: "#166534", Daisycon: "#4ade80", Tradedoubler: "#7cc0ff", "CJS CD Keys": "#dc2626" };
+const COL_RESTO = ["#ec4899", "#0f766e", "#1e40af", "#92400e", "#475569", "#c026d3", "#0891b2", "#ca8a04", "#65a30d", "#7c2d12", "#db2777", "#334155"];
+const PALETA = ["#a78bfa", "#12141b", "#7a4dff", "#13a06f", "#e5372d", "#2f6bff", "#ff8a1f", "#0aa3c2", "#d946ef", "#64748b"];
 const colorDe = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETA[h % PALETA.length]; };
 let nombresTienda = {}, titulos = {}, todasTiendas = [];
 const nomTienda = (id) => nombresTienda[id] || { nuuvem: "Nuuvem", instantgaming: "Instant Gaming", gamebillet: "GameBillet", indiegala: "IndieGala", aliexpress: "AliExpress", cjs: "CJS CD Keys", yuplay: "Yuplay", ggpick: "GGPick", gamersgate: "GamersGate", k4g: "K4G", playsum: "Playsum", difmark: "Difmark", toysrus: "Toys\"R\"Us" }[id] || id;
@@ -374,13 +374,16 @@ function kpi(eti, ico, v, tipo, pie, serie, dinero) {
 function filas(items, opc = {}) {
   if (!items.length) return `<p class="vacio">Nada en este periodo.</p>`;
   const mx = Math.max(...items.map((x) => x.v)) || 1;
-  return `<div class="filas">${items.map((x) => `<div class="fila${x.act ? " act" : ""}"${x.id != null ? ` data-${opc.tipo || "id"}="${esc(x.id)}" role="button" tabindex="0"` : ""}><span class="mini" style="background:${x.c};${x.c === "#ffcc1a" ? "color:#14130b" : x.c === "#12141b" ? "background:var(--ink);color:var(--card)" : ""}">${esc(x.ini)}</span><span class="nom" title="${esc(x.n)}">${esc(x.n)}${x.chip ? ` <span class="chip">${esc(x.chip)}</span>` : ""}</span><span class="v${opc.dinero ? " din" : ""}">${opc.dinero ? eur(x.v) : ent(x.v)}</span><span class="bar"><i data-w="${Math.max(2, (x.v / mx) * 100)}"></i></span></div>`).join("")}</div>`;
+  return `<div class="filas">${items.map((x) => `<div class="fila${x.act ? " act" : ""}"${x.id != null ? ` data-${opc.tipo || "id"}="${esc(x.id)}" role="button" tabindex="0"` : ""}><span class="mini" style="background:${x.c};${x.c === "#a78bfa" ? "color:#1e1236" : x.c === "#12141b" ? "background:var(--ink);color:var(--card)" : ""}">${esc(x.ini)}</span><span class="nom" title="${esc(x.n)}">${esc(x.n)}${x.chip ? ` <span class="chip">${esc(x.chip)}</span>` : ""}</span><span class="v${opc.dinero ? " din" : ""}">${opc.dinero ? eur(x.v) : ent(x.v)}</span><span class="bar"><i data-w="${Math.max(2, (x.v / mx) * 100)}"></i></span></div>`).join("")}</div>`;
 }
 const ini = (n) => n.replace(/[^\p{L}\p{N} ]/gu, "").split(" ").filter(Boolean).map((x) => x[0]).join("").slice(0, 2).toUpperCase() || "·";
 function donut(G) {
   if (!G || !G.porR.length) return `<p class="vacio">${gan ? "Sin ganancias en este periodo." : "Cargando las ganancias…"}</p>`;
   const C = 2 * Math.PI * 80, tot = G.porR.reduce((n, x) => n + x[1], 0); let acc = 0;
-  const col = (r, i) => COL_RED[r] || PALETA[(i + 4) % PALETA.length];
+  // cada red o tienda su color: los fijos y, para las demás, el siguiente libre (ninguno se repite)
+  const usados = new Set(G.porR.map(([r]) => COL_RED[r]).filter(Boolean)), asig = {};
+  for (const [r] of G.porR) if (!COL_RED[r]) asig[r] = COL_RESTO.find((c) => !usados.has(c)) || "#9aa0ad", usados.add(asig[r]);
+  const col = (r) => COL_RED[r] || asig[r];
   const arcs = G.porR.map(([r, v], i) => { const l = (v / tot) * C, s = `<circle r="80" cx="105" cy="105" stroke="${col(r, i)}" stroke-dasharray="${Math.max(0, l - (G.porR.length > 1 ? 3 : 0))} ${C}" stroke-dashoffset="${C}" data-o="${-acc}"></circle>`; acc += l; return s; }).join("");
   return `<div class="donut"><svg width="210" height="210" aria-hidden="true">${arcs}</svg><div class="centro"><b class="num din" id="d-total">${eur(tot)}</b><small>en el periodo</small></div></div>
     <div class="lista-red">${G.porR.map(([r, v], i) => `<span><i style="background:${col(r, i)}"></i>${esc(r)}<b class="din">${eur(v)}</b></span>`).join("")}</div>`;
