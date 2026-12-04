@@ -1,0 +1,53 @@
+<!doctype html><html lang="es" data-type="software"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="https://pillaojuegos.com/"><title>Game over · Pillao Juegos</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts/fuentes.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#07070f;color:#ece9ff;font-family:Figtree,sans-serif;overflow:hidden}
+.crt{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);z-index:5}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75));z-index:4}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;z-index:3;min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 20px}
+.logo{position:fixed;top:22px;left:28px;z-index:6;font-family:'Bricolage Grotesque';font-weight:800;color:#fff;text-decoration:none;font-size:20px}
+.logo b{color:#a78bfa}
+.go{font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(64px,14vw,190px);line-height:.85;margin:0;letter-spacing:-.04em;position:relative;color:#fff;text-shadow:0 0 30px rgba(124,92,255,.55)}
+.go::before,.go::after{content:attr(data-t);position:absolute;inset:0;mix-blend-mode:screen}
+.go::before{color:#ff2e88;animation:g1 2.8s infinite steps(1)}.go::after{color:#2ee6ff;animation:g2 2.8s infinite steps(1)}
+@keyframes g1{0%,92%,100%{transform:none;clip-path:none;opacity:0}93%{opacity:1;transform:translate(-6px,2px);clip-path:inset(20% 0 55% 0)}95%{opacity:1;transform:translate(5px,-3px);clip-path:inset(60% 0 10% 0)}}
+@keyframes g2{0%,92%,100%{opacity:0}94%{opacity:1;transform:translate(6px,-2px);clip-path:inset(40% 0 35% 0)}96%{opacity:1;transform:translate(-4px,3px);clip-path:inset(5% 0 75% 0)}}
+.cod{font-family:'JetBrains Mono',monospace;color:#a78bfa;letter-spacing:.3em;font-size:14px;margin:0 0 22px}
+h1{font-family:'Bricolage Grotesque';font-size:clamp(22px,3vw,32px);margin:26px 0 10px;font-weight:700}
+p.t{max-width:500px;margin:0 auto 28px;color:#b9b4d8;font-size:17px;line-height:1.6}
+.cont{font-family:'JetBrains Mono',monospace;font-size:clamp(18px,2.4vw,24px);margin:0 0 26px;color:#ffd23f}
+.cont b{display:inline-block;min-width:1.4em;animation:lat 1s infinite}
+@keyframes lat{50%{opacity:.25}}
+form{display:flex;gap:8px;max-width:520px;margin:0 auto 18px}
+input{flex:1;padding:15px 16px;border-radius:12px;border:1px solid #2c2850;background:#100e22;color:#fff;font:inherit}
+input:focus{outline:none;border-color:#7c5cff;box-shadow:0 0 0 4px rgba(124,92,255,.25)}
+.b{padding:15px 22px;border-radius:12px;font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .25s}
+.b:hover{transform:translateY(-2px)}.b:active{transform:translateY(1px)}
+.p1{background:#7c5cff;color:#fff;box-shadow:0 0 0 0 rgba(124,92,255,.6)}.p1:hover{box-shadow:0 10px 40px -8px rgba(124,92,255,.8)}
+.p2{border:1px solid #2c2850;color:#ece9ff}
+.acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ent{opacity:0;transform:translateY(16px);animation:e .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes e{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.ent{opacity:1;transform:none}}
+</style></head><body>
+<canvas id="c" aria-hidden="true"></canvas><div class="vig"></div><div class="crt"></div>
+<a class="logo" href="./">Pillao <b>Juegos</b></a>
+<main><div>
+<p class="cod ent">ERROR 404 · NIVEL NO ENCONTRADO</p>
+<p class="go ent" data-t="GAME OVER" style="animation-delay:.1s">GAME OVER</p>
+<h1 class="ent" style="animation-delay:.25s">Esta página no existe</h1>
+<p class="t ent" style="animation-delay:.35s">Puede que el enlace sea antiguo o que el juego ya no esté. Pero los chollos siguen aquí: busca el tuyo.</p>
+<p class="cont ent" style="animation-delay:.45s">¿CONTINUAR? <b id="n">9</b></p>
+<form class="ent" style="animation-delay:.55s" action="./" method="get" role="search"><label for="q" style="position:absolute;left:-9999px">Buscar un juego</label><input id="q" name="q" placeholder="Busca un juego: Hogwarts Legacy, FIFA…"><button class="b p1">Buscar</button></form>
+<div class="acc ent" style="animation-delay:.65s"><a class="b p1" href="chollos/">Ver los chollos de hoy</a><a class="b p2" href="./">Ir al inicio</a></div>
+</div></main>
+<script>
+// Estrellas pixeladas que pasan como en una nave arcade
+const c=document.getElementById("c"),x=c.getContext("2d");let W,H,E=[];
+function tam(){W=c.width=innerWidth;H=c.height=innerHeight;E=Array.from({length:160},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random()*3+.5}))}tam();addEventListener("resize",tam);
+(function f(){x.fillStyle="rgba(7,7,15,.45)";x.fillRect(0,0,W,H);for(const s of E){s.x-=s.z*1.6;if(s.x<0){s.x=W;s.y=Math.random()*H}x.fillStyle=s.z>2.6?"#a78bfa":s.z>1.6?"#ece9ff":"#4b4580";x.fillRect(Math.round(s.x),Math.round(s.y),Math.ceil(s.z),Math.ceil(s.z))}requestAnimationFrame(f)})();
+// Cuenta atrás arcade: al llegar a 0 te lleva a los chollos
+let n=9;const t=setInterval(()=>{n--;document.getElementById("n").textContent=n;if(n<=0){clearInterval(t);location.href="chollos/"}},1000);
+document.addEventListener("input",()=>{clearInterval(t);document.querySelector(".cont").style.visibility="hidden"},{once:true});
+</script></body></html>

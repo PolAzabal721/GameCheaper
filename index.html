@@ -83,7 +83,7 @@
   --accent-soft: #e4e8ff;
   --tag: #ffd23f;
   --tag-ink: #1d1600;
-  --good: #11804a;
+  --good: #0e7340;
   --good-soft: #dff3e8;
   --warn: #a85400;
   --warn-soft: #fdeedd;
@@ -2269,8 +2269,10 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       tip.innerHTML = "<div>" + (p.itad ? "Desde el " : "") + fechaLarga.format(aFecha(p.d)) + (p.itad ? " · PC" : "") + "</div>" + c.activas.map(function (s) {
         return p.v[s.i] == null ? "" : '<div><i style="background:' + s.color + '"></i>' + s.nombre + " <b>" + eur.format(p.v[s.i]) + "</b></div>";
       }).join("");
-      var tx = px / escala + 12; if (tx + tip.offsetWidth > r.width) tx = px / escala - tip.offsetWidth - 12;
-      tip.style.left = Math.max(0, tx) + "px";
+      // En CSS px sin el zoom de la página (con html{zoom} getBoundingClientRect sale ampliado y la tarjeta se salía por la derecha)
+      var anchoG = g.clientWidth, cx = px * anchoG / Math.max(280, anchoG), tw = tip.offsetWidth;
+      var tx = cx + 12; if (tx + tw > anchoG) tx = cx - tw - 12;
+      tip.style.left = Math.max(0, Math.min(anchoG - tw, tx)) + "px";
     };
     var salir = function () { cruz.setAttribute("visibility", "hidden"); tip.hidden = true; };
     zona.addEventListener("pointermove", mover); zona.addEventListener("pointerdown", mover); zona.addEventListener("pointerleave", salir);
