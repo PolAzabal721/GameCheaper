@@ -1,0 +1,23 @@
+name: Diagnóstico Difmark (temporal)
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          F: ${{ secrets.DAISYCON_DIFMARK_FEED }}
+        run: |
+          curl -sSL --max-time 600 -o d.csv "$(printf '%s' "$F" | tr -d '[:space:]')"
+          cat > diag.py <<'PY'
+          import csv,collections,re,sys
+          csv.field_size_limit(10**9)
+          R=csv.DictReader(open(sys.argv[1],encoding="utf-8",errors="replace",newline=""),delimiter=csv.Sniffer().sniff(open(sys.argv[1],encoding="utf-8",errors="replace").read(5000)).delimiter)
+          cat=collections.Counter(); act=collections.Counter(); tail=collections.Counter(); gp=collections.Counter(); ex=[]
+          for r in R:
+              cat[r["category"]]+=1; act[r["activation_platform"]]+=1; gp[r["gaming_platform"]]+=1
+              t=r["title"]; m=re.search(r"Edition (.*)$",t); tail[(m.group(1) if m else "?")[:45]]+=1
+              if "Hogwarts Legacy" in t and len(ex)<12: ex.append((t,r["price"],r["category"],r["description"][:70]))
+          print("CAT",cat.most_common(45)); print("ACT",act.most_common(20)); print("GP",gp.most_common(10)); print("TAIL",tail.most_common(60))
+          for e in ex: print(e)
+          PY
+          python3 diag.py d.csv
