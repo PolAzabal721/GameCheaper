@@ -16,7 +16,7 @@
 }
 html.oscuro{--bg:#0b0d13; --card:#141721; --card2:#1a1e2a; --ink:#f2f4f8; --ink2:#a3a9b8; --ink3:#666d7d; --line:#232837; --bar:#262c3b; --hi:#ffcc1a; --sh:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -14px rgba(0,0,0,.6)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:500 14px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .5s var(--e),color .5s}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .5s var(--e),color .5s}
 .num{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:10px}
@@ -31,19 +31,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #intro{clip-path:circle(150% at 50% 50%)}
 
 /* ---------- estructura ---------- */
-.app{display:grid;grid-template-columns:76px 1fr;min-height:100vh}
-.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;background:var(--card);border-right:1px solid var(--line)}
+.app{display:grid;grid-template-columns:84px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0;background:var(--card);border-right:1px solid var(--line)}
 .rail .logo{width:42px;height:42px;border-radius:13px;background:var(--acc);display:grid;place-items:center;font:800 22px "Inter Tight";color:#14130b;margin-bottom:18px}
 .rail .ir{position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--ink3);transition:color .25s}
 .rail .ir:hover{color:var(--ink)}
 .rail .ir.on{color:var(--card)}
 .rail .ir svg{position:relative;z-index:1;width:21px;height:21px}
-.rail .tip{position:absolute;left:58px;white-space:nowrap;background:var(--ink);color:var(--card);font-size:12px;padding:5px 9px;border-radius:8px;opacity:0;transform:translateX(-4px);pointer-events:none;transition:.2s var(--e)}
+.rail .tip{position:absolute;left:58px;z-index:50;white-space:nowrap;background:var(--ink);color:var(--card);font-size:12px;padding:5px 9px;border-radius:8px;opacity:0;transform:translateX(-4px);pointer-events:none;transition:.2s var(--e)}
 .rail .ir:hover .tip{opacity:1;transform:none}
 #marca{position:absolute;left:15px;top:0;width:46px;height:46px;border-radius:14px;background:var(--ink);transition:transform .45s var(--e)}
 .rail .abajo{margin-top:auto;display:flex;flex-direction:column;gap:6px}
 
-main{padding:22px 34px 60px;max-width:1320px;width:100%}
+main{padding:26px clamp(18px,3vw,48px) 64px;max-width:1560px;width:100%;margin:0 auto}
 .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .hola h1{font-size:26px;font-weight:800;letter-spacing:-.03em}
 .hola p{color:var(--ink2);font-size:13px}
@@ -75,16 +75,16 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 @keyframes gira{to{transform:rotate(360deg)}}
 
 /* ---------- tarjetas ---------- */
-.rejilla{display:grid;gap:16px;margin-top:22px}
+.rejilla{display:grid;gap:20px;margin-top:24px}
 .kpis{grid-template-columns:repeat(4,1fr)}
 .dos{grid-template-columns:1.75fr 1fr}
 .tres{grid-template-columns:repeat(3,1fr)}
-.card{background:var(--card);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh);border:1px solid var(--line);position:relative;overflow:hidden}
-.card h3{font-size:15px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card{background:var(--card);border-radius:var(--r);padding:22px 24px;box-shadow:var(--sh);border:1px solid var(--line);position:relative;overflow:hidden}
+.card h3{font-size:17px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .card .sub{color:var(--ink3);font-size:12.5px;margin-top:2px}
 .kpi .eti{display:flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600;font-size:13px}
 .kpi .eti i{width:26px;height:26px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-style:normal}
-.kpi .valor{font-size:30px;font-weight:700;margin:12px 0 4px}
+.kpi .valor{font-size:36px;font-weight:700;margin:14px 0 6px}
 .kpi .pie{display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:12px}
 .delta{font:700 11.5px "JetBrains Mono";padding:3px 7px;border-radius:7px}
 .delta.up{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)} .delta.down{color:var(--ko);background:color-mix(in srgb,var(--ko) 12%,transparent)}
@@ -97,7 +97,7 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 .cab{display:flex;align-items:flex-start;gap:12px}
 .cab .esp{flex:1}
 .ley{display:flex;gap:14px;font-size:12px;color:var(--ink2)} .ley span{display:flex;align-items:center;gap:6px} .ley i{width:9px;height:9px;border-radius:3px}
-.graf{position:relative;height:270px;margin-top:14px}
+.graf{position:relative;height:330px;margin-top:16px}
 .graf svg{width:100%;height:100%;overflow:visible}
 .graf .rej line{stroke:var(--line)} .graf .rej text{fill:var(--ink3);font:500 11px "JetBrains Mono"}
 .graf .b{fill:var(--bar);transition:fill .25s,opacity .25s;transform-box:fill-box;transform-origin:bottom;transform:scaleY(0)}
@@ -201,6 +201,7 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 .redondo:disabled{opacity:.35;cursor:default}
 .hoy-btn{font-weight:700;font-size:12.5px;padding:10px 12px;border-radius:12px;background:var(--acc);color:#14130b}
 #ojo .cerrado{display:none} html.oculto #ojo .abierto{display:none} html.oculto #ojo .cerrado{display:inline} html.oculto #ojo{background:var(--ink);color:var(--card)}
+.vistas-graf{display:inline-flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-top:12px}.vistas-graf button{padding:6px 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--ink2)}.vistas-graf button.on{background:var(--ink);color:var(--card)}
 .graf.eur .b,.graf.eur .b.hi{fill:var(--acc)} .graf .b.conf{fill:var(--ok)}
 .graf .b.hi{fill:var(--hi)}
 .tienda .spark{position:static;width:100%;height:40px;margin-top:10px}
@@ -295,7 +296,8 @@ const bandera = (c) => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map
 const WEBS = [["t", "Todas las webs", "Juegos, Cartas y Bloques juntas", "Σ", ""], ["j", "Pillao Juegos", "pillaojuegos.com", "€", "juegos"], ["c", "Pillao Cartas", "pillaocartas.com", "♦", "cartas"], ["b", "Pillao Bloques", "pillaobloques.com", "▦", "bloques"]];
 const RED_DE = { driffle: "Daisycon", voidu: "Daisycon", ubisoft: "Daisycon", dreamgame: "Daisycon", difmark: "Daisycon", ebay: "eBay Partner Network", aussui: "Awin", k4g: "Awin", mrkeyshop: "Awin", todoconsolas: "Awin", kinguin: "Admitad", g2a: "Admitad", ggpick: "Admitad", aliexpress: "Admitad", gamersgate: "CJ", yuplay: "CJ", gamivo: "CJ", loaded: "Impact", nuuvem: "Rakuten", mediamarkt: "Tradedoubler", xtralife: "Tradedoubler", pcbox: "Tradedoubler", toysrus: "Tradedoubler" };
 const A_MANO = ["instantgaming", "cjs", "gamebillet", "indiegala", "playsum"];
-const COL_RED = { Awin: "#2f6bff", Daisycon: "#13a06f", Admitad: "#ff8a1f", CJ: "#7a4dff", Tradedoubler: "#e5372d", Rakuten: "#bf0000", Impact: "#0aa3c2", "eBay Partner Network": "#86b817", "A mano": "#9aa0ad" };
+const COL_RED = { Awin: "#2f6bff", Daisycon: "#13a06f", Admitad: "#ff8a1f", CJ: "#7a4dff", Tradedoubler: "#f0a500", Rakuten: "#8b1e3f", Impact: "#0aa3c2", "eBay Partner Network": "#86b817",
+  "CJS CD Keys": "#e5372d", "Instant Gaming": "#ff6a00", GameBillet: "#1f9d8b", IndieGala: "#d946ef", Playsum: "#5b5bd6" };
 const PALETA = ["#ffcc1a", "#12141b", "#7a4dff", "#13a06f", "#e5372d", "#2f6bff", "#ff8a1f", "#0aa3c2", "#d946ef", "#64748b"];
 const colorDe = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETA[h % PALETA.length]; };
 let nombresTienda = {}, titulos = {}, todasTiendas = [];
@@ -316,7 +318,7 @@ fetch("latam/precios.json").then((r) => r.json()).then((d) => { (d.tiendas || []
 let web = WEBS.some((w) => w[0] === guardado("pillao-panel-web")) ? guardado("pillao-panel-web") : "j";
 let rango = +(guardado("pillao-panel-rango") || 7), desp = 0, dia = "", tienda = "", pais = "", tiendaG = "";
 let vistaAct = ["resumen", "ganancias", "tiendas", "paises"].includes(guardado("pillao-panel-vista2")) ? guardado("pillao-panel-vista2") : "resumen";
-let datos = null, gan = null, cargandoG = false;
+let datos = null, gan = null, cargandoG = false, porHoras = guardado("pillao-panel-horas") !== "0";
 
 function periodo() {
   const hoy = hoyMadrid();
@@ -353,7 +355,7 @@ function calcularG(dias, antes) {
   const sel = filas.filter((x) => en.has(x.f) && (!tiendaG || x.tienda === tiendaG)), prev = filas.filter((x) => enA.has(x.f) && (!tiendaG || x.tienda === tiendaG));
   const sum = (a) => a.reduce((n, x) => n + x.eur, 0), total = sum(sel), conf = sum(sel.filter((x) => x.conf));
   const porT = {}, ventas = {}, porR = {}; for (const x of filas.filter((x) => en.has(x.f))) { porT[x.tienda] = (porT[x.tienda] || 0) + x.eur; ventas[x.tienda] = (ventas[x.tienda] || 0) + (x.mano ? x.n || 0 : 1); }
-  for (const x of sel) { const r = x.mano ? "A mano" : x.red || RED_DE[x.tienda] || "Otras"; porR[x.mano ? "A mano" : r] = (porR[r] || 0) + x.eur; }
+  for (const x of sel) { const r = x.mano ? nomTienda(x.tienda) : x.red || RED_DE[x.tienda] || "Otras"; porR[r] = (porR[r] || 0) + x.eur; }
   return { sel, total, conf, prev: sum(prev), porT, ventas, porR: Object.entries(porR).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]),
     dia: dias.map((f) => sum(sel.filter((x) => x.f === f))), diaConf: dias.map((f) => sum(sel.filter((x) => x.f === f && x.conf))) };
 }
@@ -402,8 +404,9 @@ function vResumen(D) {
   <div class="rejilla dos entra" style="animation-delay:.1s">
     <div class="card"><div class="cab"><div><h3>Visitas y clics</h3><p class="sub">${textoMedia(D)}</p></div><div class="esp"></div>
       <div class="ley"><span><i style="background:var(--bar)"></i>Visitas</span><span><i style="background:var(--hi)"></i>Hoy</span><span><i style="background:var(--ok)"></i>Clics</span></div></div>
-      <div class="graf" id="graf"></div><p class="sub" style="margin-top:6px">Pulsa una barra para ver ese día entero.</p></div>
-    <div class="card"><h3>Ganancias por red</h3><p class="sub">Lo que ha dado cada red de afiliados</p>${donut(G)}</div>
+      ${D.dias.length === 1 ? `<div class="vistas-graf" role="group" aria-label="Cómo ver el día"><button data-horas="1" class="${porHoras ? "on" : ""}">Por horas</button><button data-horas="0" class="${porHoras ? "" : "on"}">Todo el día</button></div>` : ""}
+      <div class="graf" id="graf"></div><p class="sub" style="margin-top:6px">${D.dias.length === 1 ? (porHoras ? (tienda || pais ? "Por horas se ven todas las tiendas y países. " : "") + "Las horas se cuentan desde el 5 dic." : "") : "Pulsa una barra para ver ese día entero."}</p></div>
+    <div class="card"><h3>Ganancias por red y tienda</h3><p class="sub">Redes de afiliados y tiendas con programa propio</p>${donut(G)}</div>
   </div>
   <div class="rejilla tres entra" style="animation-delay:.2s">
     <div class="card"><h3>${web === "j" ? "Juegos más clicados" : web === "c" ? "Cartas más clicadas" : web === "b" ? "Sets más clicados" : "Productos más clicados"}</h3><p class="sub">${tienda ? "Solo clics a " + esc(nomTienda(tienda)) : "Pulsa una tienda para ver solo sus productos"}</p>${filas(D.juegos.slice(0, 8).map(([k, v]) => { const n = nomJuego(k); return { n, v, c: colorDe(n), ini: ini(n) }; }))}</div>
@@ -433,7 +436,7 @@ function vGanancias(D) {
       <div class="ley"><span><i style="background:var(--ok)"></i>Confirmado</span><span><i style="background:var(--acc)"></i>Pendiente</span></div></div>
       <div class="barra-est"><i style="background:var(--ok)" data-w="${G.total ? (G.conf / G.total) * 100 : 0}"></i><i style="background:var(--acc)" data-w="${G.total ? (pend / G.total) * 100 : 0}"></i></div>
       <div class="graf" id="graf" style="height:220px"></div></div>
-    <div class="card"><h3>Por red</h3><p class="sub">Lo que ha dado cada red de afiliados</p>${donut(G)}</div>
+    <div class="card"><h3>Por red y tienda</h3><p class="sub">Redes de afiliados y tiendas con programa propio</p>${donut(G)}</div>
   </div>
   <div class="rejilla dos entra" style="animation-delay:.15s">
     <div class="card"><h3>Por tienda</h3><p class="sub">De las redes conectadas. Pulsa una para ver solo sus ganancias</p>${filas(Object.entries(G.porT).filter(([t]) => !A_MANO.includes(t)).sort((a, b) => b[1] - a[1]).map(([k, v]) => { const n = nomTienda(k); return { id: k, n, v, c: colorDe(k), ini: n[0], chip: RED_DE[k], act: k === tiendaG }; }), { tipo: "tiendag", dinero: true })}</div>
@@ -468,12 +471,16 @@ function vPaises(D) {
 function grafico(el, D, modo) {
   let et = D.dias.map(fechaCorta), vis = D.vis, cli = modo === "eur" ? null : D.cli, hoyI = D.dias.indexOf(D.hoy), dias = D.dias;
   if (modo === "eur") vis = D.G.dia;
+  const horas = modo !== "eur" && D.dias.length === 1 && porHoras;
+  if (horas) { const f = D.dias[0], vh = (D.dd.visitasHora || {})[f] || {}, ch = (D.dd.clicsHora || {})[f] || {}, hh = (k) => String(k).padStart(2, "0");
+    vis = [...Array(24)].map((_, h) => vh[hh(h)] || 0); cli = [...Array(24)].map((_, h) => ch[hh(h)] || 0); et = [...Array(24)].map((_, h) => h + "h");
+    const ahora = f === D.hoy ? +new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(new Date()) : -1; hoyI = ahora; dias = et; }
   if (dias.length > 62) { const g = []; dias.forEach((f, i) => { if (i % 7 === 0) g.push({ f, et: "sem. " + fechaCorta(f), v: 0, c: 0 }); const u = g[g.length - 1]; u.v += vis[i]; if (cli) u.c += cli[i]; });
     et = g.map((x) => x.et); vis = g.map((x) => x.v); cli = cli ? g.map((x) => x.c) : null; dias = g.map((x) => x.f); hoyI = -1; }
   const draw = () => {
-    const W = el.clientWidth, H = el.clientHeight, pl = 44, pb = 26, n = vis.length, mx = Math.max(1, ...vis) * 1.15;
+    const W = el.clientWidth, H = el.clientHeight, pl = 44, pb = 26, n = vis.length, mx = Math.max(1, ...vis, ...(cli || [])) * 1.15;
     const bw = Math.max(2, Math.min(46, ((W - pl) / n) * .58)), x = (i) => pl + ((W - pl) / n) * (i + .5), y = (v) => (H - pb) - (v / mx) * (H - pb - 8);
-    const cmx = cli ? Math.max(1, ...cli) * 1.4 : 1, yc = (v) => (H - pb) - (v / cmx) * (H - pb - 8);
+    const yc = y;   // misma escala que las visitas
     const fy = modo === "eur" ? (v) => oculto ? "•• €" : (mx < 10 ? v.toFixed(1).replace(".", ",") : Math.round(v)) + " €" : ent;
     const cada = Math.ceil(n / Math.max(1, Math.floor((W - pl) / 64)));
     let s = `<g class="rej">${[0, .25, .5, .75, 1].map((f) => `<line x1="${pl}" x2="${W}" y1="${y(mx * f)}" y2="${y(mx * f)}"/><text x="0" y="${y(mx * f) + 4}">${fy(mx * f)}</text>`).join("")}</g>`;
@@ -481,15 +488,15 @@ function grafico(el, D, modo) {
     if (modo === "eur") s += D.G.diaConf.map((v, i) => i < vis.length && dias.length === D.dias.length ? `<rect class="b conf" x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, H - pb - y(v))}" rx="${Math.min(10, bw / 3)}" style="animation-delay:${(i * Math.min(.06, .6 / n)).toFixed(3)}s"/>` : "").join("");
     if (cli) { s += `<path class="lin" d="M${cli.map((c, i) => `${x(i)} ${yc(c)}`).join(" L")}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s .5s cubic-bezier(.2,.8,.2,1)"/>`;
       if (n <= 62) s += cli.map((c, i) => `<circle class="pt" r="3.5" cx="${x(i)}" cy="${yc(c)}" style="transition:opacity .3s ${(0.6 + i * (1 / n)).toFixed(2)}s"/>`).join(""); }
-    s += vis.map((_, i) => (i % cada === 0 ? `<text class="eje" text-anchor="middle" x="${x(i)}" y="${H - 6}">${i === hoyI ? "hoy" : et[i]}</text>` : "")).join("");
+    s += vis.map((_, i) => (i % cada === 0 ? `<text class="eje" text-anchor="middle" x="${x(i)}" y="${H - 6}">${i === hoyI && !horas ? "hoy" : et[i]}</text>` : "")).join("");
     el.innerHTML = `<svg role="img" aria-label="${modo === "eur" ? "Ganancias" : "Visitas y clics"} por día">${s}</svg><div class="globo"></div>`;
     requestAnimationFrame(() => { el.classList.add("vivo"); const l = $(".lin", el); if (l) l.style.strokeDashoffset = 0; $$(".pt", el).forEach((p) => (p.style.opacity = 1)); });
     const g = $(".globo", el), idx = (e) => { const bx = el.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - bx.left - pl) / (W - pl)) * n))); };
     el.onmousemove = (e) => { const i = idx(e); $$(".b", el).forEach((b, j) => (b.style.opacity = j % n === i ? 1 : .45));
-      g.innerHTML = `${esc(et[i])}${i === hoyI ? " (sin cerrar)" : ""}<b>${modo === "eur" ? eur(vis[i]) : ent(vis[i]) + " visitas"}</b>${modo === "eur" ? (oculto ? "" : eur(D.G.diaConf[i] || 0) + " confirmado") : ent(cli[i]) + " clics"}`;
+      g.innerHTML = `${esc(et[i])}${i === hoyI ? (horas ? " (en curso)" : " (sin cerrar)") : ""}<b>${modo === "eur" ? eur(vis[i]) : ent(vis[i]) + " visitas"}</b>${modo === "eur" ? (oculto ? "" : eur(D.G.diaConf[i] || 0) + " confirmado") : ent(cli[i]) + " clics"}`;
       g.style.left = x(i) + "px"; g.style.top = y(vis[i]) - 6 + "px"; g.style.opacity = 1; };
     el.onmouseleave = () => { g.style.opacity = 0; $$(".b", el).forEach((b) => (b.style.opacity = 1)); };
-    el.onclick = (e) => { if (modo !== "eur" && D.dias.length > 1 && dias.length === D.dias.length) verDia(D.dias[idx(e)]); };
+    el.onclick = (e) => { if (!horas && modo !== "eur" && D.dias.length > 1 && dias.length === D.dias.length) verDia(D.dias[idx(e)]); };
     el.style.cursor = modo !== "eur" && D.dias.length > 1 && dias.length === D.dias.length ? "pointer" : "";
   };
   el.classList.toggle("eur", modo === "eur");
@@ -572,6 +579,7 @@ $("#vista").addEventListener("click", (e) => {
   if (t) { tienda = tienda === t.dataset.tienda ? "" : t.dataset.tienda; pintar(false); return; }
   if (p) { pais = pais === p.dataset.pais ? "" : p.dataset.pais; pintar(false); return; }
   if (tg) { tiendaG = tiendaG === tg.dataset.tiendag ? "" : tg.dataset.tiendag; pintar(false); return; }
+  const hb = e.target.closest("[data-horas]"); if (hb) { porHoras = hb.dataset.horas === "1"; guardado("pillao-panel-horas", porHoras ? "1" : "0"); pintar(false); return; }
   if (e.target.id === "g-abrir") { const f = $("#g-form"); f.hidden = !f.hidden; }
 });
 $("#vista").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".fila[role=button]")) { e.preventDefault(); e.target.click(); } });

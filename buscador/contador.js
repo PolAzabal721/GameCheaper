@@ -64,22 +64,25 @@ const esRobot = (req) => { const ua = req.headers.get("user-agent") || ""; retur
 
 // Cada web cuenta aparte: Juegos con las claves de siempre («n:v:…»), Cartas y Bloques con su letra delante («n:c_v:…», «n:b_v:…»)
 const WEBS = { j: "", c: "c_", b: "b_" };
+// Hora de Madrid («00»…«23»), para ver el día por horas en el panel
+const horaMadrid = () => new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(new Date()).padStart(2, "0");
+
 export async function rutasContador(req, env, ctx, url) {
-  const dia = hoy();
+  const dia = hoy(), hh = horaMadrid();
   const w = WEBS[url.searchParams.get("s")] ?? "";
   if ((url.pathname === "/v" || url.pathname === "/c") && esRobot(req)) return new Response(PIXEL, { headers: { "Content-Type": "image/gif", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   if (url.pathname === "/v") {
     const ruta = corto(url.searchParams.get("p") || "/", 60);
     const de = corto(url.searchParams.get("r") || "", 40).toLowerCase();
     const pais = paisDe(req);
-    ctx.waitUntil(sumarVarias(env, [`n:${w}v:${dia}`, `n:${w}p:${dia}:${ruta}`, de && `n:${w}d:${dia}:${de}`, pais && `n:${w}vp:${dia}:${pais}`], ctx).catch(() => {}));
+    ctx.waitUntil(sumarVarias(env, [`n:${w}v:${dia}`, `n:${w}p:${dia}:${ruta}`, de && `n:${w}d:${dia}:${de}`, pais && `n:${w}vp:${dia}:${pais}`, `n:${w}vh:${dia}:${hh}`], ctx).catch(() => {}));
     // Devuelve una imagen de 1 píxel: así funciona hasta sin JavaScript
     return new Response(PIXEL, { headers: { "Content-Type": "image/gif", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   }
   if (url.pathname === "/c") {
     const tienda = corto(url.searchParams.get("t"), 30), juego = corto(url.searchParams.get("j"), 80), pais = paisDe(req);
     if (tienda) ctx.waitUntil(sumarVarias(env, [`n:${w}c:${dia}:${tienda}`, juego && `n:${w}cj:${dia}:${juego}`, juego && `n:${w}ctj:${dia}:${tienda}|${juego}`,
-      pais && `n:${w}cp:${dia}:${pais}|${tienda}`, pais && juego && `n:${w}cpj:${dia}:${pais}|${juego}`], ctx).catch(() => {}));
+      pais && `n:${w}cp:${dia}:${pais}|${tienda}`, pais && juego && `n:${w}cpj:${dia}:${pais}|${juego}`, `n:${w}ch:${dia}:${hh}`], ctx).catch(() => {}));
     return new Response(PIXEL, { headers: { "Content-Type": "image/gif", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   }
   if (url.pathname === "/panel") {
@@ -130,6 +133,7 @@ export async function rutasContador(req, env, ctx, url) {
     const v = await leer("v:", false);
     for (const f of fechas) visitas[f] = v[f] || 0;
     const [clicsDia, paginasDia, origenDia, juegosDia, tiendaJuegoDia, visitasPais, clicsPais, juegosPais] = await Promise.all([leer("c:", true), leer("p:", true), leer("d:", true), leer("cj:", true), leer("ctj:", true), leer("vp:", true), leer("cp:", true), leer("cpj:", true)]);
+    const [visitasHora, clicsHora] = await Promise.all([leer("vh:", true), leer("ch:", true)]);
     const sumarTodo = (dia) => { const o = {}; for (const f in dia) for (const k in dia[f]) o[k] = (o[k] || 0) + dia[f][k]; return o; };
     const orden = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 40));
     const clics = sumarTodo(clicsDia);
@@ -138,7 +142,7 @@ export async function rutasContador(req, env, ctx, url) {
       visitas, totalVisitas: Object.values(visitas).reduce((a, b) => a + b, 0),
       clicsPorTienda: orden(clics), totalClics: Object.values(clics).reduce((a, b) => a + b, 0),
       paginas: orden(sumarTodo(paginasDia)), origen: orden(sumarTodo(origenDia)), juegosMasClicados: orden(sumarTodo(juegosDia)),
-      dias: { clics: clicsDia, paginas: paginasDia, origen: origenDia, juegos: juegosDia, tiendaJuego: tiendaJuegoDia, visitasPais, clicsPais, juegosPais },
+      dias: { clics: clicsDia, paginas: paginasDia, origen: origenDia, juegos: juegosDia, tiendaJuego: tiendaJuegoDia, visitasPais, clicsPais, juegosPais, visitasHora, clicsHora },
     }), { headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" } });
   }
   return null;
