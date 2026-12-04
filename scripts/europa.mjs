@@ -123,6 +123,14 @@ async function main() {
     ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url, ...(CFG.id === "uk" ? 1 : 0 ? { _loc: 1 } : {}) });
     suma("k4g");
   }
+  // Difmark (Daisycon): mismo formato que K4G (scripts/difmark_feed.py); claves y regalos de Steam, sin cuentas
+  for (const o of k4gFilas(await leer("feeds/difmark-eur.json", []), CFG.id === "uk" ? { Global: "Global", Europe: "Europa", "United Kingdom": "Reino Unido" } : { Global: "Global", Europe: "Europa", [CFG.cjs]: CFG.nombre })) {
+    const j = juego(o.nombre, o.tipo); if (!j) continue;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
+    tienda("difmark", "Difmark", "marketplace");
+    ofertar(j, { tienda: "difmark", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
+    suma("difmark");
+  }
   // G2A: su catálogo de Alemania (en euros): GLOBAL, EUROPE, EU y GERMANY
   for (const f of await leer("feeds/g2a-de.json", [])) {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;

@@ -883,6 +883,25 @@ function leerK4G(u) {
 // los enlaces son los normales de K4G; cuando nos acepte, el feed trae «cu» (enlace de CJ con nuestro PID) y se usa ese.
 let K4G_CJ = false;
 const K4G_RUIDO = /\s+(?:(?:RU\/CIS|CIS|Latam|LATAM|EU|Europe|EMEA|Global|Worldwide|US|ROW)\s+)?(?:Steam|Xbox(?: One)?(?: \/ Series X\|S)?(?: Series X\|S)?|Xbox Live|Nintendo Switch(?: 2)?|EA App|Origin|Uplay|Ubisoft Connect|GOG(?:\.com)?|Epic Games|Battle\.net|Rockstar(?: Games)?|Microsoft Store|Windows(?: 10| 11)?)?\s*(?:CD\s*)?Key$/i;
+// Difmark (Daisycon): mismo formato que K4G (feeds/difmark-eur.json, de scripts/difmark_feed.py); claves y regalos de Steam, sin cuentas
+async function difmarkFeed(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "difmark-eur.json"), "utf8")); } catch { return 0; }
+  const ofs = k4gFilas(filas, { Global: "Global", Europe: "Europa", Spain: "España" });
+  const porLlave = new Map(); for (const j of juegos.values()) { const k = (j.tipo === "tarjeta" ? "t:" : "") + llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0, nuevos = 0;
+  for (const o of ofs) {
+    const k = (o.tipo === "tarjeta" ? "t:" : "") + llave(o.nombre);
+    let j = porLlave.get(k);
+    if (!j) {
+      if (o.tipo !== "tarjeta" && NO_PRODUCTO.test(llave(o.nombre))) continue;
+      j = juego(o.nombre, { pop: 99999, ...(o.tipo === "tarjeta" ? { tipo: "tarjeta" } : o.tipo === "software" ? { tipo: "software" } : {}) }); if (!j) continue; porLlave.set(k, j); nuevos++;
+    }
+    ofertar(j, { tienda: "difmark", plataforma: o.plataforma, precio: o.precio, regular: o.regular, stock: true, condicion: o.condicion, url: o.url, fuente: "difmark" });
+    j.revisado.add("difmark"); visitar("difmark", j); n++;
+  }
+  console.log(`Difmark: ${n} precios (${nuevos} productos nuevos en el catálogo)`);
+  return n;
+}
 async function k4gCJ(juegos) {
   // K4G por Awin (feeds/k4g-eur.json, de scripts/k4g_awin.py): enlaces de afiliado; claves, regalos de Steam, DLC y tarjetas; sin cuentas
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "k4g-eur.json"), "utf8")); } catch { return 0; }
@@ -2310,6 +2329,7 @@ async function main() {
     } catch (e) { avisos.push(`kinguin: ${e.message}`); caidas.add("kinguin"); }
   }
   try { cuenta.k4gcj = await k4gCJ(juegos); } catch (e) { avisos.push("k4g (CJ): " + e.message); }
+  try { cuenta.difmark = await difmarkFeed(juegos); } catch (e) { avisos.push("difmark: " + e.message); }
   try { cuenta.drifflecj = await driffleCJ(juegos); } catch (e) { avisos.push("driffle (CJ): " + e.message); }
   try { cuenta.nuuvem = await nuuvemGlobal(juegos); } catch (e) { avisos.push("nuuvem: " + e.message); }
   try { cuenta.ubisoft = await ubisoftFeed(juegos); } catch (e) { avisos.push("ubisoft: " + e.message); }

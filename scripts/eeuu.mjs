@@ -112,6 +112,14 @@ async function main() {
     ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
     suma("k4g");
   }
+  // Difmark (Daisycon): mismo formato que K4G (scripts/difmark_feed.py); claves y regalos de Steam, sin cuentas
+  for (const o of k4gFilas(await leer("feeds/difmark-usd.json", []), { Global: "Global", "United States": "EE. UU.", "North America": "Norteamérica", Americas: "América" })) {
+    const j = juego(o.nombre, o.tipo); if (!j) continue;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
+    tienda("difmark", "Difmark", "marketplace");
+    ofertar(j, { tienda: "difmark", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
+    suma("difmark");
+  }
   // G2A: solo las claves GLOBAL de su catálogo de México (en pesos, pasado a dólares)
   for (const f of await leer("feeds/g2a-latam.json", [])) {
     if (f.reg !== "GLOBAL") continue;

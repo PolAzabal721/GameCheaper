@@ -1,7 +1,7 @@
 # Catálogo de K4G (Key4Games) por Awin → feeds/k4g-eur.json, k4g-gbp.json y k4g-usd.json (los leen los actualizadores de cada país).
 # Uso: python3 scripts/k4g_awin.py <feed.zip> feeds/
 # El CSV pesa ~2 GB: se lee fila a fila, sin cargarlo entero en memoria.
-# Fuera las cuentas («Game Accounts»), las tarjetas que no son de juegos (cripto, tiendas…) y las regiones que no usamos.
+# Fuera las cuentas («Game Accounts»), las tarjetas de apuestas y las regiones que no usamos. Tarjetas regalo: todas (juegos, tiendas, ropa…).
 import csv, io, json, os, re, sys, zipfile
 
 csv.field_size_limit(10**9)
@@ -14,6 +14,7 @@ REGIONES = {"Global", "Europe", "United Kingdom", "United States", "North Americ
             "Netherlands", "Belgium", "Austria", "Ireland", "Poland", "Sweden", "Denmark", "Finland", "Czech Republic", "Greece"}
 TARJETA_JUEGO = re.compile(r"\b(steam|playstation|psn|xbox|nintendo|eshop|roblox|v-?bucks|fortnite|riot|valorant|league of legends|"
                            r"battle\.net|blizzard|ea play|ubisoft|gog|minecraft|apex|call of duty|cod points|fifa|fc points|genshin|pubg|razer gold)\b", re.I)
+APUESTAS = re.compile(r"\b(casino|bet|betting|poker|slots?|gambling)\b", re.I)
 CUENTA = re.compile(r"\b(accounts?|shared|offline activation|primary|secondary)\b", re.I)
 DRM = re.compile(r"\b(Steam|GOG|Epic Games|EA App|Origin|Ubisoft Connect|Uplay|Battle\.net|Rockstar|Microsoft Store|Xbox Live|Xbox|PSN|PlayStation Network|Nintendo eShop|Nintendo)\b", re.I)
 DRM_NOMBRE = {"uplay": "Ubisoft Connect", "origin": "EA App", "playstation network": "PSN", "xbox live": "Xbox", "nintendo eshop": "Nintendo", "gog": "GOG", "psn": "PSN", "ea app": "EA App", "steam": "Steam"}
@@ -44,7 +45,7 @@ with zipfile.ZipFile(zipf) as z:
             if CUENTA.search(nombre) or re.search(r"\baccount\b", desc[:200], re.I):
                 continue
             if tipo == "tarjeta":
-                if not TARJETA_JUEGO.search(nombre): continue
+                if APUESTAS.search(nombre): continue   # todas las tarjetas (juegos, tiendas, ropa…), menos apuestas
                 plat = plataforma(r.get("custom_1"), nombre, desc) or "PC"
             else:
                 plat = plataforma(r.get("custom_1"), nombre, desc)
