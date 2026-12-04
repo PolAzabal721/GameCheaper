@@ -2378,10 +2378,15 @@ async function main() {
   //    que tocaban, o porque una fuente ha fallado) se conservan hasta CONSERVAR_DIAS desde su última comprobación.
   const limite = Date.now() - CONSERVAR_DIAS * 86400000;
   let conservadas = 0;
+  const psAntes = (anterior.juegos || []).reduce((n, v) => n + (v.ofertas || []).filter((o) => (o.fuente || o.tienda) === "psstore").length, 0);
+  const PS_CAIDA = (cuenta["psstore (catálogo)"] || 0) < psAntes * 0.4;
+  if (PS_CAIDA) console.log(`PS Store ha dado ${cuenta["psstore (catálogo)"] || 0} precios (antes ${psAntes}): se conservan los de antes`);
   for (const viejo of anterior.juegos || []) {
     for (const o of viejo.ofertas || []) {
       if (!o.fuente) o.fuente = o.tienda;                                 // al guardar se omite cuando es la propia tienda
-      if (o.fuente === "psstore" || o.fuente === "manual") continue;     // estas se recargan enteras en cada ejecución
+      if (o.fuente === "manual") continue;                               // se recarga entera en cada ejecución
+      // PS Store se recarga entera… salvo que haya fallado (menos del 40 % de lo de antes): entonces se queda lo que había
+      if (o.fuente === "psstore" && (!PS_CAIDA || porId.get(viejo.id)?.ofertas.some((x) => x.tienda === "psstore"))) continue;
       if (o.fuente === "kinguin" && (cuenta.kinguin || 0) > 1000) continue;  // su catálogo llega entero: lo que ya no está, fuera
       if (o.fuente === "aussui" && (cuenta.aussui || 0) > 1000) continue;    // igual con Aussui y Driffle (catálogos enteros)
       if (o.fuente === "driffle" && (cuenta.drifflecj || 0) > 1000) continue;
