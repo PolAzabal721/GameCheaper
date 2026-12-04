@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cyberpunk3d</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+// Vídeo con fondo 3D hecho en Blender (escena3d.py). Esta página solo pone encima los subtítulos, el precio y el cierre.
+// ?capa=1 → fondo transparente, para montarla sobre el render 3D.
+const CAPA = /capa=1/.test(location.search);
+if (CAPA) document.write(`<style>html,body,#st{background:transparent!important}#cielo,#shader,#estrellas{display:none!important}</style>`);
+const PALETA={"cielo": "linear-gradient(180deg,#05030d,#1a0b2e 55%,#3b0f4d)", "shader": ["#05030d", "#1a0b2e", "#3b0f4d", "#00b8d9", "#fcee0a"], "acento": "#fcee0a", "suelo": "rgba(0,0,0,0)"};
+const JUEGO={"titulo": "Cyberpunk 2077", "tituloCaja": "CYBERPUNK<br>2077", "titCaja": 0.1, "tiendaNombre": "Gamivo", "precio": 12.31, "pvp": 59.99, "plat": "PC", "clave": "CLAVE PC"};
+const ESC0=0;
+const nada=()=>"";   // el dibujo lo pone el render 3D
+const ESCENAS=[
+{f:"¿Sabías que en *Cyberpunk 2077* sale *Keanu Reeves*?", p:nada},
+{f:"Hace de *Johnny Silverhand*, un rockero que vive *dentro de tu cabeza* gracias a un *chip*.", p:nada},
+{f:"Todo pasa en *Night City*, una ciudad enorme llena de *neones* y *rascacielos*.", p:nada},
+{f:"Salió en *2020*, y en *2022* el anime *Edgerunners* hizo que miles de jugadores *volvieran*.", p:nada}
+];
+montar();
+// en el precio y el cierre, un velo oscuro sobre la ciudad para que se lea bien (entra con fundido en la primera)
+TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + p(lt, k); });
+iniciar();
+</script></body></html>

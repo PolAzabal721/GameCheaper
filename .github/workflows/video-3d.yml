@@ -1,0 +1,162 @@
+name: Hacer vídeo 3D (Blender)
+
+# Vídeo «¿Sabías que…?» con el fondo renderizado en Blender. Carpeta render/<proyecto> con:
+#   index.html (subtítulos, precio y cierre con el kit) · escena3d.py (escena 3D) · tramos.mjs · capa.mjs
+# 1) voz con ElevenLabs y tiempos de cada frase  2) Blender (Cycles CPU) en 6 trozos a la vez
+# 3) capa de subtítulos con transparencia encima del 3D, voz mezclada → render/<proyecto>/salida/<proyecto>.mp4
+on:
+  workflow_dispatch:
+    inputs:
+      proyecto:
+        description: "Carpeta dentro de render/"
+        required: true
+      muestras:
+        description: "Muestras de Cycles"
+        default: "20"
+      resolucion:
+        description: "Resolución del 3D en % de 1080x1920"
+        default: "80"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: video3d-${{ inputs.proyecto }}
+  cancel-in-progress: false
+
+env:
+  D: render/${{ inputs.proyecto }}
+
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Comprobar proyecto
+        env:
+          P: ${{ inputs.proyecto }}
+        run: case "$P" in *..*|/*|"") echo "Proyecto no válido"; exit 1;; esac; test -f "$D/escena3d.py"
+      - name: Navegador
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Voz y tiempos
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOZ_NOMBRE: "Marcos The Agent"
+        run: |
+          cd "$D"
+          cp -r ../_comun/fuentes ../_comun/kit.js ../_comun/historia.js ../_comun/piezas2.js ../_comun/voz.mjs .
+          python3 -m http.server 8744 >/dev/null 2>&1 & sleep 1
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node voz.mjs
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node tramos.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: voz
+          path: |
+            ${{ env.D }}/voz
+            ${{ env.D }}/voz.json
+            ${{ env.D }}/tramos.json
+
+  blender:
+    needs: voz
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: voz
+          path: ${{ env.D }}
+      - name: Versión de Blender
+        id: v
+        run: |
+          V=$(curl -fsSL https://download.blender.org/release/ | grep -o 'Blender5\.[0-9]*/' | sort -uV | tail -1)
+          F=$(curl -fsSL "https://download.blender.org/release/$V" | grep -o 'blender-5\.[0-9.]*-linux-x64\.tar\.xz' | sort -uV | tail -1)
+          echo "url=https://download.blender.org/release/$V$F" >> "$GITHUB_OUTPUT"; echo "f=$F" >> "$GITHUB_OUTPUT"; echo "$V$F"
+      - uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4
+        with:
+          path: ~/blender
+          key: ${{ steps.v.outputs.f }}
+      - name: Instalar Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxrender1 libxkbcommon0 libsm6 libxfixes3 libxxf86vm1 libxext6 >/dev/null
+          if [ ! -x ~/blender/blender ]; then mkdir -p ~/blender && curl -fsSL "${{ steps.v.outputs.url }}" | tar -xJ -C ~/blender --strip-components=1; fi
+          ~/blender/blender --version | head -1
+      - name: Renderizar mi trozo
+        env:
+          MUESTRAS: ${{ inputs.muestras }}
+          RES: ${{ inputs.resolucion }}
+          PARTE: ${{ matrix.parte }}
+        run: |
+          cd "$D"
+          N=$(python3 -c "import json;print(round(json.load(open('tramos.json'))['dur']*24))")
+          S=$(( N * PARTE / 6 + 1 )); E=$(( N * (PARTE + 1) / 6 ))
+          echo "fotogramas $S-$E de $N"
+          time ~/blender/blender -b -noaudio -P escena3d.py -- tramos.json "$PWD/fr/f_####" $S $E 2>&1 | grep -v "^Fra:" | tail -40
+          ls fr | wc -l
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fr-${{ matrix.parte }}
+          path: ${{ env.D }}/fr
+
+  montar:
+    needs: blender
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: voz
+          path: ${{ env.D }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: fr-*
+          path: ${{ env.D }}/fr
+          merge-multiple: true
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
+          npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Capa de subtítulos y montaje
+        env:
+          P: ${{ inputs.proyecto }}
+        run: |
+          cd "$D"; mkdir -p salida
+          cp -r ../_comun/fuentes ../_comun/kit.js ../_comun/historia.js ../_comun/piezas2.js .
+          python3 -m http.server 8744 >/dev/null 2>&1 & sleep 1
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node capa.mjs
+          ls fr | wc -l; ls capa | wc -l
+          python3 - "$P" <<'PY'
+          import json, glob, subprocess, sys
+          p = sys.argv[1]; t0 = json.load(open("tramos.json"))["t0"]; voces = sorted(glob.glob("voz/*.mp3"))
+          a = ["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-i", "fr/f_%04d.jpg", "-framerate", "30", "-i", "capa/c%05d.png"]
+          f = ["[0]scale=1080:1920:flags=lanczos,fps=30,format=yuv420p[b]", "[b][1]overlay=format=auto,format=yuv420p[v]"]
+          for i, v in enumerate(voces):
+              a += ["-i", v]; f.append(f"[{i+2}]adelay={int(t0[i]*1000)}:all=1[a{i}]")
+          f.append("".join(f"[a{i}]" for i in range(len(voces))) + f"amix=inputs={len(voces)}:normalize=0[a]")
+          subprocess.run(a + ["-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+                              "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", f"salida/{p}.mp4"], check=True)
+          PY
+          ls -la salida
+      - name: Guardar el resultado
+        run: |
+          git config user.name "pillao-bot"
+          git config user.email "pillao-bot@users.noreply.github.com"
+          git add "$D/salida"
+          git diff --cached --quiet && exit 0
+          git commit -qm "Vídeo 3D hecho: ${{ inputs.proyecto }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase && git push -q && exit 0; sleep $((RANDOM % 20 + 5)); done
+          exit 1
