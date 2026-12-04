@@ -690,6 +690,8 @@ const AFILIADAS_PAG = [
   ["todoconsolas", "Todo Consolas", "Juegos en disco", "#1d4ed8", "#1e3a8a", "todoconsolas.com", TODAS_PLATS],
   ["pcbox", "PCbox", "Juegos en disco", "#0891b2", "#164e63", "pcbox.com", TODAS_PLATS],
   ["ebay", "eBay", "Juegos en disco de segunda mano", "#e53238", "#0064d2", "ebay.com", TODAS_PLATS],
+  ["k4g", "K4G", "Claves y tarjetas regalo", "#22c55e", "#14532d", "k4g.com", TODAS_PLATS],
+  ["nuuvem", "Nuuvem", "Claves oficiales de PC", "#7c3aed", "#1e1b4b", "nuuvem.com", ["PC"]],
 ];
 const RUTA_T = (c) => "chollos-" + c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const BANNERS_AF = {};
@@ -712,6 +714,7 @@ const BANNERS_BASE = {
   "juegos-en-su-minimo-historico": { t: "En su mínimo histórico", sub: "Nunca habían estado tan baratos", c1: "#0f766e", c2: "#134e4a", ico: MIN_ICO },
   "chollos-instant-gaming": { t: "Chollos de Instant Gaming", sub: "PC y consolas", c1: "#ff5a00", c2: "#c2185b", logo: "instant-gaming.com" },
   "chollos-yuplay": { t: "Chollos de Yuplay", sub: "Claves oficiales de PC y Xbox", c1: "#5b21b6", c2: "#0f766e", logo: "yuplay.com" },
+  "chollos-difmark": { t: "Chollos de Difmark", sub: "Claves y tarjetas regalo", c1: "#16a34a", c2: "#0f172a", logo: "difmark.com" },
   "chollos-kinguin": { t: "Chollos de Kinguin", sub: "Claves de PC, Xbox y Switch", c1: "#f15a22", c2: "#b4231a", logo: "kinguin.net" },
   "chollos-gamersgate": { t: "Chollos de GamersGate", sub: "Claves oficiales de PC", c1: "#1f3a5f", c2: "#0f766e", logo: "gamersgate.com" },
   "chollos-xtralife": { t: "Chollos de xtralife", sub: "Juegos en disco", c1: "#0b6e8a", c2: "#123047", logo: "xtralife.com" },
@@ -722,7 +725,7 @@ const BANNERS_BASE = {
   "juegos-baratos-nintendo-switch": { t: "Chollos de Nintendo", sub: "Switch y Switch 2", c1: "#e60012", c2: "#a3000d", logo: "nintendo.com" },
 };
 // Orden: menos de 5 €, mínimo histórico, tiendas afiliadas (de más a menos beneficio) y luego plataformas
-const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-ebay"];
+const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-difmark", "chollos-k4g", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-nuuvem", "chollos-ebay"];
 const TODOS_B = { ...BANNERS_BASE, ...BANNERS_AF };
 const BANNERS = {};
 for (const k of ["juegos-por-menos-de-5-euros", "juegos-en-su-minimo-historico", ...ORDEN_AF]) if (TODOS_B[k]) BANNERS[k] = TODOS_B[k];
