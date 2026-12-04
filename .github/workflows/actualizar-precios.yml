@@ -66,6 +66,23 @@ jobs:
           curl -sL --max-time 900 -o feeds/kinguin.csv "$U"
           python3 scripts/kinguin_feed.py feeds/kinguin.csv feeds/kinguin.json feeds/kinguin-latam.json feeds/kinguin-us.json feeds/kinguin-de.json feeds/kinguin-fr.json
           rm feeds/kinguin.csv
+      - name: Catálogo de Difmark (Daisycon, como mucho una descarga al día)
+        id: cache-difmark
+        uses: actions/cache@v4
+        with:
+          path: |
+            feeds/difmark-eur.json
+            feeds/difmark-usd.json
+          key: difmark1-${{ steps.hoy.outputs.d }}
+      - name: Descargar el catálogo de Difmark (Daisycon, sin cuentas)
+        if: steps.cache-difmark.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          F: ${{ secrets.DAISYCON_DIFMARK_FEED }}
+        run: |
+          mkdir -p feeds
+          curl -sSL --retry 2 --max-time 600 -o /tmp/difmark.csv "$(printf '%s' "$F" | tr -d '[:space:]')" && python3 scripts/difmark_feed.py /tmp/difmark.csv feeds || rm -f feeds/difmark-*.json
+          rm -f /tmp/difmark.csv
       - name: Catálogo de K4G por Awin (como mucho una descarga al día)
         id: cache-k4g
         uses: actions/cache@v4
@@ -74,7 +91,7 @@ jobs:
             feeds/k4g-eur.json
             feeds/k4g-gbp.json
             feeds/k4g-usd.json
-          key: k4g1-${{ steps.hoy.outputs.d }}
+          key: k4g2-${{ steps.hoy.outputs.d }}
       - name: Descargar el catálogo de K4G (Awin, sin cuentas)
         if: steps.cache-k4g.outputs.cache-hit != 'true'
         continue-on-error: true

@@ -52,14 +52,32 @@ jobs:
             feeds/kinguin-fr.json
           key: kinguin7-ninguna
           restore-keys: kinguin7-
+      - name: Catálogo de Difmark (el que guarda «Actualizar precios»)
+        id: cache-difmark
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            feeds/difmark-eur.json
+            feeds/difmark-usd.json
+          key: difmark1-ninguna
+          restore-keys: difmark1-
+      - name: Si no está guardado, bajar el catálogo de Difmark aquí mismo (~30 s)
+        if: hashFiles('feeds/difmark-eur.json') == ''
+        continue-on-error: true
+        env:
+          F: ${{ secrets.DAISYCON_DIFMARK_FEED }}
+        run: |
+          mkdir -p feeds
+          curl -sSL --retry 2 --max-time 600 -o /tmp/difmark.csv "$(printf '%s' "$F" | tr -d '[:space:]')" && python3 scripts/difmark_feed.py /tmp/difmark.csv feeds || rm -f feeds/difmark-*.json
+          rm -f /tmp/difmark.csv
       - name: Catálogo de K4G (lo guarda «Actualizar precios»)
         uses: actions/cache/restore@v4
         with:
           path: |
             feeds/k4g-eur.json
             feeds/k4g-gbp.json
-          key: k4g1-ninguna
-          restore-keys: k4g1-
+          key: k4g2-ninguna
+          restore-keys: k4g2-
       - uses: actions/cache/restore@v4
         with:
           path: |

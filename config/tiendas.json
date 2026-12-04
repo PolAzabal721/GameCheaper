@@ -280,6 +280,15 @@
   "busqueda": "https://k4g.com/store/games?q={q}"
  },
  {
+  "id": "difmark",
+  "nombre": "Difmark",
+  "tipo": "marketplace",
+  "formatos": [
+   "digital"
+  ],
+  "busqueda": "https://difmark.com/en/search?query={q}"
+ },
+ {
   "id": "ggpick",
   "nombre": "GGPick",
   "tipo": "revendedor",
