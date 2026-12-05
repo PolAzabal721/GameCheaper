@@ -1008,11 +1008,15 @@ async function main() {
   }
   await writeFile(join(SALIDA, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     trozos.map((t) => `<sitemap><loc>${SITIO}${t}</loc><lastmod>${dia}</lastmod></sitemap>`).join("\n") + "\n</sitemapindex>\n");
-  // 5. Portada: sin bloques de enlaces a la vista; solo enlaces discretos en el pie (Todos los juegos, chollos y ofertas).
-  //    Los juegos populares van arriba de /juegos/ (enlazada desde el pie).
+  // 5. Portada limpia. Los enlaces a juegos populares y ofertas van al final de /chollos/ (y los populares arriba de /juegos/).
   const populares = [...hechas].sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, 80);
-  const navE = `<nav aria-label="Explorar" class="pie-explorar" style="margin-bottom:8px"><a href="juegos/">Todos los juegos</a><a href="chollos/">Chollos de hoy</a>${OFERTAS.map((o) => `<a href="${o.ruta}/">${esc(o.corto || o.h1)}</a>`).join("")}</nav>\n      `;
-  { const f = join(SALIDA, "index.html"); let h = await readFile(f, "utf8"); h = h.replace('<nav aria-label="Información legal">', navE + '<nav aria-label="Información legal">'); await writeFile(f, h); }
+  const estiloE = '<style>.enl-port{margin:40px 0 0}.enl-port h2{font-size:1.05rem;margin:22px 0 10px}' +
+    '.enl-port ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.enl-port a{display:inline-block;padding:6px 11px;border:1px solid var(--line,#8884);' +
+    'border-radius:999px;color:inherit;text-decoration:none;font-size:.88rem}.enl-port a:hover{border-color:var(--accent,currentColor)}</style>';
+  const bloqueE = `<nav class="enl-port" aria-label="Juegos populares y ofertas">${estiloE}` +
+    `<h2>Juegos populares</h2><ul>${populares.map((j) => `<li><a href="../juego/${j.id}/">${esc(j.titulo)}</a></li>`).join("")}</ul>` +
+    `<h2>Ofertas</h2><ul>${OFERTAS.map((o) => `<li><a href="../${o.ruta}/">${esc(o.corto || o.h1)}</a></li>`).join("")}<li><a href="../juegos/">Todos los juegos (${hechas.length.toLocaleString("es-ES")})</a></li></ul></nav>`;
+  { const f = join(SALIDA, "chollos", "index.html"); let h = await readFile(f, "utf8"); h = h.replace("</main>", bloqueE + "</main>"); await writeFile(f, h); }
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas, populares));
   // 6. llms.txt: resumen de la web para ChatGPT, Claude, Perplexity y otras IAs
   const llms = ["# Pillao Juegos", "",
