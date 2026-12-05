@@ -7,6 +7,9 @@
 // Esta página solo pone encima los subtítulos, los fallos de pantalla, el precio y el cierre. ?capa=1 → fondo transparente.
 const CAPA = /capa=1/.test(location.search);
 if (CAPA) document.write(`<style>html,body,#st{background:transparent!important}#cielo,#shader,#estrellas{display:none!important}</style>`);
+// subtítulos grandes y en el centro-bajo de la pantalla (lo que mejor retiene en vídeos cortos)
+document.write(`<style>#sub{top:1220px!important;left:60px!important;right:60px!important;font-size:74px!important;line-height:1.18!important;font-weight:800!important;text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.9)}
+#sub span{color:rgba(255,255,255,.45)!important}#sub span.ya,#sub span.on{color:#fff!important}#sub span.k{color:#fcee0a!important;outline:none!important;background:none!important}</style>`);
 const PALETA={"cielo": "linear-gradient(180deg,#05030d,#1a0b2e 55%,#3b0f4d)", "shader": ["#05030d", "#1a0b2e", "#3b0f4d", "#00b8d9", "#fcee0a"], "acento": "#fcee0a", "suelo": "rgba(0,0,0,0)"};
 const JUEGO={"titulo": "Cyberpunk 2077", "tituloCaja": "CYBERPUNK<br>2077", "titCaja": 0.1, "tiendaNombre": "Gamivo", "precio": 12.31, "pvp": 59.99, "plat": "PC", "clave": "CLAVE PC",
   frasePrecio: "Salió a *60* euros. ¿Y hoy? *12,31* en *Gamivo*.",
