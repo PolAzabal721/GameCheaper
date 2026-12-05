@@ -353,7 +353,8 @@ function calcular() {
 function calcularG(dias, antes) {
   if (!gan) return null;
   const en = new Set(dias), enA = new Set(antes), filas = [], deWeb = (w) => web === "t" || (w || "juegos") === WEBS.find((x) => x[0] === web)[4];
-  for (const r of gan.redes || []) for (const x of r.filas || []) if (deWeb(x.web)) filas.push({ ...x, red: r.red });
+  const ALIAS = { key4games: "k4g", "key-4-games": "k4g", cdkeys: "loaded" };
+  for (const r of gan.redes || []) for (const x of r.filas || []) if (deWeb(x.web)) filas.push({ ...x, tienda: ALIAS[x.tienda] || x.tienda, red: r.red });
   for (const m of gan.mano || []) if (deWeb(m.web)) filas.push({ f: m.f, tienda: m.tienda, eur: m.eur, conf: m.conf !== false, mano: true, n: +m.n || 0 });
   const sel = filas.filter((x) => en.has(x.f) && (!tiendaG || x.tienda === tiendaG)), prev = filas.filter((x) => enA.has(x.f) && (!tiendaG || x.tienda === tiendaG));
   const sum = (a) => a.reduce((n, x) => n + x.eur, 0), total = sum(sel), conf = sum(sel.filter((x) => x.conf));
