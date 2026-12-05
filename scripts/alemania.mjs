@@ -193,7 +193,7 @@ async function main() {
       condicion: `Clave ${f.pl} · Global`, url: f.u });
   }
   // Mr Key Shop (Awin): licencias de software (Windows, Office, antivirus); valen en cualquier país, se usa su feed en euros
-  for (const f of await leer("feeds/mrkeyshop-it.json", [])) {
+  for (const f of (await leer("feeds/mrkeyshop-de.json", null)) || await leer("feeds/mrkeyshop-it.json", [])) {
     const j = juego(html2txt(f.n), "software"); if (!j) continue;
     j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
     tienda("mrkeyshop", "Mr Key Shop", "revendedor");

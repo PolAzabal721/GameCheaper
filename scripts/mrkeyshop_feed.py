@@ -11,11 +11,29 @@ if zipfile.is_zipfile(origen):
     z = zipfile.ZipFile(origen); datos = io.TextIOWrapper(z.open(z.namelist()[0]), encoding="utf-8", errors="replace")
 else:
     datos = open(origen, encoding="utf-8", errors="replace")
-filas = []
+# Un solo feed puede traer varias tiendas de Mr Key Shop (IT, DE, UK, US): se separan por merchant_name y se escribe
+# un archivo por país junto al destino (mrkeyshop-it.json, -de, -uk, -us). El destino pedido recibe su país; si ese país
+# no tiene tienda propia (FR, PT, BE, NL…), recibe el catálogo de Italia en euros, como hasta ahora.
+MONEDA_PAIS = {"GBP": "uk", "USD": "us"}
+def pais_de(x):
+    m = re.search(r"\b(IT|DE|UK|GB|US|ES|FR)\s*$", (x.get("merchant_name") or "").strip(), re.I)
+    if m: return {"gb": "uk"}.get(m.group(1).lower(), m.group(1).lower())
+    return MONEDA_PAIS.get(x.get("currency") or "", "it")
+por_pais = {}
 for x in csv.DictReader(datos):
     try: p = float(x.get("search_price") or 0); r = float(x.get("rrp_price") or x.get("product_price_old") or 0)
     except ValueError: continue
     if p <= 0 or not x.get("aw_deep_link") or x.get("in_stock") == "0": continue
-    filas.append({"n": es((x.get("product_name") or "").strip()) if x.get("currency") == "EUR" else (x.get("product_name") or "").strip(), "p": p, "r": r, "m": x.get("currency") or "", "u": x.get("aw_deep_link"), "img": x.get("merchant_image_url") or x.get("aw_image_url") or ""})
+    pa = pais_de(x); nombre = (x.get("product_name") or "").strip()
+    por_pais.setdefault(pa, []).append({"n": es(nombre) if pa == "it" else nombre, "p": p, "r": r, "m": x.get("currency") or "", "u": x.get("aw_deep_link"),
+                                        "img": x.get("merchant_image_url") or x.get("aw_image_url") or ""})
+import os
+carpeta = os.path.dirname(destino) or "."
+m = re.search(r"mrkeyshop-([a-z]+)\.json$", destino)
+pedido = m.group(1) if m else "it"
+for pa, filas in por_pais.items():
+    if len(por_pais) > 1 or pa == pedido:
+        json.dump(filas, open(os.path.join(carpeta, f"mrkeyshop-{pa}.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+filas = por_pais.get(pedido) or por_pais.get("it") or next(iter(por_pais.values()), [])
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
-print(f"Mr Key Shop: {len(filas)} licencias")
+print("Mr Key Shop:", ", ".join(f"{k.upper()} {len(v)}" for k, v in sorted(por_pais.items())), f"→ {os.path.basename(destino)}: {len(filas)} licencias")

@@ -204,7 +204,7 @@ jobs:
           mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
           curl -sSL --retry 2 --max-time 300 -o feeds/keysworld.zip "$U" && python3 scripts/mrkeyshop_feed.py feeds/keysworld.zip feeds/keysworld.json
           rm -f feeds/keysworld.zip
-      - name: Catálogo de Mr Key Shop en euros (Awin, licencias de software que valen en todos los países)
+      - name: Catálogo de Mr Key Shop (Awin, un feed con sus tiendas IT, DE, UK y US → feeds/mrkeyshop-it/de/uk/us.json)
         continue-on-error: true
         env:
           F: ${{ secrets.AWIN_MRKEYSHOP_FEED }}
