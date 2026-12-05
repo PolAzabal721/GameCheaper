@@ -1,0 +1,132 @@
+{
+ "colores": {
+  "cian": [
+   0.4,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.3
+  ],
+  "morado": [
+   0.3,
+   0.25,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.35,
+   0.35
+  ],
+  "rojo": [
+   0.95,
+   0.2,
+   0.15
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "trofeo",
+   "p": {
+    "texto": "1",
+    "color": "amarillo"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1950,
+    "hasta": 1950,
+    "color": "amarillo"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "cohete",
+   "p": {
+    "color": "rojo",
+    "despega": 2.4
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "SILVER",
+    "sub": "SNOOPY",
+    "color": "cian"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "LA CASETA",
+    "sub": "ROJA",
+    "color": "rojo"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "ladrillos",
+   "p": {
+    "niveles": 7,
+    "colores": [
+     [
+      0.85,
+      0.1,
+      0.1
+     ],
+     [
+      0.95,
+      0.95,
+      0.95
+     ],
+     [
+      0.85,
+      0.1,
+      0.1
+     ],
+     [
+      0.1,
+      0.1,
+      0.1
+     ],
+     [
+      0.95,
+      0.95,
+      0.95
+     ]
+    ]
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "amarillo"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.05,
+   0.05,
+   0.1
+  ],
+  [
+   0.005,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.065,
+  0.13
+ ]
+}

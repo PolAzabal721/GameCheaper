@@ -1,0 +1,129 @@
+{
+ "colores": {
+  "cian": [
+   0.3,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.15
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.55
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.3
+  ],
+  "rojo": [
+   0.95,
+   0.15,
+   0.1
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1992,
+    "hasta": 1992,
+    "color": "amarillo"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "lapida",
+   "p": {
+    "t1": "SIN",
+    "t2": "MARIO",
+    "vuelve": 2.0
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "coche",
+   "p": {
+    "color": "rojo",
+    "formula": false
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "fallo",
+   "p": {},
+   "frase": 3
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "60.000.000+",
+    "sub": "COPIAS",
+    "color": "amarillo"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "ladrillos",
+   "p": {
+    "niveles": 8,
+    "colores": [
+     [
+      0.9,
+      0.1,
+      0.1
+     ],
+     [
+      0.1,
+      0.3,
+      0.85
+     ],
+     [
+      0.98,
+      0.85,
+      0.1
+     ],
+     [
+      0.15,
+      0.15,
+      0.15
+     ],
+     [
+      0.95,
+      0.95,
+      0.95
+     ]
+    ]
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "amarillo"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.1
+  ],
+  [
+   0.004,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.13
+ ]
+}

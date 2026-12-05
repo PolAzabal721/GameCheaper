@@ -1,0 +1,148 @@
+{
+ "slug": "cartas-magic-spiderman",
+ "marca": "cartas",
+ "id": "Magic|Caja de sobres|spider man scene box|EN",
+ "titulo": "Spider-Man Scene Box (Magic)",
+ "tituloCaja": "SPIDER-MAN<br>SCENE BOX",
+ "colores": {
+  "cian": [
+   0.2,
+   0.4,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.2,
+   0.2
+  ],
+  "morado": [
+   0.15,
+   0.15,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.15,
+   0.2
+  ],
+  "rojo": [
+   1.0,
+   0.1,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.04,
+   0.1
+  ],
+  [
+   0.003,
+   0.004,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.052000000000000005,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#ff3a3a",
+ "gancho": "Su editor creía que un héroe adolescente no vendería… 🕷️",
+ "frases": [
+  {
+   "f": "En *1962*, a un editor le propusieron un héroe *adolescente* con poderes de *araña*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1962,
+     "hasta": 1962,
+     "color": "rojo"
+    }
+   }
+  },
+  {
+   "f": "Pensó que *no vendería*… así que lo metió en el *último número* de una revista que iba a cerrar.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "AMAZING",
+     "t2": "FANTASY 15",
+     "vuelve": 2.6
+    }
+   }
+  },
+  {
+   "f": "Ese número lo agotó *todo*.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      2,
+      4,
+      10
+     ],
+     "colores": [
+      "rojo"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Así nació *Spider-Man*, creado por *Stan Lee* y *Steve Ditko*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "SPIDER|MAN",
+     "sub": "1962",
+     "color": "rojo"
+    }
+   }
+  },
+  {
+   "f": "Hoy es uno de los héroes más famosos del mundo… y llega a *Magic*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "rojo",
+     "marcas": 14
+    }
+   }
+  },
+  {
+   "f": "Esta *Scene Box* trae cartas que juntas forman una *escena* entera.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "rojo",
+      "cian",
+      "rojo",
+      "cian",
+      "amarillo"
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Spider-Man debutó en 1962 en el último número de Amazing Fantasy porque el editor creía que no vendería. Se agotó, y hoy el trepamuros llega a Magic: The Gathering con esta Scene Box.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. Un gran poder conlleva *buenos precios*.",
+ "frasePrecio": "¿Y hoy? La tienes a *{p}* euros en *{t}*."
+}

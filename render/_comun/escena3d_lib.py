@@ -392,10 +392,10 @@ def lapida(c, f_vuelve, t1="2020", t2="2077"):
     """Lápida con «2077» bajo la lluvia; en f_vuelve se enciende un neón detrás: no se rindieron."""
     cx, cy, cz = c
     caja("Suelo lápida", (cx, cy, cz - .05), (120, 120, .1), mat_suelo())
-    piedra = mat_brillante("piedra", (0.05, 0.05, 0.06), .8, 0)
+    piedra = mat_brillante("piedra", (0.2, 0.2, 0.23), .7, 0)
     lp = caja("Lápida", (cx, cy, cz + 1.6), (2.4, .5, 3.2), piedra)
     bpy.ops.mesh.primitive_cylinder_add(radius=1.2, depth=.5, location=(cx, cy, cz + 3.2), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(piedra)
-    grabado = mat_emision("grabado", (0.6, 0.6, 0.7), 0.3)
+    grabado = mat_emision("grabado", (0.75, 0.8, 1.0), 1.6)
     if t1: texto3d(t1, (cx, cy - .27, cz + 2.6), min(.55, 1.8 / max(3, len(t1))), grabado, ext=.01)
     if t2: texto3d(t2, (cx, cy - .27, cz + 1.6), min(.9, 2.0 / max(2, len(t2))), grabado, ext=.01)
     bpy.ops.object.light_add(type="POINT", location=(cx - 2, cy - 4, cz + 3)); bpy.context.object.data.energy = 250; bpy.context.object.data.color = (0.7, 0.75, 1.0)
@@ -405,7 +405,7 @@ def lapida(c, f_vuelve, t1="2020", t2="2077"):
     caja("Neón vuelve", (cx - 5, cy + 12, cz + 5.5), (.35, .3, 3.3), vuelve); caja("Neón vuelve", (cx + 5, cy + 12, cz + 5.5), (.35, .3, 3.3), vuelve)
     parpadeo(vuelve, [(1, 0), (f_vuelve, 20), (f_vuelve + 2, 0), (f_vuelve + 4, 25), (f_vuelve + 5, 0), (f_vuelve + 8, 30)])
     lluvia((cx, cy, cz), ancho=30, alto=16, n=700)
-    bpy.ops.object.light_add(type="SPOT", location=(cx + 3, cy - 6, cz + 9)); l = bpy.context.object; l.data.energy = 1500; l.data.spot_size = math.radians(35)
+    bpy.ops.object.light_add(type="SPOT", location=(cx + 3, cy - 6, cz + 9)); l = bpy.context.object; l.data.energy = 3500; l.data.spot_size = math.radians(35)
     l.data.color = (0.6, 0.7, 1.0); d = Vector((cx, cy, cz + 1.5)) - l.location; l.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
 def parches(c, f0, f1):

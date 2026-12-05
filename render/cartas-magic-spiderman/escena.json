@@ -1,0 +1,124 @@
+{
+ "colores": {
+  "cian": [
+   0.2,
+   0.4,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.2,
+   0.2
+  ],
+  "morado": [
+   0.15,
+   0.15,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.15,
+   0.2
+  ],
+  "rojo": [
+   1.0,
+   0.1,
+   0.15
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1962,
+    "hasta": 1962,
+    "color": "rojo"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "lapida",
+   "p": {
+    "t1": "AMAZING",
+    "t2": "FANTASY 15",
+    "vuelve": 2.6
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "barras",
+   "p": {
+    "valores": [
+     1,
+     2,
+     4,
+     10
+    ],
+    "colores": [
+     "rojo"
+    ],
+    "etiquetas": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "SPIDER|MAN",
+    "sub": "1962",
+    "color": "rojo"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "globo",
+   "p": {
+    "color": "rojo",
+    "marcas": 14
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "cartas",
+   "p": {
+    "colores": [
+     "rojo",
+     "cian",
+     "rojo",
+     "cian",
+     "amarillo"
+    ]
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.04,
+   0.1
+  ],
+  [
+   0.003,
+   0.004,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.052000000000000005,
+  0.13
+ ]
+}

@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-dragonball-fb13</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const CAPA = /capa=1/.test(location.search);
+if (CAPA) document.write(`<style>html,body,#st{background:transparent!important}#cielo,#shader,#estrellas{display:none!important}</style>`);
+document.write(`<style>#sub{top:1220px!important;left:60px!important;right:60px!important;font-size:74px!important;line-height:1.18!important;font-weight:800!important;text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.9)}
+#sub span{color:rgba(255,255,255,.45)!important}#sub span.ya,#sub span.on{color:#fff!important}#sub span.k{color:#fcee0a!important;outline:none!important;background:none!important}</style>`);
+const fallo = (lt, t0, dur = .35, fuerza = 1) => { const d = lt - t0; if (d < 0 || d > dur) return ""; let h = "";
+  for (let i = 0; i < 7; i++) { const y = (rnd(i * 13 + Math.floor(d * 30)) * 1920) | 0, alto = 20 + rnd(i * 7 + Math.floor(d * 24)) * 120;
+    const dx = (rnd(i * 3 + Math.floor(d * 40)) - .5) * 160 * fuerza, col = i % 2 ? "0,240,255" : "255,30,190";
+    h += `<div style="position:absolute;left:0;right:0;top:${y}px;height:${alto}px;background:rgba(${col},.28);transform:translateX(${dx}px);mix-blend-mode:screen"></div>`; }
+  return h + `<div style="position:absolute;inset:0;background:rgba(255,255,255,${.25 * (1 - d / dur)})"></div>`; };
+const corte = (lt) => lt < .1 ? `<div style="position:absolute;inset:0;background:#fff;opacity:${.3 * (1 - lt / .1)}"></div>` : "";
+const cifra = (txt, lt, t0, col, y, tam = 120) => { const d = lt - t0; if (d < 0) return "";
+  return `<div style="position:absolute;left:40px;right:40px;top:${y + (1 - eo(cl(d * 4))) * 40}px;text-align:center;opacity:${cl(d * 5)};font:900 ${tam}px 'Inter Display';color:${col};letter-spacing:-.04em;line-height:1;text-shadow:0 0 40px ${col}88,0 6px 0 #000">${txt}</div>`; };
+
+const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)", "shader": ["#0a0618", "#2a0f4a", "#5a1f8a", "#d92a8a", "#1f0a3a"], "acento": "#ffa51a", "suelo": "rgba(0,0,0,0)"};
+const JUEGO={"titulo": "Caja Dragon Ball Fusion World FB-13", "tituloCaja": "DRAGON BALL<br>FUSION WORLD", "titCaja": 0.1, "tiendaNombre": "TCG Academy", "precio": 79.95, "pvp": 79.95, "plat": "CARTAS", "platCorta": "DRAGON BALL FUSION WORLD", "web": "pillaocartas", "telegram": "", "frasePrecio": "¿Y hoy? La caja la tienes a *79,95* euros en *TCG Academy*.", "fraseCierre": "Compárala en *pillaocartas.com*. ¡A por las *siete*!"};
+const ESC0=0;
+const ESCENAS=[
+{f:"En *1984*, Akira Toriyama empezó un manga inspirado en un *clásico chino*.", p:(lt)=>corte(lt)},
+{f:"Se llamaba *Dragon Ball*, y cambió el manga y el anime *para siempre*.", p:(lt)=>corte(lt)},
+{f:"Toriyama también diseñó a los personajes de *Dragon Quest* y *Chrono Trigger*.", p:(lt)=>corte(lt)},
+{f:"Su último gran trabajo fue *Dragon Ball Daima*, que se estrenó en *2024*.", p:(lt)=>corte(lt)+`<div style="position:absolute;inset:0;background:#000;opacity:${.55*cl(1-(lt-2.0)*2)*cl((lt-0)*4)}"></div>`},
+{f:"Hoy su legado sigue vivo en *Fusion World*, el juego de cartas de Dragon Ball.", p:(lt)=>corte(lt)},
+{f:"Esta caja trae *24 sobres* para encontrar a tu *guerrero* favorito.", p:(lt)=>corte(lt)}
+];
+window.SACUDIDAS = [];
+montar();
+
+TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + (i ? "" : corte(lt)) + p(lt, k); });
+iniciar();
+</script></body></html>

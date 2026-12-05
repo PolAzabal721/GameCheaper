@@ -1,0 +1,150 @@
+{
+ "slug": "cartas-eevee-heroes",
+ "marca": "cartas",
+ "id": "Pokémon|Caja de sobres|s6a|?",
+ "titulo": "Caja Eevee Heroes (S6a, japonés)",
+ "tituloCaja": "EEVEE<br>HEROES",
+ "colores": {
+  "cian": [
+   0.4,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.4
+  ],
+  "morado": [
+   0.35,
+   0.25,
+   0.55
+  ],
+  "magenta": [
+   1.0,
+   0.45,
+   0.65
+  ],
+  "rojo": [
+   1.0,
+   0.35,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.04,
+   0.09
+  ],
+  [
+   0.005,
+   0.004,
+   0.011
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.052000000000000005,
+  0.11699999999999999
+ ],
+ "fondo": "magenta",
+ "acento": "#ff8ab8",
+ "gancho": "Un Pokémon con ocho evoluciones distintas… y una caja que hoy es un tesoro 🦊",
+ "frases": [
+  {
+   "f": "Hay un Pokémon que puede evolucionar de *ocho* formas distintas.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "8",
+     "sub": "EVOLUCIONES",
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "*Eevee*: agua, fuego, rayo, psíquico, siniestro, planta, hielo y hada.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "cian",
+      "rojo",
+      "amarillo",
+      "magenta",
+      "morado",
+      "cian",
+      "cian",
+      "magenta"
+     ]
+    }
+   }
+  },
+  {
+   "f": "En *2021*, Japón le dedicó una colección entera: *Eevee Heroes*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2021,
+     "hasta": 2021,
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Sus ilustraciones alternativas volvieron *locos* a los coleccionistas.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "$"
+    }
+   }
+  },
+  {
+   "f": "Hoy las cajas selladas valen *mucho más* que cuando salieron.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      2,
+      4,
+      7
+     ],
+     "colores": [
+      "magenta"
+     ],
+     "etiquetas": [
+      "2021",
+      "2022",
+      "2023",
+      "HOY"
+     ]
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Y aún se pueden encontrar *precintadas*, como esta.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "magenta",
+     "texto": "S6a"
+    }
+   }
+  }
+ ],
+ "desc": "Eevee puede evolucionar de ocho formas distintas. En 2021, Japón le dedicó la colección Eevee Heroes, cuyas ilustraciones alternativas la convirtieron en una de las cajas más buscadas por los coleccionistas.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. Y elige *tu evolución*.",
+ "frasePrecio": "¿Y hoy? La caja la tienes a *{p}* euros en *{t}*.",
+ "musica": "m-fantasia"
+}

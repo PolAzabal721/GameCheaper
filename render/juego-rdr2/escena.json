@@ -1,0 +1,100 @@
+{
+ "colores": {
+  "cian": [
+   1.0,
+   0.55,
+   0.15
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.6,
+   0.25,
+   0.1
+  ],
+  "magenta": [
+   0.9,
+   0.3,
+   0.15
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 2010,
+    "hasta": 2018,
+    "color": "cian"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "tienda",
+   "p": {
+    "t1": "RED DEAD",
+    "t2": "2",
+    "cartel": "",
+    "color": "cian",
+    "quitar": false,
+    "quita": 1.5
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "2.000",
+    "sub": "PÁGINAS DE GUION",
+    "color": "amarillo"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "calle",
+   "p": {},
+   "frase": 3
+  },
+  {
+   "tipo": "monedas",
+   "p": {
+    "simbolo": "$"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "trofeo",
+   "p": {
+    "texto": "1",
+    "color": "amarillo"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.12,
+   0.05,
+   0.02
+  ],
+  [
+   0.01,
+   0.005,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.156,
+  0.065,
+  0.026000000000000002
+ ]
+}

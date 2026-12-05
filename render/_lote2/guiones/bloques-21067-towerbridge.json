@@ -1,0 +1,167 @@
+{
+ "slug": "bloques-21067-towerbridge",
+ "marca": "bloques",
+ "id": "21067",
+ "titulo": "Tower Bridge de Londres",
+ "tituloCaja": "TOWER<br>BRIDGE",
+ "colores": {
+  "cian": [
+   0.4,
+   0.65,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.5
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.45
+  ],
+  "magenta": [
+   1.0,
+   0.4,
+   0.3
+  ],
+  "rojo": [
+   0.95,
+   0.2,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.04,
+   0.08
+  ],
+  [
+   0.003,
+   0.004,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.052000000000000005,
+  0.10400000000000001
+ ],
+ "fondo": "cian",
+ "acento": "#9ab8ff",
+ "gancho": "Un autobús saltó el Tower Bridge mientras se abría 🚌",
+ "frases": [
+  {
+   "f": "En *1952*, un autobús *saltó* este puente mientras se *abría*.",
+   "plano": {
+    "tipo": "calle",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "El conductor vio que el *Tower Bridge* empezaba a levantarse… y *aceleró*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1952",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "El autobús *saltó* el hueco y cayó al otro lado. Todos *sobrevivieron*.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "PUENTE",
+     "b": "AUTOBÚS",
+     "rompe": 1.6
+    }
+   }
+  },
+  {
+   "f": "El puente se inauguró en *1894*, y se abre para dejar pasar *barcos*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1886,
+     "hasta": 1894,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Todavía hoy se levanta *cientos de veces* al año.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      2,
+      4,
+      6,
+      8
+     ],
+     "colores": [
+      "cian"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y ahora es un set *LEGO Architecture* de *3.745 piezas*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 9,
+     "colores": [
+      [
+       0.75,
+       0.7,
+       0.6
+      ],
+      [
+       0.2,
+       0.35,
+       0.6
+      ],
+      [
+       0.85,
+       0.85,
+       0.88
+      ],
+      [
+       0.4,
+       0.35,
+       0.3
+      ],
+      [
+       0.75,
+       0.7,
+       0.6
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "En 1952, un autobús saltó el Tower Bridge mientras se abría y todos sobrevivieron. El puente se inauguró en 1894 y aún se levanta para los barcos. Ahora es un set LEGO Architecture de 3.745 piezas.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. Sin *saltarte* ninguna oferta.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

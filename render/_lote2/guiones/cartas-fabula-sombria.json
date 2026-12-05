@@ -1,0 +1,140 @@
+{
+ "slug": "cartas-fabula-sombria",
+ "marca": "cartas",
+ "id": "Pokémon|Blíster|fabula sombria|ES",
+ "titulo": "Blíster Fábula Sombría (ES)",
+ "tituloCaja": "FÁBULA<br>SOMBRÍA",
+ "colores": {
+  "cian": [
+   0.5,
+   1.0,
+   0.6
+  ],
+  "amarillo": [
+   1.0,
+   0.6,
+   0.85
+  ],
+  "morado": [
+   0.35,
+   0.15,
+   0.5
+  ],
+  "magenta": [
+   0.8,
+   0.25,
+   0.9
+  ],
+  "rojo": [
+   0.9,
+   0.2,
+   0.4
+  ]
+ },
+ "cielo": [
+  [
+   0.06,
+   0.03,
+   0.08
+  ],
+  [
+   0.006,
+   0.003,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.078,
+  0.039,
+  0.10400000000000001
+ ],
+ "fondo": "magenta",
+ "acento": "#d86aff",
+ "gancho": "En esta leyenda, los héroes eran los villanos 👺",
+ "frases": [
+  {
+   "f": "En un pueblo de Pokémon contaban una *leyenda* de *tres héroes*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "LOS TRES|HÉROES",
+     "sub": "LA LEYENDA",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Decían que habían salvado al pueblo de un *ogro* terrible.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "EL",
+     "t2": "OGRO",
+     "vuelve": 9
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     2.5
+    ]
+   ]
+  },
+  {
+   "f": "Pero era *mentira*: los villanos eran *ellos*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     0.4,
+     0.5,
+     1.8
+    ]
+   ]
+  },
+  {
+   "f": "El ogro, *Ogerpon*, solo protegía a su *amigo*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "OGERPON",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y detrás de todo había otro: *Pecharunt*, que los controlaba con *mochis* envenenados.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "magenta",
+      "morado",
+      "magenta",
+      "morado",
+      "cian"
+     ]
+    }
+   }
+  },
+  {
+   "f": "*Fábula Sombría* cuenta esa historia en cartas.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "morado",
+     "texto": "FÁBULA"
+    }
+   }
+  }
+ ],
+ "desc": "En la leyenda de Kitakami, los 'tres héroes' eran en realidad los villanos y el ogro Ogerpon solo protegía a su amigo. Detrás estaba Pecharunt con sus mochis envenenados. Fábula Sombría lo cuenta en cartas.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Sin *trampas*.",
+ "frasePrecio": "¿Y hoy? El blíster lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-misterio"
+}

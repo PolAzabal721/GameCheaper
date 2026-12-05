@@ -1,0 +1,116 @@
+{
+ "colores": {
+  "cian": [
+   0.3,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.55,
+   0.1
+  ],
+  "morado": [
+   0.15,
+   0.25,
+   0.45
+  ],
+  "magenta": [
+   0.95,
+   0.35,
+   0.2
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "lapida",
+   "p": {
+    "t1": "2016",
+    "t2": "TITANFALL 2",
+    "vuelve": 9
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "record",
+   "p": {
+    "a": "BATTLEFIELD 1",
+    "b": "TITANFALL 2",
+    "rompe": 9
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "EA|vs EA",
+    "sub": "",
+    "color": "amarillo"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "barras",
+   "p": {
+    "valores": [
+     10,
+     3
+    ],
+    "colores": [
+     "cian",
+     "magenta"
+    ],
+    "etiquetas": [
+     "ESPERADO",
+     "REAL"
+    ]
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "BT-7274",
+    "sub": "",
+    "color": "cian"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "tienda",
+   "p": {
+    "t1": "TITANFALL",
+    "t2": "3",
+    "cartel": "¿CUÁNDO?",
+    "color": "cian",
+    "quitar": false,
+    "quita": 1.5
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.05,
+   0.08
+  ],
+  [
+   0.003,
+   0.005,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.065,
+  0.10400000000000001
+ ]
+}

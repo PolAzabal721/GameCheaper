@@ -1,0 +1,146 @@
+{
+ "slug": "juego-helldivers2",
+ "marca": "juegos",
+ "id": "helldivers-2",
+ "titulo": "Helldivers 2",
+ "tituloCaja": "HELLDIVERS<br>2",
+ "colores": {
+  "cian": [
+   1.0,
+   0.85,
+   0.1
+  ],
+  "amarillo": [
+   1.0,
+   0.9,
+   0.3
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.35
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.06,
+   0.06,
+   0.07
+  ],
+  [
+   0.006,
+   0.006,
+   0.008
+  ]
+ ],
+ "niebla": [
+  0.078,
+  0.078,
+  0.09100000000000001
+ ],
+ "fondo": "cian",
+ "acento": "#ffd21a",
+ "gancho": "Tanto éxito que no cabían los jugadores… y la comunidad le ganó un pulso a Sony 🪖",
+ "frases": [
+  {
+   "f": "Este juego tuvo *tanto éxito* que sus servidores *no daban abasto*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Salió en *febrero de 2024*, y tuvieron que poner un *límite* de jugadores.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "LLENO",
+     "sub": "SERVIDORES",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En mayo, Sony quiso obligar a tener *cuenta de PlayStation* para jugar en PC.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "HELLDIVERS",
+     "t2": "2",
+     "cartel": "OBLIGATORIO",
+     "color": "cian",
+     "quitar": false,
+     "quita": 1.6
+    }
+   }
+  },
+  {
+   "f": "Los jugadores respondieron con *cientos de miles* de reseñas *negativas*.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      2,
+      5,
+      9,
+      14
+     ],
+     "colores": [
+      "magenta"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y Sony *dio marcha atrás* en solo *tres días*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2024,
+     "hasta": 2024,
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.3,
+     0.35,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "La comunidad le ganó el pulso a Sony. Por la *democracia gestionada*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  }
+ ],
+ "desc": "Helldivers 2 arrasó en febrero de 2024 hasta saturar sus servidores. Cuando Sony quiso exigir una cuenta de PlayStation en PC, los jugadores la llenaron de reseñas negativas y Sony dio marcha atrás en tres días.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Por la *Supertierra*.",
+ "musica": "m-epica"
+}

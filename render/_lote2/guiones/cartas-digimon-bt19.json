@@ -1,0 +1,135 @@
+{
+ "slug": "cartas-digimon-bt19",
+ "marca": "cartas",
+ "id": "Digimon|Caja de sobres|bt 19 cross evolution|?",
+ "titulo": "Caja Digimon BT-19 Cross Evolution",
+ "tituloCaja": "DIGIMON<br>BT-19",
+ "colores": {
+  "cian": [
+   0.3,
+   0.8,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.2
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.5,
+   0.2
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.06,
+   0.1
+  ],
+  [
+   0.003,
+   0.006,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.078,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#4ad8ff",
+ "gancho": "Digimon nació como un 'tamagotchi para chicos' 📟",
+ "frases": [
+  {
+   "f": "En *1997*, Bandai vendía un éxito: el *Tamagotchi*.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Pero sobre todo lo compraban *chicas*… así que crearon uno *para chicos*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "TAMAGOTCHI|PARA CHICOS",
+     "sub": "1997",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Sus mascotas virtuales podían *luchar* entre ellas: los *Digimon*.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "AGUMON",
+     "b": "GABUMON",
+     "rompe": 2.0
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     2.0,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "En *1999* llegó el anime… y medio mundo se aprendió la canción.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1997,
+     "hasta": 1999,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Hoy los Digimon siguen *digievolucionando* en su juego de cartas.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "cian",
+      "amarillo",
+      "magenta",
+      "cian",
+      "morado"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Esta caja trae *24 sobres* de *Cross Evolution*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "cian",
+     "texto": "BT-19"
+    }
+   }
+  }
+ ],
+ "desc": "Digimon nació en 1997 como una mascota virtual de Bandai pensada para chicos, con monstruos que luchaban entre sí. El anime llegó en 1999 y hoy siguen digievolucionando en su juego de cartas.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. ¡Digievoluciona tu *colección*!",
+ "frasePrecio": "¿Y hoy? La caja la tienes a *{p}* euros en *{t}*.",
+ "musica": "m-retro"
+}

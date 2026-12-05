@@ -1,0 +1,150 @@
+{
+ "slug": "bloques-21357-luxo",
+ "marca": "bloques",
+ "id": "21357",
+ "titulo": "Luxo Jr. de Pixar",
+ "tituloCaja": "LUXO JR.<br>PIXAR",
+ "colores": {
+  "cian": [
+   0.5,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.9,
+   0.6
+  ],
+  "morado": [
+   0.25,
+   0.25,
+   0.4
+  ],
+  "magenta": [
+   1.0,
+   0.5,
+   0.4
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.05,
+   0.08
+  ],
+  [
+   0.005,
+   0.005,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.065,
+  0.10400000000000001
+ ],
+ "fondo": "amarillo",
+ "acento": "#ffe49a",
+ "gancho": "La lámpara que salta en el logo de Pixar tiene su propia historia 💡",
+ "frases": [
+  {
+   "f": "La lámpara que salta en el logo de *Pixar* tiene *nombre*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "LUXO|JR.",
+     "sub": "",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Se llama *Luxo Jr.*, y protagonizó un corto de *1986*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1986,
+     "hasta": 1986,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "John Lasseter la animó inspirándose en la lámpara de su *escritorio*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "LÁMPARA",
+     "sub": "",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Fue el primer corto por ordenador *nominado al Óscar*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Nueve años después, Pixar estrenó *Toy Story*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1986,
+     "hasta": 1995,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y Luxo Jr. se convirtió en *el logo* de la empresa. Ahora, en set *LEGO*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.95,
+       0.95,
+       0.95
+      ],
+      [
+       0.85,
+       0.85,
+       0.88
+      ],
+      [
+       0.98,
+       0.85,
+       0.2
+      ],
+      [
+       0.2,
+       0.4,
+       0.9
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Luxo Jr. protagonizó el corto de Pixar de 1986, el primero hecho por ordenador nominado al Óscar. Nueve años después llegó Toy Story y la lámpara se quedó como logo. Ahora es un set LEGO Ideas.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. Una idea *brillante*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-juguete"
+}

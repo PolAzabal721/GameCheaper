@@ -1,0 +1,136 @@
+{
+ "slug": "cartas-yugioh-duelist",
+ "marca": "cartas",
+ "id": "Yu-Gi-Oh!|Caja de sobres|duelist s advance|?",
+ "titulo": "Caja Yu-Gi-Oh! Duelist's Advance",
+ "tituloCaja": "YU-GI-OH!<br>DUELIST'S ADVANCE",
+ "colores": {
+  "cian": [
+   0.4,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.75,
+   0.2
+  ],
+  "morado": [
+   0.35,
+   0.15,
+   0.55
+  ],
+  "magenta": [
+   0.8,
+   0.2,
+   0.6
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.03,
+   0.08
+  ],
+  [
+   0.005,
+   0.003,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.039,
+  0.10400000000000001
+ ],
+ "fondo": "morado",
+ "acento": "#c06aff",
+ "gancho": "Un juego de cartas que empezó en un manga… y entró en el Guinness 🃏",
+ "frases": [
+  {
+   "f": "En *1996* empezó un manga sobre un chico y un *puzle* milenario.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1996,
+     "hasta": 1996,
+     "color": "morado"
+    }
+   }
+  },
+  {
+   "f": "En el manga, los personajes jugaban a un juego de cartas *inventado*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "YU-GI-OH!",
+     "sub": "1996",
+     "color": "morado"
+    }
+   }
+  },
+  {
+   "f": "Los lectores lo querían *de verdad*… y en *1999* se hizo realidad.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "morado",
+      "amarillo",
+      "rojo",
+      "cian",
+      "magenta"
+     ]
+    }
+   }
+  },
+  {
+   "f": "En *2011* entró en el *Guinness* como el juego de cartas *más vendido* del mundo.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "morado"
+    }
+   }
+  },
+  {
+   "f": "Más de *25.000 millones* de cartas vendidas.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "25.000.000.000",
+     "sub": "CARTAS",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Y la historia sigue: esta caja trae *24 sobres* de *Duelist's Advance*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "morado",
+     "texto": "YGO"
+    }
+   }
+  }
+ ],
+ "desc": "Yu-Gi-Oh! nació como manga en 1996 y su juego de cartas, inventado en la historia, se hizo real en 1999. En 2011 entró en el Guinness con más de 25.000 millones de cartas vendidas.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. ¡Es la hora del *duelo*!",
+ "frasePrecio": "¿Y hoy? La caja la tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

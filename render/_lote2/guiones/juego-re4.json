@@ -1,0 +1,133 @@
+{
+ "slug": "juego-re4",
+ "marca": "juegos",
+ "id": "resident-evil-4",
+ "titulo": "Resident Evil 4",
+ "tituloCaja": "RESIDENT<br>EVIL 4",
+ "colores": {
+  "cian": [
+   0.7,
+   1.0,
+   0.6
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.3
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.15
+  ],
+  "magenta": [
+   0.85,
+   0.1,
+   0.1
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.03
+  ],
+  [
+   0.004,
+   0.005,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.039
+ ],
+ "fondo": "magenta",
+ "acento": "#ff4a4a",
+ "gancho": "Lo empezaron tantas veces que una versión acabó siendo otro juego: Devil May Cry 🧟",
+ "frases": [
+  {
+   "f": "Este juego se empezó *tantas veces*… que una versión acabó siendo *otro juego*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Una prueba era tan *rápida* y tan *loca* que la convirtieron en *Devil May Cry*.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "DEVIL",
+     "t2": "MAY CRY",
+     "cartel": "NUEVO",
+     "color": "magenta",
+     "quitar": false,
+     "quita": 1.5
+    }
+   }
+  },
+  {
+   "f": "Hubo otra versión con *fantasmas* y *alucinaciones* que también se descartó.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "RE4",
+     "t2": "DESCARTADO",
+     "vuelve": 9
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     2.5
+    ]
+   ]
+  },
+  {
+   "f": "Al final, *Resident Evil 4* salió en *2005*… y cambió los juegos de *acción*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1999,
+     "hasta": 2005,
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Su cámara *por encima del hombro* la copiaron cientos de juegos.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "RE4",
+     "sub": "EL QUE LO CAMBIÓ TODO",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y en *2023* le hicieron un *remake* que vendió *millones*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "magenta"
+    }
+   }
+  }
+ ],
+ "desc": "Resident Evil 4 tuvo varios intentos descartados: uno acabó convirtiéndose en Devil May Cry. Salió en 2005, popularizó la cámara al hombro y en 2023 recibió un remake que vendió millones.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. ¿Qué compras, *extranjero*?",
+ "musica": "m-misterio"
+}

@@ -1,0 +1,102 @@
+{
+ "colores": {
+  "cian": [
+   1.0,
+   0.45,
+   0.1
+  ],
+  "amarillo": [
+   1.0,
+   0.75,
+   0.2
+  ],
+  "morado": [
+   0.25,
+   0.1,
+   0.2
+  ],
+  "magenta": [
+   1.0,
+   0.25,
+   0.1
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.05
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "monedas",
+   "p": {
+    "simbolo": "$"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1999,
+    "hasta": 1999,
+    "color": "amarillo"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "CHARIZARD",
+    "sub": "",
+    "color": "cian"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "fallo",
+   "p": {},
+   "frase": 3
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "LLAMA|NEGRA",
+    "sub": "SV3",
+    "color": "cian"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "sobre",
+   "p": {
+    "color": "rojo",
+    "texto": "SV3"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.08,
+   0.03,
+   0.02
+  ],
+  [
+   0.008,
+   0.003,
+   0.002
+  ]
+ ],
+ "niebla": [
+  0.10400000000000001,
+  0.039,
+  0.026000000000000002
+ ]
+}

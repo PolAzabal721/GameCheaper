@@ -1,0 +1,130 @@
+{
+ "slug": "juego-stardew",
+ "marca": "juegos",
+ "id": "stardew-valley",
+ "titulo": "Stardew Valley",
+ "tituloCaja": "STARDEW<br>VALLEY",
+ "colores": {
+  "cian": [
+   0.5,
+   0.85,
+   0.3
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.35
+  ],
+  "morado": [
+   0.35,
+   0.25,
+   0.15
+  ],
+  "magenta": [
+   1.0,
+   0.55,
+   0.4
+  ]
+ },
+ "cielo": [
+  [
+   0.08,
+   0.07,
+   0.04
+  ],
+  [
+   0.008,
+   0.007,
+   0.004
+  ]
+ ],
+ "niebla": [
+  0.10400000000000001,
+  0.09100000000000001,
+  0.052000000000000005
+ ],
+ "fondo": "cian",
+ "acento": "#ffd36a",
+ "gancho": "Una sola persona, cuatro años y medio… y más de 40 millones de copias 🌾",
+ "frases": [
+  {
+   "f": "Este juego lo hizo *una sola persona* durante más de *cuatro años*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1",
+     "sub": "PERSONA",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Eric Barone lo programó, lo dibujó y compuso *toda la música*.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Se inspiró en *Harvest Moon*, y lo sacó en *2016*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2012,
+     "hasta": 2016,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Fue un *éxito* desde el primer día.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      3,
+      6,
+      10
+     ],
+     "colores": [
+      "cian"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   }
+  },
+  {
+   "f": "Hoy lleva más de *40 millones* de copias vendidas.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "40.000.000+",
+     "sub": "COPIAS",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y todas sus actualizaciones han sido *gratis*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "GRATIS",
+     "sub": "SIEMPRE",
+     "color": "amarillo"
+    }
+   }
+  }
+ ],
+ "desc": "Eric Barone hizo Stardew Valley él solo durante más de cuatro años: programación, dibujos y música. Salió en 2016, supera los 40 millones de copias y todas sus actualizaciones han sido gratis.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Y a *plantar chirivías*.",
+ "musica": "m-juguete"
+}

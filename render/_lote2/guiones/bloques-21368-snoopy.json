@@ -1,0 +1,149 @@
+{
+ "slug": "bloques-21368-snoopy",
+ "marca": "bloques",
+ "id": "21368",
+ "titulo": "La Caseta de Snoopy",
+ "tituloCaja": "LA CASETA<br>DE SNOOPY",
+ "colores": {
+  "cian": [
+   0.4,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.3
+  ],
+  "morado": [
+   0.3,
+   0.25,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.35,
+   0.35
+  ],
+  "rojo": [
+   0.95,
+   0.2,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.05,
+   0.1
+  ],
+  [
+   0.005,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.065,
+  0.13
+ ],
+ "fondo": "amarillo",
+ "acento": "#ff5a4a",
+ "gancho": "Snoopy viajó con la NASA y le pusieron su nombre a una nave del Apolo 🐶🚀",
+ "frases": [
+  {
+   "f": "Este perro tiene un *premio* de la *NASA* con su nombre.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "*Snoopy* nació en la tira cómica *Peanuts*, en *1950*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1950,
+     "hasta": 1950,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "En *1969*, el módulo lunar del *Apolo 10* se llamó… *Snoopy*.",
+   "plano": {
+    "tipo": "cohete",
+    "p": {
+     "color": "rojo",
+     "despega": 2.4
+    }
+   }
+  },
+  {
+   "f": "Y la NASA da a sus mejores trabajadores el premio *Silver Snoopy*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "SILVER",
+     "sub": "SNOOPY",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En tierra, su casa de siempre era una *caseta roja*… en la que dormía *encima*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "LA CASETA",
+     "sub": "ROJA",
+     "color": "rojo"
+    }
+   }
+  },
+  {
+   "f": "Esa caseta ahora es un set *LEGO Ideas*, diseñado por un *fan*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.85,
+       0.1,
+       0.1
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ],
+      [
+       0.85,
+       0.1,
+       0.1
+      ],
+      [
+       0.1,
+       0.1,
+       0.1
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Snoopy nació en Peanuts (1950); el módulo lunar del Apolo 10 se llamó Snoopy y la NASA entrega el premio Silver Snoopy. Su caseta roja llega ahora como set LEGO Ideas.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. Y a *dormir encima*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-juguete"
+}

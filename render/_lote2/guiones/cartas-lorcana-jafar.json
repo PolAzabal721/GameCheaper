@@ -1,0 +1,135 @@
+{
+ "slug": "cartas-lorcana-jafar",
+ "marca": "cartas",
+ "id": "Lorcana|Sobre|reign of jafar|?",
+ "titulo": "Sobre Lorcana Reign of Jafar",
+ "tituloCaja": "LORCANA<br>REIGN OF JAFAR",
+ "colores": {
+  "cian": [
+   0.4,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.55
+  ],
+  "magenta": [
+   0.8,
+   0.35,
+   1.0
+  ],
+  "rojo": [
+   1.0,
+   0.35,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.04,
+   0.1
+  ],
+  [
+   0.005,
+   0.004,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.052000000000000005,
+  0.13
+ ],
+ "fondo": "magenta",
+ "acento": "#c88aff",
+ "gancho": "El genio de Aladdín improvisó tanto que el guion se quedó corto 🧞",
+ "frases": [
+  {
+   "f": "En *1992*, Disney estrenó *Aladdín*… con un genio que *improvisaba* sin parar.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1992,
+     "hasta": 1992,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Robin Williams grabó horas de *improvisaciones*, y muchas acabaron en la película.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "¡GENIO!",
+     "sub": "1992",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Fue la película más taquillera de *1992* en todo el mundo.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Pero el que mandaba era otro: *Jafar*, el visir que quería *el poder*.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "JAFAR",
+     "t2": "",
+     "vuelve": 1.8
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Ahora Jafar *reina* en Lorcana, el juego de cartas de *Disney*.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "morado",
+      "amarillo",
+      "magenta",
+      "morado",
+      "cian"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y en este sobre puedes abrir a tus *personajes* favoritos.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "morado",
+     "texto": "LORCANA"
+    }
+   }
+  }
+ ],
+ "desc": "Aladdín (1992) fue la película más taquillera de su año, con un genio improvisado por Robin Williams. Ahora su villano, Jafar, protagoniza la expansión Reign of Jafar de Disney Lorcana.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Tus *tres deseos*, más baratos.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-fantasia"
+}

@@ -1,0 +1,135 @@
+{
+ "slug": "juego-celeste",
+ "marca": "juegos",
+ "id": "celeste",
+ "titulo": "Celeste",
+ "tituloCaja": "CELESTE",
+ "colores": {
+  "cian": [
+   0.55,
+   0.8,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.55,
+   0.75
+  ],
+  "morado": [
+   0.35,
+   0.25,
+   0.6
+  ],
+  "magenta": [
+   1.0,
+   0.4,
+   0.6
+  ]
+ },
+ "cielo": [
+  [
+   0.06,
+   0.05,
+   0.12
+  ],
+  [
+   0.006,
+   0.005,
+   0.015
+  ]
+ ],
+ "niebla": [
+  0.078,
+  0.065,
+  0.156
+ ],
+ "fondo": "magenta",
+ "acento": "#ff7ab8",
+ "gancho": "Un juego hecho en 4 días que acabó hablando de la ansiedad 🏔️",
+ "frases": [
+  {
+   "f": "La primera versión de este juego se hizo en solo *cuatro días*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "4",
+     "sub": "DÍAS",
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Era un juego diminuto para *PICO-8*, de Maddy Thorson y Noel Berry.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Lo convirtieron en *Celeste*: escalar una montaña llena de *trampas*.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      2,
+      3,
+      5,
+      8
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      "",
+      "CIMA"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Pero en realidad habla de la *ansiedad*… y de cómo *superarla*.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "",
+     "t2": "ANSIEDAD",
+     "vuelve": 2.0
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Tiene un *modo asistencia* para que nadie se quede *atascado*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "MODO|ASISTENCIA",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y ganó el premio al mejor juego de *impacto social* en los *Game Awards*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "magenta"
+    }
+   }
+  }
+ ],
+ "desc": "Celeste nació como un juego de PICO-8 hecho en cuatro días. Convertido en una escalada llena de trampas que habla de la ansiedad, ganó en los Game Awards 2018 el premio a juego de impacto social.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Y a por la *cima*.",
+ "musica": "m-retro"
+}

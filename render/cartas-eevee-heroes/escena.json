@@ -1,0 +1,125 @@
+{
+ "colores": {
+  "cian": [
+   0.4,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.4
+  ],
+  "morado": [
+   0.35,
+   0.25,
+   0.55
+  ],
+  "magenta": [
+   1.0,
+   0.45,
+   0.65
+  ],
+  "rojo": [
+   1.0,
+   0.35,
+   0.3
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "8",
+    "sub": "EVOLUCIONES",
+    "color": "magenta"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "cartas",
+   "p": {
+    "colores": [
+     "cian",
+     "rojo",
+     "amarillo",
+     "magenta",
+     "morado",
+     "cian",
+     "cian",
+     "magenta"
+    ]
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 2021,
+    "hasta": 2021,
+    "color": "magenta"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "monedas",
+   "p": {
+    "simbolo": "$"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "barras",
+   "p": {
+    "valores": [
+     1,
+     2,
+     4,
+     7
+    ],
+    "colores": [
+     "magenta"
+    ],
+    "etiquetas": [
+     "2021",
+     "2022",
+     "2023",
+     "HOY"
+    ]
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "sobre",
+   "p": {
+    "color": "magenta",
+    "texto": "S6a"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "magenta"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.05,
+   0.04,
+   0.09
+  ],
+  [
+   0.005,
+   0.004,
+   0.011
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.052000000000000005,
+  0.11699999999999999
+ ]
+}

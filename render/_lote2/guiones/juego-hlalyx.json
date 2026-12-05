@@ -1,0 +1,120 @@
+{
+ "slug": "juego-hlalyx",
+ "marca": "juegos",
+ "id": "half-life-alyx",
+ "titulo": "Half-Life: Alyx",
+ "tituloCaja": "HALF-LIFE<br>ALYX",
+ "colores": {
+  "cian": [
+   1.0,
+   0.55,
+   0.1
+  ],
+  "amarillo": [
+   1.0,
+   0.75,
+   0.2
+  ],
+  "morado": [
+   0.15,
+   0.3,
+   0.4
+  ],
+  "magenta": [
+   0.2,
+   0.8,
+   1.0
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.04,
+   0.02
+  ],
+  [
+   0.005,
+   0.004,
+   0.002
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.052000000000000005,
+  0.026000000000000002
+ ],
+ "fondo": "cian",
+ "acento": "#ff8a1f",
+ "gancho": "13 años pidiendo Half-Life 3… y Valve volvió en realidad virtual 🥽",
+ "frases": [
+  {
+   "f": "Durante *13 años*, los fans de Valve pidieron lo mismo: *Half-Life 3*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "HALF-LIFE|3?",
+     "sub": "2007 - 2020",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "No salió ningún Half-Life en todo ese tiempo… hasta *2020*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2007,
+     "hasta": 2020,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y cuando volvió, lo hizo solo para *realidad virtual*.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "*Half-Life: Alyx* sacó notas altísimas: un *93* en Metacritic.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "93",
+     "sub": "METACRITIC",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Y su final cambió lo que creías saber de *Half-Life 2*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.5,
+     0.45,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Hoy muchos lo consideran el *mejor juego de VR* jamás hecho.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  }
+ ],
+ "desc": "Tras 13 años sin un Half-Life nuevo, Valve volvió en 2020 con Half-Life: Alyx, exclusivo de realidad virtual. Sacó un 93 en Metacritic y su final reescribió la historia de Half-Life 2.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. *13 años* de espera."
+}

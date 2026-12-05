@@ -1,0 +1,133 @@
+{
+ "slug": "juego-silksong",
+ "marca": "juegos",
+ "id": "hollow-knight-silksong",
+ "titulo": "Hollow Knight: Silksong",
+ "tituloCaja": "SILKSONG",
+ "colores": {
+  "cian": [
+   0.95,
+   0.95,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.3,
+   0.3
+  ],
+  "morado": [
+   0.2,
+   0.2,
+   0.35
+  ],
+  "magenta": [
+   0.9,
+   0.2,
+   0.35
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.03,
+   0.07
+  ],
+  [
+   0.004,
+   0.003,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.039,
+  0.09100000000000001
+ ],
+ "fondo": "cian",
+ "acento": "#ff5a6a",
+ "gancho": "Seis años de espera, mil memes… y tumbó tres tiendas a la vez 🕷️",
+ "frases": [
+  {
+   "f": "Este juego se anunció en *2019*… y tardó *seis años* en salir.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2019,
+     "hasta": 2025,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Los fans lo esperaron entre *memes* y *falsas alarmas*, año tras año.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "2019",
+     "t2": "¿2026?",
+     "vuelve": 2.2
+    }
+   }
+  },
+  {
+   "f": "Era la secuela de *Hollow Knight*, hecha por solo *tres personas* en Australia.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "3",
+     "sub": "PERSONAS",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Cuando por fin salió, en *septiembre de 2025*…",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "SILK",
+     "t2": "SONG",
+     "cartel": "",
+     "color": "amarillo",
+     "quitar": false,
+     "quita": 1.5
+    }
+   }
+  },
+  {
+   "f": "…tumbó a la vez *Steam*, la *eShop* y la tienda de *PlayStation*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     0.6,
+     0.5,
+     1.8
+    ],
+    [
+     "fallo",
+     1.8,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Y en Steam juntó más de *medio millón* de jugadores *a la vez*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "500.000+",
+     "sub": "A LA VEZ EN STEAM",
+     "color": "amarillo"
+    }
+   }
+  }
+ ],
+ "desc": "Silksong se anunció en 2019 y salió en septiembre de 2025 tras años de memes. Su lanzamiento colapsó Steam, la eShop y la PlayStation Store, y superó el medio millón de jugadores simultáneos en Steam.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. La espera *valió la pena*.",
+ "musica": "m-misterio"
+}

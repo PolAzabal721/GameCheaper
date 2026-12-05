@@ -23,7 +23,10 @@ PLAT = {"PC": "PC", "PS5": "PS5", "PS4": "PS4", "Xbox Series": "Xbox Series", "X
 
 def mejor_juego(j, plat=None, excluir=("ebay", "wallapop", "cex", "gameseminuevos", "amazonsegunda")):
     o = [x for x in j["ofertas"] if x.get("precio") and x.get("stock", True) is not False and x["tienda"] not in excluir and (not plat or x.get("plataforma") == plat)]
-    return min(o, key=lambda x: x["precio"]) if o else None
+    o.sort(key=lambda x: x["precio"])
+    # si la más barata es sospechosa (menos del 40 % de la siguiente tienda), probablemente sea otro producto: se salta
+    while len(o) > 1 and o[0]["precio"] < .4 * next((x["precio"] for x in o[1:] if x["tienda"] != o[0]["tienda"]), o[0]["precio"]): o.pop(0)
+    return o[0] if o else None
 
 def mejor(p, excluir=("ebay",)):
     o = [x for x in p["ofertas"] if x.get("total") and x.get("stock", True) and x["tienda"] not in excluir]

@@ -1,0 +1,148 @@
+{
+ "slug": "bloques-77119-tornado",
+ "marca": "bloques",
+ "id": "77119",
+ "titulo": "Tornado-1 de Tails",
+ "tituloCaja": "TORNADO-1<br>DE TAILS",
+ "colores": {
+  "cian": [
+   0.25,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.2
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.55
+  ],
+  "magenta": [
+   1.0,
+   0.55,
+   0.15
+  ],
+  "rojo": [
+   1.0,
+   0.25,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.05,
+   0.11
+  ],
+  [
+   0.003,
+   0.005,
+   0.013
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.065,
+  0.14300000000000002
+ ],
+ "fondo": "cian",
+ "acento": "#ffb42a",
+ "gancho": "El zorro de dos colas que hizo despegar a Sonic ✈️🦊",
+ "frases": [
+  {
+   "f": "En *1992*, Sonic tuvo por fin un *compañero*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1991,
+     "hasta": 1992,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Era *Tails*, un zorro con *dos colas*… que le dejaban *volar*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "TAILS",
+     "sub": "2 COLAS",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Su nombre real es *Miles Prower*, un juego de palabras con *miles per hour*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "MILES",
+     "sub": "PER HOUR",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Además de volar, es un *genio* de las máquinas.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Y su avión, el *Tornado*, salvó a Sonic más de una vez.",
+   "plano": {
+    "tipo": "cohete",
+    "p": {
+     "color": "rojo",
+     "despega": 1.6
+    }
+   }
+  },
+  {
+   "f": "Ahora el Tornado-1 llega a *LEGO*, listo para despegar.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.85,
+       0.15,
+       0.15
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ],
+      [
+       0.15,
+       0.35,
+       0.85
+      ],
+      [
+       0.98,
+       0.75,
+       0.1
+      ],
+      [
+       0.85,
+       0.15,
+       0.15
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Tails, el zorro de dos colas, debutó en Sonic 2 (1992). Su nombre real, Miles Prower, juega con 'miles per hour', y su avión Tornado salvó a Sonic muchas veces. Ahora en LEGO.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. A *toda velocidad*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-retro"
+}

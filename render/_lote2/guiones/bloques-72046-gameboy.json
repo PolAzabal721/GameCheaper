@@ -1,0 +1,161 @@
+{
+ "slug": "bloques-72046-gameboy",
+ "marca": "bloques",
+ "id": "72046",
+ "titulo": "Game Boy",
+ "tituloCaja": "GAME BOY",
+ "colores": {
+  "cian": [
+   0.55,
+   0.75,
+   0.15
+  ],
+  "amarillo": [
+   0.85,
+   0.95,
+   0.3
+  ],
+  "morado": [
+   0.35,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   0.8,
+   0.15,
+   0.4
+  ],
+  "rojo": [
+   0.9,
+   0.2,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.06,
+   0.03
+  ],
+  [
+   0.005,
+   0.006,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.078,
+  0.039
+ ],
+ "fondo": "cian",
+ "acento": "#a8d84a",
+ "gancho": "Una Game Boy sobrevivió a un bombardeo… y aún funciona 🎮",
+ "frases": [
+  {
+   "f": "Hay una *Game Boy* que sobrevivió a un *bombardeo*.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "cian"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Estaba en un cuartel durante la *Guerra del Golfo*, en *1991*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1989,
+     "hasta": 1991,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "La carcasa quedó *quemada* y *deformada*… pero la consola *seguía funcionando*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Nintendo la expuso en su tienda de *Nueva York*, encendida con *Tetris*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "TETRIS",
+     "sub": "SIGUE FUNCIONANDO",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "La Game Boy salió en *1989*, y con la Color vendió más de *118 millones*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "118.000.000",
+     "sub": "CONSOLAS",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y ahora la puedes construir *pieza a pieza*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.75,
+       0.75,
+       0.72
+      ],
+      [
+       0.25,
+       0.25,
+       0.3
+      ],
+      [
+       0.55,
+       0.75,
+       0.15
+      ],
+      [
+       0.6,
+       0.05,
+       0.3
+      ],
+      [
+       0.05,
+       0.05,
+       0.06
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Una Game Boy quemada en un bombardeo durante la Guerra del Golfo siguió funcionando y Nintendo la expuso en Nueva York con Tetris. La Game Boy (1989) y la Color vendieron más de 118 millones.",
+ "fraseCierre": "Compárala en *pillaobloques.com*. ¡Pulsa *Start*!",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-retro"
+}

@@ -1,0 +1,134 @@
+{
+ "colores": {
+  "cian": [
+   0.4,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.55
+  ],
+  "magenta": [
+   0.8,
+   0.35,
+   1.0
+  ],
+  "rojo": [
+   1.0,
+   0.35,
+   0.3
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1883,
+    "hasta": 1883,
+    "color": "amarillo"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "ladrillos",
+   "p": {
+    "colores": [
+     [
+      0.2,
+      0.4,
+      0.8
+     ],
+     [
+      0.9,
+      0.8,
+      0.2
+     ],
+     [
+      0.8,
+      0.2,
+      0.3
+     ],
+     [
+      0.2,
+      0.6,
+      0.3
+     ],
+     [
+      0.95,
+      0.95,
+      0.95
+     ]
+    ]
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "DISNEY|LORCANA",
+    "sub": "2023",
+    "color": "cian"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "tienda",
+   "p": {
+    "t1": "LORCANA",
+    "t2": "",
+    "cartel": "AGOTADO",
+    "color": "cian",
+    "quitar": true,
+    "quita": 1.6
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "globo",
+   "p": {
+    "color": "cian",
+    "marcas": 10
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "sobre",
+   "p": {
+    "color": "cian",
+    "texto": "LORCANA"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.1
+  ],
+  [
+   0.004,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.13
+ ]
+}

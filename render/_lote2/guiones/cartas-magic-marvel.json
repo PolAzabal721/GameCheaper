@@ -1,0 +1,134 @@
+{
+ "slug": "cartas-magic-marvel",
+ "marca": "cartas",
+ "id": "Magic|Bundle|marvel super heroes|EN",
+ "titulo": "Bundle Marvel Super Heroes (Magic)",
+ "tituloCaja": "MARVEL<br>SUPER HEROES",
+ "colores": {
+  "cian": [
+   0.4,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.35
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   0.9,
+   0.25,
+   0.3
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.04,
+   0.08
+  ],
+  [
+   0.005,
+   0.004,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.052000000000000005,
+  0.10400000000000001
+ ],
+ "fondo": "amarillo",
+ "acento": "#ffd36a",
+ "gancho": "Un profesor de matemáticas inventó el juego de cartas más importante del mundo 🧙",
+ "frases": [
+  {
+   "f": "En *1993*, un doctor en *matemáticas* inventó un juego de cartas.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "RICHARD|GARFIELD",
+     "sub": "1993",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Se llamaba *Magic: The Gathering*, y fue el *primer* juego de cartas coleccionables.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "Nº 1",
+     "sub": "DE SU TIPO",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Su primera tirada se *agotó* en semanas.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "MAGIC",
+     "t2": "ALPHA",
+     "cartel": "AGOTADO",
+     "color": "amarillo",
+     "quitar": true,
+     "quita": 1.4
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.5,
+     0.4,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Hoy tiene millones de jugadores y cartas que valen *fortunas*.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "$"
+    }
+   }
+  },
+  {
+   "f": "Y ahora mezcla su mundo con los *superhéroes de Marvel*.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "MAGIC",
+     "b": "MARVEL",
+     "rompe": 1.8
+    }
+   }
+  },
+  {
+   "f": "Este *bundle* trae sobres, dados y accesorios para empezar.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "rojo",
+     "texto": "MARVEL"
+    }
+   }
+  }
+ ],
+ "desc": "Magic: The Gathering lo inventó en 1993 el doctor en matemáticas Richard Garfield; fue el primer juego de cartas coleccionables y su primera tirada se agotó. Ahora se cruza con los superhéroes de Marvel.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Con un poder *mágico*.",
+ "frasePrecio": "¿Y hoy? El bundle lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

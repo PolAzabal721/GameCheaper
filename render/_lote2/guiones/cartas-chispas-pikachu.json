@@ -1,0 +1,132 @@
+{
+ "slug": "cartas-chispas-pikachu",
+ "marca": "cartas",
+ "id": "Pokémon|Sobre|chispas fulgurantes|ES",
+ "titulo": "Sobre Chispas Fulgurantes (ES)",
+ "tituloCaja": "CHISPAS<br>FULGURANTES",
+ "colores": {
+  "cian": [
+   1.0,
+   0.9,
+   0.2
+  ],
+  "amarillo": [
+   1.0,
+   0.9,
+   0.15
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.35,
+   0.3
+  ],
+  "rojo": [
+   1.0,
+   0.25,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.08,
+   0.07,
+   0.03
+  ],
+  [
+   0.008,
+   0.007,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.10400000000000001,
+  0.09100000000000001,
+  0.039
+ ],
+ "fondo": "amarillo",
+ "acento": "#ffe14a",
+ "gancho": "Pikachu casi no fue la mascota de Pokémon ⚡",
+ "frases": [
+  {
+   "f": "Pikachu *casi no* fue la mascota de Pokémon.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "PIKA|CHU",
+     "sub": "",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Para el anime, al principio pensaron en *Clefairy*.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "CLEFAIRY",
+     "b": "PIKACHU",
+     "rompe": 2.0
+    }
+   }
+  },
+  {
+   "f": "Pero eligieron a Pikachu porque era *amarillo* y gustaba a *todos*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "AMARILLO",
+     "sub": "Y ADORABLE",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Su nombre viene de *pika*, el sonido de una *chispa*, y *chu*, un chillido.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "PIKA|+ CHU",
+     "sub": "CHISPA + CHILLIDO",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Hoy es uno de los personajes más famosos del *planeta*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "amarillo",
+     "marcas": 16
+    }
+   }
+  },
+  {
+   "f": "Y en *Chispas Fulgurantes* vuelve con una de sus cartas más *eléctricas*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "amarillo",
+     "texto": "PIKA"
+    }
+   }
+  }
+ ],
+ "desc": "Para el anime se pensó primero en Clefairy, pero Pikachu ganó por su color y su atractivo. Su nombre une 'pika' (chispa) y 'chu' (chillido). En Chispas Fulgurantes vuelve con mucha electricidad.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Precios que dan *calambre*.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-fantasia"
+}

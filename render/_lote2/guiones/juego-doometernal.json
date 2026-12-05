@@ -1,0 +1,137 @@
+{
+ "slug": "juego-doometernal",
+ "marca": "juegos",
+ "id": "doom-eternal",
+ "titulo": "DOOM Eternal",
+ "tituloCaja": "DOOM<br>ETERNAL",
+ "colores": {
+  "cian": [
+   1.0,
+   0.25,
+   0.05
+  ],
+  "amarillo": [
+   1.0,
+   0.6,
+   0.1
+  ],
+  "morado": [
+   0.5,
+   0.05,
+   0.02
+  ],
+  "magenta": [
+   1.0,
+   0.1,
+   0.1
+  ]
+ },
+ "cielo": [
+  [
+   0.1,
+   0.02,
+   0.01
+  ],
+  [
+   0.01,
+   0.002,
+   0.001
+  ]
+ ],
+ "niebla": [
+  0.13,
+  0.026000000000000002,
+  0.013000000000000001
+ ],
+ "fondo": "cian",
+ "acento": "#ff5a1f",
+ "gancho": "¿Corre Doom? En calculadoras, cajeros… y un test de embarazo 🔥",
+ "frases": [
+  {
+   "f": "Hay una pregunta que lleva años en internet: *¿corre Doom?*",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "¿CORRE|DOOM?",
+     "sub": "",
+     "color": "cian"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.5,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Lo han hecho funcionar en *calculadoras*, cajeros y hasta *neveras*.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Incluso en la pantallita de un *test de embarazo*.",
+   "plano": {
+    "tipo": "pantalla",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.3,
+     1
+    ]
+   ]
+  },
+  {
+   "f": "Todo empezó en *1993*, cuando id Software lanzó el primer *Doom*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1993,
+     "hasta": 1993,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Publicaron su código *gratis*, y por eso hoy corre en *casi cualquier cosa*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 12
+    }
+   }
+  },
+  {
+   "f": "Y *DOOM Eternal* es su versión más bestia: rápida, brutal y con *metal*.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "1993",
+     "b": "ETERNAL",
+     "rompe": 2.0
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     2.0,
+     0.35,
+     1.6
+    ]
+   ]
+  }
+ ],
+ "desc": "Doom se ha ejecutado en calculadoras, cajeros, neveras e incluso en un test de embarazo, gracias a que id Software liberó su código. DOOM Eternal es la entrega más rápida y brutal de la saga.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Y sí: *corre Doom*.",
+ "musica": "m-motor"
+}

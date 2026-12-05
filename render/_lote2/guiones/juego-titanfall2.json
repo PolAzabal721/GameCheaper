@@ -1,0 +1,140 @@
+{
+ "slug": "juego-titanfall2",
+ "marca": "juegos",
+ "id": "titanfall-2",
+ "titulo": "Titanfall 2",
+ "tituloCaja": "TITANFALL<br>2",
+ "colores": {
+  "cian": [
+   0.3,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.55,
+   0.1
+  ],
+  "morado": [
+   0.15,
+   0.25,
+   0.45
+  ],
+  "magenta": [
+   0.95,
+   0.35,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.05,
+   0.08
+  ],
+  [
+   0.003,
+   0.005,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.065,
+  0.10400000000000001
+ ],
+ "fondo": "cian",
+ "acento": "#35b8ff",
+ "gancho": "Uno de los mejores shooters de la historia… lanzado en la peor semana posible 🤖",
+ "frases": [
+  {
+   "f": "Este es de los mejores shooters de la historia… y *fracasó*.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "2016",
+     "t2": "TITANFALL 2",
+     "vuelve": 9
+    }
+   }
+  },
+  {
+   "f": "Salió en *2016*, justo entre *Battlefield 1* y *Call of Duty*.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "BATTLEFIELD 1",
+     "b": "TITANFALL 2",
+     "rompe": 9
+    }
+   }
+  },
+  {
+   "f": "Y lo más loco: Battlefield 1 también era de *EA*. Competía *contra sí misma*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "EA|vs EA",
+     "sub": "",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.4,
+     1.5
+    ]
+   ]
+  },
+  {
+   "f": "Vendió *mucho menos* de lo que esperaban.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      10,
+      3
+     ],
+     "colores": [
+      "cian",
+      "magenta"
+     ],
+     "etiquetas": [
+      "ESPERADO",
+      "REAL"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Pero su campaña, con el robot *BT-7274*, se volvió *de culto*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "BT-7274",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y hoy miles de jugadores siguen pidiendo *Titanfall 3*.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "TITANFALL",
+     "t2": "3",
+     "cartel": "¿CUÁNDO?",
+     "color": "cian",
+     "quitar": false,
+     "quita": 1.5
+    }
+   }
+  }
+ ],
+ "desc": "Titanfall 2 salió en 2016 entre Battlefield 1 (de la misma EA) y Call of Duty, y vendió menos de lo esperado. Su campaña con BT-7274 lo convirtió en un juego de culto y los fans siguen pidiendo Titanfall 3.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Protocolo 3: *protege al piloto*.",
+ "musica": "m-motor"
+}

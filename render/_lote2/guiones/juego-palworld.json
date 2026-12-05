@@ -1,0 +1,133 @@
+{
+ "slug": "juego-palworld",
+ "marca": "juegos",
+ "id": "palworld",
+ "titulo": "Palworld",
+ "tituloCaja": "PALWORLD",
+ "colores": {
+  "cian": [
+   0.3,
+   0.9,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.25
+  ],
+  "morado": [
+   0.2,
+   0.35,
+   0.6
+  ],
+  "magenta": [
+   1.0,
+   0.45,
+   0.25
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.08,
+   0.12
+  ],
+  [
+   0.004,
+   0.008,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.10400000000000001,
+  0.156
+ ],
+ "fondo": "cian",
+ "acento": "#5ad8ff",
+ "gancho": "Le llamaron 'Pokémon con pistolas'… y arrasó en días 🔫",
+ "frases": [
+  {
+   "f": "Le llamaron el *Pokémon con pistolas*… y *arrasó*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "¿POKÉMON CON|PISTOLAS?",
+     "sub": "",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Salió en *enero de 2024* en *acceso anticipado*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2024,
+     "hasta": 2024,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En solo *un mes* superó los *25 millones* de jugadores.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "25.000.000",
+     "sub": "JUGADORES EN UN MES",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En Steam llegó a más de *2 millones* a la vez: de los mayores de la historia.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "RÉCORD",
+     "b": "PALWORLD",
+     "rompe": 2.0
+    }
+   },
+   "o": [
+    [
+     "cifra",
+     "2.100.000",
+     1.2,
+     "#fcee0a",
+     380,
+     120
+    ]
+   ]
+  },
+  {
+   "f": "Meses después, *Nintendo* y la empresa de *Pokémon* lo demandaron.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.2,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Y aun así, sigue siendo uno de los *fenómenos* de los últimos años.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 12
+    }
+   }
+  }
+ ],
+ "desc": "Palworld salió en enero de 2024 y superó los 25 millones de jugadores en un mes, con más de 2 millones a la vez en Steam. Después, Nintendo y The Pokémon Company lo demandaron por patentes.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Atrápalos… *a tu manera*.",
+ "musica": "m-epica"
+}

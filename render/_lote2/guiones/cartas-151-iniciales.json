@@ -1,0 +1,140 @@
+{
+ "slug": "cartas-151-iniciales",
+ "marca": "cartas",
+ "id": "Pokémon|Caja de sobres|151 first partner|?",
+ "titulo": "151 First Partner (sobres)",
+ "tituloCaja": "151<br>FIRST PARTNER",
+ "colores": {
+  "cian": [
+   0.3,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.15
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.6
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.35
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.12
+  ],
+  [
+   0.004,
+   0.005,
+   0.014
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.156
+ ],
+ "fondo": "amarillo",
+ "acento": "#ffd21a",
+ "gancho": "En 1996 había 150 Pokémon… y uno escondido 🤫",
+ "frases": [
+  {
+   "f": "En *1996*, los primeros juegos de Pokémon tenían *150* criaturas… y una *escondida*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "150 + 1",
+     "sub": "1996",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Un programador metió a *Mew* a última hora, en el poco espacio que *sobraba*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "MEW",
+     "sub": "EL Nº 151",
+     "color": "magenta"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.5,
+     0.3,
+     1
+    ]
+   ]
+  },
+  {
+   "f": "Ni sus jefes sabían que estaba ahí… hasta que los jugadores lo *descubrieron*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.4,
+     1.5
+    ]
+   ]
+  },
+  {
+   "f": "Ese mismo año, en *Japón*, nació el juego de *cartas* de Pokémon.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1996,
+     "hasta": 1996,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "En *2023* sacaron *151*: una colección solo con la *primera generación*.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "rojo",
+      "cian",
+      "amarillo",
+      "magenta",
+      "morado"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y estos sobres traen a los *iniciales* de siempre: los que elegiste *el primer día*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "rojo",
+     "texto": "151"
+    }
+   }
+  }
+ ],
+ "desc": "Mew se coló a última hora en los primeros Pokémon (1996) y nadie lo sabía. La colección 151 (2023) recupera la primera generación, y estos sobres celebran a los iniciales de siempre.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. ¿Cuál *elegiste* tú?",
+ "frasePrecio": "¿Y hoy? La caja la tienes a *{p}* euros en *{t}*."
+}

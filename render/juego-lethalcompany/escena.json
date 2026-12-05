@@ -1,0 +1,95 @@
+{
+ "colores": {
+  "cian": [
+   1.0,
+   0.55,
+   0.1
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.2
+  ],
+  "morado": [
+   0.15,
+   0.15,
+   0.2
+  ],
+  "magenta": [
+   1.0,
+   0.2,
+   0.15
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "1",
+    "sub": "PERSONA",
+    "color": "cian"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "monedas",
+   "p": {
+    "simbolo": "< 10 €"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "tienda",
+   "p": {
+    "t1": "LA CUOTA",
+    "t2": "",
+    "cartel": "CUOTA",
+    "color": "cian"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "fallo",
+   "p": {},
+   "frase": 3
+  },
+  {
+   "tipo": "pantalla",
+   "p": {},
+   "frase": 4
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "240.000",
+    "sub": "A LA VEZ EN STEAM",
+    "color": "amarillo"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.03,
+   0.03
+  ],
+  [
+   0.003,
+   0.003,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.039,
+  0.039
+ ]
+}

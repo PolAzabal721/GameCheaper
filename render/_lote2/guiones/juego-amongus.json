@@ -1,0 +1,134 @@
+{
+ "slug": "juego-amongus",
+ "marca": "juegos",
+ "id": "among-us",
+ "titulo": "Among Us",
+ "tituloCaja": "AMONG<br>US",
+ "colores": {
+  "cian": [
+   1.0,
+   0.2,
+   0.25
+  ],
+  "amarillo": [
+   0.3,
+   0.9,
+   1.0
+  ],
+  "morado": [
+   0.2,
+   0.15,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.4
+  ]
+ },
+ "cielo": [
+  [
+   0.02,
+   0.02,
+   0.07
+  ],
+  [
+   0.002,
+   0.002,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.026000000000000002,
+  0.026000000000000002,
+  0.09100000000000001
+ ],
+ "fondo": "amarillo",
+ "acento": "#ff4a5a",
+ "gancho": "Salió en 2018 sin jugadores… y dos años después lo jugaba medio mundo 🚀",
+ "frases": [
+  {
+   "f": "Este juego salió en *2018* y casi *nadie* lo jugó.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "2018",
+     "t2": "SIN JUGADORES",
+     "vuelve": 9
+    }
+   }
+  },
+  {
+   "f": "Lo hicieron *tres personas* de un estudio pequeño llamado *InnerSloth*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "3",
+     "sub": "PERSONAS",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Dos años después, en plena *pandemia*, unos streamers lo empezaron a jugar.",
+   "plano": {
+    "tipo": "pantalla",
+    "p": {}
+   }
+  },
+  {
+   "f": "Y explotó: llegó a *500 millones* de jugadores al mes.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "amarillo",
+     "marcas": 14
+    }
+   },
+   "o": [
+    [
+     "cifra",
+     "500.000.000",
+     1.3,
+     "#ff4a5a",
+     380,
+     110
+    ]
+   ]
+  },
+  {
+   "f": "Estaban haciendo *Among Us 2*… y lo *cancelaron* para mejorar el primero.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "AMONG US",
+     "t2": "2",
+     "cartel": "CANCELADO",
+     "color": "cian",
+     "quitar": true,
+     "quita": 1.8
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.9,
+     0.4,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Un juego que iba a *morir* se convirtió en el *meme* del año.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  }
+ ],
+ "desc": "Among Us salió en 2018 sin apenas jugadores. En 2020 los streamers lo hicieron estallar hasta los 500 millones de jugadores al mes, y sus tres creadores cancelaron la secuela para mejorar el original.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Pero ojo, que hay un *impostor*."
+}

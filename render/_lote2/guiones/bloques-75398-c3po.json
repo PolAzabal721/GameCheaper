@@ -1,0 +1,155 @@
+{
+ "slug": "bloques-75398-c3po",
+ "marca": "bloques",
+ "id": "75398",
+ "titulo": "C-3PO",
+ "tituloCaja": "C-3PO",
+ "colores": {
+  "cian": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.35
+  ],
+  "morado": [
+   0.15,
+   0.15,
+   0.35
+  ],
+  "magenta": [
+   0.3,
+   0.6,
+   1.0
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.02,
+   0.02,
+   0.06
+  ],
+  [
+   0.002,
+   0.002,
+   0.008
+  ]
+ ],
+ "niebla": [
+  0.026000000000000002,
+  0.026000000000000002,
+  0.078
+ ],
+ "fondo": "magenta",
+ "acento": "#ffd36a",
+ "gancho": "El único actor que salió en las nueve películas de la saga Skywalker 🤖",
+ "frases": [
+  {
+   "f": "Hay un actor que salió en *todas* las películas de la saga *Skywalker*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "9/9",
+     "sub": "PELÍCULAS",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "No es Luke, ni Leia, ni Han Solo: es *C-3PO*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "C-3PO",
+     "sub": "",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Dentro del traje dorado estaba *Anthony Daniels*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "ANTHONY",
+     "sub": "DANIELS",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Al principio *no quería* el papel: no le interesaba hacer de *robot*.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "NO",
+     "t2": "GRACIAS",
+     "vuelve": 2.2
+    }
+   }
+  },
+  {
+   "f": "Pero vio un dibujo del personaje… y *cambió de idea*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Ahora C-3PO es un set de más de *1.100 piezas*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.9,
+       0.75,
+       0.25
+      ],
+      [
+       0.85,
+       0.7,
+       0.2
+      ],
+      [
+       0.6,
+       0.6,
+       0.62
+      ],
+      [
+       0.9,
+       0.75,
+       0.25
+      ],
+      [
+       0.2,
+       0.2,
+       0.22
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Anthony Daniels, C-3PO, es el único actor que aparece en las nueve películas de la saga Skywalker. Al principio no quería el papel, pero un dibujo del personaje le hizo cambiar de idea.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. ¡*Oh, cielos*, qué precio!",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

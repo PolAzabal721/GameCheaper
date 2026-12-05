@@ -1,0 +1,145 @@
+{
+ "slug": "cartas-mega-greninja",
+ "marca": "cartas",
+ "id": "Pokémon|Colección|mega greninja ex|EN",
+ "titulo": "Colección Premium Mega Greninja ex (EN)",
+ "tituloCaja": "MEGA<br>GRENINJA EX",
+ "colores": {
+  "cian": [
+   0.3,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.9,
+   0.4
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.55
+  ],
+  "magenta": [
+   1.0,
+   0.4,
+   0.5
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.04,
+   0.1
+  ],
+  [
+   0.003,
+   0.004,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.052000000000000005,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#5a9aff",
+ "gancho": "Un sapo ninja ganó la votación del Pokémon favorito del mundo 🐸",
+ "frases": [
+  {
+   "f": "En *2020*, Pokémon hizo una votación mundial: *¿cuál es tu favorito?*",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 16
+    }
+   }
+  },
+  {
+   "f": "Votaron *cientos de miles* de personas de todo el mundo.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      2,
+      3,
+      4,
+      6,
+      10
+     ],
+     "colores": [
+      "cian"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y ganó un *sapo ninja*: *Greninja*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     0.8,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Lanza *estrellas de agua*, y en el anime tenía una forma *única*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "GRENINJA",
+     "sub": "Nº 1",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Ahora llega su *megaevolución*, con la vuelta de las Mega.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "GRENINJA",
+     "b": "MEGA",
+     "rompe": 2.0
+    }
+   }
+  },
+  {
+   "f": "Y esta colección premium trae sus cartas *especiales* y sobres.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "cian",
+     "texto": "MEGA"
+    }
+   }
+  }
+ ],
+ "desc": "En la votación mundial de Pokémon de 2020, el ganador fue Greninja, el sapo ninja de tipo agua y siniestro. Con la vuelta de las megaevoluciones llega Mega Greninja ex en esta colección premium.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. Con *sigilo* ninja.",
+ "frasePrecio": "¿Y hoy? La colección la tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

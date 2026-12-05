@@ -1,0 +1,158 @@
+{
+ "slug": "bloques-43249-stitch",
+ "marca": "bloques",
+ "id": "43249",
+ "titulo": "Stitch",
+ "tituloCaja": "STITCH",
+ "colores": {
+  "cian": [
+   0.3,
+   0.55,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.4
+  ],
+  "morado": [
+   0.2,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.4,
+   0.7
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.04,
+   0.1
+  ],
+  [
+   0.003,
+   0.004,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.052000000000000005,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#5a8aff",
+ "gancho": "El experimento 626 que se coló en una familia de Hawái 👽💙",
+ "frases": [
+  {
+   "f": "Este personaje empezó siendo un *experimento*: el *626*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "626",
+     "sub": "EXPERIMENTO",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Lo crearon para *destruir*… y acabó en *Hawái*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 1
+    }
+   }
+  },
+  {
+   "f": "Allí lo adoptó *Lilo*, que creía que era un *perro*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "LILO|& STITCH",
+     "sub": "2002",
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "La película de *2002* fue un éxito… y la de *2025* aún más.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2002,
+     "hasta": 2025,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "La versión de *2025* superó los *1.000 millones* en cines.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1.000.000.000+",
+     "sub": "$ EN TAQUILLA",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Y ahora Stitch es un set *LEGO* de *730 piezas*. *Ohana*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.25,
+       0.45,
+       0.9
+      ],
+      [
+       0.15,
+       0.25,
+       0.6
+      ],
+      [
+       0.95,
+       0.6,
+       0.7
+      ],
+      [
+       0.1,
+       0.1,
+       0.12
+      ],
+      [
+       0.25,
+       0.45,
+       0.9
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Stitch, el experimento 626, acabó en Hawái adoptado por Lilo. La película de 2002 fue un éxito y la versión de 2025 superó los 1.000 millones en taquilla. Ahora es un set LEGO de 730 piezas.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. *Ohana* significa *ahorrar*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-juguete"
+}

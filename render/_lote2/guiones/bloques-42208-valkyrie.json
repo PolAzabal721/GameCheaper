@@ -1,0 +1,157 @@
+{
+ "slug": "bloques-42208-valkyrie",
+ "marca": "bloques",
+ "id": "42208",
+ "titulo": "Aston Martin Valkyrie",
+ "tituloCaja": "ASTON MARTIN<br>VALKYRIE",
+ "colores": {
+  "cian": [
+   0.2,
+   0.9,
+   0.7
+  ],
+  "amarillo": [
+   0.9,
+   1.0,
+   0.6
+  ],
+  "morado": [
+   0.1,
+   0.3,
+   0.25
+  ],
+  "magenta": [
+   0.3,
+   0.7,
+   1.0
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.06,
+   0.06
+  ],
+  [
+   0.003,
+   0.007,
+   0.007
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.078,
+  0.078
+ ],
+ "fondo": "cian",
+ "acento": "#3ae0b0",
+ "gancho": "Un coche de calle diseñado por el genio de la Fórmula 1 🏎️",
+ "frases": [
+  {
+   "f": "Este coche lo diseñó uno de los *genios* de la *Fórmula 1*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "ADRIAN|NEWEY",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "*Adrian Newey*, el de los coches *campeones* de Red Bull.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Lo hicieron con *Aston Martin*: un coche de carreras *para la calle*.",
+   "plano": {
+    "tipo": "coche",
+    "p": {
+     "color": "cian",
+     "formula": false
+    }
+   }
+  },
+  {
+   "f": "Su motor V12 *híbrido* da más de *1.100 caballos*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1.160",
+     "sub": "CABALLOS",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y gira hasta *11.000* revoluciones, como un motor de *carreras*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "11.100",
+     "sub": "RPM",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.3,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Ahora lo puedes montar en *LEGO Technic*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.1,
+       0.55,
+       0.45
+      ],
+      [
+       0.15,
+       0.15,
+       0.15
+      ],
+      [
+       0.8,
+       0.8,
+       0.82
+      ],
+      [
+       0.9,
+       0.6,
+       0.1
+      ],
+      [
+       0.1,
+       0.55,
+       0.45
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "El Aston Martin Valkyrie se diseñó con Adrian Newey (Red Bull F1): un coche de carreras para la calle con V12 híbrido de unos 1.160 CV que gira a más de 11.000 rpm. Ahora en LEGO Technic.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. *A fondo*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-motor"
+}

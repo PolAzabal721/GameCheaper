@@ -1,0 +1,155 @@
+{
+ "slug": "bloques-10358-soundwave",
+ "marca": "bloques",
+ "id": "10358",
+ "titulo": "Transformers: Soundwave",
+ "tituloCaja": "SOUNDWAVE",
+ "colores": {
+  "cian": [
+   0.3,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   0.9,
+   0.2,
+   0.5
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.03,
+   0.09
+  ],
+  [
+   0.003,
+   0.003,
+   0.011
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.039,
+  0.11699999999999999
+ ],
+ "fondo": "cian",
+ "acento": "#5a8aff",
+ "gancho": "Un robot que se convertía en radiocasete… y ahora es LEGO 📼",
+ "frases": [
+  {
+   "f": "En *1984*, el robot más raro de los *Transformers* se convertía en… un *radiocasete*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1984,
+     "hasta": 1984,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Se llamaba *Soundwave*, y era el espía de los *Decepticons*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "SOUND|WAVE",
+     "sub": "DECEPTICON",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En su pecho guardaba *casetes* que se transformaban en otros robots.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Hoy aquel juguete es una pieza de *coleccionista*.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "$"
+    }
+   }
+  },
+  {
+   "f": "Y LEGO lo ha hecho en un set de más de *1.500 piezas*… que *se transforma*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1.505",
+     "sub": "PIEZAS",
+     "color": "cian"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "De robot a radiocasete, como en *1984*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.2,
+       0.3,
+       0.7
+      ],
+      [
+       0.75,
+       0.75,
+       0.78
+      ],
+      [
+       0.15,
+       0.15,
+       0.18
+      ],
+      [
+       0.9,
+       0.8,
+       0.2
+      ],
+      [
+       0.6,
+       0.6,
+       0.65
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Soundwave (1984) era el Decepticon que se transformaba en radiocasete y guardaba casetes-robot en su pecho. LEGO lo recrea en un set de más de 1.500 piezas que se transforma de verdad.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. *Más que meets the eye*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-retro"
+}

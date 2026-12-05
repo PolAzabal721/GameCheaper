@@ -1,38 +1,35 @@
 # Lote 2: guiones y textos
 
-## Pillao Juegos
+## Pillao Cartas
 
-### juego-fallout76.mp4
+### cartas-chispas-pikachu.mp4
 
 **Guion**
 
-- Su edición de 200 dólares prometía una bolsa de lona… y llegó una de nailon.
-- Fallout 76 salió en 2018 lleno de fallos y sin un solo personaje humano.
-- Para compensar, Bethesda regaló 500 átomos: unos 5 dólares para gastar en su tienda.
-- Todos lo dieron por muerto. Pero no lo abandonaron.
-- En 2020 llegaron por fin los humanos, y en 2024 se estrenó la serie de Fallout.
-- Y un solo día, más de un millón de personas jugaron a Fallout 76.
-- Hoy lo tienes a 1,13 euros en G2A.
-- Su precio normal es 38,95: un 97 por ciento menos.
-- Compáralo en pillaojuegos.com. El juego que nadie quería.
+- Pikachu casi no fue la mascota de Pokémon.
+- Para el anime, al principio pensaron en Clefairy.
+- Pero eligieron a Pikachu porque era amarillo y gustaba a todos.
+- Su nombre viene de pika, el sonido de una chispa, y chu, un chillido.
+- Hoy es uno de los personajes más famosos del planeta.
+- Y en Chispas Fulgurantes vuelve con una de sus cartas más eléctricas.
+- ¿Y hoy? El sobre lo tienes a 9,98 euros en Toys"R"Us.
+- Compáralo en pillaocartas.com. Precios que dan calambre.
 
 **Texto para TikTok**
 
 ```
-El juego que regaló una bolsa de nailon… y volvió de entre los muertos ☢️
+Pikachu casi no fue la mascota de Pokémon ⚡
 
-🔥 CHOLLO DE HOY: Fallout 76 para PC a solo 1,13 € en G2A. 🎮
+🃏 CHOLLO DE CARTAS DE HOY: Sobre Chispas Fulgurantes (ES) a solo 9,98 € en Toys"R"Us.
 
-Fallout 76 salió en 2018 roto, sin personajes humanos y con la polémica de la bolsa de nailon. Bethesda siguió arreglándolo y, tras la serie de Prime Video, más de un millón de personas lo jugaron en un solo día.
+Para el anime se pensó primero en Clefairy, pero Pikachu ganó por su color y su atractivo. Su nombre une 'pika' (chispa) y 'chu' (chillido). En Chispas Fulgurantes vuelve con mucha electricidad.
 
 ⏳ La oferta puede acabarse pronto, así que no lo dejes pasar.
 
-💸 ¿Quieres saber dónde está más barato cualquier juego? Compáralos en Pillao, el comparador de precios de videojuegos.
+💸 ¿Quieres saber dónde están más baratos los sobres y las cajas? Compáralos en Pillao Cartas.
 
-📲 Y en mi Telegram te aviso de las ofertas en cuanto salen.
-
-Los dos enlaces están en mi bio 👆
+El enlace está en mi bio 👆
 
 ¿Lo conocías? Cuéntamelo en los comentarios 👇
-#videojuegos #historiasgaming #chollo #ofertas #gaming #juegosbaratos #gamer #fyp #parati
+#tcg #cartascoleccionables #chollo #ofertas #coleccionables #cartas #sobres #fyp #parati
 ```

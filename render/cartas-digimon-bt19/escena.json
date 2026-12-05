@@ -1,0 +1,110 @@
+{
+ "colores": {
+  "cian": [
+   0.3,
+   0.8,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.2
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.5,
+   0.2
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.2
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "consola",
+   "p": {
+    "color": "magenta"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "TAMAGOTCHI|PARA CHICOS",
+    "sub": "1997",
+    "color": "cian"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "record",
+   "p": {
+    "a": "AGUMON",
+    "b": "GABUMON",
+    "rompe": 2.0
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1997,
+    "hasta": 1999,
+    "color": "cian"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "cartas",
+   "p": {
+    "colores": [
+     "cian",
+     "amarillo",
+     "magenta",
+     "cian",
+     "morado"
+    ]
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "sobre",
+   "p": {
+    "color": "cian",
+    "texto": "BT-19"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.06,
+   0.1
+  ],
+  [
+   0.003,
+   0.006,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.078,
+  0.13
+ ]
+}

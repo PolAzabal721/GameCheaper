@@ -1,0 +1,140 @@
+{
+ "slug": "bloques-77255-mcqueen",
+ "marca": "bloques",
+ "id": "77255",
+ "titulo": "Rayo McQueen",
+ "tituloCaja": "RAYO<br>MCQUEEN",
+ "colores": {
+  "cian": [
+   1.0,
+   0.2,
+   0.15
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.2
+  ],
+  "morado": [
+   0.35,
+   0.2,
+   0.15
+  ],
+  "magenta": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "rojo": [
+   0.95,
+   0.1,
+   0.08
+  ]
+ },
+ "cielo": [
+  [
+   0.08,
+   0.05,
+   0.02
+  ],
+  [
+   0.008,
+   0.005,
+   0.002
+  ]
+ ],
+ "niebla": [
+  0.10400000000000001,
+  0.065,
+  0.026000000000000002
+ ],
+ "fondo": "cian",
+ "acento": "#ff4a2a",
+ "gancho": "Rayo McQueen no se llama así por Steve McQueen 🏁",
+ "frases": [
+  {
+   "f": "Mucha gente cree que *Rayo McQueen* se llama así por el actor *Steve McQueen*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "¿STEVE|MCQUEEN?",
+     "sub": "",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Pero no: es un homenaje a *Glenn McQueen*, animador de *Pixar*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "GLENN",
+     "sub": "MCQUEEN",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Glenn murió en *2002*, mientras hacían la película.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "GLENN",
+     "t2": "MCQUEEN",
+     "vuelve": 9
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     2.5
+    ]
+   ]
+  },
+  {
+   "f": "*Cars* se estrenó en *2006*, con su nombre en el coche protagonista.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2002,
+     "hasta": 2006,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Y su número, el *95*, es por el año de *Toy Story*: *1995*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "95",
+     "sub": "= 1995",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.3,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Ahora el coche más rápido de Radiador Springs es un set *Speed Champions*.",
+   "plano": {
+    "tipo": "coche",
+    "p": {
+     "color": "rojo",
+     "formula": false
+    }
+   }
+  }
+ ],
+ "desc": "Rayo McQueen debe su nombre al animador de Pixar Glenn McQueen, fallecido en 2002, y su número 95 al año de Toy Story (1995). Ahora llega en LEGO Speed Champions.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. ¡*Ka-chow*!",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-motor"
+}

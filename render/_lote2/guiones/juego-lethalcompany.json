@@ -1,0 +1,119 @@
+{
+ "slug": "juego-lethalcompany",
+ "marca": "juegos",
+ "id": "lethal-company",
+ "titulo": "Lethal Company",
+ "tituloCaja": "LETHAL<br>COMPANY",
+ "colores": {
+  "cian": [
+   1.0,
+   0.55,
+   0.1
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.2
+  ],
+  "morado": [
+   0.15,
+   0.15,
+   0.2
+  ],
+  "magenta": [
+   1.0,
+   0.2,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.03,
+   0.03
+  ],
+  [
+   0.003,
+   0.003,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.039,
+  0.039
+ ],
+ "fondo": "cian",
+ "acento": "#ff8a1f",
+ "gancho": "Un juego de terror hecho por una sola persona que conquistó a los streamers 👻",
+ "frases": [
+  {
+   "f": "Este juego de terror lo hizo *una sola persona*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1",
+     "sub": "PERSONA",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Salió en *octubre de 2023*, por menos de *10 euros*.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "< 10 €"
+    }
+   }
+  },
+  {
+   "f": "Recoges *chatarra* en lunas abandonadas para *cumplir la cuota*.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "LA CUOTA",
+     "t2": "",
+     "cartel": "CUOTA",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Con amigos y chat de *proximidad*, cada partida era un *caos*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.4,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Los streamers lo hicieron *viral* en semanas.",
+   "plano": {
+    "tipo": "pantalla",
+    "p": {}
+   }
+  },
+  {
+   "f": "Y llegó a más de *240.000* jugadores a la vez en Steam.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "240.000",
+     "sub": "A LA VEZ EN STEAM",
+     "color": "amarillo"
+    }
+   }
+  }
+ ],
+ "desc": "Lethal Company lo hizo un solo desarrollador y salió en octubre de 2023 por menos de 10 euros. Con chat de proximidad y amigos, los streamers lo volvieron viral y superó los 240.000 jugadores simultáneos en Steam.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Y *cumple la cuota*.",
+ "musica": "m-misterio"
+}

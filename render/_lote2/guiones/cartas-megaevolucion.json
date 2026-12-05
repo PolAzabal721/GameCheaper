@@ -1,0 +1,140 @@
+{
+ "slug": "cartas-megaevolucion",
+ "marca": "cartas",
+ "id": "Pokémon|Blíster|1|EN",
+ "titulo": "Blíster Mega Evolution (EN)",
+ "tituloCaja": "MEGA<br>EVOLUTION",
+ "colores": {
+  "cian": [
+   0.3,
+   0.85,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.3
+  ],
+  "morado": [
+   0.35,
+   0.2,
+   0.6
+  ],
+  "magenta": [
+   1.0,
+   0.35,
+   0.6
+  ],
+  "rojo": [
+   1.0,
+   0.25,
+   0.25
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.04,
+   0.1
+  ],
+  [
+   0.004,
+   0.004,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.052000000000000005,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#5ad0ff",
+ "gancho": "La megaevolución desapareció… y casi diez años después ha vuelto 💎",
+ "frases": [
+  {
+   "f": "En *2013*, Pokémon inventó una evolución *más allá* de la última.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2013,
+     "hasta": 2013,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "La *megaevolución*: algunos Pokémon se transformaban *en combate*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "MEGA",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Pero unos años después… *desapareció* de los juegos nuevos.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "MEGA",
+     "t2": "2013-2016",
+     "vuelve": 9
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     2.5
+    ]
+   ]
+  },
+  {
+   "f": "Los fans la pidieron *año tras año*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2016,
+     "hasta": 2025,
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Y en *2025* volvió: en *Leyendas Pokémon Z-A* y en las *cartas*.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "MEGA",
+     "b": "VUELVE",
+     "rompe": 2.0
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     2.0,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Este blíster es de la primera colección *Mega Evolution*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "cian",
+     "texto": "MEGA"
+    }
+   }
+  }
+ ],
+ "desc": "La megaevolución llegó en 2013 y desapareció de los juegos nuevos años después. En 2025 volvió con Leyendas Pokémon Z-A y con la serie de cartas Mega Evolution.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Y *megaevoluciona* tu ahorro.",
+ "frasePrecio": "¿Y hoy? El blíster lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

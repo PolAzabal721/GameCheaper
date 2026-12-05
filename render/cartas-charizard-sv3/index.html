@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cartas-charizard-sv3</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+const CAPA = /capa=1/.test(location.search);
+if (CAPA) document.write(`<style>html,body,#st{background:transparent!important}#cielo,#shader,#estrellas{display:none!important}</style>`);
+document.write(`<style>#sub{top:1220px!important;left:60px!important;right:60px!important;font-size:74px!important;line-height:1.18!important;font-weight:800!important;text-shadow:0 4px 0 #000,0 0 18px rgba(0,0,0,.9)}
+#sub span{color:rgba(255,255,255,.45)!important}#sub span.ya,#sub span.on{color:#fff!important}#sub span.k{color:#fcee0a!important;outline:none!important;background:none!important}</style>`);
+const fallo = (lt, t0, dur = .35, fuerza = 1) => { const d = lt - t0; if (d < 0 || d > dur) return ""; let h = "";
+  for (let i = 0; i < 7; i++) { const y = (rnd(i * 13 + Math.floor(d * 30)) * 1920) | 0, alto = 20 + rnd(i * 7 + Math.floor(d * 24)) * 120;
+    const dx = (rnd(i * 3 + Math.floor(d * 40)) - .5) * 160 * fuerza, col = i % 2 ? "0,240,255" : "255,30,190";
+    h += `<div style="position:absolute;left:0;right:0;top:${y}px;height:${alto}px;background:rgba(${col},.28);transform:translateX(${dx}px);mix-blend-mode:screen"></div>`; }
+  return h + `<div style="position:absolute;inset:0;background:rgba(255,255,255,${.25 * (1 - d / dur)})"></div>`; };
+const corte = (lt) => lt < .1 ? `<div style="position:absolute;inset:0;background:#fff;opacity:${.3 * (1 - lt / .1)}"></div>` : "";
+const cifra = (txt, lt, t0, col, y, tam = 120) => { const d = lt - t0; if (d < 0) return "";
+  return `<div style="position:absolute;left:40px;right:40px;top:${y + (1 - eo(cl(d * 4))) * 40}px;text-align:center;opacity:${cl(d * 5)};font:900 ${tam}px 'Inter Display';color:${col};letter-spacing:-.04em;line-height:1;text-shadow:0 0 40px ${col}88,0 6px 0 #000">${txt}</div>`; };
+
+const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)", "shader": ["#0a0618", "#2a0f4a", "#5a1f8a", "#d92a8a", "#1f0a3a"], "acento": "#ff7a1a", "suelo": "rgba(0,0,0,0)"};
+const JUEGO={"titulo": "Caja Ruler of the Black Flame (SV3, japonés)", "tituloCaja": "RULER OF THE<br>BLACK FLAME", "titCaja": 0.1, "tiendaNombre": "TCG Academy", "precio": 74.95, "pvp": 74.95, "plat": "CARTAS", "platCorta": "RULER OF THE BLACK FLAME", "foto": "https://pillaocartas.com/img/m/e27efc67cf38a80b.webp", "web": "pillaocartas", "telegram": "", "frasePrecio": "¿Y hoy? La caja la tienes a *74,95* euros en *TCG Academy*.", "fraseCierre": "Compárala en *pillaocartas.com*. Y que *arda* la búsqueda."};
+const ESC0=0;
+const ESCENAS=[
+{f:"Una sola carta de *Charizard* se vendió por *420.000 dólares*.", p:(lt)=>corte(lt)+cifra("420.000 $",lt,1.0,"#fcee0a",400,150)},
+{f:"Era de la *primera edición* de *1999*, en estado *perfecto*.", p:(lt)=>corte(lt)},
+{f:"Charizard es, desde siempre, la carta que *todos* querían.", p:(lt)=>corte(lt)},
+{f:"En *2023*, Japón lo sacó como nunca: de tipo *siniestro*.", p:(lt)=>corte(lt)+fallo(lt,1.2,0.4,1.6)},
+{f:"La colección se llamó *Ruler of the Black Flame*: el señor de la *llama negra*.", p:(lt)=>corte(lt)},
+{f:"Y esta caja japonesa es la que trae a ese *Charizard*.", p:(lt)=>corte(lt)}
+];
+window.SACUDIDAS = [];
+montar();
+SACUDIDAS.push(TRAMOS[3].t0 + 1.2);
+TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + (i ? "" : corte(lt)) + p(lt, k); });
+iniciar();
+</script></body></html>

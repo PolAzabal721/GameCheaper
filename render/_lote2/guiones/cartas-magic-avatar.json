@@ -1,0 +1,135 @@
+{
+ "slug": "cartas-magic-avatar",
+ "marca": "cartas",
+ "id": "Magic|Sobre|juego avatar the last airbender|EN",
+ "titulo": "Sobre de Avatar: The Last Airbender (Magic)",
+ "tituloCaja": "AVATAR<br>THE LAST AIRBENDER",
+ "colores": {
+  "cian": [
+   0.4,
+   0.85,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.65,
+   0.15
+  ],
+  "morado": [
+   0.2,
+   0.3,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.35,
+   0.2
+  ],
+  "rojo": [
+   1.0,
+   0.25,
+   0.1
+  ]
+ },
+ "cielo": [
+  [
+   0.05,
+   0.07,
+   0.1
+  ],
+  [
+   0.005,
+   0.007,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.065,
+  0.09100000000000001,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#ffa53a",
+ "gancho": "Una serie de dibujos de 2005 que Netflix volvió a hacer número 1 🌊🔥",
+ "frases": [
+  {
+   "f": "Esta serie de dibujos se estrenó en *2005*… y *15 años después* volvió a arrasar.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2005,
+     "hasta": 2020,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "*Avatar: la leyenda de Aang*: cuatro naciones, cuatro *elementos*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "amarillo",
+     "marcas": 4
+    }
+   }
+  },
+  {
+   "f": "En *2020* llegó a *Netflix*… y se coló en lo *más visto*.",
+   "plano": {
+    "tipo": "pantalla",
+    "p": {}
+   }
+  },
+  {
+   "f": "Una generación nueva la descubrió *de golpe*.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      2,
+      5,
+      10
+     ],
+     "colores": [
+      "cian"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   }
+  },
+  {
+   "f": "Ahora sus personajes llegan a *Magic: The Gathering*.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "cian",
+      "rojo",
+      "amarillo",
+      "morado",
+      "magenta"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y en cada sobre puedes abrir a tu *maestro elemental* favorito.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "cian",
+     "texto": "AVATAR"
+    }
+   }
+  }
+ ],
+ "desc": "Avatar: la leyenda de Aang se estrenó en 2005 y en 2020, al llegar a Netflix, volvió a estar entre lo más visto. Ahora sus personajes llegan a Magic: The Gathering.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Domina *los cuatro precios*.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*."
+}

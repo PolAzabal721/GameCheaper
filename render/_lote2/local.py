@@ -93,7 +93,7 @@ def montar(slug, fondo):
         f.append(f"[{n}]atrim=0:{dur},asetpts=N/SR/TB,volume={son['vol']},afade=t=in:d=0.4,afade=t=out:st={max(0, dur - 1.5)}:d=1.5[e{k}]"); n += 1; k += 1
     f.append("".join(f"[e{i}]" for i in range(k)) + f"amix=inputs={k}:normalize=0[fx]")
     f.append("[fx][llave]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=350:makeup=1[fxd]")   # música y efectos bajan cuando habla
-    f.append("[voz][fxd]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]")
+    f.append("[voz][fxd]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.95[a]")
     os.makedirs(os.path.join(d, "salida"), exist_ok=True); out = os.path.join(d, "salida", slug + ".mp4")
     subprocess.run(a + ["-filter_complex", ";".join(f), "-map", "[v]", "-map", "[a]", "-t", str(dur), "-c:v", "libx264", "-preset", "slow", "-crf", "18",
                         "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)

@@ -1,0 +1,97 @@
+{
+ "colores": {
+  "cian": [
+   1.0,
+   0.25,
+   0.05
+  ],
+  "amarillo": [
+   1.0,
+   0.6,
+   0.1
+  ],
+  "morado": [
+   0.5,
+   0.05,
+   0.02
+  ],
+  "magenta": [
+   1.0,
+   0.1,
+   0.1
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "¿CORRE|DOOM?",
+    "sub": "",
+    "color": "cian"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "consola",
+   "p": {
+    "color": "cian"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "pantalla",
+   "p": {},
+   "frase": 2
+  },
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1993,
+    "hasta": 1993,
+    "color": "amarillo"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "globo",
+   "p": {
+    "color": "cian",
+    "marcas": 12
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "record",
+   "p": {
+    "a": "1993",
+    "b": "ETERNAL",
+    "rompe": 2.0
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.1,
+   0.02,
+   0.01
+  ],
+  [
+   0.01,
+   0.002,
+   0.001
+  ]
+ ],
+ "niebla": [
+  0.13,
+  0.026000000000000002,
+  0.013000000000000001
+ ]
+}

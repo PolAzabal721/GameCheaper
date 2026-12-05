@@ -1,0 +1,148 @@
+{
+ "slug": "bloques-42205-corvette",
+ "marca": "bloques",
+ "id": "42205",
+ "titulo": "Chevrolet Corvette Stingray",
+ "tituloCaja": "CORVETTE<br>STINGRAY",
+ "colores": {
+  "cian": [
+   1.0,
+   0.25,
+   0.2
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.3
+  ],
+  "morado": [
+   0.25,
+   0.1,
+   0.1
+  ],
+  "magenta": [
+   0.9,
+   0.3,
+   0.25
+  ],
+  "rojo": [
+   0.9,
+   0.1,
+   0.08
+  ]
+ },
+ "cielo": [
+  [
+   0.07,
+   0.03,
+   0.03
+  ],
+  [
+   0.008,
+   0.003,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.09100000000000001,
+  0.039,
+  0.039
+ ],
+ "fondo": "cian",
+ "acento": "#ff4a3a",
+ "gancho": "El primer Corvette se hizo a mano… y solo fabricaron 300 🏁",
+ "frases": [
+  {
+   "f": "En *1953*, Chevrolet sacó un deportivo hecho *a mano*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1953,
+     "hasta": 1953,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "El *primer Corvette*: solo se fabricaron *300*, todos *blancos* y *rojos*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "300",
+     "sub": "CORVETTES",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Su carrocería no era de metal: era de *fibra de vidrio*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Se convirtió en *el deportivo de Estados Unidos*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y ya van *ocho generaciones*, la última con el motor *en el centro*.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "colores": [
+      "cian"
+     ],
+     "etiquetas": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Ahora el *Corvette Stingray* llega a *LEGO Technic*.",
+   "plano": {
+    "tipo": "coche",
+    "p": {
+     "color": "rojo",
+     "formula": false
+    }
+   }
+  }
+ ],
+ "desc": "El primer Corvette (1953) se hizo a mano en fibra de vidrio y solo se fabricaron 300. Ocho generaciones después, el Corvette Stingray llega a LEGO Technic.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. A *pleno gas*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-motor"
+}

@@ -1,0 +1,140 @@
+{
+ "slug": "cartas-magic-lorwyn",
+ "marca": "cartas",
+ "id": "Magic|Sobre|lorwyn eclipsado|EN",
+ "titulo": "Sobre Lorwyn Eclipsado (Magic)",
+ "tituloCaja": "LORWYN<br>ECLIPSADO",
+ "colores": {
+  "cian": [
+   0.4,
+   1.0,
+   0.5
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.4
+  ],
+  "morado": [
+   0.3,
+   0.15,
+   0.5
+  ],
+  "magenta": [
+   0.7,
+   0.3,
+   1.0
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.06,
+   0.05
+  ],
+  [
+   0.004,
+   0.006,
+   0.005
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.078,
+  0.065
+ ],
+ "fondo": "magenta",
+ "acento": "#b06aff",
+ "gancho": "Un mundo de cuento que se volvió oscuro… y vuelve casi 20 años después 🌑",
+ "frases": [
+  {
+   "f": "En *2007*, Magic visitó *Lorwyn*: un mundo de cuento donde *nunca* era de noche.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2007,
+     "hasta": 2007,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Hasta que llegó *la Gran Aurora*… y Lorwyn se convirtió en *Shadowmoor*.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "LORWYN",
+     "t2": "SHADOWMOOR",
+     "vuelve": 2.0
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     1.8
+    ]
+   ]
+  },
+  {
+   "f": "El mismo mundo, pero *oscuro* y *retorcido*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.4,
+     1.5
+    ]
+   ]
+  },
+  {
+   "f": "Los fans pidieron *volver* durante casi *veinte años*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2008,
+     "hasta": 2026,
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Y en *Lorwyn Eclipsado* por fin se vuelve: el *día* y la *noche*, juntos.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "amarillo",
+      "morado",
+      "amarillo",
+      "morado",
+      "magenta"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Un sobre de vuelta a uno de los mundos más *queridos* de Magic.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "morado",
+     "texto": "LORWYN"
+    }
+   }
+  }
+ ],
+ "desc": "Lorwyn (2007) era un mundo de cuento sin noche que se transformó en la oscura Shadowmoor. Casi veinte años después, Lorwyn Eclipsado vuelve a ese plano con el día y la noche juntos.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Antes de que *anochezca*.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-fantasia"
+}

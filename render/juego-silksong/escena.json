@@ -1,0 +1,103 @@
+{
+ "colores": {
+  "cian": [
+   0.95,
+   0.95,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.3,
+   0.3
+  ],
+  "morado": [
+   0.2,
+   0.2,
+   0.35
+  ],
+  "magenta": [
+   0.9,
+   0.2,
+   0.35
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 2019,
+    "hasta": 2025,
+    "color": "cian"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "lapida",
+   "p": {
+    "t1": "2019",
+    "t2": "¿2026?",
+    "vuelve": 2.2
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "3",
+    "sub": "PERSONAS",
+    "color": "cian"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "tienda",
+   "p": {
+    "t1": "SILK",
+    "t2": "SONG",
+    "cartel": "",
+    "color": "amarillo",
+    "quitar": false,
+    "quita": 1.5
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "fallo",
+   "p": {},
+   "frase": 4
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "500.000+",
+    "sub": "A LA VEZ EN STEAM",
+    "color": "amarillo"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.04,
+   0.03,
+   0.07
+  ],
+  [
+   0.004,
+   0.003,
+   0.01
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.039,
+  0.09100000000000001
+ ]
+}

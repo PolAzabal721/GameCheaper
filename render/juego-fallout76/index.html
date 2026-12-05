@@ -17,7 +17,7 @@ const cifra = (txt, lt, t0, col, y, tam = 120) => { const d = lt - t0; if (d < 0
   return `<div style="position:absolute;left:40px;right:40px;top:${y + (1 - eo(cl(d * 4))) * 40}px;text-align:center;opacity:${cl(d * 5)};font:900 ${tam}px 'Inter Display';color:${col};letter-spacing:-.04em;line-height:1;text-shadow:0 0 40px ${col}88,0 6px 0 #000">${txt}</div>`; };
 
 const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)", "shader": ["#0a0618", "#2a0f4a", "#5a1f8a", "#d92a8a", "#1f0a3a"], "acento": "#9dff5a", "suelo": "rgba(0,0,0,0)"};
-const JUEGO={"titulo": "Fallout 76", "tituloCaja": "FALLOUT<br>76", "titCaja": 0.1, "tiendaNombre": "G2A", "precio": 1.13, "pvp": 38.95, "plat": "PC", "clave": "CLAVE PC", "web": "pillaojuegos", "telegram": "TELEGRAM: PILLAO CHOLLOS", "frasePrecio": "Hoy lo tienes a *1,13* euros en *G2A*.", "fraseDescuento": "Su precio normal es *38,95*: un *97* por ciento menos.", "fraseCierre": "Compáralo en *pillaojuegos.com*. El juego que *nadie* quería."};
+const JUEGO={"titulo": "Fallout 76", "tituloCaja": "FALLOUT<br>76", "titCaja": 0.1, "tiendaNombre": "CJS CD Keys", "precio": 5.01, "pvp": 38.95, "plat": "PC", "clave": "CLAVE PC", "web": "pillaojuegos", "telegram": "TELEGRAM: PILLAO CHOLLOS", "frasePrecio": "Hoy lo tienes a *5,01* euros en *CJS CD Keys*.", "fraseDescuento": "Su precio normal es *38,95*: un *87* por ciento menos.", "fraseCierre": "Compáralo en *pillaojuegos.com*. El juego que *nadie* quería."};
 const ESC0=0;
 const ESCENAS=[
 {f:"Su edición de *200 dólares* prometía una bolsa de *lona*… y llegó una de *nailon*.", p:(lt)=>corte(lt)+fallo(lt,2.3,0.4,1.4)},

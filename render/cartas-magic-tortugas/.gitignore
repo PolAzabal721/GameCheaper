@@ -1,0 +1,10 @@
+voz/
+capa/
+salida/
+node_modules
+fuentes/
+kit.js
+historia.js
+piezas2.js
+sonido.json
+voz.json

@@ -1,0 +1,154 @@
+{
+ "slug": "bloques-72037-mariokart",
+ "marca": "bloques",
+ "id": "72037",
+ "titulo": "Mario Kart: Mario y Kart Estándar",
+ "tituloCaja": "MARIO KART",
+ "colores": {
+  "cian": [
+   0.3,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.15
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.55
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.3
+  ],
+  "rojo": [
+   0.95,
+   0.15,
+   0.1
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.1
+  ],
+  [
+   0.004,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.13
+ ],
+ "fondo": "amarillo",
+ "acento": "#ff3a2a",
+ "gancho": "Mario Kart empezó porque querían un juego de carreras para dos 🏁🍄",
+ "frases": [
+  {
+   "f": "En *1992*, Nintendo quería un juego de carreras para *dos jugadores*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1992,
+     "hasta": 1992,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Al principio no tenía a *Mario*: los pilotos eran *genéricos*.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "SIN",
+     "t2": "MARIO",
+     "vuelve": 2.0
+    }
+   }
+  },
+  {
+   "f": "Cuando le pusieron a Mario, nació *Super Mario Kart*.",
+   "plano": {
+    "tipo": "coche",
+    "p": {
+     "color": "rojo",
+     "formula": false
+    }
+   }
+  },
+  {
+   "f": "Con caparazones, plátanos y *trampas* entre amigos.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.0,
+     0.35,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "*Mario Kart 8 Deluxe* es el juego *más vendido* de Switch: más de *60 millones*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "60.000.000+",
+     "sub": "COPIAS",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Y ahora el kart de Mario es un set de casi *2.000 piezas*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 8,
+     "colores": [
+      [
+       0.9,
+       0.1,
+       0.1
+      ],
+      [
+       0.1,
+       0.3,
+       0.85
+      ],
+      [
+       0.98,
+       0.85,
+       0.1
+      ],
+      [
+       0.15,
+       0.15,
+       0.15
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Super Mario Kart (1992) nació como un juego de carreras para dos y al principio no tenía a Mario. Mario Kart 8 Deluxe supera los 60 millones de copias. Ahora el kart de Mario es un set de casi 2.000 piezas.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. ¡Y cuidado con el *caparazón azul*!",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-retro"
+}

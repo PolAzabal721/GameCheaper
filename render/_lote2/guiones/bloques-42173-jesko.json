@@ -1,0 +1,158 @@
+{
+ "slug": "bloques-42173-jesko",
+ "marca": "bloques",
+ "id": "42173",
+ "titulo": "Koenigsegg Jesko Absolut",
+ "tituloCaja": "KOENIGSEGG<br>JESKO ABSOLUT",
+ "colores": {
+  "cian": [
+   0.6,
+   0.75,
+   0.85
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.35
+  ],
+  "magenta": [
+   1.0,
+   0.35,
+   0.2
+  ],
+  "rojo": [
+   1.0,
+   0.25,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.07
+  ],
+  [
+   0.004,
+   0.005,
+   0.008
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.09100000000000001
+ ],
+ "fondo": "cian",
+ "acento": "#9ab8d8",
+ "gancho": "Un hipercoche que lleva el nombre de un padre 🏎️💨",
+ "frases": [
+  {
+   "f": "Este hipercoche lleva el nombre de un *padre*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "JESKO",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "*Christian von Koenigsegg* lo llamó *Jesko* por su padre, que le ayudó a fundar la marca.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "JESKO",
+     "sub": "VON KOENIGSEGG",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Koenigsegg nació en *Suecia* en *1994*, con un sueño: el coche más rápido.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1994,
+     "hasta": 1994,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "El *Jesko Absolut* está hecho para la *velocidad* máxima.",
+   "plano": {
+    "tipo": "coche",
+    "p": {
+     "color": "cian",
+     "formula": false
+    }
+   }
+  },
+  {
+   "f": "Según la marca, podría superar los *500 km/h*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "500+",
+     "sub": "KM/H",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.2,
+     0.35,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Y ahora este hipercoche llega a *LEGO Technic*, en gris.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.5,
+       0.52,
+       0.55
+      ],
+      [
+       0.15,
+       0.15,
+       0.15
+      ],
+      [
+       0.7,
+       0.7,
+       0.72
+      ],
+      [
+       0.9,
+       0.2,
+       0.1
+      ],
+      [
+       0.5,
+       0.52,
+       0.55
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Christian von Koenigsegg llamó Jesko a este hipercoche en honor a su padre. Koenigsegg nació en Suecia en 1994 y, según la marca, el Jesko Absolut podría superar los 500 km/h. Ahora en LEGO Technic.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. A *500* por hora.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-motor"
+}

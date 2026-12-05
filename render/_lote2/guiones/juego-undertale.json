@@ -1,0 +1,140 @@
+{
+ "slug": "juego-undertale",
+ "marca": "juegos",
+ "id": "undertale",
+ "titulo": "Undertale",
+ "tituloCaja": "UNDERTALE",
+ "colores": {
+  "cian": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.1
+  ],
+  "morado": [
+   0.2,
+   0.1,
+   0.3
+  ],
+  "magenta": [
+   1.0,
+   0.15,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.02,
+   0.01,
+   0.03
+  ],
+  [
+   0.002,
+   0.001,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.026000000000000002,
+  0.013000000000000001,
+  0.039
+ ],
+ "fondo": "magenta",
+ "acento": "#ff3a3a",
+ "gancho": "Una persona, 5.000 dólares de Kickstarter y un juego donde no hace falta matar a nadie ❤️",
+ "frases": [
+  {
+   "f": "Este juego lo hizo prácticamente *una sola persona*: Toby Fox.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1",
+     "sub": "PERSONA",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Pidió *5.000 dólares* en Kickstarter… y consiguió más de *51.000*.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      5,
+      51
+     ],
+     "colores": [
+      "morado",
+      "amarillo"
+     ],
+     "etiquetas": [
+      "5.000 $",
+      "51.000 $"
+     ]
+    }
+   },
+   "o": [
+    [
+     "cifra",
+     "51.124 $",
+     1.6,
+     "#fcee0a",
+     400,
+     130
+    ]
+   ]
+  },
+  {
+   "f": "Salió en *2015*, con unos gráficos que parecen de *hace 30 años*.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Pero tiene un truco: lo puedes acabar *sin matar a nadie*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "NADIE|TIENE QUE MORIR",
+     "sub": "",
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Y el juego *recuerda* lo que hiciste… aunque *reinicies*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.45,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Hoy es uno de los juegos indie más *queridos* de la historia.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "magenta"
+    }
+   }
+  }
+ ],
+ "desc": "Undertale lo creó casi en solitario Toby Fox. Pidió 5.000 dólares en Kickstarter y logró más de 51.000. Se puede terminar sin matar a nadie y el juego recuerda tus decisiones aunque reinicies.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Y *perdona* a todos.",
+ "musica": "m-retro"
+}

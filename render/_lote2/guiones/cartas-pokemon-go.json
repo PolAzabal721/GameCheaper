@@ -1,0 +1,127 @@
+{
+ "slug": "cartas-pokemon-go",
+ "marca": "cartas",
+ "id": "Pokémon|Lata|go|?",
+ "titulo": "Lata Pokémon GO",
+ "tituloCaja": "LATA<br>POKÉMON GO",
+ "colores": {
+  "cian": [
+   0.3,
+   0.8,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.25
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.55
+  ],
+  "magenta": [
+   1.0,
+   0.35,
+   0.35
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.06,
+   0.1
+  ],
+  [
+   0.003,
+   0.006,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.078,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#4ac8ff",
+ "gancho": "El verano de 2016, cuando medio mundo salió a la calle a cazar Pokémon 📱",
+ "frases": [
+  {
+   "f": "En *julio de 2016*, millones de personas salieron a la *calle* mirando el móvil.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2016,
+     "hasta": 2016,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Había salido *Pokémon GO*: cazar Pokémon en el *mundo real*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "amarillo",
+     "marcas": 18
+    }
+   }
+  },
+  {
+   "f": "En pocos meses se descargó más de *500 millones* de veces.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "500.000.000",
+     "sub": "DESCARGAS",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En Nueva York, una multitud cruzó *corriendo* un parque por un *Vaporeon*.",
+   "plano": {
+    "tipo": "calle",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Fue el *fenómeno* del verano… y sigue vivo años después.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Esta lata trae sobres de la colección de cartas de *Pokémon GO*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "cian",
+     "texto": "GO"
+    }
+   }
+  }
+ ],
+ "desc": "Pokémon GO salió en julio de 2016 y superó los 500 millones de descargas en pocos meses; en Nueva York una multitud cruzó corriendo Central Park por un Vaporeon. Esta lata trae sobres de su colección de cartas.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. ¡Hazte con *todas*… las ofertas!",
+ "frasePrecio": "¿Y hoy? La lata la tienes a *{p}* euros en *{t}*.",
+ "musica": "m-juguete"
+}

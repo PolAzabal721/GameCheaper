@@ -1,0 +1,157 @@
+{
+ "slug": "bloques-11375-f2004",
+ "marca": "bloques",
+ "id": "11375",
+ "titulo": "Ferrari F2004 de Michael Schumacher",
+ "tituloCaja": "FERRARI<br>F2004",
+ "colores": {
+  "cian": [
+   1.0,
+   0.2,
+   0.15
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.1
+  ],
+  "morado": [
+   0.4,
+   0.08,
+   0.05
+  ],
+  "magenta": [
+   1.0,
+   0.25,
+   0.1
+  ],
+  "rojo": [
+   0.95,
+   0.08,
+   0.05
+  ]
+ },
+ "cielo": [
+  [
+   0.08,
+   0.02,
+   0.02
+  ],
+  [
+   0.009,
+   0.002,
+   0.002
+  ]
+ ],
+ "niebla": [
+  0.10400000000000001,
+  0.026000000000000002,
+  0.026000000000000002
+ ],
+ "fondo": "cian",
+ "acento": "#ff3a2a",
+ "gancho": "El coche que ganó 15 de 18 carreras 🏎️",
+ "frases": [
+  {
+   "f": "Este coche ganó *15* de las *18* carreras de una temporada.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "15/18",
+     "sub": "VICTORIAS",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Es el *Ferrari F2004*, de *2004*.",
+   "plano": {
+    "tipo": "coche",
+    "p": {
+     "color": "rojo",
+     "formula": true
+    }
+   }
+  },
+  {
+   "f": "Con él, *Michael Schumacher* ganó *13* carreras.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "13",
+     "sub": "VICTORIAS DE SCHUMACHER",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Y consiguió su *séptimo* título mundial: un récord.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "7",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.2,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Muchos lo consideran el coche *más dominante* de la Fórmula 1.",
+   "plano": {
+    "tipo": "record",
+    "p": {
+     "a": "RIVALES",
+     "b": "F2004",
+     "rompe": 1.8
+    }
+   }
+  },
+  {
+   "f": "Y ahora viene en un set de *735 piezas*, con *Schumacher* incluido.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.85,
+       0.05,
+       0.05
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ],
+      [
+       0.85,
+       0.05,
+       0.05
+      ],
+      [
+       0.1,
+       0.1,
+       0.1
+      ],
+      [
+       0.98,
+       0.8,
+       0.0
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "En 2004, Ferrari ganó 15 de 18 carreras con el F2004 y Michael Schumacher se llevó 13 y su séptimo título, un récord. Ahora es un set de 735 piezas con minifigura de Schumacher.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. A *toda velocidad*.",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-motor"
+}

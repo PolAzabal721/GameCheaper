@@ -1,0 +1,137 @@
+{
+ "slug": "cartas-charizard-sv3",
+ "marca": "cartas",
+ "id": "Pokémon|Caja de sobres|sv3|?",
+ "titulo": "Caja Ruler of the Black Flame (SV3, japonés)",
+ "tituloCaja": "RULER OF THE<br>BLACK FLAME",
+ "colores": {
+  "cian": [
+   1.0,
+   0.45,
+   0.1
+  ],
+  "amarillo": [
+   1.0,
+   0.75,
+   0.2
+  ],
+  "morado": [
+   0.25,
+   0.1,
+   0.2
+  ],
+  "magenta": [
+   1.0,
+   0.25,
+   0.1
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.05
+  ]
+ },
+ "cielo": [
+  [
+   0.08,
+   0.03,
+   0.02
+  ],
+  [
+   0.008,
+   0.003,
+   0.002
+  ]
+ ],
+ "niebla": [
+  0.10400000000000001,
+  0.039,
+  0.026000000000000002
+ ],
+ "fondo": "cian",
+ "acento": "#ff7a1a",
+ "gancho": "Una carta de Charizard se vendió por 420.000 dólares 🔥",
+ "frases": [
+  {
+   "f": "Una sola carta de *Charizard* se vendió por *420.000 dólares*.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "$"
+    }
+   },
+   "o": [
+    [
+     "cifra",
+     "420.000 $",
+     1.0,
+     "#fcee0a",
+     400,
+     150
+    ]
+   ]
+  },
+  {
+   "f": "Era de la *primera edición* de *1999*, en estado *perfecto*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1999,
+     "hasta": 1999,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Charizard es, desde siempre, la carta que *todos* querían.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "CHARIZARD",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En *2023*, Japón lo sacó como nunca: de tipo *siniestro*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.2,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "La colección se llamó *Ruler of the Black Flame*: el señor de la *llama negra*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "LLAMA|NEGRA",
+     "sub": "SV3",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y esta caja japonesa es la que trae a ese *Charizard*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "rojo",
+     "texto": "SV3"
+    }
+   }
+  }
+ ],
+ "desc": "Un Charizard de primera edición en estado perfecto se vendió por 420.000 dólares en 2022. En 2023, Japón lanzó Ruler of the Black Flame con un Charizard ex de tipo siniestro; esta es su caja japonesa.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. Y que *arda* la búsqueda.",
+ "frasePrecio": "¿Y hoy? La caja la tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

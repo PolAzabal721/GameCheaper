@@ -1,0 +1,147 @@
+{
+ "slug": "cartas-onepiece-op15",
+ "marca": "cartas",
+ "id": "One Piece|Sobre|op15|?",
+ "titulo": "Sobre One Piece OP15 Adventure on Kami's Island",
+ "tituloCaja": "ONE PIECE<br>OP15",
+ "colores": {
+  "cian": [
+   0.3,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.2
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.25
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.06,
+   0.12
+  ],
+  [
+   0.003,
+   0.006,
+   0.014
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.078,
+  0.156
+ ],
+ "fondo": "cian",
+ "acento": "#ffd21a",
+ "gancho": "El cómic con más copias publicadas por un solo autor… ahora en cartas 🏴‍☠️",
+ "frases": [
+  {
+   "f": "Este manga empezó en *1997*… y todavía *no ha terminado*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1997,
+     "hasta": 2026,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "*One Piece*, de Eiichiro Oda, tiene un récord *Guinness*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Es el cómic con más copias publicadas *por un solo autor*: más de *500 millones*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "500.000.000+",
+     "sub": "COPIAS",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "En *2022* nació su juego de *cartas*… y en Japón se *agotaba* en horas.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "ONE PIECE",
+     "t2": "CARD GAME",
+     "cartel": "AGOTADO",
+     "color": "rojo",
+     "quitar": true,
+     "quita": 2.0
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     2.1,
+     0.4,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Hoy es uno de los juegos de cartas que *más crece* del mundo.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      3,
+      6,
+      10
+     ],
+     "colores": [
+      "amarillo"
+     ],
+     "etiquetas": [
+      "2022",
+      "2023",
+      "2024",
+      "2025"
+     ]
+    }
+   }
+  },
+  {
+   "f": "En este sobre viajas a la *isla de Kami*. ¿Qué *tesoro* te tocará?",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "rojo",
+     "texto": "OP15"
+    }
+   }
+  }
+ ],
+ "desc": "One Piece empezó en 1997 y tiene el récord Guinness de más copias publicadas de un cómic de un solo autor (más de 500 millones). Su juego de cartas nació en 2022 y no para de crecer.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. El *One Piece* existe.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}

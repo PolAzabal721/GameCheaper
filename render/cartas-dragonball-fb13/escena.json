@@ -1,0 +1,112 @@
+{
+ "colores": {
+  "cian": [
+   0.3,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.75,
+   0.1
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.45,
+   0.1
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.1
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1984,
+    "hasta": 1984,
+    "color": "amarillo"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "7",
+    "sub": "BOLAS DE DRAGÓN",
+    "color": "amarillo"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "DRAGON|QUEST",
+    "sub": "TAMBIÉN ES SUYO",
+    "color": "cian"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "lapida",
+   "p": {
+    "t1": "TORIYAMA",
+    "t2": "1955-2024",
+    "vuelve": 2.2
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "cartas",
+   "p": {
+    "colores": [
+     "amarillo",
+     "magenta",
+     "cian",
+     "amarillo",
+     "rojo"
+    ]
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "sobre",
+   "p": {
+    "color": "magenta",
+    "texto": "FB-13"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "amarillo"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.06,
+   0.05,
+   0.1
+  ],
+  [
+   0.006,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.078,
+  0.065,
+  0.13
+ ]
+}

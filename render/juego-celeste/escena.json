@@ -1,0 +1,112 @@
+{
+ "colores": {
+  "cian": [
+   0.55,
+   0.8,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.55,
+   0.75
+  ],
+  "morado": [
+   0.35,
+   0.25,
+   0.6
+  ],
+  "magenta": [
+   1.0,
+   0.4,
+   0.6
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "4",
+    "sub": "DÍAS",
+    "color": "magenta"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "consola",
+   "p": {
+    "color": "magenta"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "barras",
+   "p": {
+    "valores": [
+     1,
+     2,
+     3,
+     5,
+     8
+    ],
+    "etiquetas": [
+     "",
+     "",
+     "",
+     "",
+     "CIMA"
+    ]
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "lapida",
+   "p": {
+    "t1": "",
+    "t2": "ANSIEDAD",
+    "vuelve": 2.0
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "MODO|ASISTENCIA",
+    "sub": "",
+    "color": "cian"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "trofeo",
+   "p": {
+    "texto": "1",
+    "color": "magenta"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "magenta"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.06,
+   0.05,
+   0.12
+  ],
+  [
+   0.006,
+   0.005,
+   0.015
+  ]
+ ],
+ "niebla": [
+  0.078,
+  0.065,
+  0.156
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "slug": "bloques-72423-shrek",
+ "marca": "bloques",
+ "id": "72423",
+ "titulo": "Shrek, Asno y Gato con Botas",
+ "tituloCaja": "SHREK",
+ "colores": {
+  "cian": [
+   0.45,
+   0.85,
+   0.2
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.3
+  ],
+  "morado": [
+   0.2,
+   0.3,
+   0.15
+  ],
+  "magenta": [
+   0.9,
+   0.5,
+   0.2
+  ],
+  "rojo": [
+   0.9,
+   0.3,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.07,
+   0.03
+  ],
+  [
+   0.004,
+   0.008,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.09100000000000001,
+  0.039
+ ],
+ "fondo": "cian",
+ "acento": "#8ad83a",
+ "gancho": "Shrek ganó el primer Óscar de la historia a película de animación 🧅",
+ "frases": [
+  {
+   "f": "Este ogro ganó un premio que *nunca antes* se había dado.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "*Shrek* se estrenó en *2001*, riéndose de los cuentos de *princesas*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2001,
+     "hasta": 2001,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y en *2002* ganó el *primer Óscar* de la historia a mejor película de *animación*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "ÓSCAR",
+     "sub": "Nº 1 DE ANIMACIÓN",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.6,
+     0.3,
+     1.2
+    ]
+   ]
+  },
+  {
+   "f": "Después llegaron *Asno*, el *Gato con Botas*… y *tres* secuelas.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      3,
+      5,
+      4,
+      3
+     ],
+     "colores": [
+      "cian",
+      "amarillo",
+      "magenta",
+      "cian"
+     ],
+     "etiquetas": [
+      "SHREK",
+      "2",
+      "3",
+      "4"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Hoy es uno de los mayores *memes* de internet.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 14
+    }
+   }
+  },
+  {
+   "f": "Y ahora el trío llega a *LEGO*, con más de *1.400 piezas*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 7,
+     "colores": [
+      [
+       0.4,
+       0.65,
+       0.15
+      ],
+      [
+       0.55,
+       0.45,
+       0.3
+      ],
+      [
+       0.85,
+       0.55,
+       0.15
+      ],
+      [
+       0.35,
+       0.25,
+       0.15
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "Shrek (2001) ganó en 2002 el primer Óscar de la historia a mejor película de animación. Con Asno, el Gato con Botas y tres secuelas, sigue siendo un fenómeno. Ahora llega a LEGO con más de 1.400 piezas.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. ¡Los ogros son como las *cebollas*!",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-juguete"
+}

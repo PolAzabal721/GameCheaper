@@ -1,0 +1,107 @@
+{
+ "colores": {
+  "cian": [
+   0.3,
+   0.75,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.6,
+   0.15
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.3
+  ],
+  "rojo": [
+   1.0,
+   0.35,
+   0.1
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "lapida",
+   "p": {
+    "t1": "DELOREAN",
+    "t2": "1981-1982",
+    "vuelve": 9
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "coche",
+   "p": {
+    "color": "cian",
+    "formula": false
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "9.000",
+    "sub": "FABRICADOS",
+    "color": "cian"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1985,
+    "hasta": 1985,
+    "color": "amarillo"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "88",
+    "sub": "MILLAS POR HORA",
+    "color": "amarillo"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "trofeo",
+   "p": {
+    "texto": "1",
+    "color": "cian"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.04,
+   0.04,
+   0.1
+  ],
+  [
+   0.004,
+   0.004,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.052000000000000005,
+  0.13
+ ]
+}

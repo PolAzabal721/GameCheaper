@@ -1,0 +1,122 @@
+{
+ "colores": {
+  "cian": [
+   0.3,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.2
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.25
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1997,
+    "hasta": 2026,
+    "color": "amarillo"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "trofeo",
+   "p": {
+    "texto": "1",
+    "color": "amarillo"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "500.000.000+",
+    "sub": "COPIAS",
+    "color": "amarillo"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "tienda",
+   "p": {
+    "t1": "ONE PIECE",
+    "t2": "CARD GAME",
+    "cartel": "AGOTADO",
+    "color": "rojo",
+    "quitar": true,
+    "quita": 2.0
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "barras",
+   "p": {
+    "valores": [
+     1,
+     3,
+     6,
+     10
+    ],
+    "colores": [
+     "amarillo"
+    ],
+    "etiquetas": [
+     "2022",
+     "2023",
+     "2024",
+     "2025"
+    ]
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "sobre",
+   "p": {
+    "color": "rojo",
+    "texto": "OP15"
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.06,
+   0.12
+  ],
+  [
+   0.003,
+   0.006,
+   0.014
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.078,
+  0.156
+ ]
+}

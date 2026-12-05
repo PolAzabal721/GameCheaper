@@ -1,0 +1,130 @@
+{
+ "colores": {
+  "cian": [
+   0.3,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   0.9,
+   0.2,
+   0.5
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "anio",
+   "p": {
+    "desde": 1984,
+    "hasta": 1984,
+    "color": "cian"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "SOUND|WAVE",
+    "sub": "DECEPTICON",
+    "color": "cian"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "consola",
+   "p": {
+    "color": "cian"
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "monedas",
+   "p": {
+    "simbolo": "$"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "1.505",
+    "sub": "PIEZAS",
+    "color": "cian"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "ladrillos",
+   "p": {
+    "niveles": 7,
+    "colores": [
+     [
+      0.2,
+      0.3,
+      0.7
+     ],
+     [
+      0.75,
+      0.75,
+      0.78
+     ],
+     [
+      0.15,
+      0.15,
+      0.18
+     ],
+     [
+      0.9,
+      0.8,
+      0.2
+     ],
+     [
+      0.6,
+      0.6,
+      0.65
+     ]
+    ]
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.03,
+   0.09
+  ],
+  [
+   0.003,
+   0.003,
+   0.011
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.039,
+  0.11699999999999999
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "slug": "cartas-paldea-espana",
+ "marca": "cartas",
+ "id": "Pokémon|Sobre|evoluciones paldea|ES",
+ "titulo": "Sobre Evoluciones en Paldea (ES)",
+ "tituloCaja": "EVOLUCIONES<br>EN PALDEA",
+ "colores": {
+  "cian": [
+   1.0,
+   0.75,
+   0.2
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.25
+  ],
+  "morado": [
+   0.5,
+   0.15,
+   0.3
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.25
+  ],
+  "rojo": [
+   0.9,
+   0.15,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.1,
+   0.06,
+   0.03
+  ],
+  [
+   0.01,
+   0.006,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.13,
+  0.078,
+  0.039
+ ],
+ "fondo": "amarillo",
+ "acento": "#ffc04a",
+ "gancho": "¿Sabías que una región de Pokémon está basada en España? 🇪🇸",
+ "frases": [
+  {
+   "f": "Hay una región de Pokémon basada en *España*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "amarillo",
+     "marcas": 1
+    }
+   }
+  },
+  {
+   "f": "Se llama *Paldea*, y salió en *Pokémon Escarlata y Púrpura*, en *2022*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2022,
+     "hasta": 2022,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Tiene castillos, catedrales y paisajes que recuerdan a *España* y *Portugal*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "PALDEA",
+     "sub": "= ESPAÑA",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Hasta su comida típica son los *bocadillos*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "BOCADILLOS",
+     "sub": "SU COMIDA TÍPICA",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Sus Pokémon iniciales son *Sprigatito*, *Fuecoco* y *Quaxly*.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "cian",
+      "rojo",
+      "amarillo"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y en *Evoluciones en Paldea* aparecen ya *evolucionados*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "rojo",
+     "texto": "PALDEA"
+    }
+   }
+  }
+ ],
+ "desc": "Paldea, la región de Pokémon Escarlata y Púrpura (2022), está inspirada en la península ibérica: una gran ciudad que recuerda a Madrid, molinos y hasta bocadillos. Evoluciones en Paldea trae sus Pokémon evolucionados.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Y *olé*.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-juguete"
+}

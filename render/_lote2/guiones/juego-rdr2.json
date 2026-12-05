@@ -1,0 +1,141 @@
+{
+ "slug": "juego-rdr2",
+ "marca": "juegos",
+ "id": "red-dead-redemption-2",
+ "titulo": "Red Dead Redemption 2",
+ "tituloCaja": "RED DEAD<br>REDEMPTION 2",
+ "colores": {
+  "cian": [
+   1.0,
+   0.55,
+   0.15
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.6,
+   0.25,
+   0.1
+  ],
+  "magenta": [
+   0.9,
+   0.3,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.12,
+   0.05,
+   0.02
+  ],
+  [
+   0.01,
+   0.005,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.156,
+  0.065,
+  0.026000000000000002
+ ],
+ "fondo": "cian",
+ "acento": "#ffb347",
+ "gancho": "Ocho años de trabajo y el mayor estreno de la historia del entretenimiento 🤠",
+ "frases": [
+  {
+   "f": "Este juego tardó *ocho años* en hacerse… y se nota en *cada detalle*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2010,
+     "hasta": 2018,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En *Red Dead Redemption 2*, la barba de Arthur *crece* mientras juegas.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "RED DEAD",
+     "t2": "2",
+     "cartel": "",
+     "color": "cian",
+     "quitar": false,
+     "quita": 1.5
+    }
+   }
+  },
+  {
+   "f": "Su guion pasaba de las *2.000 páginas*, con más de *mil* actores.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "2.000",
+     "sub": "PÁGINAS DE GUION",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Salió en *octubre de 2018*… y nadie estaba preparado.",
+   "plano": {
+    "tipo": "calle",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.5,
+     0.3,
+     1
+    ]
+   ]
+  },
+  {
+   "f": "En solo *tres días* recaudó *725 millones* de dólares.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "$"
+    }
+   },
+   "o": [
+    [
+     "cifra",
+     "725.000.000 $",
+     1.0,
+     "#fcee0a",
+     380,
+     96
+    ]
+   ]
+  },
+  {
+   "f": "El mayor estreno de la historia del *entretenimiento*: más que cualquier *película*.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "amarillo"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     2.0,
+     0.3,
+     1.4
+    ]
+   ]
+  }
+ ],
+ "desc": "Red Dead Redemption 2 tardó unos ocho años en hacerse, con un guion de más de 2.000 páginas y más de mil actores. Al salir en 2018 recaudó 725 millones de dólares en tres días: el mayor estreno de la historia del entretenimiento.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Ocho años bien invertidos."
+}

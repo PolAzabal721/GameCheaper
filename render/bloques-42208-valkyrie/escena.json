@@ -1,0 +1,132 @@
+{
+ "colores": {
+  "cian": [
+   0.2,
+   0.9,
+   0.7
+  ],
+  "amarillo": [
+   0.9,
+   1.0,
+   0.6
+  ],
+  "morado": [
+   0.1,
+   0.3,
+   0.25
+  ],
+  "magenta": [
+   0.3,
+   0.7,
+   1.0
+  ],
+  "rojo": [
+   1.0,
+   0.3,
+   0.2
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "titulo",
+   "p": {
+    "texto": "ADRIAN|NEWEY",
+    "sub": "",
+    "color": "cian"
+   },
+   "frase": 0
+  },
+  {
+   "tipo": "trofeo",
+   "p": {
+    "texto": "1",
+    "color": "cian"
+   },
+   "frase": 1
+  },
+  {
+   "tipo": "coche",
+   "p": {
+    "color": "cian",
+    "formula": false
+   },
+   "frase": 2
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "1.160",
+    "sub": "CABALLOS",
+    "color": "cian"
+   },
+   "frase": 3
+  },
+  {
+   "tipo": "contador",
+   "p": {
+    "texto": "11.100",
+    "sub": "RPM",
+    "color": "amarillo"
+   },
+   "frase": 4
+  },
+  {
+   "tipo": "ladrillos",
+   "p": {
+    "niveles": 7,
+    "colores": [
+     [
+      0.1,
+      0.55,
+      0.45
+     ],
+     [
+      0.15,
+      0.15,
+      0.15
+     ],
+     [
+      0.8,
+      0.8,
+      0.82
+     ],
+     [
+      0.9,
+      0.6,
+      0.1
+     ],
+     [
+      0.1,
+      0.55,
+      0.45
+     ]
+    ]
+   },
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.06,
+   0.06
+  ],
+  [
+   0.003,
+   0.007,
+   0.007
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.078,
+  0.078
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "slug": "cartas-magic-tortugas",
+ "marca": "cartas",
+ "id": "Magic|Caja de sobres|juego tortugas ninja magic the gathering|?",
+ "titulo": "Caja de sobres Tortugas Ninja (Magic)",
+ "tituloCaja": "TORTUGAS<br>NINJA",
+ "colores": {
+  "cian": [
+   0.3,
+   1.0,
+   0.35
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.2
+  ],
+  "morado": [
+   0.25,
+   0.15,
+   0.4
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.2
+  ],
+  "rojo": [
+   1.0,
+   0.2,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.07,
+   0.03
+  ],
+  [
+   0.003,
+   0.008,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.039,
+  0.09100000000000001,
+  0.039
+ ],
+ "fondo": "cian",
+ "acento": "#5aff6a",
+ "gancho": "Dos dibujantes, 1.200 dólares y una broma que se hizo mundial 🐢",
+ "frases": [
+  {
+   "f": "En *1984*, dos dibujantes hicieron un cómic *de broma*… con solo *1.200 dólares*.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "$"
+    }
+   },
+   "o": [
+    [
+     "cifra",
+     "1.200 $",
+     1.0,
+     "#fcee0a",
+     400,
+     140
+    ]
+   ]
+  },
+  {
+   "f": "Kevin Eastman y Peter Laird lo pagaron con una devolución de *Hacienda* y un *préstamo*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "EASTMAN|& LAIRD",
+     "sub": "1984",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Imprimieron solo *3.000* ejemplares… y se agotaron.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "3.000",
+     "sub": "CÓMICS",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Así nacieron las *Tortugas Ninja*: cuatro tortugas con nombres de *pintores*.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "cian",
+      "rojo",
+      "morado",
+      "amarillo"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Luego llegaron la serie, las *películas* y los *juguetes*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 12
+    }
+   }
+  },
+  {
+   "f": "Y ahora, cuarenta años después, llegan a *Magic*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "cian",
+     "texto": "TMNT"
+    }
+   }
+  }
+ ],
+ "desc": "Las Tortugas Ninja nacieron en 1984 como un cómic de broma pagado con 1.200 dólares; la primera tirada de 3.000 ejemplares se agotó. Cuarenta años después llegan a Magic: The Gathering.",
+ "fraseCierre": "Compárala en *pillaocartas.com*. ¡Cowabunga!",
+ "frasePrecio": "¿Y hoy? La caja la tienes a *{p}* euros en *{t}*.",
+ "musica": "m-motor"
+}

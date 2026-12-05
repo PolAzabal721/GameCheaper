@@ -1,0 +1,144 @@
+{
+ "slug": "cartas-juntos-aventuras",
+ "marca": "cartas",
+ "id": "Pokémon|Sobre|juntos aventuras|ES",
+ "titulo": "Sobre Juntos de Aventuras (ES)",
+ "tituloCaja": "JUNTOS DE<br>AVENTURAS",
+ "colores": {
+  "cian": [
+   0.3,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.85,
+   0.3
+  ],
+  "morado": [
+   0.25,
+   0.2,
+   0.5
+  ],
+  "magenta": [
+   1.0,
+   0.4,
+   0.4
+  ],
+  "rojo": [
+   1.0,
+   0.25,
+   0.2
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.1
+  ],
+  [
+   0.004,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.13
+ ],
+ "fondo": "amarillo",
+ "acento": "#ffd36a",
+ "gancho": "Unas cartas del año 2000 que vuelven 25 años después 🤝",
+ "frases": [
+  {
+   "f": "En el año *2000*, las cartas Pokémon hicieron algo *nuevo*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2000,
+     "hasta": 2000,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Salieron cartas con los Pokémon de los *líderes de gimnasio*: el Onix de Brock, el Staryu de Misty…",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "amarillo",
+      "cian",
+      "rojo",
+      "magenta",
+      "morado"
+     ]
+    }
+   }
+  },
+  {
+   "f": "Eran los Pokémon *de alguien*, no unos cualquiera.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "POKÉMON|DE ENTRENADOR",
+     "sub": "2000",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Esa idea desapareció… durante *años*.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "2000",
+     "t2": "",
+     "vuelve": 9
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "f": "Y en *2025*, *Juntos de Aventuras* la trajo de vuelta.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2000,
+     "hasta": 2025,
+     "color": "cian"
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     2.0,
+     0.3,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Ahora puedes jugar con los Pokémon de tus *entrenadores favoritos*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "amarillo",
+     "texto": "JUNTOS"
+    }
+   }
+  }
+ ],
+ "desc": "En 2000 salieron por primera vez cartas con los Pokémon de los líderes de gimnasio. Esa idea, la de los Pokémon de entrenador, volvió en 2025 con la colección Juntos de Aventuras.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Mejor *juntos*.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-juguete"
+}

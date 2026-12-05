@@ -1,0 +1,159 @@
+{
+ "slug": "cartas-lorcana-inklands",
+ "marca": "cartas",
+ "id": "Lorcana|Sobre|into the inklands|?",
+ "titulo": "Sobre Lorcana Into the Inklands",
+ "tituloCaja": "LORCANA<br>INTO THE INKLANDS",
+ "colores": {
+  "cian": [
+   0.4,
+   0.6,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.8,
+   0.3
+  ],
+  "morado": [
+   0.3,
+   0.2,
+   0.55
+  ],
+  "magenta": [
+   0.8,
+   0.35,
+   1.0
+  ],
+  "rojo": [
+   1.0,
+   0.35,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.04,
+   0.05,
+   0.1
+  ],
+  [
+   0.004,
+   0.005,
+   0.012
+  ]
+ ],
+ "niebla": [
+  0.052000000000000005,
+  0.065,
+  0.13
+ ],
+ "fondo": "cian",
+ "acento": "#6ab8ff",
+ "gancho": "La empresa de los puzles de toda la vida hizo el juego de cartas de Disney 🧩",
+ "frases": [
+  {
+   "f": "Esta empresa empezó en *1883* haciendo juegos de mesa en Alemania.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1883,
+     "hasta": 1883,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Se llama *Ravensburger*, y es famosa por sus *puzles*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "colores": [
+      [
+       0.2,
+       0.4,
+       0.8
+      ],
+      [
+       0.9,
+       0.8,
+       0.2
+      ],
+      [
+       0.8,
+       0.2,
+       0.3
+      ],
+      [
+       0.2,
+       0.6,
+       0.3
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "f": "En *2023* sorprendió a todos con un juego de cartas de *Disney*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "DISNEY|LORCANA",
+     "sub": "2023",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En su estreno hubo *colas* y sobres *agotados*.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "LORCANA",
+     "t2": "",
+     "cartel": "AGOTADO",
+     "color": "cian",
+     "quitar": true,
+     "quita": 1.6
+    }
+   },
+   "o": [
+    [
+     "fallo",
+     1.7,
+     0.4,
+     1.4
+    ]
+   ]
+  },
+  {
+   "f": "Con *Into the Inklands*, los personajes salen a explorar *nuevas tierras*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 10
+    }
+   }
+  },
+  {
+   "f": "Y en cada sobre te puede tocar una carta *brillante*.",
+   "plano": {
+    "tipo": "sobre",
+    "p": {
+     "color": "cian",
+     "texto": "LORCANA"
+    }
+   }
+  }
+ ],
+ "desc": "Ravensburger, la empresa alemana de juegos y puzles fundada en 1883, lanzó en 2023 Disney Lorcana, con colas y sobres agotados en su estreno. Into the Inklands lleva a los personajes a explorar nuevas tierras.",
+ "fraseCierre": "Compáralo en *pillaocartas.com*. Y *explora* precios.",
+ "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-fantasia"
+}

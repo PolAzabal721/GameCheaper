@@ -1,0 +1,142 @@
+{
+ "slug": "juego-phasmophobia",
+ "marca": "juegos",
+ "id": "phasmophobia",
+ "titulo": "Phasmophobia",
+ "tituloCaja": "PHASMOPHOBIA",
+ "colores": {
+  "cian": [
+   0.4,
+   1.0,
+   0.6
+  ],
+  "amarillo": [
+   0.9,
+   1.0,
+   0.7
+  ],
+  "morado": [
+   0.1,
+   0.2,
+   0.15
+  ],
+  "magenta": [
+   1.0,
+   0.2,
+   0.3
+  ]
+ },
+ "cielo": [
+  [
+   0.02,
+   0.04,
+   0.03
+  ],
+  [
+   0.002,
+   0.004,
+   0.003
+  ]
+ ],
+ "niebla": [
+  0.026000000000000002,
+  0.052000000000000005,
+  0.039
+ ],
+ "fondo": "cian",
+ "acento": "#6aff9a",
+ "gancho": "Un fantasma que te escucha de verdad cuando hablas 👻",
+ "frases": [
+  {
+   "f": "Este juego de fantasmas lo hizo *una sola persona*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "1",
+     "sub": "PERSONA",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Salió en *septiembre de 2020*, en *acceso anticipado*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 2020,
+     "hasta": 2020,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Tienes que *hablarle* al fantasma… y te *escucha* de verdad.",
+   "plano": {
+    "tipo": "lapida",
+    "p": {
+     "t1": "¿HAY",
+     "t2": "ALGUIEN?",
+     "vuelve": 2.0
+    }
+   },
+   "o": [
+    [
+     "oscuro",
+     0,
+     1.8
+    ]
+   ]
+  },
+  {
+   "f": "Los streamers lo jugaron en *Halloween*… y se hizo *viral*.",
+   "plano": {
+    "tipo": "pantalla",
+    "p": {}
+   },
+   "o": [
+    [
+     "fallo",
+     1.5,
+     0.4,
+     1.6
+    ]
+   ]
+  },
+  {
+   "f": "Se coló entre los juegos *más jugados* de Steam aquel otoño.",
+   "plano": {
+    "tipo": "barras",
+    "p": {
+     "valores": [
+      1,
+      2,
+      4,
+      9
+     ],
+     "colores": [
+      "cian"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      ""
+     ]
+    }
+   }
+  },
+  {
+   "f": "Y vendió *millones* de copias antes de estar terminado.",
+   "plano": {
+    "tipo": "trofeo",
+    "p": {
+     "texto": "1",
+     "color": "cian"
+    }
+   }
+  }
+ ],
+ "desc": "Phasmophobia lo creó un solo desarrollador y salió en acceso anticipado en septiembre de 2020. Su reconocimiento de voz (el fantasma te escucha) lo volvió viral en Halloween y vendió millones.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. Si te *atreves*.",
+ "musica": "m-misterio"
+}

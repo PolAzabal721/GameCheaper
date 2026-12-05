@@ -1,0 +1,149 @@
+{
+ "slug": "bloques-21367-tintin",
+ "marca": "bloques",
+ "id": "21367",
+ "titulo": "Cohete Lunar de Tintín",
+ "tituloCaja": "COHETE LUNAR<br>DE TINTÍN",
+ "colores": {
+  "cian": [
+   0.4,
+   0.7,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.9,
+   0.4
+  ],
+  "morado": [
+   0.2,
+   0.2,
+   0.45
+  ],
+  "magenta": [
+   1.0,
+   0.3,
+   0.3
+  ],
+  "rojo": [
+   0.95,
+   0.15,
+   0.15
+  ]
+ },
+ "cielo": [
+  [
+   0.02,
+   0.02,
+   0.07
+  ],
+  [
+   0.002,
+   0.002,
+   0.009
+  ]
+ ],
+ "niebla": [
+  0.026000000000000002,
+  0.026000000000000002,
+  0.09100000000000001
+ ],
+ "fondo": "cian",
+ "acento": "#ff4a4a",
+ "gancho": "Tintín pisó la Luna 15 años antes que Armstrong 🚀",
+ "frases": [
+  {
+   "f": "Este personaje pisó la *Luna*… *15 años* antes que *Neil Armstrong*.",
+   "plano": {
+    "tipo": "cohete",
+    "p": {
+     "color": "rojo",
+     "despega": 2.2
+    }
+   }
+  },
+  {
+   "f": "Fue en un cómic de *1954*: *Aterrizaje en la Luna*, de *Hergé*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1950,
+     "hasta": 1954,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "*Tintín*, Milú y el capitán Haddock viajaron en un cohete *a cuadros*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "TINTÍN",
+     "sub": "1954",
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "f": "Hergé se documentó tanto que acertó muchos *detalles* de la misión real.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "cian",
+     "marcas": 6
+    }
+   }
+  },
+  {
+   "f": "La misión de verdad, el *Apolo 11*, llegó en *1969*.",
+   "plano": {
+    "tipo": "anio",
+    "p": {
+     "desde": 1954,
+     "hasta": 1969,
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y ahora el cohete de Tintín es un set de *1.283 piezas*.",
+   "plano": {
+    "tipo": "ladrillos",
+    "p": {
+     "niveles": 8,
+     "colores": [
+      [
+       0.95,
+       0.15,
+       0.15
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ],
+      [
+       0.95,
+       0.15,
+       0.15
+      ],
+      [
+       0.95,
+       0.95,
+       0.95
+      ],
+      [
+       0.3,
+       0.3,
+       0.32
+      ]
+     ]
+    }
+   }
+  }
+ ],
+ "desc": "En 'Aterrizaje en la Luna' (1954), Hergé llevó a Tintín a la Luna quince años antes del Apolo 11 (1969). Su cohete a cuadros rojos y blancos llega ahora en un set de 1.283 piezas.",
+ "fraseCierre": "Compáralo en *pillaobloques.com*. ¡Rumbo a la *Luna*!",
+ "frasePrecio": "¿Y hoy? Este set lo tienes a *{p}* euros en *{t}*.",
+ "musica": "m-epica"
+}
