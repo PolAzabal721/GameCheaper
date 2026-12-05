@@ -1,0 +1,23 @@
+{
+ "slug": "juego-fallout76", "marca": "juegos", "id": "fallout-76", "titulo": "Fallout 76", "tituloCaja": "FALLOUT<br>76", "plat": "PC",
+ "colores": {"cian": [0.35, 1.0, 0.25], "amarillo": [1.0, 0.85, 0.1], "morado": [0.25, 0.6, 0.15]},
+ "cielo": [[0.03, 0.06, 0.02], [0.005, 0.01, 0.005]], "niebla": [0.04, 0.08, 0.03], "fondo": "cian", "acento": "#9dff5a",
+ "gancho": "El juego que regaló una bolsa de nailon… y volvió de entre los muertos ☢️",
+ "frases": [
+  {"f": "Su edición de *200 dólares* prometía una bolsa de *lona*… y llegó una de *nailon*.",
+   "plano": {"tipo": "tienda", "p": {"t1": "FALLOUT", "t2": "76", "color": "amarillo", "cartel": "¿LONA?", "quita": 2.2}}, "o": [["fallo", 2.3, 0.4, 1.4]]},
+  {"f": "*Fallout 76* salió en *2018* lleno de fallos y sin un solo personaje *humano*.",
+   "plano": {"tipo": "fallo"}, "o": [["fallo", 1.4, 0.4, 1.6], ["cifra", "2018", 0.3, "#9dff5a", 400, 150]]},
+  {"f": "Para compensar, Bethesda regaló *500 átomos*: unos *5 dólares* para gastar en su tienda.",
+   "plano": {"tipo": "monedas", "p": {"simbolo": "500"}}, "o": [["cifra", "≈ 5 $", 1.6, "#fcee0a", 400, 140]]},
+  {"f": "Todos lo dieron por *muerto*. Pero no lo abandonaron.",
+   "plano": {"tipo": "lapida", "p": {"t1": "2018", "t2": "76", "vuelve": 1.6}}, "o": [["oscuro", 0, 1.5]]},
+  {"f": "En *2020* llegaron por fin los *humanos*, y en *2024* se estrenó la serie de *Fallout*.",
+   "plano": {"tipo": "anio", "p": {"desde": 2018, "hasta": 2024, "color": "cian"}}},
+  {"f": "Y un solo día, *más de un millón* de personas jugaron a *Fallout 76*.",
+   "plano": {"tipo": "contador", "p": {"texto": "1.000.000", "sub": "JUGADORES EN UN DÍA", "color": "cian"}}, "o": [["fallo", 1.8, 0.3, 1.4]]}
+ ],
+ "frasePrecio": "Hoy lo tienes a *{p}* euros en *{t}*.",
+ "fraseCierre": "Compáralo en *pillaojuegos.com*. El juego que *nadie* quería.",
+ "desc": "Fallout 76 salió en 2018 roto, sin personajes humanos y con la polémica de la bolsa de nailon. Bethesda siguió arreglándolo y, tras la serie de Prime Video, más de un millón de personas lo jugaron en un solo día."
+}

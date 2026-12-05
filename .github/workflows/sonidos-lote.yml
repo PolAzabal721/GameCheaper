@@ -1,0 +1,24 @@
+name: Sonidos del lote de vídeos (ElevenLabs)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sonidos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Generar
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node render/_comun/sonidos_lote.mjs
+      - name: Guardar
+        run: |
+          git config user.name "pillao-bot"; git config user.email "pillao-bot@users.noreply.github.com"
+          git add render/_comun/sfx2; git diff --cached --quiet && exit 0
+          git commit -qm "Sonidos del lote de vídeos"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 7; done; exit 1
