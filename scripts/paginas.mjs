@@ -366,7 +366,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
   const fila = (o) => {
     const t = tiendaPorId[o.tienda], url = enlaceOferta(o, j, tiendaPorId), lg = logoDe(o.tienda);
     const forma = o.estado === "usado" ? "2ª mano" : o.formato === "fisico" ? "En disco" : "Digital";
-    return `<li class="${o === mejor ? "top" : ""}${o.stock ? "" : " ago"}">${lg ? `<img src="${R}logos/${lg}.png" alt="" width="32" height="32" loading="lazy">` : `<span class="lg0"></span>`}` +
+    return `<li class="${o === mejor ? "top" : ""}${o.stock ? "" : " ago"}">${lg ? `<img src="${R}logos/${lg}.png" alt="${esc(t?.nombre || o.tienda)}" width="32" height="32" loading="lazy">` : `<span class="lg0"></span>`}` +
       `<span class="n"><b>${esc(t?.nombre || o.tienda)}${o === mejor ? '<span class="tag">MÁS BARATO</span>' : ""}</b><small>${esc(o.plataforma || "—")} · ${forma}${o.condicion ? " · " + esc(o.condicion) : ""}${o.stock ? "" : " · Agotado"}${o.envio ? " · envío incluido" : ""}</small></span>` +
       `<span class="p">${eur(total(o))}</span>${url ? `<a class="ir" href="${esc(url)}" rel="nofollow sponsored noopener" target="_blank" data-t="${esc(o.tienda)}" data-j="${esc(j.id)}">Ir ↗</a>` : "<span></span>"}</li>`;
   };
@@ -384,7 +384,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
     ? `<div class="barra"><div class="linea"><span class="punto" style="left:${Math.max(0, Math.min(100, ((total(mejor) - minTermo) / (tope - minTermo)) * 100)).toFixed(1)}%"></span></div><div class="eti"><span>Mínimo <b>${eur(minTermo)}</b></span><span class="ya">Ahora ${eur(total(mejor))}</span><span>Normal <b>${eur(tope)}</b></span></div></div>`
     : "";
   const cuerpo = `${volver(INI)}
-<section class="poster${imgPoster ? "" : " sin-img"}">${imgPoster ? `<img src="${esc(imgPoster)}" alt="" width="1280" height="720" fetchpriority="high">` : ""}<div class="poster-in"><div class="poster-d">${j.tipo && TIPO[j.tipo] ? `<span class="tipo">${TIPO[j.tipo]}</span> ` : ""}<h1>${esc(j.titulo)}</h1>
+<section class="poster${imgPoster ? "" : " sin-img"}">${imgPoster ? `<img src="${esc(imgPoster)}" alt="Portada de ${esc(j.titulo)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="poster-in"><div class="poster-d">${j.tipo && TIPO[j.tipo] ? `<span class="tipo">${TIPO[j.tipo]}</span> ` : ""}<h1>${esc(j.titulo)}</h1>
 <div class="plats">${plats.map((p) => `<span class="plat">${esc(p)}</span>`).join("")}</div>
 <p class="resumen">Comparamos <b>${ofs.length} oferta${ofs.length === 1 ? "" : "s"}</b> de <b>${nTiendas} tienda${nTiendas === 1 ? "" : "s"}</b>` +
     (minimo ? ` · Mínimo histórico <b>${eur(minimo)}</b>` : "") + (j.pvp && j.pvp > total(mejor) ? ` · Precio normal <b>${eur(j.pvp)}</b>` : "") + ` · Actualizado el ${fecha}</p></div>
@@ -491,7 +491,7 @@ function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataforma
     const pie = tienda
       ? `${plat}${x.elMejor && x.tiendas > 1 ? `El más barato de ${x.tiendas} tiendas` : esc(t.nombre)}`
       : `${plat}${esc(t.nombre)}${x.tiendas > 1 ? ` · ${x.tiendas} tiendas comparadas` : ""}`;
-    return `<li class="of"><a href="../juego/${x.j.id}/">${img ? `<img src="${esc(img)}" alt="" loading="lazy" width="460" height="215">` : `<span class="sin-img"></span>`}
+    return `<li class="of"><a href="../juego/${x.j.id}/">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(x.j.titulo)}" loading="lazy" width="460" height="215">` : `<span class="sin-img"></span>`}
 <span class="of-d"><b>${esc(x.j.titulo)}</b><span class="of-p"><strong>${eur(x.p)}</strong>${x.dto ? `<s>${eur(x.ref)}</s><em>−${x.dto} %</em>` : ""}</span>
 <span class="of-t">${pie}${x.minimo ? `<br><i>Mínimo histórico</i>` : ""}</span></span></a></li>`;
   };
@@ -769,9 +769,9 @@ function paginaChollos(datos) {
     // Sin juegos de deporte: sus portadas llevan fotos de deportistas reales
     const portadas = xs.filter((x) => imagenDe(x.j) && !/\b(ea sports|fc \d|fifa|nba 2k|football manager|madden|nhl|mlb|efootball|wwe|ufc|f1 \d|top spin|tennis)\b/i.test(x.j.titulo)).sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999)).slice(0, 3);
     return `<a class="banner" href="../${ruta}/" style="--c1:${b.c1};--c2:${b.c2}">
-<span class="b-logo">${b.logo ? `<img src="/logos/${b.logo}.png" alt="">` : b.ico}</span>
+<span class="b-logo">${b.logo ? `<img src="/logos/${b.logo}.png" alt="${esc(b.t)}">` : b.ico}</span>
 <span class="b-txt"><b>${esc(b.t)}</b><small>${esc(b.sub)}<span class="b-cnt"> · ${xs.length} chollos hoy, desde ${eur(desde)}</span></small><span class="b-num">${xs.length} chollos<small>desde ${eur(desde)}</small></span><span class="b-ir">Ver chollos →</span></span>
-<span class="b-covs">${portadas.map((x) => `<img src="${esc(imagenDe(x.j))}" alt="" loading="lazy">`).join("")}</span></a>`;
+<span class="b-covs">${portadas.map((x) => `<img src="${esc(imagenDe(x.j))}" alt="Portada de ${esc(x.j.titulo)}" loading="lazy">`).join("")}</span></a>`;
   }).join("\n");
   const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
 <section class="hero"><h1>Chollos de hoy</h1><p class="resumen">Las mejores ofertas de videojuegos de hoy, por plataforma y por tienda. Se actualizan solas varias veces al día.</p></section>
@@ -1007,6 +1007,28 @@ async function main() {
   }
   await writeFile(join(SALIDA, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     trozos.map((t) => `<sitemap><loc>${SITIO}${t}</loc><lastmod>${dia}</lastmod></sitemap>`).join("\n") + "\n</sitemapindex>\n");
+  // 5. Portada: enlaces HTML de verdad a los juegos (la lista sale por JavaScript y Google/las IAs no siempre lo ejecutan).
+  //    Sin tocar título ni textos: solo un bloque de enlaces encima del pie.
+  const populares = [...hechas].sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, 80);
+  const estiloE = '<style>.enl-port{max-width:1180px;margin:40px auto 0;padding:0 20px}.enl-port h2{font-size:1.05rem;margin:22px 0 10px}' +
+    '.enl-port ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.enl-port a{display:inline-block;padding:6px 11px;border:1px solid var(--linea,#8884);' +
+    'border-radius:999px;color:inherit;text-decoration:none;font-size:.88rem}.enl-port a:hover{border-color:var(--acento,currentColor)}</style>';
+  const bloqueE = `<!--enlaces--><nav class="enl-port" aria-label="Juegos populares y ofertas">${estiloE}` +
+    `<h2>Juegos populares</h2><ul>${populares.map((j) => `<li><a href="juego/${j.id}/">${esc(j.titulo)}</a></li>`).join("")}</ul>` +
+    `<h2>Ofertas</h2><ul><li><a href="chollos/">Chollos de hoy</a></li>${OFERTAS.map((o) => `<li><a href="${o.ruta}/">${esc(o.corto || o.h1)}</a></li>`).join("")}<li><a href="juegos/">Todos los juegos (${hechas.length.toLocaleString("es-ES")})</a></li></ul></nav><!--/enlaces-->\n`;
+  { const f = join(SALIDA, "index.html"); let h = await readFile(f, "utf8"); h = h.replace('<footer class="pie">', bloqueE + '<footer class="pie">'); await writeFile(f, h); }
+  // 6. llms.txt: resumen de la web para ChatGPT, Claude, Perplexity y otras IAs
+  const llms = ["# Pillao Juegos", "",
+    `> Comparador de precios de videojuegos para España. Compara ${hechas.length.toLocaleString("es-ES")} juegos, DLC y tarjetas regalo en más de 40 tiendas ` +
+    "(digitales, en disco y de segunda mano) para PC, PlayStation, Xbox y Nintendo Switch. Se actualiza varias veces al día y guarda el precio mínimo histórico. No vende nada: enlaza a la tienda más barata.", "",
+    "Datos útiles:", "- El precio válido es siempre el de la tienda; algunos enlaces son de afiliado (la tienda puede pagar una comisión sin coste para el comprador).",
+    "- Hay versiones por país: /de/, /fr/, /it/, /pt/, /be/, /nl/, /uk/, /us/ y /latam/.", "",
+    "## Secciones principales", "", `- [Comparador](${SITIO}): buscador con todos los juegos y filtros por plataforma, tienda y precio`,
+    `- [Todos los juegos](${SITIO}juegos/): lista alfabética con enlace a cada ficha`, `- [Chollos de hoy](${SITIO}chollos/): las mayores rebajas del día`, "",
+    "## Ofertas", "", ...OFERTAS.map((o) => `- [${o.h1}](${SITIO}${o.ruta}/): ${o.intro || ""}`), "",
+    "## Juegos más populares", "", ...populares.slice(0, 50).map((j) => `- [${j.titulo}](${SITIO}juego/${j.id}/)`), "",
+    "## Optional", "", `- [Mapa del sitio](${SITIO}sitemap.xml)`, `- [Aviso legal y privacidad](${SITIO}legal.html)`, ""];
+  await writeFile(join(SALIDA, "llms.txt"), llms.join("\n"));
   console.log(`Web lista en _site: ${n} páginas de juego, sitemap con ${urls.length} direcciones en ${trozos.length} trozos (${SITIO}).`);
 }
 
