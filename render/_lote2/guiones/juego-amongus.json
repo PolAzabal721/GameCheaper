@@ -45,39 +45,57 @@
  ],
  "fondo": "amarillo",
  "acento": "#ff4a5a",
- "gancho": "Salió en 2018 sin jugadores… y dos años después lo jugaba medio mundo 🚀",
+ "gancho": "Nació de un juego de fiesta de 1986 inventado por un psicólogo 🕵️",
  "frases": [
   {
-   "f": "Este juego salió en *2018* y casi *nadie* lo jugó.",
+   "f": "Este juego nació de un juego de *fiesta* inventado en *1986*.",
    "plano": {
-    "tipo": "lapida",
+    "tipo": "anio",
     "p": {
-     "t1": "2018",
-     "t2": "SIN JUGADORES",
-     "vuelve": 9
-    }
-   }
-  },
-  {
-   "f": "Lo hicieron *tres personas* de un estudio pequeño llamado *InnerSloth*.",
-   "plano": {
-    "tipo": "contador",
-    "p": {
-     "texto": "3",
-     "sub": "PERSONAS",
+     "desde": 1986,
+     "hasta": 1986,
      "color": "amarillo"
     }
    }
   },
   {
-   "f": "Dos años después, en plena *pandemia*, unos streamers lo empezaron a jugar.",
+   "f": "Lo creó un *psicólogo* de Moscú para sus alumnos: se llamaba *Mafia*.",
    "plano": {
-    "tipo": "pantalla",
-    "p": {}
+    "tipo": "titulo",
+    "p": {
+     "texto": "MAFIA",
+     "sub": "1986",
+     "color": "amarillo"
+    }
    }
   },
   {
-   "f": "Y explotó: llegó a *500 millones* de jugadores al mes.",
+   "f": "Unos jugadores eran *mafiosos* en secreto… y el resto tenía que *descubrirlos*.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "rojo",
+      "cian",
+      "rojo",
+      "cian",
+      "amarillo"
+     ]
+    }
+   }
+  },
+  {
+   "f": "*Among Us* lo llevó al *espacio*: tripulantes, tareas y un *impostor*.",
+   "plano": {
+    "tipo": "cohete",
+    "p": {
+     "color": "rojo",
+     "despega": 2.0
+    }
+   }
+  },
+  {
+   "f": "En *2020* llegó a *500 millones* de jugadores al mes.",
    "plano": {
     "tipo": "globo",
     "p": {
@@ -89,7 +107,7 @@
     [
      "cifra",
      "500.000.000",
-     1.3,
+     1.2,
      "#ff4a5a",
      380,
      110
@@ -97,38 +115,25 @@
    ]
   },
   {
-   "f": "Estaban haciendo *Among Us 2*… y lo *cancelaron* para mejorar el primero.",
+   "f": "Y la palabra *sus* se volvió el mayor *meme* de internet.",
    "plano": {
-    "tipo": "tienda",
+    "tipo": "titulo",
     "p": {
-     "t1": "AMONG US",
-     "t2": "2",
-     "cartel": "CANCELADO",
-     "color": "cian",
-     "quitar": true,
-     "quita": 1.8
+     "texto": "SUS",
+     "sub": "",
+     "color": "cian"
     }
    },
    "o": [
     [
      "fallo",
-     1.9,
-     0.4,
-     1.4
+     1.0,
+     0.35,
+     1.6
     ]
    ]
-  },
-  {
-   "f": "Un juego que iba a *morir* se convirtió en el *meme* del año.",
-   "plano": {
-    "tipo": "trofeo",
-    "p": {
-     "texto": "1",
-     "color": "cian"
-    }
-   }
   }
  ],
- "desc": "Among Us salió en 2018 sin apenas jugadores. En 2020 los streamers lo hicieron estallar hasta los 500 millones de jugadores al mes, y sus tres creadores cancelaron la secuela para mejorar el original.",
+ "desc": "Among Us se inspira en Mafia, el juego de fiesta que un psicólogo de Moscú inventó en 1986: unos jugadores son mafiosos en secreto y el resto debe descubrirlos. En 2020 llegó a 500 millones de jugadores al mes.",
  "fraseCierre": "Compáralo en *pillaojuegos.com*. Pero ojo, que hay un *impostor*."
 }

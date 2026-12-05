@@ -25,47 +25,46 @@
   {
    "tipo": "lapida",
    "p": {
-    "t1": "2016",
-    "t2": "TITANFALL 2",
+    "t1": "INFINITY",
+    "t2": "WARD",
     "vuelve": 9
    },
    "frase": 0
   },
   {
-   "tipo": "record",
+   "tipo": "contador",
    "p": {
-    "a": "BATTLEFIELD 1",
-    "b": "TITANFALL 2",
-    "rompe": 9
+    "texto": "MW",
+    "sub": "2007",
+    "color": "cian"
    },
    "frase": 1
   },
   {
-   "tipo": "titulo",
+   "tipo": "monedas",
    "p": {
-    "texto": "EA|vs EA",
-    "sub": "",
-    "color": "amarillo"
+    "simbolo": "$"
    },
    "frase": 2
   },
   {
-   "tipo": "barras",
+   "tipo": "titulo",
    "p": {
-    "valores": [
-     10,
-     3
-    ],
-    "colores": [
-     "cian",
-     "magenta"
-    ],
-    "etiquetas": [
-     "ESPERADO",
-     "REAL"
-    ]
+    "texto": "RESPAWN",
+    "sub": "2010",
+    "color": "cian"
    },
    "frase": 3
+  },
+  {
+   "tipo": "tienda",
+   "p": {
+    "t1": "TITANFALL",
+    "t2": "2",
+    "cartel": "",
+    "color": "cian"
+   },
+   "frase": 4
   },
   {
    "tipo": "contador",
@@ -73,18 +72,6 @@
     "texto": "BT-7274",
     "sub": "",
     "color": "cian"
-   },
-   "frase": 4
-  },
-  {
-   "tipo": "tienda",
-   "p": {
-    "t1": "TITANFALL",
-    "t2": "3",
-    "cartel": "¿CUÁNDO?",
-    "color": "cian",
-    "quitar": false,
-    "quita": 1.5
    },
    "frase": 5
   },

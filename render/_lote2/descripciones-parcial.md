@@ -1,35 +1,73 @@
 # Lote 2: guiones y textos
 
-## Pillao Cartas
+## Pillao Juegos
 
-### cartas-chispas-pikachu.mp4
+### juego-lethalcompany.mp4
 
 **Guion**
 
-- Pikachu casi no fue la mascota de Pokémon.
-- Para el anime, al principio pensaron en Clefairy.
-- Pero eligieron a Pikachu porque era amarillo y gustaba a todos.
-- Su nombre viene de pika, el sonido de una chispa, y chu, un chillido.
-- Hoy es uno de los personajes más famosos del planeta.
-- Y en Chispas Fulgurantes vuelve con una de sus cartas más eléctricas.
-- ¿Y hoy? El sobre lo tienes a 9,98 euros en Toys"R"Us.
-- Compáralo en pillaocartas.com. Precios que dan calambre.
+- En este juego trabajas para una empresa muy, muy exigente.
+- Te manda a lunas abandonadas a recoger chatarra… llenas de monstruos.
+- Tienes que llegar a una cuota… y cada vez es más alta.
+- Si no llegas… la empresa te despide. Literalmente: al espacio.
+- Con chat de proximidad, escuchas a tus amigos gritar cuando algo los atrapa.
+- Así se hizo viral: más de 240.000 jugadores a la vez en Steam.
+- ¿Y hoy? Lo tienes a 7,48 euros en Gamivo.
+- Su precio normal es 8,47: un 12 por ciento menos.
+- Compáralo en pillaojuegos.com. Y cumple la cuota.
 
 **Texto para TikTok**
 
 ```
-Pikachu casi no fue la mascota de Pokémon ⚡
+El jefe más tóxico de los videojuegos: o cumples la cuota… o al espacio 🚀
 
-🃏 CHOLLO DE CARTAS DE HOY: Sobre Chispas Fulgurantes (ES) a solo 9,98 € en Toys"R"Us.
+🔥 CHOLLO DE HOY: Lethal Company para PC a solo 7,48 € en Gamivo. 🎮
 
-Para el anime se pensó primero en Clefairy, pero Pikachu ganó por su color y su atractivo. Su nombre une 'pika' (chispa) y 'chu' (chillido). En Chispas Fulgurantes vuelve con mucha electricidad.
+En Lethal Company trabajas para una empresa que te manda a lunas abandonadas a recoger chatarra entre monstruos para cumplir una cuota cada vez más alta; si fallas, te despiden… al espacio. Llegó a más de 240.000 jugadores simultáneos en Steam.
 
 ⏳ La oferta puede acabarse pronto, así que no lo dejes pasar.
 
-💸 ¿Quieres saber dónde están más baratos los sobres y las cajas? Compáralos en Pillao Cartas.
+💸 ¿Quieres saber dónde está más barato cualquier juego? Compáralos en Pillao, el comparador de precios de videojuegos.
 
-El enlace está en mi bio 👆
+📲 Y en mi Telegram te aviso de las ofertas en cuanto salen.
+
+Los dos enlaces están en mi bio 👆
 
 ¿Lo conocías? Cuéntamelo en los comentarios 👇
-#tcg #cartascoleccionables #chollo #ofertas #coleccionables #cartas #sobres #fyp #parati
+#videojuegos #historiasgaming #chollo #ofertas #gaming #juegosbaratos #gamer #fyp #parati
+```
+
+### juego-phasmophobia.mp4
+
+**Guion**
+
+- En este juego, si dices el nombre del fantasma… se enfada.
+- Phasmophobia usa tu micrófono: el fantasma te escucha de verdad.
+- Le puedes preguntar cosas con una radio… y a veces contesta.
+- Tu trabajo: descubrir qué tipo de fantasma es, con pruebas como un detective.
+- En el Halloween de 2020, los streamers lo hicieron viral.
+- Y llegó a estar entre los juegos más jugados de Steam.
+- ¿Y hoy? Lo tienes a 9,60 euros en CJS CD Keys.
+- Su precio normal es 17,05: un 44 por ciento menos.
+- Compáralo en pillaojuegos.com. Si te atreves.
+
+**Texto para TikTok**
+
+```
+Si dices su nombre en voz alta… el fantasma te escucha 👻
+
+🔥 CHOLLO DE HOY: Phasmophobia para PC a solo 9,60 € en CJS CD Keys. 🎮
+
+En Phasmophobia el fantasma te escucha por el micrófono: decir su nombre lo enfada y puedes preguntarle cosas con la radio. En Halloween de 2020 los streamers lo hicieron viral.
+
+⏳ La oferta puede acabarse pronto, así que no lo dejes pasar.
+
+💸 ¿Quieres saber dónde está más barato cualquier juego? Compáralos en Pillao, el comparador de precios de videojuegos.
+
+📲 Y en mi Telegram te aviso de las ofertas en cuanto salen.
+
+Los dos enlaces están en mi bio 👆
+
+¿Lo conocías? Cuéntamelo en los comentarios 👇
+#videojuegos #historiasgaming #chollo #ofertas #gaming #juegosbaratos #gamer #fyp #parati
 ```

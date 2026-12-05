@@ -45,42 +45,54 @@
  ],
  "fondo": "cian",
  "acento": "#ff8a1f",
- "gancho": "Un juego de terror hecho por una sola persona que conquistó a los streamers 👻",
+ "gancho": "El jefe más tóxico de los videojuegos: o cumples la cuota… o al espacio 🚀",
  "frases": [
   {
-   "f": "Este juego de terror lo hizo *una sola persona*.",
+   "f": "En este juego trabajas para una empresa *muy*, muy *exigente*.",
    "plano": {
-    "tipo": "contador",
+    "tipo": "titulo",
     "p": {
-     "texto": "1",
-     "sub": "PERSONA",
-     "color": "cian"
+     "texto": "LA|EMPRESA",
+     "sub": "",
+     "color": "amarillo"
     }
    }
   },
   {
-   "f": "Salió en *octubre de 2023*, por menos de *10 euros*.",
+   "f": "Te manda a *lunas abandonadas* a recoger *chatarra*… llenas de *monstruos*.",
    "plano": {
-    "tipo": "monedas",
+    "tipo": "globo",
     "p": {
-     "simbolo": "< 10 €"
+     "color": "amarillo",
+     "marcas": 6
     }
    }
   },
   {
-   "f": "Recoges *chatarra* en lunas abandonadas para *cumplir la cuota*.",
+   "f": "Tienes que llegar a una *cuota*… y cada vez es *más alta*.",
    "plano": {
-    "tipo": "tienda",
+    "tipo": "barras",
     "p": {
-     "t1": "LA CUOTA",
-     "t2": "",
-     "cartel": "CUOTA",
-     "color": "cian"
+     "valores": [
+      2,
+      4,
+      7,
+      11
+     ],
+     "colores": [
+      "cian"
+     ],
+     "etiquetas": [
+      "",
+      "",
+      "",
+      "CUOTA"
+     ]
     }
    }
   },
   {
-   "f": "Con amigos y chat de *proximidad*, cada partida era un *caos*.",
+   "f": "Si no llegas… la empresa te *despide*. Literalmente: *al espacio*.",
    "plano": {
     "tipo": "fallo",
     "p": {}
@@ -88,21 +100,21 @@
    "o": [
     [
      "fallo",
-     1.4,
-     0.4,
-     1.6
+     1.6,
+     0.5,
+     1.8
     ]
    ]
   },
   {
-   "f": "Los streamers lo hicieron *viral* en semanas.",
+   "f": "Con chat de *proximidad*, escuchas a tus amigos *gritar* cuando algo los atrapa.",
    "plano": {
     "tipo": "pantalla",
     "p": {}
    }
   },
   {
-   "f": "Y llegó a más de *240.000* jugadores a la vez en Steam.",
+   "f": "Así se hizo *viral*: más de *240.000* jugadores a la vez en Steam.",
    "plano": {
     "tipo": "contador",
     "p": {
@@ -113,7 +125,7 @@
    }
   }
  ],
- "desc": "Lethal Company lo hizo un solo desarrollador y salió en octubre de 2023 por menos de 10 euros. Con chat de proximidad y amigos, los streamers lo volvieron viral y superó los 240.000 jugadores simultáneos en Steam.",
+ "desc": "En Lethal Company trabajas para una empresa que te manda a lunas abandonadas a recoger chatarra entre monstruos para cumplir una cuota cada vez más alta; si fallas, te despiden… al espacio. Llegó a más de 240.000 jugadores simultáneos en Steam.",
  "fraseCierre": "Compáralo en *pillaojuegos.com*. Y *cumple la cuota*.",
  "musica": "m-misterio"
 }

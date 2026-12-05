@@ -28,47 +28,47 @@
  },
  "planos": [
   {
-   "tipo": "anio",
+   "tipo": "contador",
    "p": {
-    "desde": 2013,
-    "hasta": 2013,
+    "texto": "2",
+    "sub": "POKÉMON",
     "color": "cian"
    },
    "frase": 0
   },
   {
-   "tipo": "contador",
+   "tipo": "record",
    "p": {
-    "texto": "MEGA",
-    "sub": "",
-    "color": "cian"
+    "a": "X",
+    "b": "Y",
+    "rompe": 2.0
    },
    "frase": 1
   },
   {
-   "tipo": "lapida",
-   "p": {
-    "t1": "MEGA",
-    "t2": "2013-2016",
-    "vuelve": 9
-   },
+   "tipo": "fallo",
+   "p": {},
    "frase": 2
   },
   {
-   "tipo": "anio",
+   "tipo": "contador",
    "p": {
-    "desde": 2016,
-    "hasta": 2025,
-    "color": "magenta"
+    "texto": "MEGA",
+    "sub": "PIEDRA",
+    "color": "cian"
    },
    "frase": 3
   },
   {
-   "tipo": "record",
+   "tipo": "cartas",
    "p": {
-    "a": "MEGA",
-    "b": "VUELVE",
-    "rompe": 2.0
+    "colores": [
+     "cian",
+     "magenta",
+     "amarillo",
+     "morado",
+     "rojo"
+    ]
    },
    "frase": 4
   },

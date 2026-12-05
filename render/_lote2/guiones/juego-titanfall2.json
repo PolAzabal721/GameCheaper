@@ -45,38 +45,16 @@
  ],
  "fondo": "cian",
  "acento": "#35b8ff",
- "gancho": "Uno de los mejores shooters de la historia… lanzado en la peor semana posible 🤖",
+ "gancho": "Los creadores de Call of Duty, despedidos… y lo que hicieron después 🤖",
  "frases": [
   {
-   "f": "Este es de los mejores shooters de la historia… y *fracasó*.",
+   "f": "En *2010*, los creadores de *Call of Duty* fueron *despedidos* de su propio estudio.",
    "plano": {
     "tipo": "lapida",
     "p": {
-     "t1": "2016",
-     "t2": "TITANFALL 2",
+     "t1": "INFINITY",
+     "t2": "WARD",
      "vuelve": 9
-    }
-   }
-  },
-  {
-   "f": "Salió en *2016*, justo entre *Battlefield 1* y *Call of Duty*.",
-   "plano": {
-    "tipo": "record",
-    "p": {
-     "a": "BATTLEFIELD 1",
-     "b": "TITANFALL 2",
-     "rompe": 9
-    }
-   }
-  },
-  {
-   "f": "Y lo más loco: Battlefield 1 también era de *EA*. Competía *contra sí misma*.",
-   "plano": {
-    "tipo": "titulo",
-    "p": {
-     "texto": "EA|vs EA",
-     "sub": "",
-     "color": "amarillo"
     }
    },
    "o": [
@@ -84,32 +62,55 @@
      "fallo",
      1.6,
      0.4,
-     1.5
+     1.6
     ]
    ]
   },
   {
-   "f": "Vendió *mucho menos* de lo que esperaban.",
+   "f": "Jason West y Vince Zampella habían hecho *Modern Warfare*, uno de los shooters más vendidos.",
    "plano": {
-    "tipo": "barras",
+    "tipo": "contador",
     "p": {
-     "valores": [
-      10,
-      3
-     ],
-     "colores": [
-      "cian",
-      "magenta"
-     ],
-     "etiquetas": [
-      "ESPERADO",
-      "REAL"
-     ]
+     "texto": "MW",
+     "sub": "2007",
+     "color": "cian"
     }
    }
   },
   {
-   "f": "Pero su campaña, con el robot *BT-7274*, se volvió *de culto*.",
+   "f": "Tras el despido hubo *demandas* millonarias contra Activision.",
+   "plano": {
+    "tipo": "monedas",
+    "p": {
+     "simbolo": "$"
+    }
+   }
+  },
+  {
+   "f": "Y montaron un estudio nuevo: *Respawn Entertainment*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "RESPAWN",
+     "sub": "2010",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "De ahí salieron *Titanfall*… y su obra maestra, *Titanfall 2*.",
+   "plano": {
+    "tipo": "tienda",
+    "p": {
+     "t1": "TITANFALL",
+     "t2": "2",
+     "cartel": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Pilotos que corren por las paredes y robots gigantes como *BT-7274*.",
    "plano": {
     "tipo": "contador",
     "p": {
@@ -118,23 +119,9 @@
      "color": "cian"
     }
    }
-  },
-  {
-   "f": "Y hoy miles de jugadores siguen pidiendo *Titanfall 3*.",
-   "plano": {
-    "tipo": "tienda",
-    "p": {
-     "t1": "TITANFALL",
-     "t2": "3",
-     "cartel": "¿CUÁNDO?",
-     "color": "cian",
-     "quitar": false,
-     "quita": 1.5
-    }
-   }
   }
  ],
- "desc": "Titanfall 2 salió en 2016 entre Battlefield 1 (de la misma EA) y Call of Duty, y vendió menos de lo esperado. Su campaña con BT-7274 lo convirtió en un juego de culto y los fans siguen pidiendo Titanfall 3.",
+ "desc": "Tras ser despedidos de Infinity Ward en 2010, los creadores de Call of Duty: Modern Warfare fundaron Respawn Entertainment, que hizo Titanfall y su obra maestra, Titanfall 2, con el robot BT-7274.",
  "fraseCierre": "Compáralo en *pillaojuegos.com*. Protocolo 3: *protege al piloto*.",
  "musica": "m-motor"
 }

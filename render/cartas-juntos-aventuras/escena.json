@@ -28,52 +28,43 @@
  },
  "planos": [
   {
-   "tipo": "anio",
+   "tipo": "titulo",
    "p": {
-    "desde": 2000,
-    "hasta": 2000,
-    "color": "amarillo"
+    "texto": "N",
+    "sub": "EL REY DE PLASMA",
+    "color": "cian"
    },
    "frase": 0
   },
   {
-   "tipo": "cartas",
+   "tipo": "contador",
    "p": {
-    "colores": [
-     "amarillo",
-     "cian",
-     "rojo",
-     "magenta",
-     "morado"
-    ]
+    "texto": "N",
+    "sub": "",
+    "color": "cian"
    },
    "frase": 1
   },
   {
-   "tipo": "titulo",
+   "tipo": "lapida",
    "p": {
-    "texto": "POKÉMON|DE ENTRENADOR",
-    "sub": "2000",
-    "color": "amarillo"
+    "t1": "EQUIPO",
+    "t2": "PLASMA",
+    "vuelve": 9
    },
    "frase": 2
   },
   {
-   "tipo": "lapida",
+   "tipo": "trofeo",
    "p": {
-    "t1": "2000",
-    "t2": "",
-    "vuelve": 9
+    "texto": "1",
+    "color": "cian"
    },
    "frase": 3
   },
   {
-   "tipo": "anio",
-   "p": {
-    "desde": 2000,
-    "hasta": 2025,
-    "color": "cian"
-   },
+   "tipo": "fallo",
+   "p": {},
    "frase": 4
   },
   {

@@ -20,16 +20,16 @@ const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)"
 const JUEGO={"titulo": "Sobre Lorwyn Eclipsado (Magic)", "tituloCaja": "LORWYN<br>ECLIPSADO", "titCaja": 0.1, "tiendaNombre": "Todo Consolas", "precio": 8.9, "pvp": 8.9, "plat": "CARTAS", "platCorta": "LORWYN ECLIPSADO", "foto": "https://pillaocartas.com/img/m/b30b9a8256cb06eb.webp", "web": "pillaocartas", "telegram": "", "frasePrecio": "¿Y hoy? El sobre lo tienes a *8,90* euros en *Todo Consolas*.", "fraseCierre": "Compáralo en *pillaocartas.com*. Antes de que *anochezca*."};
 const ESC0=0;
 const ESCENAS=[
-{f:"En *2007*, Magic visitó *Lorwyn*: un mundo de cuento donde *nunca* era de noche.", p:(lt)=>corte(lt)},
-{f:"Hasta que llegó *la Gran Aurora*… y Lorwyn se convirtió en *Shadowmoor*.", p:(lt)=>corte(lt)+`<div style="position:absolute;inset:0;background:#000;opacity:${.55*cl(1-(lt-1.8)*2)*cl((lt-0)*4)}"></div>`},
-{f:"El mismo mundo, pero *oscuro* y *retorcido*.", p:(lt)=>corte(lt)+fallo(lt,1.0,0.4,1.5)},
-{f:"Los fans pidieron *volver* durante casi *veinte años*.", p:(lt)=>corte(lt)},
-{f:"Y en *Lorwyn Eclipsado* por fin se vuelve: el *día* y la *noche*, juntos.", p:(lt)=>corte(lt)},
-{f:"Un sobre de vuelta a uno de los mundos más *queridos* de Magic.", p:(lt)=>corte(lt)}
+{f:"En este mundo de Magic no vive *ni un solo humano*.", p:(lt)=>corte(lt)},
+{f:"Se llama *Lorwyn*: un mundo de *elfos*, *duendes* y *gigantes*.", p:(lt)=>corte(lt)},
+{f:"Es un mundo de cuento… donde el sol *nunca se pone*.", p:(lt)=>corte(lt)},
+{f:"Pero tiene un *secreto*: cada cierto tiempo se vuelve *oscuro* y *retorcido*.", p:(lt)=>corte(lt)+fallo(lt,1.2,0.45,1.6)},
+{f:"En *Lorwyn Eclipsado*, el día y la noche se mezclan *en las cartas*.", p:(lt)=>corte(lt)},
+{f:"¿Qué te tocará: *luz* o *sombra*?", p:(lt)=>corte(lt)}
 ];
 window.SACUDIDAS = [];
 montar();
-SACUDIDAS.push(TRAMOS[2].t0 + 1.0);
+SACUDIDAS.push(TRAMOS[3].t0 + 1.2);
 TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + (i ? "" : corte(lt)) + p(lt, k); });
 iniciar();
 </script></body></html>

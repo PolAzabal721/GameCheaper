@@ -20,16 +20,16 @@ const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)"
 const JUEGO={"titulo": "Sobre Juntos de Aventuras (ES)", "tituloCaja": "JUNTOS DE<br>AVENTURAS", "titCaja": 0.1, "tiendaNombre": "Todo Consolas", "precio": 8.9, "pvp": 8.9, "plat": "CARTAS", "platCorta": "JUNTOS DE AVENTURAS", "foto": "https://pillaocartas.com/img/m/a3bfc7260899824f.webp", "web": "pillaocartas", "telegram": "", "frasePrecio": "¿Y hoy? El sobre lo tienes a *8,90* euros en *Todo Consolas*.", "fraseCierre": "Compáralo en *pillaocartas.com*. Mejor *juntos*."};
 const ESC0=0;
 const ESCENAS=[
-{f:"En el año *2000*, las cartas Pokémon hicieron algo *nuevo*.", p:(lt)=>corte(lt)},
-{f:"Salieron cartas con los Pokémon de los *líderes de gimnasio*: el Onix de Brock, el Staryu de Misty…", p:(lt)=>corte(lt)},
-{f:"Eran los Pokémon *de alguien*, no unos cualquiera.", p:(lt)=>corte(lt)},
-{f:"Esa idea desapareció… durante *años*.", p:(lt)=>corte(lt)+`<div style="position:absolute;inset:0;background:#000;opacity:${.55*cl(1-(lt-2.0)*2)*cl((lt-0)*4)}"></div>`},
-{f:"Y en *2025*, *Juntos de Aventuras* la trajo de vuelta.", p:(lt)=>corte(lt)+fallo(lt,2.0,0.3,1.4)},
-{f:"Ahora puedes jugar con los Pokémon de tus *entrenadores favoritos*.", p:(lt)=>corte(lt)}
+{f:"Hubo un *villano* de Pokémon que quería *liberar* a todos los Pokémon.", p:(lt)=>corte(lt)},
+{f:"Se llamaba *N*, y lo criaron *aislado*, solo con Pokémon.", p:(lt)=>corte(lt)},
+{f:"Lo usó el *Equipo Plasma* para que la gente *abandonara* a sus Pokémon.", p:(lt)=>corte(lt)+`<div style="position:absolute;inset:0;background:#000;opacity:${.55*cl(1-(lt-2.2)*2)*cl((lt-0)*4)}"></div>`},
+{f:"Pero al final, N entendió que los Pokémon y las personas *se quieren*.", p:(lt)=>corte(lt)},
+{f:"En *Juntos de Aventuras* vuelve con su legendario: *el Zekrom de N*.", p:(lt)=>corte(lt)+fallo(lt,0.8,0.4,1.6)},
+{f:"Cartas de Pokémon *de entrenador*: luchan junto a quien los *cuida*.", p:(lt)=>corte(lt)}
 ];
 window.SACUDIDAS = [];
 montar();
-SACUDIDAS.push(TRAMOS[4].t0 + 2.0);
+SACUDIDAS.push(TRAMOS[4].t0 + 0.8);
 TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + (i ? "" : corte(lt)) + p(lt, k); });
 iniciar();
 </script></body></html>

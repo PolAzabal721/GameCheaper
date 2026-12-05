@@ -23,27 +23,43 @@
  },
  "planos": [
   {
-   "tipo": "lapida",
+   "tipo": "anio",
    "p": {
-    "t1": "2018",
-    "t2": "SIN JUGADORES",
-    "vuelve": 9
+    "desde": 1986,
+    "hasta": 1986,
+    "color": "amarillo"
    },
    "frase": 0
   },
   {
-   "tipo": "contador",
+   "tipo": "titulo",
    "p": {
-    "texto": "3",
-    "sub": "PERSONAS",
+    "texto": "MAFIA",
+    "sub": "1986",
     "color": "amarillo"
    },
    "frase": 1
   },
   {
-   "tipo": "pantalla",
-   "p": {},
+   "tipo": "cartas",
+   "p": {
+    "colores": [
+     "rojo",
+     "cian",
+     "rojo",
+     "cian",
+     "amarillo"
+    ]
+   },
    "frase": 2
+  },
+  {
+   "tipo": "cohete",
+   "p": {
+    "color": "rojo",
+    "despega": 2.0
+   },
+   "frase": 3
   },
   {
    "tipo": "globo",
@@ -51,24 +67,13 @@
     "color": "amarillo",
     "marcas": 14
    },
-   "frase": 3
-  },
-  {
-   "tipo": "tienda",
-   "p": {
-    "t1": "AMONG US",
-    "t2": "2",
-    "cartel": "CANCELADO",
-    "color": "cian",
-    "quitar": true,
-    "quita": 1.8
-   },
    "frase": 4
   },
   {
-   "tipo": "trofeo",
+   "tipo": "titulo",
    "p": {
-    "texto": "1",
+    "texto": "SUS",
+    "sub": "",
     "color": "cian"
    },
    "frase": 5

@@ -23,36 +23,43 @@
  },
  "planos": [
   {
-   "tipo": "contador",
+   "tipo": "lapida",
    "p": {
-    "texto": "1",
-    "sub": "PERSONA",
-    "color": "cian"
+    "t1": "NO DIGAS",
+    "t2": "SU NOMBRE",
+    "vuelve": 2.2
    },
    "frase": 0
   },
   {
-   "tipo": "anio",
+   "tipo": "contador",
    "p": {
-    "desde": 2020,
-    "hasta": 2020,
+    "texto": "MIC",
+    "sub": "ENCENDIDO",
     "color": "cian"
    },
    "frase": 1
   },
   {
-   "tipo": "lapida",
+   "tipo": "consola",
    "p": {
-    "t1": "¿HAY",
-    "t2": "ALGUIEN?",
-    "vuelve": 2.0
+    "color": "cian"
    },
    "frase": 2
   },
   {
+   "tipo": "titulo",
+   "p": {
+    "texto": "¿QUÉ|ES?",
+    "sub": "",
+    "color": "cian"
+   },
+   "frase": 3
+  },
+  {
    "tipo": "pantalla",
    "p": {},
-   "frase": 3
+   "frase": 4
   },
   {
    "tipo": "barras",
@@ -72,14 +79,6 @@
      "",
      ""
     ]
-   },
-   "frase": 4
-  },
-  {
-   "tipo": "trofeo",
-   "p": {
-    "texto": "1",
-    "color": "cian"
    },
    "frase": 5
   },

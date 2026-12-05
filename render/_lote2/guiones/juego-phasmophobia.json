@@ -45,65 +45,74 @@
  ],
  "fondo": "cian",
  "acento": "#6aff9a",
- "gancho": "Un fantasma que te escucha de verdad cuando hablas 👻",
+ "gancho": "Si dices su nombre en voz alta… el fantasma te escucha 👻",
  "frases": [
   {
-   "f": "Este juego de fantasmas lo hizo *una sola persona*.",
-   "plano": {
-    "tipo": "contador",
-    "p": {
-     "texto": "1",
-     "sub": "PERSONA",
-     "color": "cian"
-    }
-   }
-  },
-  {
-   "f": "Salió en *septiembre de 2020*, en *acceso anticipado*.",
-   "plano": {
-    "tipo": "anio",
-    "p": {
-     "desde": 2020,
-     "hasta": 2020,
-     "color": "cian"
-    }
-   }
-  },
-  {
-   "f": "Tienes que *hablarle* al fantasma… y te *escucha* de verdad.",
+   "f": "En este juego, si dices el *nombre del fantasma*… se *enfada*.",
    "plano": {
     "tipo": "lapida",
     "p": {
-     "t1": "¿HAY",
-     "t2": "ALGUIEN?",
-     "vuelve": 2.0
+     "t1": "NO DIGAS",
+     "t2": "SU NOMBRE",
+     "vuelve": 2.2
     }
    },
    "o": [
     [
      "oscuro",
      0,
-     1.8
+     2.0
     ]
    ]
   },
   {
-   "f": "Los streamers lo jugaron en *Halloween*… y se hizo *viral*.",
+   "f": "*Phasmophobia* usa tu *micrófono*: el fantasma te *escucha* de verdad.",
    "plano": {
-    "tipo": "pantalla",
-    "p": {}
+    "tipo": "contador",
+    "p": {
+     "texto": "MIC",
+     "sub": "ENCENDIDO",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Le puedes *preguntar* cosas con una *radio*… y a veces *contesta*.",
+   "plano": {
+    "tipo": "consola",
+    "p": {
+     "color": "cian"
+    }
    },
    "o": [
     [
      "fallo",
-     1.5,
+     1.8,
      0.4,
      1.6
     ]
    ]
   },
   {
-   "f": "Se coló entre los juegos *más jugados* de Steam aquel otoño.",
+   "f": "Tu trabajo: descubrir *qué tipo* de fantasma es, con pruebas como un *detective*.",
+   "plano": {
+    "tipo": "titulo",
+    "p": {
+     "texto": "¿QUÉ|ES?",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "En el *Halloween de 2020*, los streamers lo hicieron *viral*.",
+   "plano": {
+    "tipo": "pantalla",
+    "p": {}
+   }
+  },
+  {
+   "f": "Y llegó a estar entre los juegos *más jugados* de Steam.",
    "plano": {
     "tipo": "barras",
     "p": {
@@ -124,19 +133,9 @@
      ]
     }
    }
-  },
-  {
-   "f": "Y vendió *millones* de copias antes de estar terminado.",
-   "plano": {
-    "tipo": "trofeo",
-    "p": {
-     "texto": "1",
-     "color": "cian"
-    }
-   }
   }
  ],
- "desc": "Phasmophobia lo creó un solo desarrollador y salió en acceso anticipado en septiembre de 2020. Su reconocimiento de voz (el fantasma te escucha) lo volvió viral en Halloween y vendió millones.",
+ "desc": "En Phasmophobia el fantasma te escucha por el micrófono: decir su nombre lo enfada y puedes preguntarle cosas con la radio. En Halloween de 2020 los streamers lo hicieron viral.",
  "fraseCierre": "Compáralo en *pillaojuegos.com*. Si te *atreves*.",
  "musica": "m-misterio"
 }

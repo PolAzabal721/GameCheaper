@@ -28,35 +28,34 @@
  },
  "planos": [
   {
-   "tipo": "anio",
+   "tipo": "titulo",
    "p": {
-    "desde": 2007,
-    "hasta": 2007,
-    "color": "amarillo"
+    "texto": "0",
+    "sub": "HUMANOS",
+    "color": "magenta"
    },
    "frase": 0
   },
   {
-   "tipo": "lapida",
+   "tipo": "globo",
    "p": {
-    "t1": "LORWYN",
-    "t2": "SHADOWMOOR",
-    "vuelve": 2.0
+    "color": "magenta",
+    "marcas": 8
    },
    "frase": 1
   },
   {
-   "tipo": "fallo",
-   "p": {},
+   "tipo": "contador",
+   "p": {
+    "texto": "SOL",
+    "sub": "QUE NO SE PONE",
+    "color": "amarillo"
+   },
    "frase": 2
   },
   {
-   "tipo": "anio",
-   "p": {
-    "desde": 2008,
-    "hasta": 2026,
-    "color": "magenta"
-   },
+   "tipo": "fallo",
+   "p": {},
    "frase": 3
   },
   {

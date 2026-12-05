@@ -50,39 +50,42 @@
  ],
  "fondo": "magenta",
  "acento": "#b06aff",
- "gancho": "Un mundo de cuento que se volvió oscuro… y vuelve casi 20 años después 🌑",
+ "gancho": "Un mundo de Magic donde no vive ni un solo humano 🌗",
  "frases": [
   {
-   "f": "En *2007*, Magic visitó *Lorwyn*: un mundo de cuento donde *nunca* era de noche.",
+   "f": "En este mundo de Magic no vive *ni un solo humano*.",
    "plano": {
-    "tipo": "anio",
+    "tipo": "titulo",
     "p": {
-     "desde": 2007,
-     "hasta": 2007,
+     "texto": "0",
+     "sub": "HUMANOS",
+     "color": "magenta"
+    }
+   }
+  },
+  {
+   "f": "Se llama *Lorwyn*: un mundo de *elfos*, *duendes* y *gigantes*.",
+   "plano": {
+    "tipo": "globo",
+    "p": {
+     "color": "magenta",
+     "marcas": 8
+    }
+   }
+  },
+  {
+   "f": "Es un mundo de cuento… donde el sol *nunca se pone*.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "SOL",
+     "sub": "QUE NO SE PONE",
      "color": "amarillo"
     }
    }
   },
   {
-   "f": "Hasta que llegó *la Gran Aurora*… y Lorwyn se convirtió en *Shadowmoor*.",
-   "plano": {
-    "tipo": "lapida",
-    "p": {
-     "t1": "LORWYN",
-     "t2": "SHADOWMOOR",
-     "vuelve": 2.0
-    }
-   },
-   "o": [
-    [
-     "oscuro",
-     0,
-     1.8
-    ]
-   ]
-  },
-  {
-   "f": "El mismo mundo, pero *oscuro* y *retorcido*.",
+   "f": "Pero tiene un *secreto*: cada cierto tiempo se vuelve *oscuro* y *retorcido*.",
    "plano": {
     "tipo": "fallo",
     "p": {}
@@ -90,25 +93,14 @@
    "o": [
     [
      "fallo",
-     1.0,
-     0.4,
-     1.5
+     1.2,
+     0.45,
+     1.6
     ]
    ]
   },
   {
-   "f": "Los fans pidieron *volver* durante casi *veinte años*.",
-   "plano": {
-    "tipo": "anio",
-    "p": {
-     "desde": 2008,
-     "hasta": 2026,
-     "color": "magenta"
-    }
-   }
-  },
-  {
-   "f": "Y en *Lorwyn Eclipsado* por fin se vuelve: el *día* y la *noche*, juntos.",
+   "f": "En *Lorwyn Eclipsado*, el día y la noche se mezclan *en las cartas*.",
    "plano": {
     "tipo": "cartas",
     "p": {
@@ -123,7 +115,7 @@
    }
   },
   {
-   "f": "Un sobre de vuelta a uno de los mundos más *queridos* de Magic.",
+   "f": "¿Qué te tocará: *luz* o *sombra*?",
    "plano": {
     "tipo": "sobre",
     "p": {
@@ -133,7 +125,7 @@
    }
   }
  ],
- "desc": "Lorwyn (2007) era un mundo de cuento sin noche que se transformó en la oscura Shadowmoor. Casi veinte años después, Lorwyn Eclipsado vuelve a ese plano con el día y la noche juntos.",
+ "desc": "Lorwyn es el plano de Magic sin humanos: elfos, duendes y gigantes bajo un sol que no se pone, hasta que se vuelve oscuro y retorcido. Lorwyn Eclipsado mezcla el día y la noche en sus cartas.",
  "fraseCierre": "Compáralo en *pillaocartas.com*. Antes de que *anochezca*.",
  "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
  "musica": "m-fantasia"

@@ -23,28 +23,40 @@
  },
  "planos": [
   {
-   "tipo": "contador",
+   "tipo": "titulo",
    "p": {
-    "texto": "1",
-    "sub": "PERSONA",
-    "color": "cian"
+    "texto": "LA|EMPRESA",
+    "sub": "",
+    "color": "amarillo"
    },
    "frase": 0
   },
   {
-   "tipo": "monedas",
+   "tipo": "globo",
    "p": {
-    "simbolo": "< 10 €"
+    "color": "amarillo",
+    "marcas": 6
    },
    "frase": 1
   },
   {
-   "tipo": "tienda",
+   "tipo": "barras",
    "p": {
-    "t1": "LA CUOTA",
-    "t2": "",
-    "cartel": "CUOTA",
-    "color": "cian"
+    "valores": [
+     2,
+     4,
+     7,
+     11
+    ],
+    "colores": [
+     "cian"
+    ],
+    "etiquetas": [
+     "",
+     "",
+     "",
+     "CUOTA"
+    ]
    },
    "frase": 2
   },

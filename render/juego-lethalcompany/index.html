@@ -20,16 +20,16 @@ const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)"
 const JUEGO={"titulo": "Lethal Company", "tituloCaja": "LETHAL<br>COMPANY", "titCaja": 0.1, "tiendaNombre": "Gamivo", "precio": 7.48, "pvp": 8.47, "plat": "PC", "clave": "CLAVE PC", "web": "pillaojuegos", "telegram": "TELEGRAM: PILLAO CHOLLOS", "frasePrecio": "¿Y hoy? Lo tienes a *7,48* euros en *Gamivo*.", "fraseDescuento": "Su precio normal es *8,47*: un *12* por ciento menos.", "fraseCierre": "Compáralo en *pillaojuegos.com*. Y *cumple la cuota*."};
 const ESC0=0;
 const ESCENAS=[
-{f:"Este juego de terror lo hizo *una sola persona*.", p:(lt)=>corte(lt)},
-{f:"Salió en *octubre de 2023*, por menos de *10 euros*.", p:(lt)=>corte(lt)},
-{f:"Recoges *chatarra* en lunas abandonadas para *cumplir la cuota*.", p:(lt)=>corte(lt)},
-{f:"Con amigos y chat de *proximidad*, cada partida era un *caos*.", p:(lt)=>corte(lt)+fallo(lt,1.4,0.4,1.6)},
-{f:"Los streamers lo hicieron *viral* en semanas.", p:(lt)=>corte(lt)},
-{f:"Y llegó a más de *240.000* jugadores a la vez en Steam.", p:(lt)=>corte(lt)}
+{f:"En este juego trabajas para una empresa *muy*, muy *exigente*.", p:(lt)=>corte(lt)},
+{f:"Te manda a *lunas abandonadas* a recoger *chatarra*… llenas de *monstruos*.", p:(lt)=>corte(lt)},
+{f:"Tienes que llegar a una *cuota*… y cada vez es *más alta*.", p:(lt)=>corte(lt)},
+{f:"Si no llegas… la empresa te *despide*. Literalmente: *al espacio*.", p:(lt)=>corte(lt)+fallo(lt,1.6,0.5,1.8)},
+{f:"Con chat de *proximidad*, escuchas a tus amigos *gritar* cuando algo los atrapa.", p:(lt)=>corte(lt)},
+{f:"Así se hizo *viral*: más de *240.000* jugadores a la vez en Steam.", p:(lt)=>corte(lt)}
 ];
 window.SACUDIDAS = [];
 montar();
-SACUDIDAS.push(TRAMOS[3].t0 + 1.4);
+SACUDIDAS.push(TRAMOS[3].t0 + 1.6);
 TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + (i ? "" : corte(lt)) + p(lt, k); });
 iniciar();
 </script></body></html>

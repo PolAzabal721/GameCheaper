@@ -50,77 +50,70 @@
  ],
  "fondo": "cian",
  "acento": "#5ad0ff",
- "gancho": "La megaevolución desapareció… y casi diez años después ha vuelto 💎",
+ "gancho": "Solo dos Pokémon tienen dos megaevoluciones… ¿sabes cuáles? 💎",
  "frases": [
   {
-   "f": "En *2013*, Pokémon inventó una evolución *más allá* de la última.",
-   "plano": {
-    "tipo": "anio",
-    "p": {
-     "desde": 2013,
-     "hasta": 2013,
-     "color": "cian"
-    }
-   }
-  },
-  {
-   "f": "La *megaevolución*: algunos Pokémon se transformaban *en combate*.",
+   "f": "Solo *dos* Pokémon tienen *dos megaevoluciones* distintas.",
    "plano": {
     "tipo": "contador",
     "p": {
-     "texto": "MEGA",
-     "sub": "",
+     "texto": "2",
+     "sub": "POKÉMON",
      "color": "cian"
     }
    }
   },
   {
-   "f": "Pero unos años después… *desapareció* de los juegos nuevos.",
+   "f": "*Charizard* y *Mewtwo*: cada uno con una versión *X* y otra *Y*.",
    "plano": {
-    "tipo": "lapida",
+    "tipo": "record",
     "p": {
-     "t1": "MEGA",
-     "t2": "2013-2016",
-     "vuelve": 9
-    }
-   },
-   "o": [
-    [
-     "oscuro",
-     0,
-     2.5
-    ]
-   ]
-  },
-  {
-   "f": "Los fans la pidieron *año tras año*.",
-   "plano": {
-    "tipo": "anio",
-    "p": {
-     "desde": 2016,
-     "hasta": 2025,
-     "color": "magenta"
+     "a": "X",
+     "b": "Y",
+     "rompe": 2.0
     }
    }
   },
   {
-   "f": "Y en *2025* volvió: en *Leyendas Pokémon Z-A* y en las *cartas*.",
+   "f": "Mega Charizard X se vuelve *negro* y de tipo *dragón*.",
    "plano": {
-    "tipo": "record",
-    "p": {
-     "a": "MEGA",
-     "b": "VUELVE",
-     "rompe": 2.0
-    }
+    "tipo": "fallo",
+    "p": {}
    },
    "o": [
     [
      "fallo",
-     2.0,
-     0.3,
+     1.0,
+     0.4,
      1.4
     ]
    ]
+  },
+  {
+   "f": "La megaevolución llegó en *2013*, y para usarla necesitas una *piedra* especial.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "MEGA",
+     "sub": "PIEDRA",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Y en *2025* se convirtió en la nueva era de las *cartas Pokémon*.",
+   "plano": {
+    "tipo": "cartas",
+    "p": {
+     "colores": [
+      "cian",
+      "magenta",
+      "amarillo",
+      "morado",
+      "rojo"
+     ]
+    }
+   }
   },
   {
    "f": "Este blíster es de la primera colección *Mega Evolution*.",
@@ -133,7 +126,7 @@
    }
   }
  ],
- "desc": "La megaevolución llegó en 2013 y desapareció de los juegos nuevos años después. En 2025 volvió con Leyendas Pokémon Z-A y con la serie de cartas Mega Evolution.",
+ "desc": "Charizard y Mewtwo son los únicos Pokémon con dos megaevoluciones (X e Y). La megaevolución llegó en 2013 y en 2025 abrió una nueva era de cartas con la colección Mega Evolution.",
  "fraseCierre": "Compáralo en *pillaocartas.com*. Y *megaevoluciona* tu ahorro.",
  "frasePrecio": "¿Y hoy? El blíster lo tienes a *{p}* euros en *{t}*.",
  "musica": "m-epica"

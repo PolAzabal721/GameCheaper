@@ -20,16 +20,16 @@ const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)"
 const JUEGO={"titulo": "Titanfall 2", "tituloCaja": "TITANFALL<br>2", "titCaja": 0.1, "tiendaNombre": "CJS CD Keys", "precio": 3.15, "pvp": 4.09, "plat": "PC", "clave": "CLAVE PC", "web": "pillaojuegos", "telegram": "TELEGRAM: PILLAO CHOLLOS", "frasePrecio": "¿Y hoy? Lo tienes a *3,15* euros en *CJS CD Keys*.", "fraseDescuento": "Su precio normal es *4,09*: un *23* por ciento menos.", "fraseCierre": "Compáralo en *pillaojuegos.com*. Protocolo 3: *protege al piloto*."};
 const ESC0=0;
 const ESCENAS=[
-{f:"Este es de los mejores shooters de la historia… y *fracasó*.", p:(lt)=>corte(lt)},
-{f:"Salió en *2016*, justo entre *Battlefield 1* y *Call of Duty*.", p:(lt)=>corte(lt)},
-{f:"Y lo más loco: Battlefield 1 también era de *EA*. Competía *contra sí misma*.", p:(lt)=>corte(lt)+fallo(lt,1.6,0.4,1.5)},
-{f:"Vendió *mucho menos* de lo que esperaban.", p:(lt)=>corte(lt)},
-{f:"Pero su campaña, con el robot *BT-7274*, se volvió *de culto*.", p:(lt)=>corte(lt)},
-{f:"Y hoy miles de jugadores siguen pidiendo *Titanfall 3*.", p:(lt)=>corte(lt)}
+{f:"En *2010*, los creadores de *Call of Duty* fueron *despedidos* de su propio estudio.", p:(lt)=>corte(lt)+fallo(lt,1.6,0.4,1.6)},
+{f:"Jason West y Vince Zampella habían hecho *Modern Warfare*, uno de los shooters más vendidos.", p:(lt)=>corte(lt)},
+{f:"Tras el despido hubo *demandas* millonarias contra Activision.", p:(lt)=>corte(lt)},
+{f:"Y montaron un estudio nuevo: *Respawn Entertainment*.", p:(lt)=>corte(lt)},
+{f:"De ahí salieron *Titanfall*… y su obra maestra, *Titanfall 2*.", p:(lt)=>corte(lt)},
+{f:"Pilotos que corren por las paredes y robots gigantes como *BT-7274*.", p:(lt)=>corte(lt)}
 ];
 window.SACUDIDAS = [];
 montar();
-SACUDIDAS.push(TRAMOS[2].t0 + 1.6);
+SACUDIDAS.push(TRAMOS[0].t0 + 1.6);
 TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + (i ? "" : corte(lt)) + p(lt, k); });
 iniciar();
 </script></body></html>

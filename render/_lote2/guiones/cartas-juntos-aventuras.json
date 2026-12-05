@@ -50,52 +50,37 @@
  ],
  "fondo": "amarillo",
  "acento": "#ffd36a",
- "gancho": "Unas cartas del año 2000 que vuelven 25 años después 🤝",
+ "gancho": "El villano de Pokémon que quería liberar a todos los Pokémon ⚡",
  "frases": [
   {
-   "f": "En el año *2000*, las cartas Pokémon hicieron algo *nuevo*.",
-   "plano": {
-    "tipo": "anio",
-    "p": {
-     "desde": 2000,
-     "hasta": 2000,
-     "color": "amarillo"
-    }
-   }
-  },
-  {
-   "f": "Salieron cartas con los Pokémon de los *líderes de gimnasio*: el Onix de Brock, el Staryu de Misty…",
-   "plano": {
-    "tipo": "cartas",
-    "p": {
-     "colores": [
-      "amarillo",
-      "cian",
-      "rojo",
-      "magenta",
-      "morado"
-     ]
-    }
-   }
-  },
-  {
-   "f": "Eran los Pokémon *de alguien*, no unos cualquiera.",
+   "f": "Hubo un *villano* de Pokémon que quería *liberar* a todos los Pokémon.",
    "plano": {
     "tipo": "titulo",
     "p": {
-     "texto": "POKÉMON|DE ENTRENADOR",
-     "sub": "2000",
-     "color": "amarillo"
+     "texto": "N",
+     "sub": "EL REY DE PLASMA",
+     "color": "cian"
     }
    }
   },
   {
-   "f": "Esa idea desapareció… durante *años*.",
+   "f": "Se llamaba *N*, y lo criaron *aislado*, solo con Pokémon.",
+   "plano": {
+    "tipo": "contador",
+    "p": {
+     "texto": "N",
+     "sub": "",
+     "color": "cian"
+    }
+   }
+  },
+  {
+   "f": "Lo usó el *Equipo Plasma* para que la gente *abandonara* a sus Pokémon.",
    "plano": {
     "tipo": "lapida",
     "p": {
-     "t1": "2000",
-     "t2": "",
+     "t1": "EQUIPO",
+     "t2": "PLASMA",
      "vuelve": 9
     }
    },
@@ -103,31 +88,37 @@
     [
      "oscuro",
      0,
-     2.0
+     2.2
     ]
    ]
   },
   {
-   "f": "Y en *2025*, *Juntos de Aventuras* la trajo de vuelta.",
+   "f": "Pero al final, N entendió que los Pokémon y las personas *se quieren*.",
    "plano": {
-    "tipo": "anio",
+    "tipo": "trofeo",
     "p": {
-     "desde": 2000,
-     "hasta": 2025,
+     "texto": "1",
      "color": "cian"
     }
+   }
+  },
+  {
+   "f": "En *Juntos de Aventuras* vuelve con su legendario: *el Zekrom de N*.",
+   "plano": {
+    "tipo": "fallo",
+    "p": {}
    },
    "o": [
     [
      "fallo",
-     2.0,
-     0.3,
-     1.4
+     0.8,
+     0.4,
+     1.6
     ]
    ]
   },
   {
-   "f": "Ahora puedes jugar con los Pokémon de tus *entrenadores favoritos*.",
+   "f": "Cartas de Pokémon *de entrenador*: luchan junto a quien los *cuida*.",
    "plano": {
     "tipo": "sobre",
     "p": {
@@ -137,7 +128,7 @@
    }
   }
  ],
- "desc": "En 2000 salieron por primera vez cartas con los Pokémon de los líderes de gimnasio. Esa idea, la de los Pokémon de entrenador, volvió en 2025 con la colección Juntos de Aventuras.",
+ "desc": "N, criado aislado por el Equipo Plasma para convencer a la gente de liberar a sus Pokémon, acabó entendiendo el vínculo entre personas y Pokémon. En Juntos de Aventuras vuelve con su Zekrom.",
  "fraseCierre": "Compáralo en *pillaocartas.com*. Mejor *juntos*.",
  "frasePrecio": "¿Y hoy? El sobre lo tienes a *{p}* euros en *{t}*.",
  "musica": "m-juguete"
