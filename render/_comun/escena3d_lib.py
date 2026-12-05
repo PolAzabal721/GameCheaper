@@ -65,6 +65,8 @@ def ajustes(sc):
                 except Exception: pass
             try: ee.ray_tracing_options.resolution_scale = "2"
             except Exception: pass
+            try: ee.shadow_pool_size = "1024"
+            except Exception as e: print("sombras:", e)
             print("motor: EEVEE", flush=True)
         except Exception as e: print("eevee:", e)
     sc.cycles.samples = int(os.environ.get("MUESTRAS", "20"))
