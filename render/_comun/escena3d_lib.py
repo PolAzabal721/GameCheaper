@@ -2089,7 +2089,7 @@ def escena_v4(c, f0, f1, q):
         raices.append(r)
     if q.get("texto"): T(q["texto"], (cx, cy + 3, cz + 7.5), min(1.4, 12 / max(4, len(q["texto"]))), M(NEON[col] if isinstance(col, str) else col, emit=5), ext=.1)
     if q.get("chispas"): chispas((cx, cy, cz + 2.5), f0, f1, 50, col if isinstance(col, str) else "amarillo", 4, (.5, 6))
-    z = q.get("z", 2.6) * (q.get("esc", 1)); dist = q.get("dist", 8) * (q.get("esc", 1)) * (1.6 if n > 2 else 1)
+    z = q.get("z", 2.6) * (q.get("esc", 1)); dist = q.get("dist", 5.6) * (q.get("esc", 1)) * (1.7 if n > 2 else 1.3 if n == 2 else 1)
     return camara_v4(q.get("cam", "empuje"), cx, cy, z, f0, f1, dist)
 
 def o_bocadillo(r, col):
