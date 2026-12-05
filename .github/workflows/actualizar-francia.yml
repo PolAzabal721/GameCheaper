@@ -68,6 +68,7 @@ jobs:
           path: |
             feeds/k4g-eur.json
             feeds/k4g-gbp.json
+            feeds/k4g-usd.json
           key: k4g2-ninguna
           restore-keys: k4g2-
       - uses: actions/cache/restore@v4
