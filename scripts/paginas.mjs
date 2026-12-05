@@ -395,13 +395,14 @@ ${relacionados.length ? `<h2>Otros juegos</h2><ul class="mas">${relacionados.map
   return plantilla({ titulo, descripcion, canonica, raiz: R, cuerpo, jsonld, imagen: imgPoster, inicio: INI });
 }
 
-function paginaLista(juegos) {
+function paginaLista(juegos, populares = []) {
   const letra = (t) => { const c = t.normalize("NFD").replace(/[̀-ͯ]/g, "")[0]?.toUpperCase() || "#"; return /[A-Z]/.test(c) ? c : "#"; };
   const grupos = {};
   [...juegos].sort((a, b) => a.titulo.localeCompare(b.titulo, "es")).forEach((j) => (grupos[letra(j.titulo)] ||= []).push(j));
   const letras = Object.keys(grupos).sort((a, b) => (a === "#") - (b === "#") || a.localeCompare(b));
   const cuerpo = `${volver("../")}<h1>Todos los juegos</h1>
 <p class="resumen">${juegos.length.toLocaleString("es-ES")} juegos, DLC y tarjetas regalo con precios comparados. Para filtrar por plataforma, tienda o precio, usa el <a href="../">comparador</a>.</p>
+${populares.length ? `<h2>Juegos populares</h2><ul class="lista">${populares.map((j) => `<li><a href="../juego/${j.id}/">${esc(j.titulo)}</a></li>`).join("")}</ul>` : ""}
 <nav class="letras">${letras.map((l) => `<a href="#l-${l === "#" ? "num" : l}">${l}</a>`).join("")}</nav>
 ${letras.map((l) => `<h2 id="l-${l === "#" ? "num" : l}">${l}</h2><ul class="lista">${grupos[l].map((j) => `<li><a href="../juego/${j.id}/">${esc(j.titulo)}</a></li>`).join("")}</ul>`).join("\n")}`;
   return plantilla({ titulo: "Todos los juegos | Pillao", descripcion: "Lista de todos los videojuegos, DLC y tarjetas regalo cuyos precios compara Pillao en tiendas españolas.", canonica: SITIO + "juegos/", raiz: "../", cuerpo });
@@ -1007,16 +1008,12 @@ async function main() {
   }
   await writeFile(join(SALIDA, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     trozos.map((t) => `<sitemap><loc>${SITIO}${t}</loc><lastmod>${dia}</lastmod></sitemap>`).join("\n") + "\n</sitemapindex>\n");
-  // 5. Portada: enlaces HTML de verdad a los juegos (la lista sale por JavaScript y Google/las IAs no siempre lo ejecutan).
-  //    Sin tocar título ni textos: solo un bloque de enlaces encima del pie.
+  // 5. Portada: sin bloques de enlaces a la vista; solo enlaces discretos en el pie (Todos los juegos, chollos y ofertas).
+  //    Los juegos populares van arriba de /juegos/ (enlazada desde el pie).
   const populares = [...hechas].sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, 80);
-  const estiloE = '<style>.enl-port{max-width:1180px;margin:40px auto 0;padding:0 20px}.enl-port h2{font-size:1.05rem;margin:22px 0 10px}' +
-    '.enl-port ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.enl-port a{display:inline-block;padding:6px 11px;border:1px solid var(--linea,#8884);' +
-    'border-radius:999px;color:inherit;text-decoration:none;font-size:.88rem}.enl-port a:hover{border-color:var(--acento,currentColor)}</style>';
-  const bloqueE = `<!--enlaces--><nav class="enl-port" aria-label="Juegos populares y ofertas">${estiloE}` +
-    `<h2>Juegos populares</h2><ul>${populares.map((j) => `<li><a href="juego/${j.id}/">${esc(j.titulo)}</a></li>`).join("")}</ul>` +
-    `<h2>Ofertas</h2><ul><li><a href="chollos/">Chollos de hoy</a></li>${OFERTAS.map((o) => `<li><a href="${o.ruta}/">${esc(o.corto || o.h1)}</a></li>`).join("")}<li><a href="juegos/">Todos los juegos (${hechas.length.toLocaleString("es-ES")})</a></li></ul></nav><!--/enlaces-->\n`;
-  { const f = join(SALIDA, "index.html"); let h = await readFile(f, "utf8"); h = h.replace('<footer class="pie">', bloqueE + '<footer class="pie">'); await writeFile(f, h); }
+  const navE = `<nav aria-label="Explorar" class="pie-explorar" style="margin-bottom:8px"><a href="juegos/">Todos los juegos</a><a href="chollos/">Chollos de hoy</a>${OFERTAS.map((o) => `<a href="${o.ruta}/">${esc(o.corto || o.h1)}</a>`).join("")}</nav>\n      `;
+  { const f = join(SALIDA, "index.html"); let h = await readFile(f, "utf8"); h = h.replace('<nav aria-label="Información legal">', navE + '<nav aria-label="Información legal">'); await writeFile(f, h); }
+  await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas, populares));
   // 6. llms.txt: resumen de la web para ChatGPT, Claude, Perplexity y otras IAs
   const llms = ["# Pillao Juegos", "",
     `> Comparador de precios de videojuegos para España. Compara ${hechas.length.toLocaleString("es-ES")} juegos, DLC y tarjetas regalo en más de 40 tiendas ` +
