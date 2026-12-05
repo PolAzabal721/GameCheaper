@@ -108,6 +108,74 @@
   "nombre": "Code gives 5% discount on all in-game items"
  },
  {
+  "t": "gamivo",
+  "c": "TOP-UP-SMART",
+  "pct": 40,
+  "hasta": "2028-01-01",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Gamivo.com_Do 40% zniżki na przedmioty w grze dla nowych użytkowników SMART Do 40% zniżki na przedmioty w grze dla nowyc"
+ },
+ {
+  "t": "gamivo",
+  "c": "TOP-UP-BONUS",
+  "pct": null,
+  "hasta": "2028-01-01",
+  "para": [
+   "skins"
+  ],
+  "txt": "100 € de descuento",
+  "nombre": "Gamivo.com_2% off for in-game goods 2% off for in-game goods for basket value up to 100€."
+ },
+ {
+  "t": "gamivo",
+  "c": "4GAMERGIFT4",
+  "pct": 4,
+  "hasta": "2027-12-31",
+  "para": [
+   "tarjeta"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Gamivo.com_4 % auf Abonnements und Geschenkkarten 4 % auf einen Warenkorb mit einem maximalen Wert von 100 € und 1 Produ"
+ },
+ {
+  "t": "gamivo",
+  "c": "7GamerGlee7",
+  "pct": 7,
+  "hasta": "2028-01-01",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "7 % Rabatt mit Code auf Spiele, DLCs und Software Schnapp dir das Angebot und spar dir den vollen Preis. Nutze den Code "
+ },
+ {
+  "t": "gamivo",
+  "c": "VICE12",
+  "pct": 12,
+  "hasta": "2026-12-13",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "GTA VI cheaper with a discount code The code gives you a 12% discount on GTA VI when purchased with SMART. The code is v"
+ },
+ {
   "t": "mrkeyshop",
   "c": "BLACK10",
   "pct": 10,
@@ -121,7 +189,7 @@
    "skins"
   ],
   "txt": "En toda la tienda",
-  "nombre": "BLACK FRIDAY - EXTRA 10% OFF the rest of the catalogue An EXTRA 10% DISCOUNT on all catalogue products excluded from the"
+  "nombre": "BLACK FRIDAY - EXTRA 10 % RABATT auf das restliche Sortiment Zusätzliche 10 % RABATT auf alle Produkte des Sortiments, d"
  },
  {
   "t": "mrkeyshop",
@@ -132,10 +200,12 @@
    "juego",
    "edicion",
    "dlc",
-   "software"
+   "software",
+   "tarjeta",
+   "skins"
   ],
   "txt": "En toda la tienda",
-  "nombre": "BLACK FRIDAY - EXTRA 40% OFF An EXTRA 40% DISCOUNT on already discounted prices of selected software products."
+  "nombre": "BLACK FRIDAY - EXTRA 40 % RABATT Zusätzliche 40 % RABATT auf die bereits reduzierten Preise ausgewählter Softwareprodukt"
  },
  {
   "t": "mrkeyshop",
@@ -146,9 +216,11 @@
    "juego",
    "edicion",
    "dlc",
-   "software"
+   "software",
+   "tarjeta",
+   "skins"
   ],
   "txt": "En toda la tienda",
-  "nombre": "BLACK FRIDAY - EXTRA 30% OFF An EXTRA 30% DISCOUNT on already discounted prices of selected software products."
+  "nombre": "BLACK FRIDAY - EXTRA 30 % RABATT Zusätzliche 40 % RABATT auf die bereits reduzierten Preise ausgewählter Softwareprodukt"
  }
 ]
