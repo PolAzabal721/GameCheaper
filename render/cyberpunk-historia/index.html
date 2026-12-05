@@ -1,0 +1,50 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cyberpunk-historia</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script>
+// Historia de Cyberpunk 2077 (del desastre a la vuelta) con el fondo 3D de Blender (escena3d.py).
+// Esta página solo pone encima los subtítulos, los fallos de pantalla, el precio y el cierre. ?capa=1 → fondo transparente.
+const CAPA = /capa=1/.test(location.search);
+if (CAPA) document.write(`<style>html,body,#st{background:transparent!important}#cielo,#shader,#estrellas{display:none!important}</style>`);
+const PALETA={"cielo": "linear-gradient(180deg,#05030d,#1a0b2e 55%,#3b0f4d)", "shader": ["#05030d", "#1a0b2e", "#3b0f4d", "#00b8d9", "#fcee0a"], "acento": "#fcee0a", "suelo": "rgba(0,0,0,0)"};
+const JUEGO={"titulo": "Cyberpunk 2077", "tituloCaja": "CYBERPUNK<br>2077", "titCaja": 0.1, "tiendaNombre": "Gamivo", "precio": 12.31, "pvp": 59.99, "plat": "PC", "clave": "CLAVE PC",
+  frasePrecio: "Salió a *60* euros. ¿Y hoy? *12,31* en *Gamivo*.",
+  fraseDescuento: "Un *79* por ciento *menos*.",
+  fraseCierre: "Compáralo en *pillaojuegos.com*. El juego que Sony *borró*."};
+const ESC0=0;
+// fallo de pantalla: franjas desplazadas en cian/magenta durante unos instantes
+const fallo = (lt, t0, dur = .35, fuerza = 1) => {
+  const d = lt - t0; if (d < 0 || d > dur) return "";
+  let h = ""; const n = 7;
+  for (let i = 0; i < n; i++) {
+    const y = (rnd(i * 13 + Math.floor(d * 30)) * 1920) | 0, alto = 20 + rnd(i * 7 + Math.floor(d * 24)) * 120;
+    const dx = (rnd(i * 3 + Math.floor(d * 40)) - .5) * 160 * fuerza, col = i % 2 ? "0,240,255" : "255,30,190";
+    h += `<div style="position:absolute;left:0;right:0;top:${y}px;height:${alto}px;background:rgba(${col},.28);transform:translateX(${dx}px);mix-blend-mode:screen"></div>`;
+  }
+  return h + `<div style="position:absolute;inset:0;background:rgba(255,255,255,${.25 * (1 - d / dur)})"></div>`;
+};
+const corte = (lt) => lt < .1 ? `<div style="position:absolute;inset:0;background:#fff;opacity:${.35 * (1 - lt / .1)}"></div>` : "";
+const sello = (txt, lt, t0, col = "#ff2a4d", y = 760, rot = -8) => {
+  const d = lt - t0; if (d < 0) return ""; const s = d < .18 ? 2.4 - 1.4 * (d / .18) : 1;
+  return `<div style="position:absolute;left:0;right:0;top:${y}px;text-align:center;transform:rotate(${rot}deg) scale(${s});opacity:${cl(d * 8)}">
+   <span style="display:inline-block;padding:18px 40px;border:10px solid ${col};border-radius:18px;color:${col};font:900 120px 'Inter Display';letter-spacing:.02em;text-shadow:0 0 30px ${col}aa;box-shadow:0 0 40px ${col}66,inset 0 0 30px ${col}44">${txt}</span></div>`;
+};
+const cifra = (txt, lt, t0, col, y, tam = 120) => { const d = lt - t0; if (d < 0) return "";
+  return `<div style="position:absolute;left:0;right:0;top:${y + (1 - eo(cl(d * 4))) * 40}px;text-align:center;opacity:${cl(d * 5)};font:900 ${tam}px 'Inter Display';color:${col};letter-spacing:-.04em;text-shadow:0 0 40px ${col}88,0 6px 0 #000">${txt}</div>`; };
+const ESCENAS=[
+{f:"Sony *borró* este juego de su tienda. *Una semana* después de salir.", p:(lt)=>corte(lt)+fallo(lt,.0,.4,1.4)+fallo(lt,1.45,.45,1.6)},
+{f:"*Cyberpunk 2077*. Casi *diez años* haciéndolo… y salió *roto*.", p:(lt,k)=>corte(lt)+fallo(lt,2.55,.6,2)+fallo(lt,3.0,.35,2.4)+cifra("2012 → 2020",lt,.9,"#00e5ff",420,110)},
+{f:"Sony devolvió el dinero a *todo* el que lo pidió. Nunca había pasado con un juego *tan grande*.", p:(lt)=>corte(lt)+cifra("REEMBOLSO 100 %",lt,.4,"#fcee0a",420,96)},
+{f:"Todos lo dieron por *muerto*. Pero el estudio *no se rindió*.", p:(lt)=>corte(lt)+`<div style="position:absolute;inset:0;background:#000;opacity:${.55*cl(1-(lt-1.6)*2)*cl(lt*4)}"></div>`},
+{f:"Dos años de *parches*… y entonces llegó un *anime* en Netflix.", p:(lt)=>corte(lt)+cifra("1.0 → 1.6",lt,.5,"#00e5ff",420,120)+cifra("SEPTIEMBRE 2022",lt,2.1,"#ff3fd2",560,80)},
+{f:"Y el juego *muerto* superó el récord de jugadores de *The Witcher 3*.", p:(lt)=>corte(lt)+cifra("104.827",lt,1.7,"#fcee0a",380,150)+cifra("jugadores a la vez en Steam",lt,1.9,"#ffffff",550,48)+fallo(lt,2.3,.3,1)}
+];
+window.SACUDIDAS = [];
+montar();
+// sacudidas en los golpes: «RETIRADO», «roto», el récord y el precio
+SACUDIDAS.push(TRAMOS[0].t0 + 1.5, TRAMOS[1].t0 + 2.55, TRAMOS[5].t0 + 2.3, TRAMOS[6].t0 + .6);
+// en el precio y el cierre, un velo oscuro sobre la ciudad para que se lea bien (entra con fundido en la primera)
+TRAMOS.slice(ESCENAS.length).forEach((e, i) => { const p = e.p; e.p = (lt, k) => `<div style="position:absolute;inset:0;background:rgba(5,3,13,${.6 * (i ? 1 : cl(lt / .6))})"></div>` + (i ? "" : corte(lt)) + p(lt, k); });
+iniciar();
+</script></body></html>

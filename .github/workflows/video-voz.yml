@@ -1,0 +1,78 @@
+name: "Vídeo 3D, solo voz, tiempos y sonidos (el render se hace en el PC de Pol)"
+
+# Vídeo «¿Sabías que…?» con el fondo renderizado en Blender. Carpeta render/<proyecto> con:
+#   index.html (subtítulos, precio y cierre con el kit) · escena3d.py (escena 3D) · tramos.mjs · capa.mjs
+# 1) voz con ElevenLabs y tiempos de cada frase  2) Blender (Cycles CPU) en 6 trozos a la vez
+# 3) capa de subtítulos con transparencia encima del 3D, voz mezclada → render/<proyecto>/salida/<proyecto>.mp4
+on:
+  workflow_dispatch:
+    inputs:
+      proyecto:
+        description: "Carpeta dentro de render/"
+        required: true
+      muestras:
+        description: "Muestras de Cycles"
+        default: "20"
+      resolucion:
+        description: "Resolución del 3D en % de 1080x1920"
+        default: "80"
+      partes:
+        description: "En cuántos trozos se reparte Blender a la vez (más trozos = antes acaba, misma calidad)"
+        default: "14"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videovoz-${{ inputs.proyecto }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+env:
+  D: render/${{ inputs.proyecto }}
+
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      partes: ${{ steps.p.outputs.lista }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Comprobar proyecto
+        env:
+          P: ${{ inputs.proyecto }}
+        run: case "$P" in *..*|/*|"") echo "Proyecto no válido"; exit 1;; esac; test -f "$D/escena3d.py"
+      - name: Navegador
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Voz y tiempos
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOZ_NOMBRE: "Marcos The Agent"
+        run: |
+          cd "$D"
+          cp -r ../_comun/fuentes ../_comun/kit.js ../_comun/historia.js ../_comun/piezas2.js ../_comun/voz.mjs .
+          python3 -m http.server 8744 >/dev/null 2>&1 & sleep 1
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node voz.mjs
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node tramos.mjs
+          # efectos de sonido y música (solo si el proyecto los pide; si falla, el vídeo sale sin ellos)
+          if [ -f sonido.mjs ]; then node sonido.mjs || echo "sin efectos"; fi
+      - name: Trozos
+        id: p
+        env:
+          N: ${{ inputs.partes }}
+        run: echo "lista=$(python3 -c "import os,json;print(json.dumps(list(range(max(1,min(18,int(os.environ['N'] or 14)))))))")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: voz
+          path: |
+            ${{ env.D }}/voz
+            ${{ env.D }}/voz.json
+            ${{ env.D }}/tramos.json
+            ${{ env.D }}/sfx
+            ${{ env.D }}/sonido.json
+
