@@ -32,6 +32,8 @@ def limpiar():
 
 def ajustes(sc):
     sc.render.engine = "CYCLES"
+    try: sc.cycles.denoiser = "OPENIMAGEDENOISE"
+    except Exception: pass
     sc.cycles.device = "CPU" if SALIDA else "GPU"
     if os.environ.get("GPU"):   # en un PC con tarjeta: la activa (OPTIX > CUDA > HIP > ONEAPI)
         pr = bpy.context.preferences.addons["cycles"].preferences
@@ -41,13 +43,17 @@ def ajustes(sc):
                 gpus = [d for d in pr.devices if d.type != "CPU"]
                 if gpus:
                     for d in pr.devices: d.use = d.type != "CPU"
-                    sc.cycles.device = "GPU"; print("GPU:", t, [d.name for d in gpus]); break
+                    sc.cycles.device = "GPU"; print("GPU:", t, [d.name for d in gpus], flush=True)
+                    try: sc.cycles.denoiser = "OPTIX" if t == "OPTIX" else "OPENIMAGEDENOISE"; sc.cycles.denoising_use_gpu = True
+                    except Exception as e: print("denoiser:", e)
+                    try: sc.render.compositor_device = "GPU"
+                    except Exception as e: print("compositor:", e)
+                    break
             except Exception as e: print(t, e)
     sc.cycles.samples = int(os.environ.get("MUESTRAS", "20"))
     sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.06
     sc.cycles.use_denoising = True
-    try: sc.cycles.denoiser = "OPENIMAGEDENOISE"
-    except Exception: pass
+
     sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transmission_bounces = 2
     sc.cycles.sample_clamp_indirect = 6
     sc.render.use_persistent_data = True
