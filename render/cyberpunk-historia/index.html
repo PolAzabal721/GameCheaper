@@ -25,7 +25,7 @@ const fallo = (lt, t0, dur = .35, fuerza = 1) => {
   return h + `<div style="position:absolute;inset:0;background:rgba(255,255,255,${.25 * (1 - d / dur)})"></div>`;
 };
 const corte = (lt) => lt < .1 ? `<div style="position:absolute;inset:0;background:#fff;opacity:${.35 * (1 - lt / .1)}"></div>` : "";
-const sello = (txt, lt, t0, col = "#ff2a4d", y = 760, rot = -8) => {
+const selloG = (txt, lt, t0, col = "#ff2a4d", y = 760, rot = -8) => {
   const d = lt - t0; if (d < 0) return ""; const s = d < .18 ? 2.4 - 1.4 * (d / .18) : 1;
   return `<div style="position:absolute;left:0;right:0;top:${y}px;text-align:center;transform:rotate(${rot}deg) scale(${s});opacity:${cl(d * 8)}">
    <span style="display:inline-block;padding:18px 40px;border:10px solid ${col};border-radius:18px;color:${col};font:900 120px 'Inter Display';letter-spacing:.02em;text-shadow:0 0 30px ${col}aa;box-shadow:0 0 40px ${col}66,inset 0 0 30px ${col}44">${txt}</span></div>`;

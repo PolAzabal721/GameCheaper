@@ -33,6 +33,16 @@ def limpiar():
 def ajustes(sc):
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU" if SALIDA else "GPU"
+    if os.environ.get("GPU"):   # en un PC con tarjeta: la activa (OPTIX > CUDA > HIP > ONEAPI)
+        pr = bpy.context.preferences.addons["cycles"].preferences
+        for t in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
+            try:
+                pr.compute_device_type = t; pr.get_devices()
+                gpus = [d for d in pr.devices if d.type != "CPU"]
+                if gpus:
+                    for d in pr.devices: d.use = d.type != "CPU"
+                    sc.cycles.device = "GPU"; print("GPU:", t, [d.name for d in gpus]); break
+            except Exception as e: print(t, e)
     sc.cycles.samples = int(os.environ.get("MUESTRAS", "20"))
     sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.06
     sc.cycles.use_denoising = True
@@ -56,7 +66,14 @@ def ajustes(sc):
     rampa.color_ramp.elements[1].position = 0.75; rampa.color_ramp.elements[1].color = (0.004, 0.006, 0.02, 1)
     w.node_tree.links.new(rampa.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
     w.node_tree.links.new(bg.outputs[0], out.inputs[0])
-    if SALIDA:
+    if SALIDA and SALIDA.endswith(".mp4"):   # vídeo directo (render en el PC): H.264 casi sin pérdidas
+        im = sc.render.image_settings
+        try: im.media_type = "VIDEO"
+        except Exception: pass
+        im.file_format = "FFMPEG"; sc.render.ffmpeg.format = "MPEG4"; sc.render.ffmpeg.codec = "H264"
+        sc.render.ffmpeg.constant_rate_factor = "PERC_LOSSLESS"; sc.render.ffmpeg.ffmpeg_preset = "GOOD"
+        sc.render.filepath = SALIDA
+    elif SALIDA:
         sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 93
         sc.render.filepath = SALIDA
     brillo(sc)
