@@ -887,7 +887,7 @@ def mat_holo(nombre, color, borde=(0.95, 0.8, 0.35), patron=0, holo=True):
         nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 3.5; L.new(uv, nz.inputs["Vector"])
         try: L.new(_mate(n, L, "MULTIPLY_ADD", nz.outputs[0], 900.0, 250.0), bs.inputs["Thin Film Thickness"]); bs.inputs["Thin Film IOR"].default_value = 1.6
         except Exception as ex: print("thin film:", ex)
-    em = n.new("ShaderNodeEmission"); L.new(arte, em.inputs[0]); L.new(_mate(n, L, "MULTIPLY", ventana, 1.4), em.inputs[1])
+    em = n.new("ShaderNodeEmission"); L.new(arte, em.inputs[0]); L.new(_mate(n, L, "MULTIPLY", ventana, .55), em.inputs[1])
     ad = n.new("ShaderNodeAddShader"); L.new(bs.outputs[0], ad.inputs[0]); L.new(em.outputs[0], ad.inputs[1])
     o = n.new("ShaderNodeOutputMaterial"); L.new(ad.outputs[0], o.inputs[0]); return m
 
@@ -916,10 +916,13 @@ def carta3(loc, color, patron=0, holo=True, nombre="Carta"):
     """Carta con esquinas redondeadas, grosor, cara holográfica y dorso. Devuelve el objeto que se anima."""
     piv = bpy.data.objects.new(nombre, None); bpy.context.collection.objects.link(piv); piv.location = loc
     cara = _rect_redondo("Cara", 1.26, 1.76); cara.rotation_euler.x = math.radians(90); cara.parent = piv; cara.location = (0, -.012, 0)
-    cara.data.materials.append(mat_holo(f"{nombre} cara", color, patron=patron, holo=holo))
+    kk = (tuple(round(x, 3) for x in color), patron % 4, holo)
+    if kk not in _DORSO: _DORSO[kk] = mat_holo(f"cara {len(_DORSO)}", color, patron=patron, holo=holo)
+    cara.data.materials.append(_DORSO[kk])
     canto = _rect_redondo("Canto", 1.27, 1.77); canto.rotation_euler.x = math.radians(90); canto.parent = piv
     so = canto.modifiers.new("grosor", "SOLIDIFY"); so.thickness = .02; so.offset = 0
-    canto.data.materials.append(mat_brillante("canto", (0.9, 0.88, 0.82), .4, 0))
+    if "canto" not in _DORSO: _DORSO["canto"] = mat_brillante("canto", (0.9, 0.88, 0.82), .4, 0)
+    canto.data.materials.append(_DORSO["canto"])
     dor = _rect_redondo("Dorso", 1.26, 1.76); dor.rotation_euler = (math.radians(90), 0, math.radians(180)); dor.parent = piv; dor.location = (0, .012, 0)
     if "m" not in _DORSO: _DORSO["m"] = mat_dorso("dorso")
     dor.data.materials.append(_DORSO["m"])
@@ -1018,16 +1021,9 @@ def sobre3(c, f0, f1, color="magenta", texto="", f_abre=None):
     tapa.keyframe_insert("location", frame=f_abre); tapa.keyframe_insert("rotation_euler", frame=f_abre)
     tapa.location = (2.4, -1.5, 3.2); tapa.rotation_euler = (math.radians(-60), math.radians(140), math.radians(40))
     tapa.keyframe_insert("location", frame=f_abre + 16); tapa.keyframe_insert("rotation_euler", frame=f_abre + 16)
-    # haz de luz que sale del sobre
-    bpy.ops.mesh.primitive_cone_add(radius1=.2, radius2=1.6, depth=6, vertices=32, location=(0, 0, 0)); haz = bpy.context.object; haz.parent = piv; haz.location = (0, 0, 4.4)
-    hm = mat_nodos("haz")[0]; n, L = hm.node_tree.nodes, hm.node_tree.links
-    lw = n.new("ShaderNodeLayerWeight"); em = n.new("ShaderNodeEmission"); em.inputs[0].default_value = (1, .95, .8, 1)
-    tr = n.new("ShaderNodeBsdfTransparent"); mxs = n.new("ShaderNodeMixShader"); out = n.new("ShaderNodeOutputMaterial")
-    L.new(lw.outputs["Facing"], mxs.inputs[0]); L.new(em.outputs[0], mxs.inputs[1]); L.new(tr.outputs[0], mxs.inputs[2]); L.new(mxs.outputs[0], out.inputs[0])
-    try: hm.blend_method = "BLEND"; hm.surface_render_method = "BLENDED"
-    except Exception: pass
-    haz.data.materials.append(hm)
-    for f, val in ((1, 0), (f_abre, 0), (f_abre + 3, 14), (f_abre + 20, 4), (f1, 2)): em.inputs[1].default_value = val; em.inputs[1].keyframe_insert("default_value", frame=f)
+    # destello: luz que se enciende al abrirse
+    bpy.ops.object.light_add(type="POINT", location=(cx, cy - .6, cz + 4.2)); dl = bpy.context.object; dl.data.color = (1, .9, .7); dl.data.shadow_soft_size = .5
+    clave(dl.data, "energy", [(1, 0), (f_abre, 0), (f_abre + 3, 4000), (f_abre + 20, 700), (f1, 500)])
     # cartas que salen y se abren en abanico delante del sobre
     nC = 5; colores = [col, NEON["amarillo"], NEON["cian"], NEON["magenta"], NEON["morado"]]
     for i in range(nC):
@@ -1037,7 +1033,7 @@ def sobre3(c, f0, f1, color="magenta", texto="", f_abre=None):
         k.keyframe_insert("location", frame=fa)
         k.location = (cx, cy - .1, cz + 5.0); k.keyframe_insert("location", frame=fa + 7)
         ang = (i - (nC - 1) / 2) * 16
-        k.location = (cx + math.sin(math.radians(ang)) * 2.6, cy - 1.4 - (2 - abs(i - 2)) * .25, cz + 4.2 + math.cos(math.radians(ang)) * .5)
+        k.location = (cx + math.sin(math.radians(ang)) * 1.9, cy - 1.0 - (2 - abs(i - 2)) * .12, cz + 4.6 + math.cos(math.radians(ang)) * .4)
         k.keyframe_insert("location", frame=fa + 20)
         k.rotation_euler = (0, 0, 0); k.keyframe_insert("rotation_euler", frame=fa + 7)
         k.rotation_euler = (math.radians(-8), math.radians(ang), 0); k.keyframe_insert("rotation_euler", frame=fa + 20)
@@ -1047,9 +1043,9 @@ def sobre3(c, f0, f1, color="magenta", texto="", f_abre=None):
     bokeh(cx, cy, cz, 60); focos((cx, cy, cz + 2.6), colores=(color, "cian"), energia=1100, dist=6, alto=5)
     bpy.ops.object.light_add(type="AREA", location=(cx, cy - 6, cz + 3)); l = bpy.context.object; l.data.energy = 400; l.data.size = 6
     l.rotation_euler = (math.radians(90), 0, 0)
-    if v == 0: return [(f0, (cx - 2.5, -5.5, 2.2), (cx, cy, 2.6)), (f_abre, (cx, -6.2, 2.9), (cx, cy, 3)), (f1, (cx + .5, -8.4, 4.4), (cx, cy, 4))]
-    if v == 1: return [(f0, (cx, -9, 6), (cx, cy, 3)), (f_abre, (cx + 1.5, -6, 2.6), (cx, cy, 3)), (f1, (cx, -8.6, 3.8), (cx, cy, 4))]
-    return orbita(cx, cy, 3.2, 7.2, -35, 15, f0, f_abre, zc=(1.6, 2.8))[:-1] + [(f1, (cx + .4, -8.5, 4.2), (cx, cy, 4))]
+    if v == 0: return [(f0, (cx - 1.6, -4.2, 2.3), (cx, cy, 2.6)), (f_abre, (cx, -4.6, 2.9), (cx, cy, 2.9)), (f1, (cx + .4, -6.6, 4.3), (cx, cy, 4.1))]
+    if v == 1: return [(f0, (cx, -6.5, 5), (cx, cy, 3)), (f_abre, (cx + 1, -4.6, 2.6), (cx, cy, 2.8)), (f1, (cx, -6.6, 4), (cx, cy, 4.1))]
+    return orbita(cx, cy, 2.8, 5.2, -35, 12, f0, f_abre, zc=(1.8, 2.6))[:-1] + [(f1, (cx + .4, -6.6, 4.2), (cx, cy, 4.1))]
 
 # ---------------------------------------------------------------- cartas (nuevas)
 def cartas3(c, f0, f1, n=7, colores=("amarillo", "magenta", "cian", "morado", "rojo")):
@@ -1066,7 +1062,7 @@ def cartas3(c, f0, f1, n=7, colores=("amarillo", "magenta", "cian", "morado", "r
             for fc in curvas_de(k):
                 for kp in fc.keyframe_points: kp.interpolation = "BACK"; kp.easing = "EASE_OUT"
         clave(piv, "rotation_euler", [(f0, math.radians(-15)), (f1, math.radians(15))], "LINEAR", 2)
-        claves = [(f0, (cx, -4.8, 2.0), (cx, cy, 2.3)), (f1, (cx + .9, -3.7, 2.7), (cx, cy, 2.4))]
+        claves = [(f0, (cx, -3.9, 2.0), (cx, cy, 2.2)), (f1, (cx + .7, -3.1, 2.6), (cx, cy, 2.3))]
     elif v == 1: # anillo de cartas girando alrededor de una carta estrella
         estrella = carta3((cx, cy, cz + 2.4), cols[0], patron=SEMILLA, holo=True, nombre="Estrella")
         clave(estrella, "rotation_euler", [(f0, math.radians(-25)), (f1, math.radians(25))], "SINE", 2)
@@ -1177,7 +1173,7 @@ def anio3(c, f0, f1, desde, hasta, color):
         bpy.ops.mesh.primitive_torus_add(major_radius=4.5, minor_radius=.06, location=(cx, y + 1.5, cz + 3), rotation=(math.radians(90), 0, 0))
         bpy.context.object.data.materials.append(mat_emision("puerta", NEON["morado" if i % 2 else color], 3))
     fin = cy + (len(anos) - 1) * 8
-    return [(f0, (cx, cy - 10, 3), (cx, cy, 3)), (f0 + int((f1 - f0) * .75), (cx, fin - 9, 3.1), (cx, fin, 3)), (f1, (cx + .5, fin - 7.5, 3.2), (cx, fin, 3))], 8, 5
+    return [(f0, (cx, cy - 12, 6.5), (cx, cy + 6, 2.5)), (f0 + int((f1 - f0) * .7), (cx, fin - 12, 6), (cx, fin, 3)), (f1, (cx + .5, fin - 8, 4), (cx, fin, 3))], 9, 6
 
 # ---------------------------------------------------------------- rótulos
 def titulo3(c, f0, f1, texto, sub, color):
@@ -1203,7 +1199,11 @@ def titulo3(c, f0, f1, texto, sub, color):
 def coche3(c, f0, f1, color, formula):
     v = variante("coche", 3); cx, cy, cz = c
     if v == 0:
-        r = coche(c, f0, f1, color, formula); return r["claves"], r["objetivo"]
+        r = coche(c, f0, f1, color, formula)
+        for x, col in ((-4, color), (4, "cian")):
+            bpy.ops.object.light_add(type="AREA", location=(0, 0, 0)); l = bpy.context.object; l.data.energy = 700; l.data.size = 3; l.data.color = NEON[col]
+            l.parent = r["objetivo"]; l.location = (x, -1.5, 3); d = Vector((0, 0, .7)) - Vector((x, -1.5, 3)); l.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        return r["claves"], r["objetivo"]
     # reusa la carrocería de coche() sin la pista: la construye y la recoloca
     antes = set(bpy.data.objects)
     r = coche((cx + 5000, cy, cz), f0, f1, color, formula); piv = r["objetivo"]
@@ -1211,6 +1211,9 @@ def coche3(c, f0, f1, color, formula):
         if o is piv or o.parent is piv: continue
         bpy.data.objects.remove(o, do_unlink=True)
     piv.animation_data_clear(); piv.location = (cx, cy, cz)
+    for x, col in ((-5, color), (5, "cian")):
+        bpy.ops.object.light_add(type="AREA", location=(cx + x, cy - 2, cz + 3)); l = bpy.context.object; l.data.energy = 900; l.data.size = 4; l.data.color = NEON[col]
+        d = Vector((cx, cy, cz + .7)) - l.location; l.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     if v == 1:   # sala de exposición: plataforma giratoria, suelo espejo y tiras de luz
         suelo_espejo(c)
         bpy.ops.mesh.primitive_cylinder_add(radius=3.6, depth=.25, vertices=64, location=(cx, cy, cz + .12)); disco = bpy.context.object; disco.data.materials.append(mat_brillante("disco", (0.05, 0.05, 0.06), .15, .9))
@@ -1219,10 +1222,9 @@ def coche3(c, f0, f1, color, formula):
         clave(piv, "rotation_euler", [(f0, math.radians(-60)), (f1, math.radians(60))], "LINEAR", 2)
         for x in range(-3, 4):
             caja("Tira techo", (cx + x * 2.2, cy, cz + 8), (.12, 12, .06), mat_emision("tira", (1, 1, 1), 10))
-        for x in (-1, 1):
-            caja("Pared", (cx + x * 12, cy + 4, cz + 4), (.3, 30, 8), mat_brillante("pared sala", (0.02, 0.02, 0.025), .5, 0))
         bokeh(cx, cy, cz, 40, fondo=(10, 40))
-        return [(f0, (cx - 6.5, cy - 6.5, 1.4), (cx, cy, .8)), (f1, (cx + 6, cy - 6.8, 2.4), (cx, cy, .9))], None
+        bpy.ops.object.light_add(type="AREA", location=(cx, cy, cz + 7)); l = bpy.context.object; l.data.energy = 2500; l.data.size = 8
+        return [(f0, (cx - 4.2, cy - 4.4, 1.3), (cx, cy, .8)), (f1, (cx + 4, cy - 4.6, 2.0), (cx, cy, .9))], None
     # túnel de luz: el coche quieto y los aros pasando a toda velocidad
     caja("Suelo túnel", (cx, cy, cz - .05), (14, 600, .1), mat_brillante("asfalto", (0.012, 0.012, 0.016), .15, .4))
     for i in range(30):
@@ -1237,12 +1239,12 @@ def trofeo3(c, f0, f1, color, texto):
     v = variante("trofeo", 2); cx, cy, cz = c
     if v == 0: return trofeo(c, f0, f1, color, texto), 12, 3
     # medalla enorme que gira con rayos detrás
-    suelo_negro(c); oro = mat_brillante("oro", (1.0, 0.75, 0.25), .15, 1)
+    suelo_negro(c); oro = mat_brillante("oro", (1.0, 0.75, 0.25), .3, .7)
     piv = bpy.data.objects.new("Medalla", None); bpy.context.collection.objects.link(piv); piv.location = (cx, cy, cz + 4)
     bpy.ops.mesh.primitive_cylinder_add(radius=2.2, depth=.35, vertices=64, rotation=(math.radians(90), 0, 0)); d = bpy.context.object; d.data.materials.append(oro); d.parent = piv; d.location = (0, 0, 0)
     bpy.ops.mesh.primitive_torus_add(major_radius=2.2, minor_radius=.14, rotation=(math.radians(90), 0, 0)); a = bpy.context.object; a.data.materials.append(oro); a.parent = piv; a.location = (0, 0, 0)
     for s in (-1, 1):
-        t = texto3d(texto, (0, s * -.2, 0), min(1.8, 4 / max(1, len(texto))), mat_brillante("relieve", (1, .85, .4), .1, 1), ext=.08, rot=(math.radians(90), 0, 0 if s > 0 else math.pi)); t.parent = piv; t.location = (0, s * -.2, 0)
+        t = texto3d(texto, (0, s * -.2, 0), min(1.8, 4 / max(1, len(texto))), mat_emision("relieve", (1, .9, .5), 4), ext=.08, rot=(math.radians(90), 0, 0 if s > 0 else math.pi)); t.parent = piv; t.location = (0, s * -.2, 0)
     for x in (-1, 1):
         cinta = caja("Cinta", (0, 0, 0), (.9, .05, 4), mat_brillante("cinta", NEON[color], .4, 0)); cinta.parent = piv; cinta.location = (x * .55, .3, 3.6); cinta.rotation_euler.y = x * .25
     clave(piv, "rotation_euler", [(f0, 0), (f1, math.radians(400))], "SINE", 2)
@@ -1264,25 +1266,18 @@ def fondo3(c, f0, f1, color):
             s = caja("Estrella", (x, y, z), (.05, random.uniform(.2, 2.5), .05), mat_emision("estrella", NEON[random.choice([color, "cian", "amarillo"])] if i % 3 == 0 else (1, 1, 1), 6))
             clave(s, "location", [(f0, (x, y, z)), (f1, (x, y - random.uniform(60, 120), z))], "LINEAR")
         return [(f0, (cx, cy - 6, 8), (cx, cy + 30, 8)), (f1, (cx, cy - 5.5, 8.2), (cx, cy + 30, 8.4))]
-    # cortinas de luz ondulantes (aurora)
+    # horizonte de columnas de luz que laten como un ecualizador
     suelo_espejo(c, 300)
-    for k, col in enumerate((color, "cian", "magenta")):
-        bpy.ops.mesh.primitive_plane_add(size=1, location=(cx, cy + 25 + k * 6, cz + 10)); p = bpy.context.object
-        p.scale = (70, 1, 14); p.rotation_euler.x = math.radians(90)
-        sub = p.modifiers.new("sub", "SUBSURF"); sub.levels = 4; sub.render_levels = 4; sub.subdivision_type = "SIMPLE"
-        dp = p.modifiers.new("ola", "DISPLACE"); tx = bpy.data.textures.new("ola", "CLOUDS"); tx.noise_scale = 1.2; dp.texture = tx; dp.strength = 4
-        dp.texture_coords = "GLOBAL"
-        m, n, L = mat_nodos("aurora")
-        gr = n.new("ShaderNodeTexGradient"); tc = n.new("ShaderNodeTexCoord"); L.new(tc.outputs["UV"], gr.inputs[0])
-        mpg = n.new("ShaderNodeMapping"); mpg.inputs["Rotation"].default_value = (0, 0, math.radians(90)); L.new(tc.outputs["UV"], mpg.inputs[0]); L.new(mpg.outputs[0], gr.inputs[0])
-        em = n.new("ShaderNodeEmission"); em.inputs[0].default_value = (*NEON[col], 1); L.new(_mate(n, L, "MULTIPLY", gr.outputs[1], 3.0), em.inputs[1])
-        tr = n.new("ShaderNodeBsdfTransparent"); ad = n.new("ShaderNodeAddShader"); L.new(em.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1])
-        o = n.new("ShaderNodeOutputMaterial"); L.new(ad.outputs[0], o.inputs[0]); p.data.materials.append(m)
-        try: m.blend_method = "BLEND"; m.surface_render_method = "BLENDED"
-        except Exception: pass
-        p.keyframe_insert("location", frame=f0); p.location.x += (8 if k % 2 else -8); p.keyframe_insert("location", frame=f1); lineal(p)
+    for i in range(-22, 23):
+        for fila, (yy, esc) in enumerate(((30, 1.0), (45, 1.4))):
+            h = random.uniform(2, 14) * esc * (1.2 - abs(i) / 30)
+            col = NEON[random.choice([color, color, "cian", "magenta"])]
+            o = caja("Columna", (cx + i * 1.6 * esc, cy + yy, cz), (.5 * esc, .5, 1), mat_emision("columna", col, 3 if fila == 0 else 1.6))
+            o.data.transform(__import__("mathutils").Matrix.Translation((0, 0, .5)))
+            for k, f in enumerate(range(f0, f1 + 1, 12)):
+                o.scale.z = h * random.uniform(.6, 1.15); o.keyframe_insert("scale", index=2, frame=f)
     bokeh(cx, cy, cz, 60, ancho=45, fondo=(20, 80), alto=(1, 30))
-    return [(f0, (cx, -12, 3), (cx, cy + 25, 9)), (f1, (cx, -7, 4), (cx, cy + 25, 10))]
+    return [(f0, (cx, -12, 3), (cx, cy + 30, 7)), (f1, (cx, -7, 3.6), (cx, cy + 30, 8))]
 
 def ladrillos3(c, f0, f1, colores, niveles):
     v = variante("ladrillos", 2); cx, cy, cz = c
@@ -1315,7 +1310,7 @@ def fallo3(c, f0, f1):
         suelo_espejo(c)
         caja("Tele", (cx, cy + .3, cz + 3), (5.2, 3, 4), mat_brillante("tele", (0.12, 0.08, 0.06), .5, 0))
         m, n, L = mat_nodos("estática")
-        nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 400; nz.inputs["Detail"].default_value = 0
+        nz = n.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 90; nz.inputs["Detail"].default_value = 0
         w = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); L.new(w.outputs["Object"], mp.inputs[0]); L.new(mp.outputs[0], nz.inputs["Vector"])
         mp.inputs["Location"].default_value = (0, 0, 0); mp.inputs["Location"].keyframe_insert("default_value", frame=f0)
         mp.inputs["Location"].default_value = (0, 0, 50); mp.inputs["Location"].keyframe_insert("default_value", frame=f1)
@@ -1339,7 +1334,7 @@ def fallo3(c, f0, f1):
     if v == 1:   # alarma roja: baliza girando, triángulo de aviso y humo
         suelo_negro(c)
         alarma = mat_emision("alarma", NEON["rojo"], 6)
-        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=2.6, depth=.3, location=(cx, cy, cz + 3.5), rotation=(math.radians(90), math.radians(90), 0))
+        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=2.6, depth=.3, location=(cx, cy, cz + 3.3), rotation=(math.radians(90), 0, 0))
         tri = bpy.context.object; tri.data.materials.append(alarma)
         texto3d("!", (cx, cy - .3, cz + 3.1), 2.2, mat_emision("exclama", (1, 1, 1), 8), ext=.05)
         parpadeo(alarma, [(f, 6 if (f // 8) % 2 else .8) for f in range(f0, f1, 4)])
@@ -1353,12 +1348,12 @@ def fallo3(c, f0, f1):
             h.scale = (0, 0, 0); h.keyframe_insert("scale", frame=fa); h.scale = (random.uniform(1, 2.2),) * 3; h.keyframe_insert("scale", frame=fa + 40)
         return [(f0, (cx, -9, 2), (cx, cy, 3.4)), (f1, (cx - 1.5, -7, 3), (cx, cy, 3.4))], 9, 3
     # el suelo se agrieta y las baldosas caen al vacío
-    mats = [mat_brillante("baldosa", (0.03, 0.03, 0.04), .3, .5)]; borde = mat_emision("grieta", NEON["magenta"], 4)
+    mats = [mat_brillante("baldosa", (0.08, 0.08, 0.1), .25, .7)]; borde = mat_emision("grieta", NEON["magenta"], 6)
     fr = f0 + int((f1 - f0) * .3)
     for i in range(-5, 6):
         for j in range(-3, 6):
             b = caja("Baldosa", (cx + i * 1.6, cy + j * 1.6, cz), (1.5, 1.5, .4), mats[0])
-            caja("Junta", (cx + i * 1.6, cy + j * 1.6, cz + .21), (1.55, 1.55, .01), borde).parent = b
+            jn = caja("Junta", (0, 0, 0), (1.62, 1.62, .3), borde); jn.parent = b; jn.location = (0, 0, -.06)
             d = math.hypot(i, j - 1)
             if d < 4.5:
                 fa = fr + int(d * 5) + random.randint(0, 4)
@@ -1370,7 +1365,8 @@ def fallo3(c, f0, f1):
     bpy.ops.object.light_add(type="POINT", location=(cx, cy + 1.6, cz - 6)); l = bpy.context.object; l.data.color = NEON["magenta"]
     clave(l.data, "energy", [(f0, 0), (fr, 0), (fr + 20, 9000)])
     bokeh(cx, cy, cz, 50)
-    return [(f0, (cx, -9, 5), (cx, cy + 1, 0)), (f1, (cx + 2, -7, 8), (cx, cy + 1, -1))], None, None
+    focos((cx, cy, cz + 2), colores=("magenta", "cian"), energia=900, dist=7, alto=6)
+    return [(f0, (cx, cy - 7, 4), (cx, cy + 1.5, 0)), (f1, (cx + 1.5, cy - 5, 6.5), (cx, cy + 1.5, -1.5))], None, None
 
 # ---------------------------------------------------------------- final / vuelta (alternativa a la lápida)
 def lapida3(c, f_vuelve, t1, t2, f0, f1):
@@ -1438,7 +1434,7 @@ def barras3(c, f0, f1, valores, colores, etiquetas):
         if i < len(etiquetas) and etiquetas[i]: texto3d(str(etiquetas[i]), (p[0], cy - .5, cz + .35), .4, mat_emision("etq", (1, 1, 1), 3), ext=.02)
     for z in range(1, 8): caja("Rejilla", (cx, cy + .5, cz + z), (13, .02, .02), mat_emision("rej", NEON["morado"], .8))
     bokeh(cx, cy, cz, 50)
-    return [(f0, (cx - 5, -12, 2.5), (cx - 3, cy, 3)), (f1, (cx + 3, -13, 6.5), (cx + 2, cy, 5))], 13, 3, 32
+    return [(f0, (cx - 1.5, -16, 3.5), (cx, cy, 3.8)), (f1, (cx + 1.5, -14.5, 5), (cx, cy, 4.2))], 15, 3, 32
 
 # ---------------------------------------------------------------- montaje genérico
 def montar():
