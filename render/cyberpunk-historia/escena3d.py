@@ -71,7 +71,7 @@ def ajustes(sc):
         try: im.media_type = "VIDEO"
         except Exception: pass
         im.file_format = "FFMPEG"; sc.render.ffmpeg.format = "MPEG4"; sc.render.ffmpeg.codec = "H264"
-        sc.render.ffmpeg.constant_rate_factor = "PERC_LOSSLESS"; sc.render.ffmpeg.ffmpeg_preset = "GOOD"
+        sc.render.ffmpeg.constant_rate_factor = "HIGH"; sc.render.ffmpeg.ffmpeg_preset = "GOOD"
         sc.render.filepath = SALIDA
     elif SALIDA:
         sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 93
