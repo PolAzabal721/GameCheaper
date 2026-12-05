@@ -50,6 +50,17 @@ def ajustes(sc):
                     except Exception as e: print("compositor:", e)
                     break
             except Exception as e: print(t, e)
+    if os.environ.get("MOTOR", "").upper() == "EEVEE":   # tiempo real en la gráfica: mucho más rápido
+        try:
+            sc.render.engine = "BLENDER_EEVEE"
+            ee = sc.eevee; ee.taa_render_samples = int(os.environ.get("MUESTRAS", "32"))
+            for k, v in (("use_raytracing", True), ("use_shadows", True), ("use_volumetric_shadows", False), ("ray_tracing_method", "SCREEN")):
+                try: setattr(ee, k, v)
+                except Exception: pass
+            try: ee.ray_tracing_options.resolution_scale = "2"
+            except Exception: pass
+            print("motor: EEVEE", flush=True)
+        except Exception as e: print("eevee:", e)
     sc.cycles.samples = int(os.environ.get("MUESTRAS", "20"))
     sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.06
     sc.cycles.use_denoising = True
