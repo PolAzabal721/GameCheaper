@@ -868,7 +868,13 @@ async function main() {
   // el resto lo pide la web en segundo plano y lo añade sin que se note
   const todo = comprimir(datos);
   const PRIMEROS = 800;
-  const primeros = new Set([...todo.juegos].sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, PRIMEROS).map((j) => j.id));
+  // En la primera parte van los 800 más populares y, además, los 150 primeros de cada tipo (software, tarjetas, DLC, skins, ediciones):
+  // así, si alguien entra con un filtro puesto (p. ej. Software), su lista sale al momento sin esperar al resto del catálogo
+  const primerosDe = (js) => { const orden = [...js].sort((a, b) => (a.pop || 99999) - (b.pop || 99999) || (b.ofertas || []).length - (a.ofertas || []).length);
+    const ids = new Set(orden.slice(0, PRIMEROS).map((j) => j.id));
+    for (const t of ["software", "tarjeta", "dlc", "skins", "edicion"]) orden.filter((j) => j.tipo === t).slice(0, 150).forEach((j) => ids.add(j.id));
+    return ids; };
+  const primeros = primerosDe(todo.juegos);
   // Los totales los calcula la web con todo el catálogo; aquí se guardan los de la última vez para enseñarlos desde el primer momento
   const totales = totalesWeb(todo.juegos);
   await writeFile(join(SALIDA, "precios.json"), JSON.stringify({ ...todo, totales, juegos: todo.juegos.filter((j) => primeros.has(j.id)), resto: "precios-resto.json" }) + "\n");
@@ -907,7 +913,7 @@ async function main() {
     await writeFile(join(SALIDA, D, "chollos", "index.html"), paginaChollos(dl));
     PRE = ""; MONEDA = "EUR"; RUTAS_OK = null; EN_REGION = false;
     const tl = comprimir({ ...latam, buscador: undefined });
-    const primL = new Set([...tl.juegos].sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, PRIMEROS).map((j) => j.id));
+    const primL = primerosDe(tl.juegos);
     const totL = totalesWeb(latam.juegos); if (D === "latam") totL.paises = Object.fromEntries(Object.entries(PAISES_LATAM).map(([c, nom]) => [c, totalesWeb(latam.juegos, nom)]));
     if (!reg.pais) {
     await writeFile(join(SALIDA, D, "precios.json"), JSON.stringify({ ...tl, totales: totL, juegos: tl.juegos.filter((j) => primL.has(j.id)), resto: D + "/precios-resto.json" }) + "\n");
