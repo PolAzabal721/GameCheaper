@@ -623,9 +623,12 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .vpn-p { background: var(--tag); color: var(--tag-ink); border-radius: 6px; padding: 1px 6px; font-weight: 800; }
 .vpn-ini { display: inline-flex; width: 24px; height: 24px; border-radius: 7px; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; margin-right: 6px; vertical-align: middle; }
 .vpn-ir td, .vpn-ir th { border-top: 0; padding-top: 4px; }
-.vpn-ir .btn { display: inline-flex; padding: 8px 12px; font-size: 13.5px; }
+.vpn-ir .btn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 40px; padding: 0 8px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 13.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.vpn-ir .btn:hover { filter: brightness(1.1); }
+:root[data-theme="dark"] .vpn-ir .btn { color: #0e1120; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vpn-ir .btn { color: #0e1120; } }
 .vpn-nota { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
-@media (max-width: 560px) { .dest-tabs button { font-size: 14px; padding: 7px 11px; } .dest-cab { flex-wrap: wrap; row-gap: 8px; } .dest-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .dest-tabs button { white-space: nowrap; padding: 7px 10px; } .dt-e { font-style: normal; } .vpn-tabla table { min-width: 0; font-size: 13px; } .vpn-tabla thead th { white-space: normal; } .vpn-tabla th, .vpn-tabla td { padding: 8px 6px; } .vpn-tabla tbody th { min-width: 96px; } }
+@media (max-width: 560px) { .dest-tabs button { font-size: 14px; padding: 7px 11px; } .dest-cab { flex-wrap: wrap; row-gap: 8px; } .dest-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .dest-tabs button { white-space: nowrap; padding: 7px 10px; } .dt-e { font-style: normal; } .vpn-tabla table { min-width: 0; font-size: 13px; } .vpn-tabla thead th { white-space: normal; } .vpn-tabla th, .vpn-tabla td { padding: 8px 6px; } .vpn-tabla tbody th { min-width: 0; } .vpn-tabla table { table-layout: fixed; } .vpn-tabla thead th:first-child, .vpn-tabla tbody th { width: 27%; } .vpn-ir .btn { font-size: 12.5px; padding: 0 4px; min-height: 38px; } .vpn-ir td { padding-left: 4px; padding-right: 4px; } }
 
 /* Pestañas de la tira: un solo control segmentado, como los filtros de arriba; la elegida, rellena */
 .dest-tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; flex-wrap: nowrap; }
@@ -2928,7 +2931,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       fila("Dispositivos", dato("disp"), maxDe("disp")) +
       fila("Devolución", dato("devolucion"), maxDe("devolucion")) +
       fila("Ideal para", usoDe) +
-      '<tr class="vpn-ir"><th scope="row"></th>' + vs.map(function (v) { return '<td><a class="btn" href="' + esc(v.url) + '" target="_blank" rel="sponsored noopener" data-t="vpn-' + esc(v.id) + '">Ver oferta ↗</a></td>'; }).join("") + '</tr>' +
+      '<tr class="vpn-ir"><th scope="row"></th>' + vs.map(function (v) { return '<td><a class="btn" href="' + esc(v.url) + '" target="_blank" rel="sponsored noopener" data-t="vpn-' + esc(v.id) + '">Ver oferta</a></td>'; }).join("") + '</tr>' +
       '</tbody></table></div><p class="vpn-nota">Precios en dólares de la web de cada VPN, comprobados el ' + esc(new Date(VPN.comprobado + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" })) + '. Debajo, las claves de VPN que venden las tiendas.</p>';
   }
   // Software: antivirus, VPN, Windows y Office, servidores de juegos (alquiler mensual) y el resto
