@@ -171,10 +171,10 @@ ${[0, 1, 2, 3, 4].map((k) => `<rect width="16" height="7" rx="3.5" x="-8" y="-3.
 .vp-mejor .ic{width:28px;height:28px;color:var(--accent)}.vp-mejor span{font-size:13px;color:var(--muted)}.vp-mejor b{font:800 19px "Bricolage Grotesque",sans-serif}
 .vp-faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:8px}.vp-faq summary{font-weight:700;cursor:pointer}.vp-faq p{margin:8px 0 0;color:var(--muted)}
 .vp-rev{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.vp-rev.in{opacity:1;transform:none}
-@media (max-width:640px){.vp-seg{min-width:0;width:100%}.vp-usos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.vp-usos button{flex:none}.vp-ctl{gap:8px}
+@media (max-width:640px){.vp-ctl{position:static}.vp-seg{min-width:0;width:100%}.vp-usos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.vp-usos button{flex:none}.vp-ctl{gap:8px}
 .vp-tunel .eti{font-size:26px}
 .vp-tabla{overflow:visible}.vp-tabla table,.vp-tabla thead,.vp-tabla tbody{display:block}.vp-tabla table{min-width:0;font-size:13.5px}.vp-tabla thead tr,.vp-tabla tbody tr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-.vp-tabla thead th:first-child{display:none}.vp-tabla thead th{white-space:normal;padding:12px 8px;font-size:13.5px;display:block!important}.vp-tabla thead th .vp-ini{display:flex;margin:0 0 5px}
+.vp-tabla thead th:first-child{display:none!important}.vp-tabla thead th{white-space:normal;padding:12px 8px;font-size:13.5px;display:block!important}.vp-tabla thead th .vp-ini{display:flex;margin:0 0 5px}
 .vp-tabla tbody th{grid-column:1/-1;position:static;min-width:0;padding:11px 10px 3px;font-size:12.5px;display:block}.vp-tabla td{border-top:0;padding:3px 8px 11px;display:block!important}.vp-fin th{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.vp-rev{opacity:1;transform:none}}
 </style>
@@ -186,6 +186,7 @@ ${mejorPara.length ? `<section class="vp-rev"><h2 class="vp-sub">La mejor según
 <script type="application/json" id="vp-datos">${JSON.stringify(datosCliente).replace(/</g, "\\u003c")}</script>
 <script>(function(){var D=JSON.parse(document.getElementById("vp-datos").textContent),dur="largo",uso="",QUIETO=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(QUIETO){var t=document.querySelector(".vp-tunel");if(t&&t.pauseAnimations)t.pauseAnimations()}
+var ir=document.querySelector(".ir-app");if(ir)ir.addEventListener("click",function(e){try{if(document.referrer&&new URL(document.referrer).host===location.host&&history.length>1){e.preventDefault();history.back()}}catch(x){}});
 function pm(p){return Math.round(p.total/p.meses*100)/100}
 function plan(v){if(dur==="mes")return v.planes.filter(function(p){return p.meses===1})[0]||null;if(dur==="anio")return v.planes.filter(function(p){return p.meses===12})[0]||null;return v.planes.slice().sort(function(a,b){return pm(a)-pm(b)||b.meses-a.meses})[0]}
 function usd(n){return "$"+n.toLocaleString("es-ES",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}

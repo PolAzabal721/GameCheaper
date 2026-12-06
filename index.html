@@ -1444,6 +1444,20 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     }
     ric(trozo);
   }
+  // Al volver atrás (desde el comparador de VPN, la ficha de un juego…) la portada queda como la dejaste: filtros, búsqueda, pestaña y sitio de la página.
+  // Se guarda solo en esta pestaña del navegador (sessionStorage) y solo se usa al volver con «atrás».
+  var VOLVER = null, volverHecho = false;
+  try { var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0]; if (nav && nav.type === "back_forward") VOLVER = JSON.parse(sessionStorage.getItem("pillao-volver:" + location.pathname) || "null"); } catch (e) {}
+  function volverComoEstaba() {
+    if (volverHecho || !VOLVER) return; volverHecho = true;
+    try { for (var k in VOLVER.f) if (k in f) f[k] = VOLVER.f[k]; if ($("q") && VOLVER.f.q) $("q").value = VOLVER.f.q;
+      if (VOLVER.dest) destVista = VOLVER.dest; if (VOLVER.sw != null) SW_SUB = VOLVER.sw; if (VOLVER.tj != null) TJ_SUB = VOLVER.tj; } catch (e) {}
+    var y = VOLVER.y || 0, n = 0;
+    (function ir() { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 40 && ++n < 25) setTimeout(ir, 120); })();
+  }
+  window.addEventListener("pagehide", function () {
+    try { var g = {}; for (var k in f) g[k] = f[k]; sessionStorage.setItem("pillao-volver:" + location.pathname, JSON.stringify({ f: g, dest: destVista, sw: SW_SUB, tj: TJ_SUB, y: window.scrollY })); } catch (e) {}
+  });
   function usarDatos(d, de) {
     if (DIGITAL) d.buscador = null; // la búsqueda en vivo y los avisos por email son de las tiendas de España
     if (de === "servidor") setTimeout(function () { if (datos) ventanaGTA(); }, 900);
@@ -1456,6 +1470,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     datos.tiendas.forEach(function (t) { tiendaPorId[t.id] = t; });
     aplicarTiendaDeLaUrl();
     aplicarAvisoDeLaUrl();
+    volverComoEstaba();
     $("aviso").hidden = !datos.ejemplo;
     $("json-reset").hidden = de !== "propio";
     pintarControles();
