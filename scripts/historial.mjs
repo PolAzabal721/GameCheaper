@@ -24,7 +24,7 @@ const r2 = (n) => Math.round(n * 100) / 100;
 
 export function preciosQueCuentan(j, tiendaPorId) {
   return (j.ofertas || []).filter((o) => {
-    if (!o.stock || o.estado === "usado") return false;
+    if (o.stock === false || o.estado === "usado") return false;   // el archivo ya no guarda «stock: true» (si no lo pone, hay stock)
     return o.precio > 0;
   }).map((o) => ({ total: o.precio + (o.envio || 0), tienda: o.tienda }));
 }
