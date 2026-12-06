@@ -874,6 +874,20 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
 .campana.suena svg { animation: an-campana .7s ease; transform-origin: 50% 10%; }
 #logo-mon { display: inline-block; animation: an-logo .8s .3s ease both; }
 @media (prefers-reduced-motion: reduce) { .lista > *, .dest-lista li, .juego .etiqueta, .minimo-tag::after, .campana.suena svg, #logo-mon { animation: none !important; } }
+
+/* Animaciones (propuesta 2): la píldora de las pestañas se desliza, la gráfica de precios se dibuja, tema oscuro en círculo, brillo en «Ver oferta» */
+.dest-tabs button[aria-selected="true"] { view-transition-name: pestana-activa; }
+.destacados .dest-lista { view-transition-name: tira-destacados; }
+::view-transition-group(pestana-activa) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3,1.3,.5,1); }
+::view-transition-old(tira-destacados) { animation: .2s ease both an-fuera; } ::view-transition-new(tira-destacados) { animation: .3s .05s ease both an-dentro; }
+@keyframes an-fuera { to { opacity: 0; transform: translateX(-16px); } } @keyframes an-dentro { from { opacity: 0; transform: translateX(16px); } }
+@keyframes an-dibuja { from { stroke-dashoffset: 3000; } to { stroke-dashoffset: 0; } }
+.graf path.serie:not([stroke-dasharray]) { stroke-dasharray: 3000; animation: an-dibuja 1.4s cubic-bezier(.4,0,.2,1) both; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.ofertas .ir { position: relative; overflow: hidden; }
+.ofertas .ir::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%); transform: translateX(-110%); transition: transform .55s; pointer-events: none; }
+@media (hover: hover) { .ofertas .ir:hover::after { transform: translateX(110%); } }
+@media (prefers-reduced-motion: reduce) { .graf path.serie { animation: none !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 </style>
 
 </head>
@@ -1177,7 +1191,13 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("#apar [data-tema]");
       if (b) { poner(b.dataset.tema); return; }
-      if (e.target.closest && e.target.closest("#tema-btn")) poner(esOscuro() ? "light" : "dark");
+      if (e.target.closest && e.target.closest("#tema-btn")) {
+        var nuevo = esOscuro() ? "light" : "dark", b = e.target.closest("#tema-btn").getBoundingClientRect();
+        if (!document.startViewTransition || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { poner(nuevo); return; }
+        var x = b.left + b.width / 2, y = b.top + b.height / 2, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.startViewTransition(function () { poner(nuevo); }).ready.then(function () {
+          document.documentElement.animate({ clipPath: ["circle(0 at " + x + "px " + y + "px)", "circle(" + r + "px at " + x + "px " + y + "px)"] }, { duration: 550, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" });
+        }); }
     });
     if (oscuro && oscuro.addEventListener) oscuro.addEventListener("change", pintar);
     pintar();
@@ -3264,7 +3284,9 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   // Pestañas de la tira de arriba: chollos o packs
   $("destacados").addEventListener("click", function (e) {
     var tab = e.target.closest("[data-dest]");
-    if (tab) { destVista = tab.dataset.dest; pintar(); return; }
+    if (tab) { var nueva = tab.dataset.dest; if (nueva === destVista) return;
+      if (document.startViewTransition && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.startViewTransition(function () { destVista = nueva; pintar(); });
+      else { destVista = nueva; pintar(); } return; }
     if (e.target.closest("[data-ver-skins]")) { f.orden = "skins"; $("orden").value = "skins"; cambio(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (e.target.closest("[data-ver-packs]")) { f.orden = "packs"; $("orden").value = "packs"; cambio(); window.scrollTo({ top: 0, behavior: "smooth" }); }
   });
