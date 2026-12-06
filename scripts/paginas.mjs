@@ -158,8 +158,10 @@ async function* htmlsDe(dir) {
 function proteger(html, buscador) {
   const huellas = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
+  const fijos = "https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com";
+  const deLaPagina = [...new Set([...html.matchAll(/<img[^>]+src="(https:\/\/[^"/]+)/g)].map((m) => m[1]))].filter((o) => !fijos.includes(o)).join(" ");
   const csp = [
-    "default-src 'self'", `script-src 'self' ${huellas.join(" ")}`.trim(), "style-src 'self' 'unsafe-inline'", `img-src 'self' data:${buscador ? " " + new URL(buscador).origin : ""} https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com https://fs-prod-cdn.nintendo-europe.com https://www.nintendo.com https://assets.nintendo.eu https://store-images.s-microsoft.com https://image.api.playstation.com https://media.game.es https://assets.isthereanydeal.com https://static.kinguin.net https://cdn.loaded.com https://sttc.gamersgate.com https://cdn.k4g.com https://www.yuplay.com https://i.gyazo.com https://cdn-cf.gamivo.com https://www.cjs-cdkeys.com https://images.g2a.com https://images.todoconsolas.com https://static.voidu.com https://wl-static.voidu.com https://cdn.shopify.com https://ggpick.ams3.cdn.digitaloceanspaces.com https://static.driffle.com https://cdn.aussui.com https://store.ubisoft.com https://www.gamivo.com https://cdn.genbadigital.io https://genba.azureedge.net`,
+    "default-src 'self'", `script-src 'self' ${huellas.join(" ")}`.trim(), "style-src 'self' 'unsafe-inline'", `img-src 'self' data:${buscador ? " " + new URL(buscador).origin : ""} https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com https://fs-prod-cdn.nintendo-europe.com https://www.nintendo.com https://assets.nintendo.eu https://store-images.s-microsoft.com https://image.api.playstation.com https://media.game.es https://assets.isthereanydeal.com https://static.kinguin.net https://cdn.loaded.com https://sttc.gamersgate.com https://cdn.k4g.com https://www.yuplay.com https://i.gyazo.com https://cdn-cf.gamivo.com https://www.cjs-cdkeys.com https://images.g2a.com https://images.todoconsolas.com https://static.voidu.com https://wl-static.voidu.com https://cdn.shopify.com https://ggpick.ams3.cdn.digitaloceanspaces.com https://static.driffle.com https://cdn.aussui.com https://store.ubisoft.com https://www.gamivo.com https://cdn.genbadigital.io https://genba.azureedge.net https://latiendadelaslicencias.com https://mrkeyshop.com https://www.keysworld.com https://keysworld.com${deLaPagina ? " " + deLaPagina : ""}`,
     "font-src 'self'", `connect-src 'self'${buscador ? " " + new URL(buscador).origin : ""}`, "object-src 'none'", "base-uri 'self'",
     "form-action 'self'", "upgrade-insecure-requests",
   ].join("; ");
@@ -261,6 +263,41 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .saga-l{margin:18px 0 6px}.saga-l a{font-weight:600;color:var(--accent,inherit);text-underline-offset:3px}
 .faq{margin-bottom:8px}
 .banners{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+.ch-hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(120% 140% at 0% 0%,#2a1d5c 0,#141a2e 45%,#0b0e1a 100%);color:#fff;padding:34px 26px 26px;margin:6px 0 14px;isolation:isolate}
+.ch-cinta{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;opacity:.38;transform:rotate(-8deg) scale(1.25);z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 35%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 35%,#000 100%)}
+.ch-fila{display:flex;gap:12px;width:max-content;animation:ch-va 46s linear infinite}.ch-fila.al-reves{animation-direction:reverse;animation-duration:52s;margin-left:-180px}
+.ci{position:relative;flex-shrink:0;display:block}.ci img{display:block;width:170px;aspect-ratio:460/215;object-fit:cover;border-radius:10px}
+.ci em{position:absolute;right:6px;bottom:6px;font-style:normal;font-weight:800;font-size:12px;background:var(--tag);color:var(--tag-ink);border-radius:6px;padding:1px 6px}
+@keyframes ch-va{to{transform:translateX(-50%)}}
+.ch-tx{position:relative;max-width:560px;opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1)}.ch-tx.ver{opacity:1;transform:none}
+.ch-tx h1{font-family:"Bricolage Grotesque","Arial Black",sans-serif;font-size:46px;line-height:1;letter-spacing:-.02em;margin:6px 0 10px;color:#fff}
+.ch-tx .resumen{color:#c9cee6;margin:0 0 18px}
+.ch-vivo{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#bff5d4;background:rgba(79,209,139,.14);border:1px solid rgba(79,209,139,.35);border-radius:99px;padding:4px 11px;margin:0}
+.ch-vivo i{width:8px;height:8px;border-radius:50%;background:#4fd18b;box-shadow:0 0 0 0 rgba(79,209,139,.7);animation:ch-late 1.8s infinite}
+@keyframes ch-late{70%{box-shadow:0 0 0 9px rgba(79,209,139,0)}100%{box-shadow:0 0 0 0 rgba(79,209,139,0)}}
+.ch-datos{display:flex;gap:10px;flex-wrap:wrap}.ch-datos>span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);border-radius:14px;padding:10px 14px;font-size:13px;color:#c9cee6;display:flex;flex-direction:column}
+.ch-datos b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:24px;color:#fff;line-height:1.1}
+.ch-chips{position:sticky;top:8px;z-index:5;display:flex;gap:4px;width:max-content;max-width:100%;margin:0 0 6px;padding:4px;border-radius:99px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.ch-chips a{position:relative;z-index:1;padding:8px 14px;border-radius:99px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;white-space:nowrap;transition:color .25s}.ch-chips a.si{color:#fff}
+.ch-pill{position:absolute;left:0;top:4px;bottom:4px;border-radius:99px;background:var(--accent);opacity:0;transition:transform .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1),opacity .25s}
+.ch-sec{scroll-margin-top:70px}.ch-sec h2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ch-sec h2 small{font-size:14px;font-weight:500;color:var(--muted)}
+.banner{opacity:0;transform:translateY(18px) scale(.98);transition:opacity .55s calc(var(--i,0)%4*70ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(var(--i,0)%4*70ms),box-shadow .25s}
+.banner.ver{opacity:1;transform:none}.banner.ver:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,0,0,.26)}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.banner.ver::after{animation:ch-brillo 1.1s calc(.25s + var(--i,0)%4*70ms) ease-out 1}.banner:hover::after{animation:ch-brillo .9s ease-out 1}
+@keyframes ch-brillo{to{transform:translateX(120%)}}
+.b-dto{position:absolute;top:14px;right:14px;z-index:2;font-weight:800;font-size:12.5px;background:var(--tag);color:var(--tag-ink);border-radius:99px;padding:3px 10px;box-shadow:0 4px 12px rgba(0,0,0,.25);transform:scale(0) rotate(-12deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1) calc(.35s + var(--i,0)%4*70ms)}
+.banner.ver .b-dto{transform:scale(1) rotate(-4deg)}
+.b-covs img{transition:transform .6s cubic-bezier(.25,1.3,.4,1),margin .6s cubic-bezier(.25,1.3,.4,1)}
+.banner:not(.ver) .b-covs img{transform:rotate(0) translateY(20px)!important;margin-left:-150px}.banner:not(.ver) .b-covs img:first-child{margin-left:0}
+.banner:hover .b-covs img:nth-child(1){transform:rotate(-9deg) translateX(-14px)}.banner:hover .b-covs img:nth-child(3){transform:rotate(11deg) translateX(14px)}
+.b-ir i{display:inline-block;font-style:normal;transition:transform .25s}.banner:hover .b-ir i{transform:translateX(4px)}
+@media(max-width:600px){.ch-hero{padding:24px 16px 18px;border-radius:18px}.ch-tx h1{font-size:34px}.ch-datos b{font-size:19px}.ch-datos span{padding:8px 10px;font-size:12px}.ci img{width:120px}
+.ch-chips{width:100%;justify-content:space-between}.ch-chips a{padding:8px 10px;font-size:13px}
+.b-dto{top:auto;bottom:12px;right:10px;font-size:11px;padding:2px 8px}
+.banner .b-covs{display:flex;position:absolute;top:12px;right:10px;margin:0}.banner .b-covs img{width:58px;border-width:1.5px;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.3)}.banner .b-covs img+img{margin-left:-40px}.banner .b-covs img:nth-child(3){display:none}
+.banner:not(.ver) .b-covs img{margin-left:-58px}}
+@media(prefers-reduced-motion:reduce){.ch-fila,.ch-vivo i{animation:none}.banner,.ch-tx{opacity:1;transform:none;transition:none}.banner::after{display:none}.b-dto{transform:none;transition:none}.banner:not(.ver) .b-covs img{margin-left:revert;transform:revert!important}}
 .banner{position:relative;display:flex;align-items:center;gap:16px;min-height:150px;padding:22px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(120deg,var(--c1),var(--c2));box-shadow:0 10px 28px rgba(0,0,0,.18);transition:transform .15s}
 .banner:hover{transform:translateY(-2px)}
 .b-logo{flex-shrink:0;width:64px;height:64px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2);position:relative;z-index:1}
@@ -305,6 +342,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <main class="wrap">${cuerpo}</main>
 <footer><div class="wrap">Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.
 <nav><a href="${raiz}legal.html#aviso-legal">Aviso legal</a><a href="${raiz}legal.html#condiciones">Condiciones de uso</a><a href="${raiz}legal.html#privacidad">Privacidad</a><a href="${raiz}legal.html#cookies">Cookies</a></nav></div></footer>
+<script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;if(t.closest(".b-covs"))t.remove();else if(t.closest(".of")){var s=document.createElement("span");s.className="sin-img";t.replaceWith(s)}},true);</script>
 ${contador()}
 </body></html>
 `, BUSCADOR);
@@ -493,7 +531,7 @@ function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataforma
     const pie = tienda
       ? `${plat}${x.elMejor && x.tiendas > 1 ? `El más barato de ${x.tiendas} tiendas` : esc(t.nombre)}`
       : `${plat}${esc(t.nombre)}${x.tiendas > 1 ? ` · ${x.tiendas} tiendas comparadas` : ""}`;
-    return `<li class="of"><a href="../juego/${x.j.id}/">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(x.j.titulo)}" loading="lazy" width="460" height="215" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'sin-img'}))">` : `<span class="sin-img"></span>`}
+    return `<li class="of"><a href="../juego/${x.j.id}/">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(x.j.titulo)}" loading="lazy" width="460" height="215">` : `<span class="sin-img"></span>`}
 <span class="of-d"><b>${esc(x.j.titulo)}</b><span class="of-p"><strong>${eur(x.p)}</strong>${x.dto ? `<s>${eur(x.ref)}</s><em>−${x.dto} %</em>` : ""}</span>
 <span class="of-t">${pie}${x.minimo ? `<br><i>Mínimo histórico</i>` : ""}</span></span></a></li>`;
   };
@@ -759,27 +797,64 @@ for (const k of Object.keys(TODOS_B)) if (!BANNERS[k]) BANNERS[k] = TODOS_B[k];
 
 function paginaChollos(datos) {
   const eur = (n) => MONEDA !== "EUR" ? FMT(n, "\u00a0") : n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€";
-  const banners = Object.entries(BANNERS).map(([ruta, b]) => {
+  const USADAS = new Set();
+  const IMG_BLOQ = /^https:\/\/(www\.)?mrkeyshop\.com\//;
+  let softCache = null;
+  const SOFT_FOTOS = (d) => softCache || (softCache = d.juegos.filter((j) => j.tipo === "software" && imagenDe(j) && !IMG_BLOQ.test(imagenDe(j))).sort((a, c) => (a.pop || 99999) - (c.pop || 99999)).slice(0, 30).map((j) => ({ j })));
+  const grupoDe = (r) => /^juegos-baratos-/.test(r) ? "plataformas" : /^chollos-/.test(r) ? "tiendas" : "precio";
+  const grupos = { precio: [], tiendas: [], plataformas: [] };
+  const todos = new Map(); let maxDto = 0, nTiendas = 0, n = 0;
+  for (const [ruta, b] of Object.entries(BANNERS)) {
     const o = OFERTAS.find((x) => x.ruta === ruta);
-    if (RUTAS_OK && !RUTAS_OK.has(ruta)) return "";
+    if (RUTAS_OK && !RUTAS_OK.has(ruta)) continue;
     const { secciones } = chollosDe(datos, o);
     const vistos = new Map();
     for (const sec of secciones) for (const x of sec.xs) if (!vistos.has(x.j.id)) vistos.set(x.j.id, x);
     const xs = [...vistos.values()];
-    if (!xs.length) return "";
-    const desde = Math.min(...xs.map((x) => x.p));
+    if (!xs.length) continue;
+    xs.forEach((x) => { if (!todos.has(x.j.id) || todos.get(x.j.id).dto < x.dto) todos.set(x.j.id, x); });
+    const desde = Math.min(...xs.map((x) => x.p)), dto = Math.max(0, ...xs.map((x) => x.dto || 0));
+    maxDto = Math.max(maxDto, dto); if (grupoDe(ruta) === "tiendas") nTiendas++;
     // Sin juegos de deporte: sus portadas llevan fotos de deportistas reales
-    const portadas = xs.filter((x) => imagenDe(x.j) && !/\b(ea sports|fc \d|fifa|nba 2k|football manager|madden|nhl|mlb|efootball|wwe|ufc|f1 \d|top spin|tennis)\b/i.test(x.j.titulo)).sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999)).slice(0, 3);
-    return `<a class="banner" href="../${ruta}/" style="--c1:${b.c1};--c2:${b.c2}">
+    const candidatas = xs.filter((x) => imagenDe(x.j) && !IMG_BLOQ.test(imagenDe(x.j)) && !/\b(ea sports|fc \d|fifa|nba 2k|football manager|madden|nhl|mlb|efootball|wwe|ufc|f1 \d|top spin|tennis)\b/i.test(x.j.titulo)).sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999));
+    // Que no se repitan las mismas portadas en todos los banners: primero las que aún no han salido (entre las 40 más conocidas de esa tienda)
+    const nuevas = candidatas.slice(0, 40).filter((x) => !USADAS.has(imagenDe(x.j)));
+    let portadas = [...nuevas, ...candidatas.filter((x) => !nuevas.includes(x))].slice(0, 3);
+    // Tiendas que no dejan enseñar sus fotos fuera (p. ej. Mr Key Shop): el mismo tipo de programa con la foto de otra tienda de licencias
+    if (portadas.length < 3 && o && o.software) portadas = [...portadas, ...SOFT_FOTOS(datos).filter((x) => !USADAS.has(imagenDe(x.j)))].slice(0, 3);
+    portadas.forEach((x) => USADAS.add(imagenDe(x.j)));
+    const k = grupos[grupoDe(ruta)].length; n++;
+    grupos[grupoDe(ruta)].push(`<a class="banner" href="../${ruta}/" style="--c1:${b.c1};--c2:${b.c2};--i:${k}">
 <span class="b-logo">${b.logo ? `<img src="/logos/${b.logo}.png" alt="${esc(b.t)}">` : b.ico}</span>
-<span class="b-txt"><b>${esc(b.t)}</b><small>${esc(b.sub)}<span class="b-cnt"> · ${xs.length} chollos hoy, desde ${eur(desde)}</span></small><span class="b-num">${xs.length} chollos<small>desde ${eur(desde)}</small></span><span class="b-ir">Ver chollos →</span></span>
-<span class="b-covs">${portadas.map((x) => `<img src="${esc(imagenDe(x.j))}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</span></a>`;
-  }).join("\n");
+<span class="b-txt"><b>${esc(b.t)}</b><small>${esc(b.sub)}<span class="b-cnt"> · <span data-n="${xs.length}">${xs.length}</span> chollos hoy, desde ${eur(desde)}</span></small><span class="b-num"><span data-n="${xs.length}">${xs.length}</span> chollos<small>desde ${eur(desde)}</small></span><span class="b-ir">Ver chollos <i>→</i></span></span>
+${dto >= 20 ? `<span class="b-dto">hasta −${dto} %</span>` : ""}<span class="b-covs">${portadas.map((x) => `<img src="${esc(imagenDe(x.j))}" alt="" loading="lazy">`).join("")}</span></a>`);
+  }
+  // Cinta de portadas que se mueve sola en la cabecera: los chollos conocidos con más descuento
+  const cinta = [...todos.values()].filter((x) => imagenDe(x.j) && !IMG_BLOQ.test(imagenDe(x.j)) && x.dto >= 40 && (x.j.pop || 99999) <= 3000 && !/\b(ea sports|fc \d|fifa|nba 2k|madden|nhl|wwe|ufc)\b/i.test(x.j.titulo))
+    .sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999)).slice(0, 14);
+  const fila = (xs) => xs.map((x) => `<a class="ci" href="../juego/${x.j.id}/" tabindex="-1"><img src="${esc(imagenDe(x.j))}" alt="" loading="lazy"><em>−${x.dto} %</em></a>`).join("");
+  const seccion = (id, t, sub) => grupos[id].length ? `<section class="ch-sec" id="${id}"><h2>${t} <small>${sub}</small></h2><div class="banners">${grupos[id].join("\n")}</div></section>` : "";
   const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
-<section class="hero"><h1>Chollos de hoy</h1><p class="resumen">Las mejores ofertas de videojuegos de hoy, por plataforma y por tienda. Se actualizan solas varias veces al día.</p></section>
-<div class="banners">${banners}</div>
-${PRE ? "" : `<h2>Por precio</h2><nav class="saltos otras">${OFERTAS.filter((o) => o.franja).map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("")}</nav>
-<h2>Por saga</h2><nav class="saltos otras">${SAGAS_OK.map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("")}</nav>`}`;
+<section class="ch-hero">
+<div class="ch-cinta" aria-hidden="true"><div class="ch-fila">${fila(cinta.slice(0, 7))}${fila(cinta.slice(0, 7))}</div><div class="ch-fila al-reves">${fila(cinta.slice(7))}${fila(cinta.slice(7))}</div></div>
+<div class="ch-tx"><p class="ch-vivo"><i></i>Se actualizan solos varias veces al día</p><h1>Chollos de hoy</h1>
+<p class="resumen">Las mejores ofertas de videojuegos de hoy, por precio, por tienda y por plataforma.</p>
+<div class="ch-datos"><span><b data-n="${todos.size}">${todos.size}</b>chollos hoy</span><span><b>−<span data-n="${maxDto}">${maxDto}</span> %</b>el mayor descuento</span><span><b data-n="${nTiendas}">${nTiendas}</b>tiendas</span></div></div></section>
+<nav class="ch-chips" aria-label="Ir a"><a href="#precio">Por precio</a><a href="#tiendas">Por tienda</a><a href="#plataformas">Por plataforma</a><i class="ch-pill"></i></nav>
+${seccion("precio", "Por precio", "los más baratos y los mínimos históricos")}
+${seccion("tiendas", "Por tienda", "las ofertas de cada tienda, comparadas con el resto")}
+${seccion("plataformas", "Por plataforma", "PC, PlayStation, Xbox y Nintendo")}
+${PRE ? "" : `<h2>Más por precio</h2><nav class="saltos otras">${OFERTAS.filter((o) => o.franja).map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("")}</nav>
+<h2>Por saga</h2><nav class="saltos otras">${SAGAS_OK.map((o) => `<a href="../${o.ruta}/">${esc(o.corto)}</a>`).join("")}</nav>`}
+<script>(function(){var R=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var el=e.target;el.classList.add("ver");io.unobserve(el);
+el.querySelectorAll("[data-n]").forEach(function(c){var f=+c.dataset.n;if(R||!f)return;var t0=performance.now();(function p(t){var k=Math.min(1,(t-t0)/900);c.textContent=Math.round(f*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(p)})(t0)})})},{threshold:.15});
+document.querySelectorAll(".banner,.ch-tx").forEach(function(b){io.observe(b)});
+var ch=document.querySelector(".ch-chips"),pill=ch&&ch.querySelector(".ch-pill"),as=ch?[].slice.call(ch.querySelectorAll("a")):[];
+function marca(a){if(!a||!pill)return;as.forEach(function(x){x.classList.toggle("si",x===a)});pill.style.width=a.offsetWidth+"px";pill.style.transform="translateX("+a.offsetLeft+"px)";pill.style.opacity=1}
+var secs=as.map(function(a){return document.querySelector(a.getAttribute("href"))});
+addEventListener("scroll",function(){var y=innerHeight*.35,act=null;secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<y)act=as[i]});if(act)marca(act);else if(pill)pill.style.opacity=0},{passive:true});
+document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.closest(".ci"))t.parentNode.remove()},true)})();</script>`;
   return plantilla({ titulo: PRE ? `Ofertas de videojuegos hoy en ${NREG}: PC, PlayStation, Xbox y Switch | Pillao` : "Chollos de videojuegos hoy: PC, PlayStation, Xbox, Switch e Instant Gaming | Pillao",
     descripcion: PRE ? `Las mejores ofertas de videojuegos de hoy en ${NREG} para PC, PS5, PS4, Xbox y Nintendo Switch, ${NOMMON()} y comparando más de 30 tiendas.` : "Los mejores chollos de videojuegos de hoy para PC, PS5, PS4, Xbox y Nintendo Switch, y las ofertas de Instant Gaming, comparando más de 30 tiendas.",
     canonica: `${SITIO}${PRE}chollos/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo) });
