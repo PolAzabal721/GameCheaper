@@ -110,7 +110,7 @@ def mat_portal(nombre, color):
     rp = n.new("ShaderNodeValToRGB"); L.new(suma.outputs[0], rp.inputs[0])
     e = rp.color_ramp.elements; e[0].position = .55; e[0].color = (*[c * .05 for c in color], 1); e[1].position = 1.4 / 1.6; e[1].color = (*color, 1)
     e.new(1.0).color = (*[min(1, c * 1.15 + .04) for c in color], 1)
-    em = n.new("ShaderNodeEmission"); L.new(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1.6
+    em = n.new("ShaderNodeEmission"); L.new(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1.0
     o = n.new("ShaderNodeOutputMaterial"); L.new(em.outputs[0], o.inputs[0]); return m
 
 def portal(loc, color, f_abre, rot=(math.radians(90), 0, 0), tam=1.0, luz=True, nombre="Portal"):
@@ -119,7 +119,7 @@ def portal(loc, color, f_abre, rot=(math.radians(90), 0, 0), tam=1.0, luz=True, 
     bpy.ops.mesh.primitive_circle_add(vertices=64, radius=1, fill_type="NGON"); d = bpy.context.object; d.data.materials.append(mat_portal(nombre + " int", color))
     d.parent = r; d.location = (0, 0, 0); d.scale = (.62 * tam, 1.0 * tam, 1)
     bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.045, major_segments=96, minor_segments=12); b = bpy.context.object
-    b.data.materials.append(mat_emision(nombre + " borde", color, 3.0)); b.parent = r; b.location = (0, 0, 0); b.scale = (.62 * tam, 1.0 * tam, 1)
+    b.data.materials.append(mat_emision(nombre + " borde", color, 2.2)); b.parent = r; b.location = (0, 0, 0); b.scale = (.62 * tam, 1.0 * tam, 1)
     if luz:
         bpy.ops.object.light_add(type="POINT", location=(0, 0, 0)); l = bpy.context.object; l.parent = r; l.location = (0, 0, .6)
         l.data.color = color; l.data.shadow_soft_size = 1.2; clave(l.data, "energy", [(1, 0), (f_abre, 0), (f_abre + 6, 900 * tam), (f_abre + 14, 500 * tam)])
@@ -275,10 +275,11 @@ def hq_mazmorra(c, f0, f1, q, p):
 # ---------------------------------------------------------------- 2. Feria de empleo: los de la empresa se paran en su stand
 def hq_feria(c, f0, f1, q, p):
     cx, cy, cz = c; d = f1 - f0
-    _caja((cx, cy + 8, cz - .05), (30, 40, .1), mat_pbr("concrete_floor", 3.0, (0.8, 0.8, 0.85), .6))
+    _caja((cx, cy + 8, cz - .05), (30, 40, .1), mat_pbr("brushed_concrete", 3.0, (0.55, 0.56, 0.6), .7))
+    _caja((cx, cy + 8, cz + 7.2), (30, 40, .2), _m("techo pabellón", (0.12, 0.13, 0.16), .9))
     _caja((cx, cy + 22, cz + 5), (30, .2, 10), mat_pbr("concrete_block_wall", 3.0, (0.5, 0.52, 0.6)))
     for x in (-8, 0, 8):
-        for y in (2, 8, 14): ph_modelo("hanging_industrial_lamp", (cx + x, cy + y, cz + 6.2))
+        for y in (2, 8, 14): ph_modelo("hanging_industrial_lamp", (cx + x, cy + y, cz + 7.1 - 1.36))
     cols = [(0.85, 0.15, 0.2), (0.15, 0.6, 0.3), (0.95, 0.65, 0.05), (0.45, 0.25, 0.85), (0.1, 0.55, 0.85), (0.85, 0.35, 0.1)]
     for k in range(6):   # stands a los lados del pasillo
         lado = -1 if k % 2 == 0 else 1; y = cy + 3 + (k // 2) * 5
@@ -322,12 +323,14 @@ def hq_sala(c, f0, f1, q, p):
     for k in range(50):
         _caja((cx + 4.86, cy + .8 + random.uniform(0, 8.5), cz + 1 + random.uniform(0, 2.2)), (.02, .08, .05), _m("ventanita", random.choice([(1, .8, .4), (.6, .8, 1)]), emit=5))
     # mesa larga (dos mesas juntas) con sillas
-    for y in (cy + 3.9, cy + 6.15): ph_modelo("dining_table", (cx, y, cz), math.radians(90))
+    _caja((cx, cy + 5, cz + .76), (1.5, 5.2, .07), mat_pbr("dark_wooden_planks", 1.5, None, .5), None, .02)
+    for y in (2.6, 7.4):
+        for x in (-.6, .6): _caja((cx + x, cy + y, cz + .37), (.07, .07, .74), _m("pata", (0.08, 0.08, 0.08), .35, .8))
     for k in range(4):
         for lado in (-1, 1): ph_modelo("dining_chair_02", (cx + lado * .95, cy + 3.2 + k * 1.05, cz), math.radians(90 * lado))
-    for y in (cy + 3.4, cy + 6.6): ph_modelo("hanging_industrial_lamp", (cx, y, cz + 3.9))
+    for y in (cy + 3.4, cy + 6.6): ph_modelo("hanging_industrial_lamp", (cx, y, cz + 3.9 - 1.36))
     for y in (cy + 3.4, cy + 6.6):
-        bpy.ops.object.light_add(type="POINT", location=(cx, y, cz + 2.55)); l = bpy.context.object; l.data.energy = 220; l.data.color = (1, .82, .6); l.data.shadow_soft_size = .1
+        bpy.ops.object.light_add(type="POINT", location=(cx, y, cz + 2.55)); l = bpy.context.object; l.data.energy = 160; l.data.color = (1, .82, .6); l.data.shadow_soft_size = .1
     ph_modelo("potted_plant_02", (cx - 4.3, cy + 11.2, cz)); ph_modelo("potted_plant_02", (cx + 4.3, cy + 11.2, cz))
     ph_modelo("binder_notebook", (cx - .3, cy + 3.4, cz + .78), .3); ph_modelo("binder_notebook", (cx + .25, cy + 5.6, cz + .78), -.4)
     # los 7 estudiantes, de pie en este extremo, con la demo proyectada en la pared del fondo
@@ -346,7 +349,7 @@ def hq_sala(c, f0, f1, q, p):
 # ---------------------------------------------------------------- 4. Contratados: caen siete acreditaciones sobre la mesa
 def hq_contrato(c, f0, f1, q, p):
     cx, cy, cz = c; d = f1 - f0
-    _caja((cx, cy, cz - .05), (8, 8, .1), mat_pbr("dark_wooden_planks", 1.2, None, .6))
+    _caja((cx, cy, cz - .05), (16, 16, .1), mat_pbr("dark_wooden_planks", 1.2, None, .6))
     ph_modelo("desk_lamp_arm_01", (cx - 2.1, cy + 1.3, cz), math.radians(150)); ph_modelo("potted_plant_04", (cx + 2.2, cy + 1.2, cz)); ph_modelo("binder_notebook", (cx + 1.9, cy - .9, cz), .5)
     nombres = ["JEEP", "KIM", "GARRET", "DAVE", "SCOTT", "REALM", "PAUL"]
     for k in range(7):
@@ -370,7 +373,7 @@ def hq_contrato(c, f0, f1, q, p):
 # ---------------------------------------------------------------- 5. Portal: cámara de pruebas blanca, el cubo entra y sale en bucle
 def hq_camara(c, f0, f1, q, p, final=False):
     cx, cy, cz = c; d = f1 - f0
-    blanco = mat_pbr("painted_concrete", 1.2, (1.0, 1.0, 1.02), .7); gris = mat_pbr("concrete_floor", 1.2, (0.55, 0.56, 0.6))
+    blanco = mat_pbr("painted_plaster_wall", 1.2, (1.15, 1.15, 1.18), .8); gris = mat_pbr("brushed_concrete", 1.2, (0.45, 0.46, 0.5))
     for i in range(-4, 5):
         for j in range(-2, 9):
             _caja((cx + i * 1.2, cy + j * 1.2, cz - .05), (1.17, 1.17, .1), gris, None, .02)
@@ -379,8 +382,8 @@ def hq_camara(c, f0, f1, q, p, final=False):
             for x in (-5.4, 5.4): _caja((cx + x, cy + j * 1.2, cz + .6 + k * 1.2), (.1, 1.17, 1.17), blanco, None, .02)
     for i in range(-4, 5):
         for k in range(5): _caja((cx + i * 1.2, cy + 10.2, cz + .6 + k * 1.2), (1.17, .1, 1.17), blanco, None, .02)
-    for i in range(-4, 5): _caja((cx + i * 1.2, cy + 4, cz + 6.1), (.1, 16, .1), _m("luz techo", (1, 1, 1), emit=2.5))
-    area((cx, cy + 4, cz + 5.8), (cx, cy + 4, cz), 2200, 8)
+    for i in range(-4, 5): _caja((cx + i * 1.2, cy + 4, cz + 6.1), (.1, 16, .1), _m("luz techo", (1, 1, 1), emit=1.6))
+    area((cx, cy + 4, cz + 5.8), (cx, cy + 4, cz), 1400, 8)
     po = portal((cx + 5.33, cy + 5, cz + 1.6), NAR, f0 + 4, rot=(math.radians(90), 0, math.radians(90)), tam=1.3, nombre="Portal naranja")
     pa = portal((cx - 5.33, cy + 5, cz + 1.6), AZU, f0 + 12, rot=(math.radians(90), 0, math.radians(-90)), tam=1.3, nombre="Portal azul")
     cu = cubo_pruebas((cx, cy + 5, cz + 4))
