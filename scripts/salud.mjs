@@ -38,6 +38,10 @@ for (const t of new Set([...Object.keys(referencia), ...Object.keys(frescas)])) 
   else if (hoy) referencia[t] = hoy; // solo se actualiza la referencia cuando la tienda está bien
 }
 for (const c of precios.caidas || []) problemas.push(`${c}: la fuente se ha parado por errores`);
+// 4. Historial de la gráfica y avisos por email: si minimos.json se queda casi vacío, la gráfica deja de guardar puntos (pasó del 17/11 al 7/12 sin que nadie se enterara)
+const minimos = await leer("minimos.json", { p: {} });
+const nMin = Object.keys(minimos.p || {}).length;
+if (precios.juegos.length > 1000 && nMin < precios.juegos.length * 0.2) problemas.push(`historial: solo ${nMin} juegos con punto de hoy de ${precios.juegos.length} (la gráfica y los avisos por email no se están guardando)`);
 
 const informe = [`Revisión de fuentes (${ahora})`, "Precios nuevos por tienda: " + Object.entries(frescas).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} ${n}`).join(", "),
   problemas.length ? "PROBLEMAS:\n - " + problemas.join("\n - ") : "Todo bien."].join("\n");
