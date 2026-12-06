@@ -2283,17 +2283,35 @@ def montar():
             claves = [(f0, (cx - 1, -12, 3), (cx, 10, 5)), (f1, (cx + 1, -9, 3.5), (cx, 10, 5.5))]; lente = 26
         elif t == "fondo":
             claves = fondo3(c, f0, f1, q.get("color", "morado")); lente = 26
+        elif t in HQ:
+            claves, foco, fs, lente = HQ[t](c, f0, f1, q, p)
         else:
             raise ValueError("plano desconocido: " + t)
         cam = camara(f"{k:02d} {t}", lente, claves, foco=foco, f_stop=fs)
         if objetivo is not None:   # sigue al coche: cámara hija del coche
             cam.parent = objetivo
-        temblor(cam, 0.012 if t in ("ciudad", "pantalla", "cohete") else 0.02)
+        if not ESC.get("sin_temblor"): temblor(cam, 0.012 if t in ("ciudad", "pantalla", "cohete") else 0.02)
         mk = sc.timeline_markers.new(cam.name, frame=f0); mk.camera = cam
         if k == 0: sc.camera = cam
     return sc
 
+HQ = {}
+if ESC.get("hq"):   # escenas hechas a mano para un vídeo concreto (alta calidad)
+    exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(_ruta)), ESC["hq"]), encoding="utf-8").read(), ESC["hq"], "exec"), globals())
 sc = montar()
+if ESC.get("calidad") == "alta":
+    try:
+        ee = sc.eevee; ee.taa_render_samples = int(os.environ.get("MUESTRAS_HQ", "96"))
+        sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.35
+        for k, v in (("use_raytracing", True), ("ray_tracing_method", "SCREEN"), ("use_shadows", True), ("shadow_ray_count", 2), ("shadow_step_count", 8),
+                     ("volumetric_tile_size", "4"), ("volumetric_samples", 96), ("use_volumetric_shadows", True), ("fast_gi_method", "GLOBAL_ILLUMINATION"), ("use_fast_gi", True)):
+            try: setattr(ee, k, v)
+            except Exception as e: print("hq", k, e)
+        try: ee.ray_tracing_options.resolution_scale = "1"; ee.ray_tracing_options.use_denoise = True
+        except Exception as e: print("hq rt", e)
+        sc.view_settings.look = "AgX - Medium High Contrast"
+        print("calidad alta", flush=True)
+    except Exception as e: print("calidad:", e)
 if SALIDA:
     sc.frame_start, sc.frame_end = INI, min(FIN, ULTIMO)
     bpy.ops.render.render(animation=True)
