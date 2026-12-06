@@ -1,16 +1,13 @@
-name: Mirar Hacoo y SoftZone
+name: Mirar banners de Admitad
 on: { push: { branches: [mirar-tiendas] } }
 jobs:
   ver:
     runs-on: ubuntu-latest
     steps:
-      - env: { T: "${{ secrets.TRADEDOUBLER_TOKEN }}" }
-        run: |
-          curl -sL "https://api.tradedoubler.com/1.0/productsUnlimited.json;fid=51166?token=$(echo $T|tr -d ' \n')" -o s.json; cat s.json; echo; curl -sL "https://api.tradedoubler.com/1.0/products.json;fid=51166;limit=300?token=$(echo $T|tr -d " \n")" -o s.json; head -c 300 s.json; echo
-          python3 -c "
-          import json,collections
-          d=json.load(open('s.json')); ps=d.get('products',d)
-          print('productos',len(ps))
-          c=collections.Counter((p.get('categories') or [{}])[0].get('name','?') for p in ps); print(c.most_common(20))
-          for p in ps[:60]: print('  ',p.get('name'),'|',(p.get('offers') or [{}])[0].get('priceHistory',[{}])[0].get('price',{}).get('value'))
-          "
+      - uses: actions/checkout@v4
+      - env:
+          ADMITAD_CLIENT_ID: ${{ secrets.ADMITAD_CLIENT_ID }}
+          ADMITAD_CLIENT_SECRET: ${{ secrets.ADMITAD_CLIENT_SECRET }}
+        run: node scripts/mirar_tiendas.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: banners, path: banners.json }
