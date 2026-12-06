@@ -126,7 +126,7 @@ async function main() {
     const j = juego(o.nombre, o.tipo); if (!j) continue;
     if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("k4g", "K4G", "marketplace");
-    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
+    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url }); if (o.sorpresa) j.sorpresa = 1;
     cuenta.k4g = (cuenta.k4g || 0) + 1;
   }
   // Difmark (Daisycon): mismo formato que K4G (scripts/difmark_feed.py); claves y regalos de Steam, sin cuentas
@@ -134,7 +134,7 @@ async function main() {
     const j = juego(o.nombre, o.tipo); if (!j) continue;
     if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("difmark", "Difmark", "marketplace");
-    ofertar(j, { tienda: "difmark", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url });
+    ofertar(j, { tienda: "difmark", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url }); if (o.sorpresa) j.sorpresa = 1;
     cuenta.difmark = (cuenta.difmark || 0) + 1;
   }
 

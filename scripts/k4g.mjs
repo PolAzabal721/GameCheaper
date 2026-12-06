@@ -7,18 +7,25 @@ const html2txt = (s) => String(s).replace(/&amp;/g, "&").replace(/&#0?39;|&apos;
 
 // Lo que no sirve a quien compra en ese país (vale para K4G y Difmark, que comparten este formato):
 //  - juegos solo en un idioma que no es el inglés ni el del país («PL Language Only», «(DE Only)»…)
-//  - claves al azar («Random 5 Keys», «Try to Get … - Random 1»): son una lotería. En España se quedan marcadas como claves sorpresa
-//    (k4gFilas(filas, zonas, { sorpresa: true }) y la fila lleva sorpresa: true); en los demás países, fuera
+//  - claves al azar («Random 5 Keys», «Try to Get … - Random 1»): se quedan en todos los países, marcadas como claves sorpresa (sorpresa: true)
 //  - monedas de juegos de revendedores (oro, plata, ISK, chapas…): van contra las normas del juego y pueden banear la cuenta
-//  - tarjetas con saldo en monedas de otros países (liras turcas, zlotys…) que en el país no se pueden usar
+//  - tarjetas con saldo en una moneda que no es la del país (en España, Alemania… solo euros; Reino Unido, libras; EE. UU. y Latinoamérica, dólares)
 const IDIOMA_PAIS = { Spain: "ES", Germany: "DE", Austria: "DE", France: "FR", Belgium: "FR", Italy: "IT", Portugal: "PT", Netherlands: "NL", Mexico: "ES", Argentina: "ES", Chile: "ES", Colombia: "ES", Peru: "ES", LATAM: "ES", "Latin America": "ES", Brazil: "PT" };
 const IDIOMAS = { EN: "EN", ENG: "EN", ENGLISH: "EN", ES: "ES", ESP: "ES", SPA: "ES", SPANISH: "ES", DE: "DE", GER: "DE", GERMAN: "DE", FR: "FR", FRENCH: "FR", IT: "IT", ITALIAN: "IT", PT: "PT", PORTUGUESE: "PT", NL: "NL", DUTCH: "NL", PL: "PL", POLISH: "PL", RU: "RU", RUSSIAN: "RU", CZ: "CZ", CZECH: "CZ", TR: "TR", TURKISH: "TR", CN: "CN", CHINESE: "CN", JP: "JP", JAPANESE: "JP", KR: "KR", KOREAN: "KR", HU: "HU", HUNGARIAN: "HU" };
 const SOLO_IDIOMA = /(?:^|[\s(\[])((?:[A-Z]{2,3}\s*[\/,]\s*)*[A-Z]{2,3})\)?\s*(?:Language\s*|Lang\s*)?(?:Only|ONLY)\b|\b(English|Spanish|German|French|Italian|Portuguese|Dutch|Polish|Russian|Czech|Turkish|Chinese|Japanese|Korean|Hungarian)\s+(?:Language\s+)?Only\b/i;
 const AZAR = /^try to get\b|\brandom\s+(?:\d+\s+)?(?:(?:ultimate|vip|premium|gold|steam|elite)\s+)?(?:\d+\s+)?keys?\b|^random\s+(?:gold|vip|premium|ultimate|elite)?\s*\d+$|\s-\s*random(?:\s+[a-z]+)*\s+\d+$/i;
 const REVENTA = /\s-\s*(?:-\s*)?(?:MMOPIXEL|BillStore|Morin Khur|Albion (?:Asia|Americas|Europe))\b|\b(?:ISK|Caps|Souls|Silver|Stubs|Kinah|Adena|Mesos|Zeny)\s+\d+(?:[.,]\d+)?\s*[kKmMbB]\b/;
-const MONEDA_FUERA = /\b\d+(?:[.,]\d+)?\s*(TRY|PLN|INR|IDR|PHP|ZAR|AUD|CAD|NZD|SEK|NOK|DKK|CZK|HUF|RON|CHF|JPY|KRW|CNY|HKD|SGD|MYR|THB|AED|SAR|KZT|UAH|RUB|VND|NGN|EGP|MXN|BRL|ARS|CLP|COP|PEN)\b/;
+const MONEDA_FUERA_VIEJA = /\b\d+(?:[.,]\d+)?\s*(TRY|PLN|INR|IDR|PHP|ZAR|AUD|CAD|NZD|SEK|NOK|DKK|CZK|HUF|RON|CHF|JPY|KRW|CNY|HKD|SGD|MYR|THB|AED|SAR|KZT|UAH|RUB|VND|NGN|EGP|MXN|BRL|ARS|CLP|COP|PEN)\b/;
 const MONEDA_LATAM = { MXN: "Mexico", BRL: "Brazil", ARS: "Argentina", CLP: "Chile", COP: "Colombia", PEN: "Peru" };
-export function k4gVale(nombre, tipo, zonas, sorpresa = false) {
+// Moneda de cada país (por las zonas que acepta): Reino Unido libras; EE. UU. y Latinoamérica dólares (y la moneda del país en sus páginas); el resto euros
+const MONEDA_TARJETA = /(?:\b(EUR|USD|GBP|TRY|PLN|INR|IDR|PHP|ZAR|AUD|CAD|NZD|SEK|NOK|DKK|CZK|HUF|RON|CHF|JPY|KRW|CNY|HKD|SGD|MYR|THB|AED|SAR|KZT|UAH|RUB|VND|NGN|EGP|MXN|BRL|ARS|CLP|COP|PEN)\b|(€)|(£)|(US\$|\$))/;
+function monedasPais(zonas) {
+  const z = Object.keys(zonas);
+  if (z.includes("United Kingdom")) return new Set(["GBP"]);
+  if (z.some((x) => /United States|North America|Americas|LATAM|Latin America/.test(x))) return new Set(["USD", ...z.map((x) => ({ Mexico: "MXN", Brazil: "BRL", Argentina: "ARS", Chile: "CLP", Colombia: "COP", Peru: "PEN" })[x]).filter(Boolean)]);
+  return new Set(["EUR"]);
+}
+export function k4gVale(nombre, tipo, zonas, sorpresa = true) {
   const m = SOLO_IDIOMA.exec(nombre);
   if (m) {
     const ls = (m[1] || m[2]).split(/\s*[\/,]\s*/).map((x) => IDIOMAS[x.toUpperCase()]);
@@ -28,12 +35,13 @@ export function k4gVale(nombre, tipo, zonas, sorpresa = false) {
   if (AZAR.test(nombre) && !sorpresa) return false;
   if (tipo === "tarjeta") {
     if (REVENTA.test(nombre)) return false;
-    const c = MONEDA_FUERA.exec(nombre); if (c && !(MONEDA_LATAM[c[1]] && zonas[MONEDA_LATAM[c[1]]])) return false;
+    const c = MONEDA_TARJETA.exec(nombre);   // tarjeta con saldo en otra moneda: no sale en este país (en España, solo las de euros)
+    if (c) { const mon = c[1] || (c[2] ? "EUR" : c[3] ? "GBP" : "USD"); if (!monedasPais(zonas).has(mon)) return false; }
   }
   return true;
 }
 
-export function k4gFilas(filas, zonas, { sorpresa = false } = {}) {
+export function k4gFilas(filas, zonas, { sorpresa = true } = {}) {
   const out = [];
   for (const f of filas || []) {
     const zona = zonas[f.reg]; if (!zona || !(f.p > 0)) continue;
