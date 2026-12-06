@@ -126,27 +126,88 @@ def portal(loc, color, f_abre, rot=(math.radians(90), 0, 0), tam=1.0, luz=True, 
     clave(r, "scale", [(1, (.001, .001, .001)), (max(1, f_abre - 1), (.001, .001, .001)), (f_abre + 10, (1.08, 1.08, 1.08)), (f_abre + 16, (1, 1, 1))], "SINE")
     return r
 
+def _pivote(nombre, padre, loc):
+    e = bpy.data.objects.new(nombre, None); bpy.context.collection.objects.link(e); e.parent = padre; e.location = loc; return e
+
+def _pieza(prim, padre, loc, mat, **kw):
+    getattr(bpy.ops.mesh, "primitive_" + prim + "_add")(**kw); o = bpy.context.object; o.data.materials.append(mat); o.parent = padre; o.location = loc
+    bpy.ops.object.shade_smooth(); return o
+
 def persona(loc, color, alto=1.75, padre=None, nombre="Persona", pelo=None):
-    """Figura estilizada (cuerpo de cápsula, cabeza y brazos), sin rasgos de nadie real."""
+    """Figura estilizada con articulaciones (hombros, caderas, cuello) para poder andar y moverse con soltura. Sin rasgos de nadie real."""
+    k = alto / 1.75
     r = bpy.data.objects.new(nombre, None); bpy.context.collection.objects.link(r); r.location = loc
-    piel = _m("piel", (0.85, 0.65, 0.5), .6); ropa = _m("ropa", color, .55)
-    bpy.ops.mesh.primitive_cylinder_add(radius=.2 * alto / 1.75, depth=.78 * alto / 1.75, vertices=24); t = bpy.context.object; t.data.materials.append(ropa); t.parent = r; t.location = (0, 0, 1.08 * alto / 1.75)
-    bv = t.modifiers.new("b", "BEVEL"); bv.width = .08; bv.segments = 4
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.13 * alto / 1.75, segments=24, ring_count=16); h = bpy.context.object; h.data.materials.append(piel); h.parent = r; h.location = (0, 0, 1.62 * alto / 1.75)
-    bpy.ops.object.shade_smooth()
-    for x in (-.045, .045):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=.018 * alto / 1.75, segments=12, ring_count=8); ey = bpy.context.object; ey.data.materials.append(_m("ojo", (0.02, 0.02, 0.02), .3)); ey.parent = r
-        ey.location = (x * alto / 1.75, -.12 * alto / 1.75, 1.64 * alto / 1.75)
+    cuerpo = _pivote("cuerpo", r, (0, 0, 0))   # sube y baja al andar o respirar
+    piel = _m("piel", (0.86, 0.66, 0.52), .55); ropa = _m("ropa " + nombre, color, .6); pant = _m("pantalón", (0.09, 0.1, 0.14), .7); zap = _m("zapato", (0.05, 0.05, 0.06), .4)
+    t = _pieza("uv_sphere", cuerpo, (0, 0, 1.12 * k), ropa, radius=.21 * k, segments=32, ring_count=16); t.scale = (1, .72, 1.75)
+    _pieza("cylinder", cuerpo, (0, 0, 1.47 * k), piel, radius=.05 * k, depth=.12 * k, vertices=16)
+    cab = _pivote("cuello", cuerpo, (0, 0, 1.5 * k))
+    h = _pieza("uv_sphere", cab, (0, 0, .13 * k), piel, radius=.125 * k, segments=32, ring_count=16); h.scale = (.95, 1, 1.08)
+    for x in (-.045, .045): _pieza("uv_sphere", cab, (x * k, -.112 * k, .15 * k), _m("ojo", (0.02, 0.02, 0.025), .25), radius=.018 * k, segments=12, ring_count=8)
     if pelo:
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=.138 * alto / 1.75, segments=24, ring_count=16); p = bpy.context.object; p.data.materials.append(_m("pelo", pelo, .7)); p.parent = r
-        p.location = (0, .02, 1.66 * alto / 1.75); p.scale = (1, 1, .8); bpy.ops.object.shade_smooth()
+        hp = _pieza("uv_sphere", cab, (0, .02 * k, .17 * k), _m("pelo " + nombre, pelo, .75), radius=.132 * k, segments=32, ring_count=16); hp.scale = (1, 1.02, .78)
+    piernas, brazos = [], []
     for x in (-.09, .09):
-        bpy.ops.mesh.primitive_cylinder_add(radius=.075 * alto / 1.75, depth=.7 * alto / 1.75, vertices=16); g = bpy.context.object; g.data.materials.append(_m("pantalón", (0.08, 0.09, 0.12), .7)); g.parent = r; g.location = (x * alto / 1.75, 0, .35 * alto / 1.75)
+        cad = _pivote("cadera", cuerpo, (x * k, 0, .82 * k)); piernas.append(cad)
+        g = _pieza("cylinder", cad, (0, 0, -.38 * k), pant, radius=.075 * k, depth=.76 * k, vertices=20)
+        _pieza("uv_sphere", cad, (0, -.05 * k, -.78 * k), zap, radius=.075 * k, segments=16, ring_count=8).scale = (1, 1.6, .6)
     for x in (-.25, .25):
-        bpy.ops.mesh.primitive_cylinder_add(radius=.055 * alto / 1.75, depth=.62 * alto / 1.75, vertices=16); a = bpy.context.object; a.data.materials.append(ropa); a.parent = r; a.location = (x * alto / 1.75, 0, 1.12 * alto / 1.75)
-        a.rotation_euler.y = math.radians(8 if x > 0 else -8)
+        hom = _pivote("hombro", cuerpo, (x * k, 0, 1.38 * k)); brazos.append(hom)
+        a = _pieza("cylinder", hom, (0, 0, -.29 * k), ropa, radius=.055 * k, depth=.58 * k, vertices=16)
+        hom.rotation_euler.y = math.radians(7 if x > 0 else -7)
+        _pieza("uv_sphere", hom, (0, 0, -.62 * k), piel, radius=.05 * k, segments=16, ring_count=8)
     if padre is not None: r.parent = padre
     return r
+
+def _hijos(r, prefijo):
+    out = []
+    def rec(o):
+        for c in o.children:
+            if c.name.startswith(prefijo): out.append(c)
+            rec(c)
+    rec(r); return out
+
+def _suave_todo(o):
+    if not o.animation_data: return
+    for fc in curvas_de(o):
+        for kp in fc.keyframe_points: kp.interpolation = "BEZIER"; kp.handle_left_type = kp.handle_right_type = "AUTO_CLAMPED"
+
+def reposo(r, f0, f1, semilla=0, mirar=None):
+    """Quieto pero vivo: respira, cambia el peso de pierna, mira a los lados y mueve un poco los brazos. Todo con curvas suaves."""
+    rnd = random.Random(semilla); cu = _hijos(r, "cuerpo")[0]; cab = _hijos(r, "cuello")[0]; br = _hijos(r, "hombro")
+    f = f0 - rnd.randint(0, 20)
+    while f < f1 + 40:
+        cu.location.z = rnd.uniform(.0, .012); cu.rotation_euler.y = rnd.uniform(-.025, .025); cu.keyframe_insert("location", frame=f, index=2); cu.keyframe_insert("rotation_euler", frame=f, index=1)
+        f += rnd.randint(28, 46)
+    f = f0 + rnd.randint(0, 25)
+    while f < f1 + 40:
+        cab.rotation_euler = (rnd.uniform(-.08, .12), 0, (mirar if mirar is not None and rnd.random() < .6 else 0) + rnd.uniform(-.45, .45))
+        cab.keyframe_insert("rotation_euler", frame=f); f += rnd.randint(35, 70)
+    for i, b in enumerate(br):
+        f = f0 + rnd.randint(0, 30); base = b.rotation_euler.y
+        while f < f1 + 40:
+            b.rotation_euler = (rnd.uniform(-.12, .12), base, 0); b.keyframe_insert("rotation_euler", frame=f); f += rnd.randint(30, 55)
+    for o in (cu, cab, *br): _suave_todo(o)
+
+def andar(r, puntos, paso=14, zancada=.42):
+    """Anda por los puntos [(frame, (x, y, z)), …]: gira hacia donde va, balancea brazos y piernas y el cuerpo sube y baja a cada paso."""
+    cu = _hijos(r, "cuerpo")[0]; pi = _hijos(r, "cadera"); br = _hijos(r, "hombro")
+    for i, (f, p) in enumerate(puntos):
+        r.location = p; r.keyframe_insert("location", frame=f)
+        if i + 1 < len(puntos):
+            d = Vector(puntos[i + 1][1]) - Vector(p)
+            if d.length > .05: r.rotation_euler.z = math.atan2(d.x, -d.y); r.keyframe_insert("rotation_euler", frame=f, index=2); r.keyframe_insert("rotation_euler", frame=puntos[i + 1][0] - 4, index=2)
+    for fc in curvas_de(r):
+        for kp in fc.keyframe_points: kp.interpolation = "BEZIER"; kp.handle_left_type = kp.handle_right_type = "AUTO_CLAMPED"
+    fa, fb = puntos[0][0], puntos[-1][0]
+    for f in range(fa, fb + 1, paso // 2):
+        fase = ((f - fa) // (paso // 2)) % 2; amp = 1.0 if fb - f > paso else .35
+        for j, lp in enumerate(pi): lp.rotation_euler.x = (zancada if (fase + j) % 2 else -zancada) * amp; lp.keyframe_insert("rotation_euler", frame=f, index=0)
+        for j, b in enumerate(br): b.rotation_euler.x = (-zancada * .8 if (fase + j) % 2 else zancada * .8) * amp; b.keyframe_insert("rotation_euler", frame=f, index=0)
+        cu.location.z = .0; cu.keyframe_insert("location", frame=f, index=2)
+        cu.location.z = .035 * amp; cu.keyframe_insert("location", frame=f + paso // 4, index=2)
+    for lp in pi + br: lp.rotation_euler.x = 0; lp.keyframe_insert("rotation_euler", frame=fb + 6, index=0)
+    for o in (cu, *pi, *br): _suave_todo(o)
 
 def pantalla_codigo(loc, ancho, alto, color, padre=None, rot=(math.radians(90), 0, 0)):
     """Pantalla encendida con líneas de «código» de colores."""
@@ -265,10 +326,14 @@ def hq_mazmorra(c, f0, f1, q, p):
     portal((cx + 2.88, cy + 3.5, cz + 1.3), AZU, fb, rot=(math.radians(90), 0, math.radians(90)), tam=1.1, nombre="Portal azul")
     pr = princesa((cx - .3, cy + 2, cz))
     fe = f0 + int(d * .72)
-    clave(pr, "location", [(f0, (cx - .6, cy + 1.0, cz)), (fe, (cx - 1.4, cy + 12.0, cz)), (fe + 1, (cx + 2.5, cy + 3.5, cz)), (f1, (cx + 1.3, cy + 2.6, cz))])
-    clave(pr, "rotation_euler", [(f0, (0, 0, 0)), (fe, (0, 0, 0)), (fe + 1, (0, 0, math.radians(110))), (f1, (0, 0, math.radians(150)))])
-    for fc in curvas_de(pr):
-        for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+    clave(pr, "location", [(f0, (cx - .6, cy + 1.0, cz)), (fe - 6, (cx - 1.35, cy + 11.4, cz)), (fe, (cx - 1.4, cy + 12.2, cz)), (fe + 1, (cx + 2.75, cy + 3.5, cz)), (fe + 7, (cx + 2.2, cy + 3.3, cz)), (f1, (cx + 1.3, cy + 2.6, cz))], "BEZIER")
+    clave(pr, "rotation_euler", [(f0, (0, 0, 0)), (fe, (0, 0, 0)), (fe + 1, (0, 0, math.radians(110))), (f1, (0, 0, math.radians(150)))], "BEZIER")
+    clave(pr, "scale", [(fe - 5, (1, 1, 1)), (fe, (.6, .6, .6)), (fe + 1, (.6, .6, .6)), (fe + 7, (1, 1, 1))], "BEZIER")
+    vestido = [c for c in pr.children if c.type == "MESH"][0]
+    for f in range(f0, f1, 7):   # balanceo del vestido al andar
+        vestido.rotation_euler.y = .06 if (f // 7) % 2 else -.06; vestido.keyframe_insert("rotation_euler", frame=f, index=1)
+        pr.location.z = cz; vestido.location.z = .48 + (.025 if (f // 7) % 2 else 0); vestido.keyframe_insert("location", frame=f, index=2)
+    _suave_todo(vestido)
     claves = [(f0, (cx - 1.6, cy - 3.6, cz + 1.4), (cx, cy + 6, cz + 1.0)), (fe, (cx - .8, cy + 1.0, cz + 1.6), (cx - .6, cy + 8, cz + 1.0)), (f1, (cx - 1.2, cy - .2, cz + 1.4), (cx + 2, cy + 3.5, cz + 1.0))]
     return claves, 6, 2.2, 28
 
@@ -289,7 +354,9 @@ def hq_feria(c, f0, f1, q, p):
         _caja((x + lado * .1, y + 1.3, cz + 2.6), (2.4, .06, .6), _m("rótulo", cols[k], emit=1.2))
         ph_modelo("cardboard_box_01", (x + lado * .7, y - 1.0, cz), random.uniform(0, 3))
         ph_modelo("potted_plant_02", (x + lado * .6, y + 1.1, cz))
-        for j in range(random.randint(1, 3)): persona((x - lado * 1.1 + random.uniform(-.3, .3), y + random.uniform(-.8, .8), cz), random.choice(cols), random.uniform(1.6, 1.85), nombre="Visitante")
+        for j in range(random.randint(1, 3)):
+            vi = persona((x - lado * 1.1 + random.uniform(-.3, .3), y + random.uniform(-.8, .8), cz), random.choice(cols), random.uniform(1.6, 1.85), nombre="Visitante", pelo=random.choice([(0.1, 0.07, 0.04), (0.35, 0.2, 0.08), (0.6, 0.45, 0.2)]))
+            vi.rotation_euler.z = math.radians(90 * lado); reposo(vi, f0, f1, k * 10 + j, mirar=0)
     # nuestro stand, al fondo y en el centro, con la demo de los portales en pantalla
     sx, sy = cx, cy + 14
     ph_modelo("metal_office_desk", (sx, sy, cz), 0, 1.3)
@@ -299,12 +366,13 @@ def hq_feria(c, f0, f1, q, p):
     portal((sx - .5, sy + .76, cz + 2.05), NAR, f0 + 4, tam=.4, luz=False, nombre="Mini naranja"); portal((sx + .5, sy + .76, cz + 2.05), AZU, f0 + 8, tam=.4, luz=False, nombre="Mini azul")
     ph_modelo("Television_01", (sx - 1.0, sy - .1, cz + .79), math.radians(180), .8)
     ph_modelo("classic_laptop", (sx + .9, sy - .1, cz + .79), math.radians(180), .6)
-    for k in range(7): persona((sx - 1.5 + k * .5, sy + .45 + (k % 2) * .12, cz), (0.2, 0.25, 0.35), 1.7, nombre="Estudiante", pelo=(0.15, 0.1, 0.05))
+    for k in range(7): reposo(persona((sx - 1.5 + k * .5, sy + .45 + (k % 2) * .12, cz), (0.2, 0.25, 0.35), 1.7, nombre="Estudiante", pelo=(0.15, 0.1, 0.05)), f0, f1, 100 + k)
     # dos visitantes con acreditación naranja se acercan y se quedan mirando
     for k, x in enumerate((-.6, .6)):
         v = persona((sx + x, sy - 6, cz), (0.08, 0.08, 0.1), 1.82, nombre="Reclutador", pelo=(0.1, 0.08, 0.05))
         _caja((0, 0, 0), (.16, .02, .22), _m("acreditación", NAR, emit=1.5), v).location = (0, -.22, 1.2)
-        clave(v, "location", [(f0, (sx + x, sy - 6, cz)), (f0 + int(d * .55), (sx + x * .9, sy - 1.6, cz)), (f1, (sx + x * .9, sy - 1.5, cz))], "SINE")
+        llega = f0 + int(d * .6)
+        andar(v, [(f0, (sx + x, sy - 6, cz)), (llega, (sx + x * .9, sy - 1.6, cz))]); reposo(v, llega + 8, f1, 200 + k, mirar=0)
     for x in (-8, 0, 8): area((cx + x, cy + 8, cz + 7), (cx + x, cy + 8, cz), 1100, 8, (1, .95, .88))
     foco_luz((sx, sy - 4, cz + 6), (sx, sy + .5, cz + 1.5), 2500, (1, .85, .6), 30, .5)
     claves = [(f0, (cx + .2, cy - 4, cz + 1.7), (cx, cy + 14, cz + 1.6)), (f1, (cx + .6, cy + 9.2, cz + 1.65), (sx, sy, cz + 1.7))]
@@ -334,7 +402,10 @@ def hq_sala(c, f0, f1, q, p):
     ph_modelo("potted_plant_02", (cx - 4.3, cy + 11.2, cz)); ph_modelo("potted_plant_02", (cx + 4.3, cy + 11.2, cz))
     ph_modelo("binder_notebook", (cx - .3, cy + 3.4, cz + .78), .3); ph_modelo("binder_notebook", (cx + .25, cy + 5.6, cz + .78), -.4)
     # los 7 estudiantes, de pie en este extremo, con la demo proyectada en la pared del fondo
-    for k in range(7): persona((cx - 1.8 + k * .6, cy + .9 + (k % 2) * .25, cz), [(0.2, 0.3, 0.5), (0.5, 0.2, 0.2), (0.25, 0.45, 0.3)][k % 3], random.uniform(1.65, 1.8), nombre="Estudiante", pelo=random.choice([(0.1, 0.07, 0.04), (0.35, 0.2, 0.08), (0.05, 0.05, 0.05)]))
+    for k in range(7):
+        xx = cx + (-1.55 - (k % 4) * .5 if k < 4 else 1.55 + (k - 4) * .5)
+        es = persona((xx, cy + 1.6 + (k % 2) * .35, cz), [(0.2, 0.3, 0.5), (0.5, 0.2, 0.2), (0.25, 0.45, 0.3)][k % 3], random.uniform(1.65, 1.8), nombre="Estudiante", pelo=random.choice([(0.1, 0.07, 0.04), (0.35, 0.2, 0.08), (0.05, 0.05, 0.05)]))
+        reposo(es, f0, f1, 300 + k, mirar=0)
     _caja((cx, cy + 11.88, cz + 2.3), (3.6, .02, 2.0), _m("proyección", (0.9, 0.92, 0.95), emit=1.2))
     portal((cx - .7, cy + 11.85, cz + 2.3), NAR, f0 + 2, tam=.55, luz=False, nombre="Proy naranja"); portal((cx + .7, cy + 11.85, cz + 2.3), AZU, f0 + 2, tam=.55, luz=False, nombre="Proy azul")
     # al fondo, en la cabecera, alguien sentado en sillón; una luz se enciende poco a poco sobre él
@@ -343,7 +414,7 @@ def hq_sala(c, f0, f1, q, p):
     l = foco_luz((cx, cy + 8.0, cz + 3.8), (cx, cy + 8.9, cz + 1.1), 0, (1, .85, .65), 28, .7, .2)
     clave(l.data, "energy", [(f0, 0), (f0 + int(d * .35), 0), (f0 + int(d * .8), 1600)], "SINE")
     area((cx, cy + 1, cz + 3.8), (cx, cy + 4, cz), 500, 4, (0.8, 0.85, 1))
-    claves = [(f0, (cx + .9, cy - 1.6, cz + 1.8), (cx, cy + 8, cz + 1.3)), (f1, (cx + .3, cy + 4.0, cz + 1.4), (cx, cy + 8.9, cz + 1.0))]
+    claves = [(f0, (cx + .1, cy - 1.8, cz + 1.75), (cx, cy + 8, cz + 1.3)), (f1, (cx + .05, cy + 4.0, cz + 1.45), (cx, cy + 8.9, cz + 1.0))]
     return claves, 5.5, 1.8, 35
 
 # ---------------------------------------------------------------- 4. Contratados: caen siete acreditaciones sobre la mesa
@@ -402,5 +473,92 @@ def hq_camara(c, f0, f1, q, p, final=False):
 
 def hq_final(c, f0, f1, q, p):
     return hq_camara(c, f0, f1, q, p, final=True)
+
+
+# ---------------------------------------------------------------- Estilos de texturas (ESC["estilo"] o la variable ESTILO): real, juguete, dibujo
+def _color_medio(img):
+    try:
+        px = img.pixels[:]; n = len(px) // 4; paso = max(1, n // 4000); r = g = b = 0; c = 0
+        for i in range(0, n, paso): r += px[i * 4]; g += px[i * 4 + 1]; b += px[i * 4 + 2]; c += 1
+        return (r / c, g / c, b / c)
+    except Exception: return (.6, .6, .6)
+
+def _principleds():
+    for m in bpy.data.materials:
+        if not m.use_nodes or not m.node_tree: continue
+        for nd in list(m.node_tree.nodes):
+            if nd.type == "BSDF_PRINCIPLED": yield m, nd
+
+def estilo_juguete():
+    """Como de juguete o plastilina: colores lisos y alegres, sin arañazos ni vetas; superficies suaves con un poco de brillo."""
+    import colorsys
+    for m, bs in _principleds():
+        L = m.node_tree.links; bc = bs.inputs["Base Color"]
+        if bc.is_linked:
+            src = bc.links[0].from_node; img = getattr(src, "image", None)
+            if img is None:   # viene de una mezcla: busca la imagen detrás
+                for nn in m.node_tree.nodes:
+                    if nn.type == "TEX_IMAGE" and nn.image and nn.image.colorspace_settings.name == "sRGB": img = nn.image; break
+            col = _color_medio(img) if img else (.6, .6, .6)
+            for l in list(bc.links): L.remove(l)
+        else:
+            col = tuple(bc.default_value[:3])
+        h, l_, sat = colorsys.rgb_to_hls(*col); sat = min(1, sat * 1.35 + .08); l_ = min(.85, l_ * 1.1 + .05)
+        bc.default_value = (*colorsys.hls_to_rgb(h, l_, sat), 1)
+        for nombre in ("Normal", "Roughness"):
+            for l in list(bs.inputs[nombre].links): L.remove(l)
+        bs.inputs["Roughness"].default_value = .42
+        try: bs.inputs["Coat Weight"].default_value = .25; bs.inputs["Subsurface Weight"].default_value = .08
+        except Exception: pass
+
+def estilo_dibujo():
+    """Como de dibujo animado: luz en 3 tonos planos y contorno negro en todo."""
+    negro = bpy.data.materials.new("contorno"); negro.use_nodes = True; nn = negro.node_tree.nodes; nn.clear()
+    em = nn.new("ShaderNodeEmission"); em.inputs[0].default_value = (0.02, 0.02, 0.03, 1); o = nn.new("ShaderNodeOutputMaterial"); negro.node_tree.links.new(em.outputs[0], o.inputs[0])
+    negro.use_backface_culling = True
+    for m, bs in list(_principleds()):
+        L = m.node_tree.links; n = m.node_tree.nodes
+        salida = [x for x in n if x.type == "OUTPUT_MATERIAL"]
+        if not salida: continue
+        s2 = n.new("ShaderNodeShaderToRGB"); L.new(bs.outputs[0], s2.inputs[0])
+        rp = n.new("ShaderNodeValToRGB"); rp.color_ramp.interpolation = "CONSTANT"; e = rp.color_ramp.elements
+        e[0].position = 0; e[0].color = (.35, .35, .4, 1); e[1].position = .18; e[1].color = (.75, .75, .78, 1); e.new(.55).color = (1, 1, 1, 1)
+        bw = n.new("ShaderNodeRGBToBW"); L.new(s2.outputs[0], bw.inputs[0]); L.new(bw.outputs[0], rp.inputs[0])
+        mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1
+        bc = bs.inputs["Base Color"]
+        if bc.is_linked: L.new(bc.links[0].from_socket, mx.inputs[6])
+        else: mx.inputs[6].default_value = bc.default_value
+        L.new(rp.outputs[0], mx.inputs[7])
+        e2 = n.new("ShaderNodeEmission"); L.new(mx.outputs[2], e2.inputs[0]); e2.inputs[1].default_value = 1.15
+        L.new(e2.outputs[0], salida[0].inputs[0])
+    hechos = set()
+    for ob in list(bpy.data.objects):
+        if ob.type != "MESH" or ob.data in hechos or ob.name.startswith("Volumen") or not ob.data.materials: continue
+        if any(getattr(mm, "name", "").startswith(("Portal", "neon", "luz", "fuego", "pantalla", "línea")) for mm in ob.data.materials if mm): continue
+        dim = max(ob.dimensions) if ob.dimensions else 1
+        if dim > 12: continue   # suelos y paredes grandes sin contorno
+        hechos.add(ob.data); ob.data.materials.append(negro)
+        md = ob.modifiers.new("contorno", "SOLIDIFY"); md.thickness = -min(.02, .004 + dim * .004); md.use_flip_normals = True; md.material_offset = len(ob.data.materials) - 1; md.use_rim = False
+
+def estilo_real_plus():
+    """Realista, pero más cálido y con más vida: colores más vivos, menos rugoso y contraste de cine."""
+    for m, bs in _principleds():
+        L = m.node_tree.links; bc = bs.inputs["Base Color"]
+        if bc.is_linked:
+            hs = m.node_tree.nodes.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 1.35; hs.inputs["Value"].default_value = 1.12
+            L.new(bc.links[0].from_socket, hs.inputs["Color"]); L.new(hs.outputs[0], bc)
+        nm = [x for x in m.node_tree.nodes if x.type == "NORMAL_MAP"]
+        for x in nm: x.inputs["Strength"].default_value = .55
+
+def _post(sc):
+    est = os.environ.get("ESTILO") or ESC.get("estilo") or "real"
+    print("estilo", est, flush=True)
+    if est == "juguete": estilo_juguete()
+    elif est == "dibujo": estilo_juguete(); estilo_dibujo()
+    elif est == "realplus": estilo_real_plus()
+    if est in ("juguete", "dibujo", "realplus"):
+        try: sc.view_settings.look = "AgX - Punchy"
+        except Exception: pass
+HQ["_post"] = _post
 
 HQ.update({"hq_aula": hq_aula, "hq_mazmorra": hq_mazmorra, "hq_feria": hq_feria, "hq_sala": hq_sala, "hq_contrato": hq_contrato, "hq_camara": hq_camara, "hq_final": hq_final})

@@ -2299,6 +2299,7 @@ HQ = {}
 if ESC.get("hq"):   # escenas hechas a mano para un vídeo concreto (alta calidad)
     exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(_ruta)), ESC["hq"]), encoding="utf-8").read(), ESC["hq"], "exec"), globals())
 sc = montar()
+if HQ.get("_post"): HQ["_post"](sc)   # retoques finales del vídeo (p. ej. el estilo de las texturas)
 if ESC.get("calidad") == "alta":
     try:
         ee = sc.eevee; ee.taa_render_samples = int(os.environ.get("MUESTRAS_HQ", "96"))
@@ -2309,7 +2310,7 @@ if ESC.get("calidad") == "alta":
             except Exception as e: print("hq", k, e)
         try: ee.ray_tracing_options.resolution_scale = "1"; ee.ray_tracing_options.use_denoise = True
         except Exception as e: print("hq rt", e)
-        sc.view_settings.look = "AgX - Medium High Contrast"
+        if sc.view_settings.look in ("None", ""): sc.view_settings.look = "AgX - Medium High Contrast"
         print("calidad alta", flush=True)
     except Exception as e: print("calidad:", e)
 if SALIDA:
