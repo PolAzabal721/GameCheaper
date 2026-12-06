@@ -22,6 +22,7 @@ export function textoPlan(p) {
 
 // Enlace de afiliado de Admitad por el nombre del programa
 export function enlaceVpn(v, enlaces) {
+  if (v.afiliado) return v.afiliado; // enlace de afiliado puesto a mano (Admitad no da gotolink para todos)
   const n = String(v.admitad || v.nombre).toLowerCase();
   for (const [nombre, x] of Object.entries(enlaces || {})) if (x && x.url && x.estado !== "declined" && nombre.toLowerCase().includes(n)) return x.url;
   return v.web;

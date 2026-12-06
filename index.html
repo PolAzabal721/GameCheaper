@@ -1188,6 +1188,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     function poner(t) {
       if (t === "auto") delete raiz.dataset.theme; else raiz.dataset.theme = t;
       try { if (t === "auto" || !prefsOk()) localStorage.removeItem("pillao-tema"); else localStorage.setItem("pillao-tema", t); } catch (e) {}
+      try { if (t === "auto") sessionStorage.removeItem("pillao-tema"); else sessionStorage.setItem("pillao-tema", t); } catch (e) {}   // las demás páginas (chollos, fichas, VPN) siguen en el mismo tema mientras navegas
       pintar();
     }
     try { var g = localStorage.getItem("pillao-tema"); if (/^(light|dark)$/.test(g || "")) raiz.dataset.theme = g; } catch (e) {}
@@ -2642,7 +2643,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       '<button type="button" role="tab" data-dest="packs" aria-selected="' + (destVista === "packs") + '"><i class="dt-e">📦 </i>Packs</button>' +
       '<button type="button" role="tab" data-dest="skins" aria-selected="' + (destVista === "skins") + '"><i class="dt-e">🎨 </i>Skins</button>' +
       (VPN ? '<button type="button" role="tab" data-dest="vpn" aria-selected="' + (destVista === "vpn") + '"><i class="dt-e">🛡️ </i>VPN</button>' : "") + '</div>' +
-      (destVista === "vpn" ? '<a class="dest-todos vpn-btn" href="vpn/">Comparar todas las VPN →</a>' : destVista === "packs" ? '<button type="button" class="dest-todos" data-ver-packs>Ver packs →</button>' : destVista === "skins" ? '<button type="button" class="dest-todos" data-ver-skins>Ver skins →</button>' : '<a class="dest-todos" href="' + (DATOS_REGION + "chollos/") + '">Ver chollos →</a>') + "</div>";
+      (destVista === "vpn" ? '<a class="dest-todos" href="vpn/">Comparar VPN →</a>' : destVista === "packs" ? '<button type="button" class="dest-todos" data-ver-packs>Ver packs →</button>' : destVista === "skins" ? '<button type="button" class="dest-todos" data-ver-skins>Ver skins →</button>' : '<a class="dest-todos" href="' + (DATOS_REGION + "chollos/") + '">Ver chollos →</a>') + "</div>";
     if (destVista === "vpn" && VPN) {
       // VPN: las de nuestro comparador, de la más barata por mes a la más cara (con el plan más largo)
       var vs = VPN.vpns.map(function (v) { var p = vpnPlan(v, "largo"); return { v: v, p: p, n: vpnMes(p) }; }).sort(function (a, b) { return a.n - b.n; });
