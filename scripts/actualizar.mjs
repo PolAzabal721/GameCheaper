@@ -886,7 +886,7 @@ const K4G_RUIDO = /\s+(?:(?:RU\/CIS|CIS|Latam|LATAM|EU|Europe|EMEA|Global|Worldw
 // Difmark (Daisycon): mismo formato que K4G (feeds/difmark-eur.json, de scripts/difmark_feed.py); claves y regalos de Steam, sin cuentas
 async function difmarkFeed(juegos) {
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "difmark-eur.json"), "utf8")); } catch { return 0; }
-  const ofs = k4gFilas(filas, { Global: "Global", Europe: "Europa", Spain: "España" });
+  const ofs = k4gFilas(filas, { Global: "Global", Europe: "Europa", Spain: "España" }, { sorpresa: true });
   const porLlave = new Map(); for (const j of juegos.values()) { const k = (j.tipo === "tarjeta" ? "t:" : "") + llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
   let n = 0, nuevos = 0;
   for (const o of ofs) {
@@ -896,7 +896,7 @@ async function difmarkFeed(juegos) {
       if (o.tipo !== "tarjeta" && NO_PRODUCTO.test(llave(o.nombre))) continue;
       j = juego(o.nombre, { pop: 99999, ...(o.tipo === "tarjeta" ? { tipo: "tarjeta" } : o.tipo === "software" ? { tipo: "software" } : {}) }); if (!j) continue; porLlave.set(k, j); nuevos++;
     }
-    ofertar(j, { tienda: "difmark", plataforma: o.plataforma, precio: o.precio, regular: o.regular, stock: true, condicion: o.condicion, url: o.url, fuente: "difmark" });
+    ofertar(j, { tienda: "difmark", plataforma: o.plataforma, precio: o.precio, regular: o.regular, stock: true, condicion: o.condicion, url: o.url, fuente: "difmark" }); if (o.sorpresa) j.sorpresa = 1;
     j.revisado.add("difmark"); visitar("difmark", j); n++;
   }
   console.log(`Difmark: ${n} precios (${nuevos} productos nuevos en el catálogo)`);
@@ -905,7 +905,7 @@ async function difmarkFeed(juegos) {
 async function k4gCJ(juegos) {
   // K4G por Awin (feeds/k4g-eur.json, de scripts/k4g_awin.py): enlaces de afiliado; claves, regalos de Steam, DLC y tarjetas; sin cuentas
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "k4g-eur.json"), "utf8")); } catch { return 0; }
-  const ofs = k4gFilas(filas, { Global: "Global", Europe: "Europa", Spain: "España" });
+  const ofs = k4gFilas(filas, { Global: "Global", Europe: "Europa", Spain: "España" }, { sorpresa: true });
   if (!ofs.length) return 0;
   const porLlave = new Map();
   for (const j of juegos.values()) { const k = (j.tipo === "tarjeta" ? "t:" : "") + llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
@@ -917,7 +917,7 @@ async function k4gCJ(juegos) {
       if (o.tipo !== "tarjeta" && NO_PRODUCTO.test(llave(o.nombre))) continue;
       j = juego(o.nombre, { pop: 99999, ...(o.tipo === "tarjeta" ? { tipo: "tarjeta" } : {}) }); if (!j) continue; porLlave.set(k, j); nuevos++;
     }
-    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, precio: o.precio, regular: o.regular, stock: true, condicion: o.condicion, url: o.url, fuente: "k4g" });
+    ofertar(j, { tienda: "k4g", plataforma: o.plataforma, precio: o.precio, regular: o.regular, stock: true, condicion: o.condicion, url: o.url, fuente: "k4g" }); if (o.sorpresa) j.sorpresa = 1;
     j.revisado.add("k4g"); visitar("k4g", j); n++;
   }
   K4G_CJ = n > 0;

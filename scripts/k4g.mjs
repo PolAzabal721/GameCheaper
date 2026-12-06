@@ -5,18 +5,47 @@ const TIPO = { clave: "juego", regalo: "juego", dlc: "dlc", programa: "software"
 const RUIDO = /\s+(?:(?:RU\/CIS|CIS|Latam|LATAM|EU|Europe|EMEA|Global|Worldwide|US|USA|UK|North America|NA|ROW)\s+)?(?:Steam|Xbox(?: One)?(?: \/ Series X\|S)?(?: Series X\|S)?|Xbox Live|Nintendo Switch(?: 2)?|EA App|Origin|Uplay|Ubisoft Connect|GOG(?:\.com)?|Epic Games|Battle\.net|Rockstar(?: Games)?|Microsoft Store|Windows(?: 10| 11)?|PSN|PlayStation Network)?\s*(?:CD\s*)?(?:Key|Gift)$/i;
 const html2txt = (s) => String(s).replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
-export function k4gFilas(filas, zonas) {
+// Lo que no sirve a quien compra en ese país (vale para K4G y Difmark, que comparten este formato):
+//  - juegos solo en un idioma que no es el inglés ni el del país («PL Language Only», «(DE Only)»…)
+//  - claves al azar («Random 5 Keys», «Try to Get … - Random 1»): son una lotería. En España se quedan marcadas como claves sorpresa
+//    (k4gFilas(filas, zonas, { sorpresa: true }) y la fila lleva sorpresa: true); en los demás países, fuera
+//  - monedas de juegos de revendedores (oro, plata, ISK, chapas…): van contra las normas del juego y pueden banear la cuenta
+//  - tarjetas con saldo en monedas de otros países (liras turcas, zlotys…) que en el país no se pueden usar
+const IDIOMA_PAIS = { Spain: "ES", Germany: "DE", Austria: "DE", France: "FR", Belgium: "FR", Italy: "IT", Portugal: "PT", Netherlands: "NL", Mexico: "ES", Argentina: "ES", Chile: "ES", Colombia: "ES", Peru: "ES", LATAM: "ES", "Latin America": "ES", Brazil: "PT" };
+const IDIOMAS = { EN: "EN", ENG: "EN", ENGLISH: "EN", ES: "ES", ESP: "ES", SPA: "ES", SPANISH: "ES", DE: "DE", GER: "DE", GERMAN: "DE", FR: "FR", FRENCH: "FR", IT: "IT", ITALIAN: "IT", PT: "PT", PORTUGUESE: "PT", NL: "NL", DUTCH: "NL", PL: "PL", POLISH: "PL", RU: "RU", RUSSIAN: "RU", CZ: "CZ", CZECH: "CZ", TR: "TR", TURKISH: "TR", CN: "CN", CHINESE: "CN", JP: "JP", JAPANESE: "JP", KR: "KR", KOREAN: "KR", HU: "HU", HUNGARIAN: "HU" };
+const SOLO_IDIOMA = /(?:^|[\s(\[])((?:[A-Z]{2,3}\s*[\/,]\s*)*[A-Z]{2,3})\)?\s*(?:Language\s*|Lang\s*)?(?:Only|ONLY)\b|\b(English|Spanish|German|French|Italian|Portuguese|Dutch|Polish|Russian|Czech|Turkish|Chinese|Japanese|Korean|Hungarian)\s+(?:Language\s+)?Only\b/i;
+const AZAR = /^try to get\b|\brandom\s+(?:\d+\s+)?(?:(?:ultimate|vip|premium|gold|steam|elite)\s+)?(?:\d+\s+)?keys?\b|^random\s+(?:gold|vip|premium|ultimate|elite)?\s*\d+$|\s-\s*random(?:\s+[a-z]+)*\s+\d+$/i;
+const REVENTA = /\s-\s*(?:-\s*)?(?:MMOPIXEL|BillStore|Morin Khur|Albion (?:Asia|Americas|Europe))\b|\b(?:ISK|Caps|Souls|Silver|Stubs|Kinah|Adena|Mesos|Zeny)\s+\d+(?:[.,]\d+)?\s*[kKmMbB]\b/;
+const MONEDA_FUERA = /\b\d+(?:[.,]\d+)?\s*(TRY|PLN|INR|IDR|PHP|ZAR|AUD|CAD|NZD|SEK|NOK|DKK|CZK|HUF|RON|CHF|JPY|KRW|CNY|HKD|SGD|MYR|THB|AED|SAR|KZT|UAH|RUB|VND|NGN|EGP|MXN|BRL|ARS|CLP|COP|PEN)\b/;
+const MONEDA_LATAM = { MXN: "Mexico", BRL: "Brazil", ARS: "Argentina", CLP: "Chile", COP: "Colombia", PEN: "Peru" };
+export function k4gVale(nombre, tipo, zonas, sorpresa = false) {
+  const m = SOLO_IDIOMA.exec(nombre);
+  if (m) {
+    const ls = (m[1] || m[2]).split(/\s*[\/,]\s*/).map((x) => IDIOMAS[x.toUpperCase()]);
+    const ok = new Set(["EN", ...Object.keys(zonas).map((z) => IDIOMA_PAIS[z]).filter(Boolean)]);
+    if (ls.every(Boolean) && !ls.some((l) => ok.has(l))) return false;   // solo cuenta si todo son idiomas («THE ONLY», «CAN ONLY» no)
+  }
+  if (AZAR.test(nombre) && !sorpresa) return false;
+  if (tipo === "tarjeta") {
+    if (REVENTA.test(nombre)) return false;
+    const c = MONEDA_FUERA.exec(nombre); if (c && !(MONEDA_LATAM[c[1]] && zonas[MONEDA_LATAM[c[1]]])) return false;
+  }
+  return true;
+}
+
+export function k4gFilas(filas, zonas, { sorpresa = false } = {}) {
   const out = [];
   for (const f of filas || []) {
     const zona = zonas[f.reg]; if (!zona || !(f.p > 0)) continue;
     const tipo = TIPO[f.t]; if (!tipo) continue;
+    if (!k4gVale(html2txt(f.n), tipo, zonas, sorpresa)) continue;
     let nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(RUIDO, "").replace(/\s+/g, " ").trim();
     if (tipo !== "tarjeta" && f.ed && !/^(standard|edititon)$/i.test(f.ed) && !nombre.toLowerCase().includes(f.ed.toLowerCase())) nombre += " " + f.ed + " Edition";
     if (!nombre) continue;
     const drm = f.drm || (f.plat === "PC" ? "PC" : f.plat);
     const que = f.t === "regalo" ? `Regalo ${drm}` : tipo === "tarjeta" ? "Código digital" : `Clave ${drm}`;
     out.push({ nombre, tipo, plataforma: tipo === "tarjeta" ? "Tarjeta regalo" : f.plat, precio: f.p, regular: f.r > f.p ? f.r : undefined,
-      condicion: `${que} · ${zona}`, url: f.u, img: f.img });
+      condicion: `${que} · ${zona}`, url: f.u, img: f.img, ...(sorpresa && AZAR.test(html2txt(f.n)) ? { sorpresa: true } : {}) });
   }
   return out;
 }
