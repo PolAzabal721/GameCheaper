@@ -2,8 +2,84 @@
 # Cada función devuelve (claves de cámara, distancia de enfoque, apertura, lente).
 # Sin temblor de cámara: movimientos suaves y continuos.
 
-NAR = (1.0, 0.42, 0.05)
-AZU = (0.05, 0.45, 1.0)
+NAR = (1.0, 0.28, 0.0)
+AZU = (0.0, 0.32, 1.0)
+
+# ---------------------------------------------------------------- Modelos y texturas reales (Poly Haven, CC0), con caché en el PC
+import urllib.request, json
+PH_H = {"User-Agent": "pillao-render"}
+PH_CACHE = os.path.join(os.path.expanduser("~"), "Videos", "pillao-render", "ph_cache")
+
+def _ph_bajar(url, dest):
+    if not os.path.exists(dest):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        dat = urllib.request.urlopen(urllib.request.Request(url, headers=PH_H), timeout=60).read()
+        open(dest, "wb").write(dat)
+    return dest
+
+def _ph_files(aid):
+    p = os.path.join(PH_CACHE, aid, "files.json")
+    if not os.path.exists(p):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "wb").write(urllib.request.urlopen(urllib.request.Request("https://api.polyhaven.com/files/" + aid, headers=PH_H), timeout=60).read())
+    return json.load(open(p, encoding="utf-8"))
+
+def ph_gltf(aid, res="1k"):
+    d = os.path.join(PH_CACHE, aid, res); g = os.path.join(d, aid + ".gltf")
+    if os.path.exists(g): return g
+    e = _ph_files(aid)["gltf"][res]["gltf"]
+    for rel, i in e["include"].items(): _ph_bajar(i["url"], os.path.join(d, rel))
+    return _ph_bajar(e["url"], g)
+
+_PH_COL = {}
+def ph_modelo(aid, loc, rz=0.0, esc=1.0, padre=None):
+    """Coloca un modelo real (instancia): su base queda en loc[2] y su centro en loc[0], loc[1]."""
+    col = _PH_COL.get(aid)
+    if col is None:
+        antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=ph_gltf(aid))
+        nuevos = [o for o in bpy.data.objects if o not in antes]
+        col = bpy.data.collections.new("PH " + aid)
+        for o in nuevos:
+            for cc in list(o.users_collection): cc.objects.unlink(o)
+            col.objects.link(o)
+        bpy.context.view_layer.update()
+        pts = [o.matrix_world @ Vector(cn) for o in nuevos if o.type == "MESH" for cn in o.bound_box]
+        mn = Vector([min(p_[i] for p_ in pts) for i in range(3)]); mx = Vector([max(p_[i] for p_ in pts) for i in range(3)])
+        col.instance_offset = ((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z)
+        _PH_COL[aid] = col
+    e = bpy.data.objects.new(aid, None); e.instance_type = "COLLECTION"; e.instance_collection = col
+    bpy.context.collection.objects.link(e); e.location = loc; e.rotation_euler = (0, 0, rz); e.scale = (esc, esc, esc)
+    if padre is not None: e.parent = padre
+    return e
+
+_PH_MAT = {}
+def mat_pbr(aid, tile=2.0, tinte=None, rough_mul=1.0, res="1k"):
+    """Material PBR con proyección en caja (no necesita UV); tile = metros que ocupa una repetición."""
+    k = (aid, tile, tinte, rough_mul)
+    if k in _PH_MAT: return _PH_MAT[k]
+    f = _ph_files(aid); d = os.path.join(PH_CACHE, aid, res)
+    def img(clave_, color):
+        u = f[clave_][res]["jpg"]["url"]; p_ = _ph_bajar(u, os.path.join(d, os.path.basename(u)))
+        i = n.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(p_, check_existing=True)
+        i.image.colorspace_settings.name = "sRGB" if color else "Non-Color"
+        i.projection = "BOX"; i.projection_blend = .25; L.new(mp.outputs[0], i.inputs[0]); return i
+    m, n, L = mat_nodos("pbr " + aid)
+    tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); L.new(tc.outputs["Object"], mp.inputs[0])
+    mp.inputs["Scale"].default_value = (1 / tile, 1 / tile, 1 / tile)
+    bs = n.new("ShaderNodeBsdfPrincipled"); out = n.new("ShaderNodeOutputMaterial"); L.new(bs.outputs[0], out.inputs[0])
+    di = img("Diffuse", True)
+    if tinte:
+        mx_ = n.new("ShaderNodeMix"); mx_.data_type = "RGBA"; mx_.blend_type = "MULTIPLY"; mx_.inputs[0].default_value = 1
+        L.new(di.outputs[0], mx_.inputs[6]); mx_.inputs[7].default_value = (*tinte, 1); L.new(mx_.outputs[2], bs.inputs["Base Color"])
+    else:
+        L.new(di.outputs[0], bs.inputs["Base Color"])
+    ro = img("Rough", False)
+    if rough_mul != 1.0:
+        mm = n.new("ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = rough_mul; L.new(ro.outputs[0], mm.inputs[0]); L.new(mm.outputs[0], bs.inputs["Roughness"])
+    else:
+        L.new(ro.outputs[0], bs.inputs["Roughness"])
+    no = img("nor_gl", False); nm = n.new("ShaderNodeNormalMap"); L.new(no.outputs[0], nm.inputs["Color"]); L.new(nm.outputs[0], bs.inputs["Normal"])
+    _PH_MAT[k] = m; return m
 
 def _m(nombre, color, rough=.5, metal=0., emit=0.):
     return mat_emision(nombre, color, emit) if emit else mat_brillante(nombre, color, rough, metal)
@@ -33,8 +109,8 @@ def mat_portal(nombre, color):
     suma = n.new("ShaderNodeMath"); suma.operation = "ADD"; L.new(mezcla.outputs[0], suma.inputs[0]); L.new(nz.outputs["Fac"], suma.inputs[1])
     rp = n.new("ShaderNodeValToRGB"); L.new(suma.outputs[0], rp.inputs[0])
     e = rp.color_ramp.elements; e[0].position = .55; e[0].color = (*[c * .05 for c in color], 1); e[1].position = 1.4 / 1.6; e[1].color = (*color, 1)
-    e.new(1.0).color = (*[min(1, c * 1.3 + .25) for c in color], 1)
-    em = n.new("ShaderNodeEmission"); L.new(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 2.2
+    e.new(1.0).color = (*[min(1, c * 1.15 + .04) for c in color], 1)
+    em = n.new("ShaderNodeEmission"); L.new(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1.6
     o = n.new("ShaderNodeOutputMaterial"); L.new(em.outputs[0], o.inputs[0]); return m
 
 def portal(loc, color, f_abre, rot=(math.radians(90), 0, 0), tam=1.0, luz=True, nombre="Portal"):
@@ -43,7 +119,7 @@ def portal(loc, color, f_abre, rot=(math.radians(90), 0, 0), tam=1.0, luz=True, 
     bpy.ops.mesh.primitive_circle_add(vertices=64, radius=1, fill_type="NGON"); d = bpy.context.object; d.data.materials.append(mat_portal(nombre + " int", color))
     d.parent = r; d.location = (0, 0, 0); d.scale = (.62 * tam, 1.0 * tam, 1)
     bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.045, major_segments=96, minor_segments=12); b = bpy.context.object
-    b.data.materials.append(mat_emision(nombre + " borde", color, 4.5)); b.parent = r; b.location = (0, 0, 0); b.scale = (.62 * tam, 1.0 * tam, 1)
+    b.data.materials.append(mat_emision(nombre + " borde", color, 3.0)); b.parent = r; b.location = (0, 0, 0); b.scale = (.62 * tam, 1.0 * tam, 1)
     if luz:
         bpy.ops.object.light_add(type="POINT", location=(0, 0, 0)); l = bpy.context.object; l.parent = r; l.location = (0, 0, .6)
         l.data.color = color; l.data.shadow_soft_size = 1.2; clave(l.data, "energy", [(1, 0), (f_abre, 0), (f_abre + 6, 900 * tam), (f_abre + 14, 500 * tam)])
@@ -116,36 +192,40 @@ def suave(o):
 # ---------------------------------------------------------------- 0. Aula de noche: se abre un portal (el gancho)
 def hq_aula(c, f0, f1, q, p):
     cx, cy, cz = c; d = f1 - f0
-    madera = _m("suelo madera", (0.32, 0.2, 0.11), .45); pared = _m("pared aula", (0.55, 0.57, 0.6), .8)
-    _caja((cx, cy + 4, cz - .05), (14, 18, .1), madera)
+    pared = mat_pbr("painted_plaster_wall", 2.5, (0.75, 0.8, 0.85))
+    _caja((cx, cy + 4, cz - .05), (14, 18, .1), mat_pbr("wood_floor_worn", 2.0))
     _caja((cx, cy + 9, cz + 2.5), (14, .2, 5), pared); _caja((cx - 6, cy + 4, cz + 2.5), (.2, 18, 5), pared); _caja((cx + 6, cy + 4, cz + 2.5), (.2, 18, 5), pared)
-    _caja((cx, cy + 4, cz + 5), (14, 18, .2), _m("techo", (0.4, 0.42, 0.45), .9))
-    _caja((cx, cy + 8.88, cz + 2.4), (6, .05, 2), _m("pizarra", (0.06, 0.14, 0.1), .9))
-    for i, t in enumerate(("CLASE DE", "VIDEOJUEGOS")): texto3d(t, (cx, cy + 8.84, cz + 2.9 - i * .5), .32, _m("tiza", (0.9, 0.9, 0.85), emit=.8), ext=.005)
+    _caja((cx, cy + 4, cz + 4.2), (14, 18, .2), mat_pbr("painted_plaster_wall", 3.0, (0.6, 0.62, 0.65)))
+    for x in (-3, 0, 3):
+        for y in (1, 4.5, 8): ph_modelo("mounted_fluorescent_lights", (cx + x, cy + y, cz + 4.06))
+    _caja((cx - 1.6, cy + 8.88, cz + 2.3), (4.2, .05, 1.7), _m("pizarra", (0.04, 0.09, 0.06), .85))
+    _caja((cx - 1.6, cy + 8.86, cz + 1.42), (4.3, .12, .06), _m("marco", (0.35, 0.22, 0.12), .5))
+    for i, t in enumerate(("CLASE DE", "VIDEOJUEGOS")): texto3d(t, (cx - 1.6, cy + 8.84, cz + 2.75 - i * .5), .3, _m("tiza", (0.9, 0.9, 0.85), emit=.5), ext=.005)
+    ph_modelo("wall_clock", (cx + 4.2, cy + 8.87, cz + 3.1), math.radians(180)).rotation_euler.x = 0
+    ph_modelo("potted_plant_02", (cx + 5.2, cy + 7.9, cz))
+    ph_modelo("Shelf_01", (cx + 5.7, cy + 4.5, cz), math.radians(-90))
+    ph_modelo("standing_chalkboard_01", (cx - 4.8, cy + 7.6, cz), math.radians(-150))
     # ventana con luz de luna
-    _caja((cx - 5.95, cy + 2, cz + 2.8), (.05, 3, 1.8), _m("ventana", (0.25, 0.35, 0.6), emit=1.2))
-    foco_luz((cx - 9, cy + 2, cz + 4.5), (cx - 1, cy + 3, cz), 9000, (0.55, 0.65, 1.0), 35, .6, .5)
-    # 7 mesas con monitores encendidos
-    mesa = _m("mesa", (0.6, 0.6, 0.62), .4, .3); silla = _m("silla", (0.1, 0.12, 0.2), .6)
-    for k in range(7):
-        x = cx + (-3.6 if k % 2 == 0 else 1.2) + (0 if k % 2 == 0 else 0); y = cy + 1.2 + (k // 2) * 2.1
-        if k == 6: x, y = cx + 3.6, cy + 1.2
-        _caja((x, y, cz + .74), (1.6, .8, .05), mesa)
-        for dx in (-.7, .7): _caja((x + dx, y, cz + .37), (.05, .7, .74), mesa)
-        _caja((x, y + .15, cz + 1.05), (.75, .08, .5), _m("monitor", (0.05, 0.05, 0.06), .3), None, .02)
-        pantalla_codigo((x, y + .1, cz + 1.05), .66, .42, NAR if k % 2 else AZU)
-        _caja((x, y - .75, cz + .45), (.5, .5, .06), silla); _caja((x, y - 1.0, cz + .75), (.5, .06, .6), silla)
-        bpy.ops.object.light_add(type="AREA", location=(x, y - .1, cz + 1.05)); l = bpy.context.object; l.data.energy = 25; l.data.size = .7
-        l.data.color = (0.6, 0.75, 1.0); l.rotation_euler = (math.radians(-90), 0, 0)
+    _caja((cx - 5.95, cy + 2, cz + 2.4), (.05, 3, 1.8), _m("ventana", (0.25, 0.4, 0.8), emit=2.0))
+    foco_luz((cx - 9, cy + 2, cz + 4.5), (cx - 1, cy + 3, cz), 14000, (0.55, 0.65, 1.0), 40, .7, .5)
+    area((cx, cy - 2, cz + 3.6), (cx, cy + 4, cz + .5), 900, 6, (0.75, 0.82, 1.0))
+    # 7 pupitres con su portátil encendido
+    sitios = [(-3.4, 1.2), (-1.2, 1.2), (1.2, 1.2), (3.4, 1.2), (-2.3, 3.4), (0, 3.4), (2.3, 3.4)]
+    for k, (dx, dy) in enumerate(sitios):
+        x = cx + dx; y = cy + dy
+        ph_modelo("SchoolDesk_01", (x, y, cz), math.radians(180))
+        ph_modelo("SchoolChair_01", (x, y - .62, cz), math.radians(180 + random.uniform(-12, 12)))
+        ph_modelo("classic_laptop", (x, y + .05, cz + .76), math.radians(180), .55)
+        bpy.ops.object.light_add(type="AREA", location=(x, y - .1, cz + 1.0)); l = bpy.context.object; l.data.energy = 18; l.data.size = .35
+        l.data.color = AZU if k % 2 else NAR; l.rotation_euler = (math.radians(-80), 0, 0)
     # los portales se abren en la pared del fondo y en la lateral; sale un cubo
     fa = f0 + 8; fb = f0 + int(d * .38)
-    portal((cx + 2.2, cy + 8.85, cz + 2.0), NAR, fa, rot=(math.radians(90), 0, 0), tam=1.25, nombre="Portal naranja")
-    portal((cx - 5.85, cy + 5.2, cz + 2.0), AZU, fb, rot=(math.radians(90), 0, math.radians(90)), tam=1.25, nombre="Portal azul")
-    cu = cubo_pruebas((cx + 2.2, cy + 8.9, cz + 2.0))
-    clave(cu, "location", [(1, (cx + 2.2, cy + 9.6, cz + 2)), (fa + 10, (cx + 2.2, cy + 9.6, cz + 2)), (fa + 22, (cx + 1.0, cy + 6.0, cz + 2.2)), (fa + 40, (cx - .2, cy + 4.6, cz + .36))])
+    portal((cx + 2.6, cy + 8.85, cz + 1.9), NAR, fa, rot=(math.radians(90), 0, 0), tam=1.2, nombre="Portal naranja")
+    portal((cx - 5.85, cy + 5.6, cz + 1.9), AZU, fb, rot=(math.radians(90), 0, math.radians(90)), tam=1.2, nombre="Portal azul")
+    cu = cubo_pruebas((cx + 2.6, cy + 8.9, cz + 2.0))
+    clave(cu, "location", [(1, (cx + 2.6, cy + 9.6, cz + 1.9)), (fa + 10, (cx + 2.6, cy + 9.6, cz + 1.9)), (fa + 22, (cx + 1.4, cy + 6.6, cz + 2.0)), (fa + 40, (cx + .5, cy + 5.4, cz + .36))])
     clave(cu, "rotation_euler", [(fa + 10, (0, 0, 0)), (fa + 40, (math.radians(200), math.radians(90), math.radians(40)))])
-    volumen((cx, cy + 4, cz + 2), .02)
-    claves = [(f0, (cx + .4, cy - 4.2, cz + 1.5), (cx + 1.4, cy + 8, cz + 1.9)), (f0 + int(d * .5), (cx + .1, cy - 2.6, cz + 1.6), (cx + .6, cy + 8, cz + 1.9)), (f1, (cx - .4, cy - 1.6, cz + 1.7), (cx - 1.5, cy + 7, cz + 1.9))]
+    claves = [(f0, (cx + .6, cy - 3.6, cz + 1.5), (cx + 1.6, cy + 8, cz + 1.8)), (f0 + int(d * .5), (cx + .2, cy - 2.2, cz + 1.6), (cx + .8, cy + 8, cz + 1.7)), (f1, (cx - .4, cy - 1.4, cz + 1.7), (cx - 1.8, cy + 7, cz + 1.7))]
     return claves, 9, 2.8, 26
 
 # ---------------------------------------------------------------- 1. Narbacular Drop: princesa en una mazmorra con dos portales
@@ -162,102 +242,112 @@ def princesa(loc):
 
 def hq_mazmorra(c, f0, f1, q, p):
     cx, cy, cz = c; d = f1 - f0
-    piedra = _m("piedra", (0.32, 0.3, 0.28), .85); piedra2 = _m("piedra 2", (0.25, 0.23, 0.22), .9)
-    _caja((cx, cy + 6, cz - .1), (8, 24, .2), _m("suelo losas", (0.2, 0.19, 0.18), .7))
-    for x in (-3, 3):   # paredes de bloques
-        for j in range(12):
-            for k in range(5):
-                _caja((cx + x, cy - 4 + j * 1.6 + (k % 2) * .8, cz + .3 + k * .62), (.6, 1.55, .58), piedra if (j + k) % 3 else piedra2, None, .04)
-    for j in range(14): _caja((cx, cy - 4 + j * 1.6, cz + 3.4), (6.6, .5, .3), piedra2)   # vigas del techo
-    # antorchas con fuego que parpadea suave
-    for j, x in ((1, -2.65), (3, 2.65), (5, -2.65), (7, 2.65)):
+    muro = mat_pbr("castle_brick_07", 2.2); suelo = mat_pbr("cobblestone_floor_01", 2.0)
+    _caja((cx, cy + 6, cz - .1), (8, 24, .2), suelo)
+    for x in (-3.1, 3.1): _caja((cx + x, cy + 6, cz + 2), (.4, 24, 4.2), muro)
+    _caja((cx, cy + 12.6, cz + 2), (8, .4, 4.2), muro)
+    _caja((cx, cy + 6, cz + 4), (8, 24, .3), mat_pbr("castle_wall_slates", 2.5, (0.6, 0.55, 0.5)))
+    for j in range(9): _caja((cx, cy - 3 + j * 1.8, cz + 3.7), (6.0, .35, .3), mat_pbr("dark_wooden_planks", 1.5))
+    ph_modelo("large_castle_door", (cx, cy + 12.35, cz), math.radians(180))
+    for (x, y, aid, r_) in ((-2.4, 1.0, "Barrel_01", 0), (-2.45, 1.7, "wine_barrel_01", 30), (2.3, 6.4, "wooden_crate_01", 80), (2.35, 7.3, "wooden_crate_01", 95), (-2.2, 8.6, "treasure_chest", 90), (2.4, 10.5, "Barrel_01", 10)):
+        ph_modelo(aid, (cx + x, cy + y, cz), math.radians(r_))
+    # faroles en las paredes con fuego que parpadea suave
+    for j, x in ((1, -2.75), (3, 2.75), (5, -2.75), (7, 2.75)):
         y = cy - 2 + j * 2.4
-        _caja((cx + x, y, cz + 1.9), (.12, .12, .5), _m("antorcha", (0.25, 0.15, 0.07), .8))
-        bpy.ops.mesh.primitive_cone_add(radius1=.12, depth=.35, vertices=12, location=(cx + x, y, cz + 2.3)); fl = bpy.context.object; fl.data.materials.append(mat_emision("fuego", (1, .5, .12), 20))
-        bpy.ops.object.light_add(type="POINT", location=(cx + x * .85, y, cz + 2.4)); l = bpy.context.object; l.data.color = (1, .55, .2); l.data.shadow_soft_size = .3
-        clave(l.data, "energy", [(f0 + i * 6, random.uniform(260, 360)) for i in range(d // 6 + 2)], "SINE")
+        ph_modelo("Lantern_01", (cx + x * .97, y, cz + 2.0), 0, 1.4)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.04, location=(cx + x * .97, y, cz + 2.16)); fl = bpy.context.object; fl.data.materials.append(mat_emision("fuego", (1, .5, .12), 30))
+        bpy.ops.object.light_add(type="POINT", location=(cx + x * .85, y, cz + 2.3)); l = bpy.context.object; l.data.color = (1, .55, .2); l.data.shadow_soft_size = .15
+        clave(l.data, "energy", [(f0 + i * 6, random.uniform(380, 480)) for i in range(d // 6 + 2)], "SINE")
+    area((cx, cy + 4, cz + 3.6), (cx, cy + 6, cz), 150, 4, (1, .8, .6))
     # portal naranja en el muro del fondo y azul en la pared lateral, más adelante
     fa = f0 + int(d * .3); fb = f0 + int(d * .45)
-    portal((cx, cy + 10, cz + 1.3), NAR, fa, tam=1.1, nombre="Portal naranja")
-    portal((cx + 2.68, cy + 3.5, cz + 1.3), AZU, fb, rot=(math.radians(90), 0, math.radians(90)), tam=1.1, nombre="Portal azul")
+    portal((cx - 1.4, cy + 12.38, cz + 1.3), NAR, fa, tam=1.1, nombre="Portal naranja")
+    portal((cx + 2.88, cy + 3.5, cz + 1.3), AZU, fb, rot=(math.radians(90), 0, math.radians(90)), tam=1.1, nombre="Portal azul")
     pr = princesa((cx - .3, cy + 2, cz))
     fe = f0 + int(d * .72)
-    clave(pr, "location", [(f0, (cx - .6, cy + 1.0, cz)), (fe, (cx, cy + 9.6, cz)), (fe + 1, (cx + 2.3, cy + 3.5, cz)), (f1, (cx + 1.2, cy + 2.6, cz))])
+    clave(pr, "location", [(f0, (cx - .6, cy + 1.0, cz)), (fe, (cx - 1.4, cy + 12.0, cz)), (fe + 1, (cx + 2.5, cy + 3.5, cz)), (f1, (cx + 1.3, cy + 2.6, cz))])
     clave(pr, "rotation_euler", [(f0, (0, 0, 0)), (fe, (0, 0, 0)), (fe + 1, (0, 0, math.radians(110))), (f1, (0, 0, math.radians(150)))])
     for fc in curvas_de(pr):
         for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
-    # saltitos al andar
-    volumen((cx, cy + 6, cz + 1.5), .03, (1, .8, .6))
-    claves = [(f0, (cx - 1.6, cy - 3.6, cz + 1.4), (cx, cy + 6, cz + 1.0)), (fe, (cx - .8, cy + 1.0, cz + 1.6), (cx + .5, cy + 8, cz + 1.0)), (f1, (cx - 1.2, cy - .2, cz + 1.4), (cx + 2, cy + 3.5, cz + 1.0))]
+    claves = [(f0, (cx - 1.6, cy - 3.6, cz + 1.4), (cx, cy + 6, cz + 1.0)), (fe, (cx - .8, cy + 1.0, cz + 1.6), (cx - .6, cy + 8, cz + 1.0)), (f1, (cx - 1.2, cy - .2, cz + 1.4), (cx + 2, cy + 3.5, cz + 1.0))]
     return claves, 6, 2.2, 28
 
 # ---------------------------------------------------------------- 2. Feria de empleo: los de la empresa se paran en su stand
 def hq_feria(c, f0, f1, q, p):
     cx, cy, cz = c; d = f1 - f0
-    _caja((cx, cy + 8, cz - .05), (30, 40, .1), _m("moqueta", (0.12, 0.13, 0.2), .9))
-    _caja((cx, cy + 22, cz + 5), (30, .2, 10), _m("pared pabellón", (0.15, 0.16, 0.2), .9))
-    cols = [(0.85, 0.2, 0.25), (0.2, 0.6, 0.35), (0.85, 0.65, 0.1), (0.4, 0.3, 0.8), (0.15, 0.55, 0.85), (0.8, 0.4, 0.15)]
+    _caja((cx, cy + 8, cz - .05), (30, 40, .1), mat_pbr("concrete_floor", 3.0, (0.8, 0.8, 0.85), .6))
+    _caja((cx, cy + 22, cz + 5), (30, .2, 10), mat_pbr("concrete_block_wall", 3.0, (0.5, 0.52, 0.6)))
+    for x in (-8, 0, 8):
+        for y in (2, 8, 14): ph_modelo("hanging_industrial_lamp", (cx + x, cy + y, cz + 6.2))
+    cols = [(0.85, 0.15, 0.2), (0.15, 0.6, 0.3), (0.95, 0.65, 0.05), (0.45, 0.25, 0.85), (0.1, 0.55, 0.85), (0.85, 0.35, 0.1)]
     for k in range(6):   # stands a los lados del pasillo
         lado = -1 if k % 2 == 0 else 1; y = cy + 3 + (k // 2) * 5
-        x = cx + lado * 4.2
-        _caja((x, y, cz + .45), (2.4, .9, .9), _m("mostrador", (0.9, 0.9, 0.92), .4))
+        x = cx + lado * 4.4
+        ph_modelo("metal_office_desk", (x, y, cz), math.radians(90 * lado))
         _caja((x + lado * 1.0, y, cz + 1.6), (.06, 2.6, 3.2), _m("lona", cols[k], .6))
-        _caja((x, y + 1.3, cz + 2.6), (2.6, .06, .6), _m("rótulo", cols[k], emit=1.5))
-        for j in range(random.randint(1, 3)): persona((x + random.uniform(-.8, .8), y - 1.4 - random.uniform(0, .8), cz), random.choice(cols), random.uniform(1.6, 1.85), nombre="Visitante")
+        _caja((x + lado * .1, y + 1.3, cz + 2.6), (2.4, .06, .6), _m("rótulo", cols[k], emit=1.2))
+        ph_modelo("cardboard_box_01", (x + lado * .7, y - 1.0, cz), random.uniform(0, 3))
+        ph_modelo("potted_plant_02", (x + lado * .6, y + 1.1, cz))
+        for j in range(random.randint(1, 3)): persona((x - lado * 1.1 + random.uniform(-.3, .3), y + random.uniform(-.8, .8), cz), random.choice(cols), random.uniform(1.6, 1.85), nombre="Visitante")
     # nuestro stand, al fondo y en el centro, con la demo de los portales en pantalla
     sx, sy = cx, cy + 14
-    _caja((sx, sy, cz + .45), (3.2, 1.0, .9), _m("mostrador 2", (0.95, 0.95, 0.97), .35))
-    _caja((sx, sy + .8, cz + 2.2), (3.4, .08, 2.6), _m("lona 2", (0.12, 0.12, 0.14), .6))
-    texto3d("NARBACULAR DROP", (sx, sy + .74, cz + 3.25), .3, _m("rótulo 2", (1, 1, 1), emit=3), ext=.01)
-    pantalla_codigo((sx, sy + .7, cz + 1.95), 2.0, 1.1, NAR)
-    portal((sx - .5, sy + .66, cz + 2.0), NAR, f0 + 4, tam=.4, luz=False, nombre="Mini naranja"); portal((sx + .5, sy + .66, cz + 2.0), AZU, f0 + 8, tam=.4, luz=False, nombre="Mini azul")
-    for k in range(7): persona((sx - 1.5 + k * .5, sy + .2 + (k % 2) * .15, cz), (0.2, 0.25, 0.35), 1.7, nombre="Estudiante", pelo=(0.15, 0.1, 0.05))
+    ph_modelo("metal_office_desk", (sx, sy, cz), 0, 1.3)
+    _caja((sx, sy + .9, cz + 2.2), (3.6, .08, 2.8), _m("lona 2", (0.1, 0.1, 0.12), .6))
+    texto3d("NARBACULAR DROP", (sx, sy + .84, cz + 3.3), .3, _m("rótulo 2", (1, 1, 1), emit=2), ext=.01)
+    pantalla_codigo((sx, sy + .8, cz + 2.0), 2.0, 1.1, NAR)
+    portal((sx - .5, sy + .76, cz + 2.05), NAR, f0 + 4, tam=.4, luz=False, nombre="Mini naranja"); portal((sx + .5, sy + .76, cz + 2.05), AZU, f0 + 8, tam=.4, luz=False, nombre="Mini azul")
+    ph_modelo("Television_01", (sx - 1.0, sy - .1, cz + .79), math.radians(180), .8)
+    ph_modelo("classic_laptop", (sx + .9, sy - .1, cz + .79), math.radians(180), .6)
+    for k in range(7): persona((sx - 1.5 + k * .5, sy + .45 + (k % 2) * .12, cz), (0.2, 0.25, 0.35), 1.7, nombre="Estudiante", pelo=(0.15, 0.1, 0.05))
     # dos visitantes con acreditación naranja se acercan y se quedan mirando
     for k, x in enumerate((-.6, .6)):
         v = persona((sx + x, sy - 6, cz), (0.08, 0.08, 0.1), 1.82, nombre="Reclutador", pelo=(0.1, 0.08, 0.05))
-        _caja((0, 0, 0), (.16, .02, .22), _m("acreditación", NAR, emit=2), v).location = (0, -.22, 1.2)
+        _caja((0, 0, 0), (.16, .02, .22), _m("acreditación", NAR, emit=1.5), v).location = (0, -.22, 1.2)
         clave(v, "location", [(f0, (sx + x, sy - 6, cz)), (f0 + int(d * .55), (sx + x * .9, sy - 1.6, cz)), (f1, (sx + x * .9, sy - 1.5, cz))], "SINE")
-    for x in (-8, 0, 8): area((cx + x, cy + 8, cz + 9), (cx + x, cy + 8, cz), 6000, 8, (1, .97, .9))
-    foco_luz((sx, sy - 4, cz + 6), (sx, sy + .5, cz + 1.5), 4000, (1, .85, .6), 30, .5)
-    volumen((cx, cy + 10, cz + 3), .008)
+    for x in (-8, 0, 8): area((cx + x, cy + 8, cz + 7), (cx + x, cy + 8, cz), 1100, 8, (1, .95, .88))
+    foco_luz((sx, sy - 4, cz + 6), (sx, sy + .5, cz + 1.5), 2500, (1, .85, .6), 30, .5)
     claves = [(f0, (cx + .2, cy - 4, cz + 1.7), (cx, cy + 14, cz + 1.6)), (f1, (cx + .6, cy + 9.2, cz + 1.65), (sx, sy, cz + 1.7))]
     return claves, 5, 2.4, 30
 
 # ---------------------------------------------------------------- 3. La sala de reuniones: alguien escucha al fondo, en sombra
 def hq_sala(c, f0, f1, q, p):
     cx, cy, cz = c; d = f1 - f0
-    _caja((cx, cy + 5, cz - .05), (12, 18, .1), _m("parquet", (0.35, 0.25, 0.16), .35))
-    for x in (-5, 5): _caja((cx + x, cy + 5, cz + 2), (.2, 18, 4), _m("pared sala", (0.22, 0.23, 0.26), .8))
-    _caja((cx, cy + 12, cz + 2), (12, .2, 4), _m("pared fondo", (0.18, 0.19, 0.22), .8))
+    _caja((cx, cy + 5, cz - .05), (12, 18, .1), mat_pbr("wood_floor", 2.0))
+    pared = mat_pbr("painted_plaster_wall", 2.5, (0.45, 0.47, 0.52))
+    for x in (-5, 5): _caja((cx + x, cy + 5, cz + 2), (.2, 18, 4), pared)
+    _caja((cx, cy + 12, cz + 2), (12, .2, 4), pared)
     _caja((cx, cy + 5, cz + 4), (12, 18, .2), _m("techo sala", (0.3, 0.3, 0.32), .9))
     # cristalera con la ciudad de noche
-    _caja((cx - 4.88, cy + 5, cz + 2.1), (.05, 9, 2.6), _m("cristal noche", (0.08, 0.12, 0.25), emit=.6))
-    for k in range(40):
-        _caja((cx - 4.86, cy + .8 + random.uniform(0, 8.5), cz + 1 + random.uniform(0, 2.2)), (.02, .08, .05), _m("ventanita", random.choice([(1, .8, .4), (.6, .8, 1)]), emit=4))
-    # mesa larga
-    _caja((cx, cy + 5, cz + .76), (2.2, 9, .08), _m("mesa sala", (0.15, 0.1, 0.07), .25), None, .02)
-    for y in (1.2, 8.8):
-        for x in (-.9, .9): _caja((cx + x, cy + y, cz + .37), (.08, .08, .74), _m("pata", (0.1, 0.1, 0.1), .4, .6))
-    for k in range(6):
-        for x in (-1.5, 1.5): _caja((cx + x, cy + 2 + k * 1.2, cz + .5), (.55, .55, .9), _m("silla sala", (0.08, 0.08, 0.09), .5), None, .05)
+    _caja((cx + 4.88, cy + 5, cz + 2.1), (.05, 9, 2.6), _m("cristal noche", (0.06, 0.1, 0.22), emit=.8))
+    for k in range(50):
+        _caja((cx + 4.86, cy + .8 + random.uniform(0, 8.5), cz + 1 + random.uniform(0, 2.2)), (.02, .08, .05), _m("ventanita", random.choice([(1, .8, .4), (.6, .8, 1)]), emit=5))
+    # mesa larga (dos mesas juntas) con sillas
+    for y in (cy + 3.9, cy + 6.15): ph_modelo("dining_table", (cx, y, cz), math.radians(90))
+    for k in range(4):
+        for lado in (-1, 1): ph_modelo("dining_chair_02", (cx + lado * .95, cy + 3.2 + k * 1.05, cz), math.radians(90 * lado))
+    for y in (cy + 3.4, cy + 6.6): ph_modelo("hanging_industrial_lamp", (cx, y, cz + 3.9))
+    for y in (cy + 3.4, cy + 6.6):
+        bpy.ops.object.light_add(type="POINT", location=(cx, y, cz + 2.55)); l = bpy.context.object; l.data.energy = 220; l.data.color = (1, .82, .6); l.data.shadow_soft_size = .1
+    ph_modelo("potted_plant_02", (cx - 4.3, cy + 11.2, cz)); ph_modelo("potted_plant_02", (cx + 4.3, cy + 11.2, cz))
+    ph_modelo("binder_notebook", (cx - .3, cy + 3.4, cz + .78), .3); ph_modelo("binder_notebook", (cx + .25, cy + 5.6, cz + .78), -.4)
     # los 7 estudiantes, de pie en este extremo, con la demo proyectada en la pared del fondo
-    for k in range(7): persona((cx - 1.8 + k * .6, cy + .1 + (k % 2) * .25, cz), [(0.2, 0.3, 0.5), (0.5, 0.2, 0.2), (0.25, 0.45, 0.3)][k % 3], random.uniform(1.65, 1.8), nombre="Estudiante", pelo=random.choice([(0.1, 0.07, 0.04), (0.35, 0.2, 0.08), (0.05, 0.05, 0.05)]))
-    pr = _caja((cx, cy + 11.88, cz + 2.3), (3.6, .02, 2.0), _m("proyección", (0.9, 0.92, 0.95), emit=.9))
+    for k in range(7): persona((cx - 1.8 + k * .6, cy + .9 + (k % 2) * .25, cz), [(0.2, 0.3, 0.5), (0.5, 0.2, 0.2), (0.25, 0.45, 0.3)][k % 3], random.uniform(1.65, 1.8), nombre="Estudiante", pelo=random.choice([(0.1, 0.07, 0.04), (0.35, 0.2, 0.08), (0.05, 0.05, 0.05)]))
+    _caja((cx, cy + 11.88, cz + 2.3), (3.6, .02, 2.0), _m("proyección", (0.9, 0.92, 0.95), emit=1.2))
     portal((cx - .7, cy + 11.85, cz + 2.3), NAR, f0 + 2, tam=.55, luz=False, nombre="Proy naranja"); portal((cx + .7, cy + 11.85, cz + 2.3), AZU, f0 + 2, tam=.55, luz=False, nombre="Proy azul")
-    # al fondo, en la cabecera, alguien sentado en sombra; una luz se enciende poco a poco sobre él
-    sil = persona((cx, cy + 10.2, cz), (0.06, 0.06, 0.07), 1.8, nombre="El jefe", pelo=(0.08, 0.06, 0.04)); sil.location.z = cz - .45
-    _caja((cx, cy + 10.5, cz + .9), (.75, .1, 1.3), _m("sillón", (0.05, 0.05, 0.05), .4), None, .06)
-    l = foco_luz((cx, cy + 9.2, cz + 3.9), (cx, cy + 10.2, cz + 1.1), 0, (1, .85, .65), 28, .7, .2)
-    clave(l.data, "energy", [(f0, 0), (f0 + int(d * .35), 0), (f0 + int(d * .8), 1400)], "SINE")
-    area((cx, cy + 2, cz + 3.8), (cx, cy + 4, cz), 120, 3, (0.8, 0.85, 1))
-    volumen((cx, cy + 5, cz + 2), .025)
-    claves = [(f0, (cx + .9, cy - 2.2, cz + 1.8), (cx, cy + 8, cz + 1.4)), (f1, (cx + .3, cy + 4.5, cz + 1.4), (cx, cy + 10.2, cz + 1.0))]
+    # al fondo, en la cabecera, alguien sentado en sillón; una luz se enciende poco a poco sobre él
+    ph_modelo("modern_arm_chair_01", (cx, cy + 8.9, cz), math.radians(180))
+    sil = persona((cx, cy + 8.95, cz), (0.06, 0.06, 0.07), 1.8, nombre="El jefe", pelo=(0.08, 0.06, 0.04)); sil.location.z = cz - .42; sil.rotation_euler.z = math.radians(180)
+    l = foco_luz((cx, cy + 8.0, cz + 3.8), (cx, cy + 8.9, cz + 1.1), 0, (1, .85, .65), 28, .7, .2)
+    clave(l.data, "energy", [(f0, 0), (f0 + int(d * .35), 0), (f0 + int(d * .8), 1600)], "SINE")
+    area((cx, cy + 1, cz + 3.8), (cx, cy + 4, cz), 500, 4, (0.8, 0.85, 1))
+    claves = [(f0, (cx + .9, cy - 1.6, cz + 1.8), (cx, cy + 8, cz + 1.3)), (f1, (cx + .3, cy + 4.0, cz + 1.4), (cx, cy + 8.9, cz + 1.0))]
     return claves, 5.5, 1.8, 35
 
 # ---------------------------------------------------------------- 4. Contratados: caen siete acreditaciones sobre la mesa
 def hq_contrato(c, f0, f1, q, p):
     cx, cy, cz = c; d = f1 - f0
-    _caja((cx, cy, cz - .05), (8, 8, .1), _m("mesa de cerca", (0.16, 0.1, 0.06), .3))
+    _caja((cx, cy, cz - .05), (8, 8, .1), mat_pbr("dark_wooden_planks", 1.2, None, .6))
+    ph_modelo("desk_lamp_arm_01", (cx - 2.1, cy + 1.3, cz), math.radians(150)); ph_modelo("potted_plant_04", (cx + 2.2, cy + 1.2, cz)); ph_modelo("binder_notebook", (cx + 1.9, cy - .9, cz), .5)
     nombres = ["JEEP", "KIM", "GARRET", "DAVE", "SCOTT", "REALM", "PAUL"]
     for k in range(7):
         a = (k - 3) * .28; x = cx + math.sin(a) * 1.4 + (k - 3) * .05; y = cy + math.cos(a) * .3
@@ -280,7 +370,7 @@ def hq_contrato(c, f0, f1, q, p):
 # ---------------------------------------------------------------- 5. Portal: cámara de pruebas blanca, el cubo entra y sale en bucle
 def hq_camara(c, f0, f1, q, p, final=False):
     cx, cy, cz = c; d = f1 - f0
-    blanco = _m("panel blanco", (0.88, 0.89, 0.9), .35); gris = _m("panel gris", (0.25, 0.26, 0.28), .6)
+    blanco = mat_pbr("painted_concrete", 1.2, (1.0, 1.0, 1.02), .7); gris = mat_pbr("concrete_floor", 1.2, (0.55, 0.56, 0.6))
     for i in range(-4, 5):
         for j in range(-2, 9):
             _caja((cx + i * 1.2, cy + j * 1.2, cz - .05), (1.17, 1.17, .1), gris, None, .02)
