@@ -492,7 +492,7 @@ function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataforma
     const pie = tienda
       ? `${plat}${x.elMejor && x.tiendas > 1 ? `El más barato de ${x.tiendas} tiendas` : esc(t.nombre)}`
       : `${plat}${esc(t.nombre)}${x.tiendas > 1 ? ` · ${x.tiendas} tiendas comparadas` : ""}`;
-    return `<li class="of"><a href="../juego/${x.j.id}/">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(x.j.titulo)}" loading="lazy" width="460" height="215">` : `<span class="sin-img"></span>`}
+    return `<li class="of"><a href="../juego/${x.j.id}/">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(x.j.titulo)}" loading="lazy" width="460" height="215" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'sin-img'}))">` : `<span class="sin-img"></span>`}
 <span class="of-d"><b>${esc(x.j.titulo)}</b><span class="of-p"><strong>${eur(x.p)}</strong>${x.dto ? `<s>${eur(x.ref)}</s><em>−${x.dto} %</em>` : ""}</span>
 <span class="of-t">${pie}${x.minimo ? `<br><i>Mínimo histórico</i>` : ""}</span></span></a></li>`;
   };
@@ -772,7 +772,7 @@ function paginaChollos(datos) {
     return `<a class="banner" href="../${ruta}/" style="--c1:${b.c1};--c2:${b.c2}">
 <span class="b-logo">${b.logo ? `<img src="/logos/${b.logo}.png" alt="${esc(b.t)}">` : b.ico}</span>
 <span class="b-txt"><b>${esc(b.t)}</b><small>${esc(b.sub)}<span class="b-cnt"> · ${xs.length} chollos hoy, desde ${eur(desde)}</span></small><span class="b-num">${xs.length} chollos<small>desde ${eur(desde)}</small></span><span class="b-ir">Ver chollos →</span></span>
-<span class="b-covs">${portadas.map((x) => `<img src="${esc(imagenDe(x.j))}" alt="Portada de ${esc(x.j.titulo)}" loading="lazy">`).join("")}</span></a>`;
+<span class="b-covs">${portadas.map((x) => `<img src="${esc(imagenDe(x.j))}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</span></a>`;
   }).join("\n");
   const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
 <section class="hero"><h1>Chollos de hoy</h1><p class="resumen">Las mejores ofertas de videojuegos de hoy, por plataforma y por tienda. Se actualizan solas varias veces al día.</p></section>
