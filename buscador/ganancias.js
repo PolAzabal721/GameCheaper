@@ -13,14 +13,14 @@ const tiendaDe = (n) => (TIENDA.find(([r]) => r.test(n || "")) || [0, String(n |
 
 async function eurPorUsd() { try { const d = await (await fetch("https://open.er-api.com/v6/latest/USD", { cf: { cacheTtl: 21600 } })).json(); return d.rates?.EUR || 0.92; } catch { return 0.92; } }
 
-// CJ (K4G): API de comisiones, en dólares → euros
+// CJ (K4G): API de comisiones. Se usa el importe en la moneda de la cuenta (euros), el mismo que enseña CJ; si falta, dólares → euros
 async function cj(env, desde, hasta) {
   if (!env.CJ_TOKEN) return { red: "CJ", estado: "falta" };
-  const q = `{ publisherCommissions(forPublishers: ["8127571"], sincePostingDate: "${desde}T00:00:00Z", beforePostingDate: "${hasta}T23:59:59Z") { records { advertiserName postingDate pubCommissionAmountUsd actionStatus } } }`;
+  const q = `{ publisherCommissions(forPublishers: ["8127571"], sincePostingDate: "${desde}T00:00:00Z", beforePostingDate: "${hasta}T23:59:59Z") { records { advertiserName postingDate pubCommissionAmountUsd pubCommissionAmountPubCurrency actionStatus } } }`;
   const r = await fetch("https://commissions.api.cj.com/query", { method: "POST", headers: { Authorization: "Bearer " + env.CJ_TOKEN.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
   const d = await r.json(); if (d.errors) throw new Error(d.errors[0]?.message || "error");
   const tc = await eurPorUsd();
-  return { red: "CJ", estado: "ok", filas: (d.data?.publisherCommissions?.records || []).map((x) => ({ f: x.postingDate.slice(0, 10), tienda: tiendaDe(x.advertiserName), eur: Math.round(+x.pubCommissionAmountUsd * tc * 100) / 100, conf: /closed|locked/i.test(x.actionStatus) })) };
+  return { red: "CJ", estado: "ok", filas: (d.data?.publisherCommissions?.records || []).map((x) => ({ f: x.postingDate.slice(0, 10), tienda: tiendaDe(x.advertiserName), eur: Math.round((x.pubCommissionAmountPubCurrency != null ? +x.pubCommissionAmountPubCurrency : +x.pubCommissionAmountUsd * tc) * 100) / 100, conf: /closed|locked/i.test(x.actionStatus) })) };
 }
 
 // Awin (Todo Consolas): transacciones de los últimos días (la API admite 31 días por consulta)
