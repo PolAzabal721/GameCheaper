@@ -1,0 +1,95 @@
+{
+ "slug": "juego-portal-demo",
+ "marca": "juegos",
+ "id": "portal",
+ "titulo": "Portal",
+ "tituloCaja": "PORTAL",
+ "colores": {
+  "cian": [
+   0.1,
+   0.55,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.55,
+   0.1
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.35
+  ],
+  "magenta": [
+   1.0,
+   0.45,
+   0.1
+  ]
+ },
+ "cielo": [
+  [
+   0.03,
+   0.04,
+   0.06
+  ],
+  [
+   0.004,
+   0.005,
+   0.008
+  ]
+ ],
+ "niebla": [
+  0.05,
+  0.06,
+  0.08
+ ],
+ "fondo": "cian",
+ "acento": "#ff9a2e",
+ "gancho": "Siete estudiantes hicieron un juego de clase… y Valve los fichó a todos 🟠🔵",
+ "frases": [
+  {
+   "f": "En 2005, *siete estudiantes* hicieron un juego para clase… y acabaron fichados por los creadores de *Half-Life*.",
+   "plano": {
+    "tipo": "fondo",
+    "p": {}
+   }
+  },
+  {
+   "f": "Se llamaba *Narbacular Drop*: una princesa escapaba de una mazmorra abriendo *dos portales*.",
+   "plano": {
+    "tipo": "fondo",
+    "p": {}
+   }
+  },
+  {
+   "f": "En la feria de empleo de su universidad, gente de *Valve* lo probó… y los invitó a sus oficinas.",
+   "plano": {
+    "tipo": "fondo",
+    "p": {}
+   }
+  },
+  {
+   "f": "Allí, en la sala, les escuchaba *Gabe Newell*, el jefe de Valve.",
+   "plano": {
+    "tipo": "fondo",
+    "p": {}
+   }
+  },
+  {
+   "f": "Al acabar la demo, *contrató al equipo entero*.",
+   "plano": {
+    "tipo": "fondo",
+    "p": {}
+   }
+  },
+  {
+   "f": "Dos años después salió *Portal*… con los mismos portales *naranja y azul*.",
+   "plano": {
+    "tipo": "fondo",
+    "p": {}
+   }
+  }
+ ],
+ "desc": "En 2005 siete estudiantes de DigiPen hicieron Narbacular Drop, un juego de clase con dos portales. Valve lo vio en su feria de empleo, los invitó a enseñárselo a Gabe Newell y contrató al equipo entero. Así nació Portal.",
+ "musica": "m-epica"
+}

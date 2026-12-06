@@ -1,0 +1,80 @@
+{
+ "colores": {
+  "cian": [
+   0.1,
+   0.55,
+   1.0
+  ],
+  "amarillo": [
+   1.0,
+   0.55,
+   0.1
+  ],
+  "morado": [
+   0.2,
+   0.25,
+   0.35
+  ],
+  "magenta": [
+   1.0,
+   0.45,
+   0.1
+  ]
+ },
+ "planos": [
+  {
+   "tipo": "fondo",
+   "p": {},
+   "frase": 0
+  },
+  {
+   "tipo": "fondo",
+   "p": {},
+   "frase": 1
+  },
+  {
+   "tipo": "fondo",
+   "p": {},
+   "frase": 2
+  },
+  {
+   "tipo": "fondo",
+   "p": {},
+   "frase": 3
+  },
+  {
+   "tipo": "fondo",
+   "p": {},
+   "frase": 4
+  },
+  {
+   "tipo": "fondo",
+   "p": {},
+   "frase": 5
+  },
+  {
+   "tipo": "fondo",
+   "frase": 6,
+   "p": {
+    "color": "cian"
+   }
+  }
+ ],
+ "cielo": [
+  [
+   0.03,
+   0.04,
+   0.06
+  ],
+  [
+   0.004,
+   0.005,
+   0.008
+  ]
+ ],
+ "niebla": [
+  0.05,
+  0.06,
+  0.08
+ ]
+}
