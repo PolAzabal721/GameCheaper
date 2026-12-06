@@ -599,6 +599,34 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 @media (max-width: 560px) { .pk-grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
 @media (max-width: 560px) { .dest-lista { margin-inline: -16px; padding-inline: 16px; } .dest-lista li { flex-basis: 170px; } }
 
+@media (max-width: 430px) { .dt-e { display: none; } }
+/* VPN: tarjetas de la tira y caja del comparador en Software › VPN */
+.vpn-tj { align-items: flex-start; font-size: 34px; }
+.vpn-mas b { -webkit-line-clamp: 3; }
+.vpn-li { display: flex; flex-direction: column; gap: 6px; }
+.dest-lista .vpn-li > a:first-child { flex: 1; height: auto; }
+.dest-todos.vpn-btn { background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 999px; }
+.vpn-ver { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.dest-lista .vpn-of { display: flex; flex: none; height: auto; padding: 0; border: 0; align-items: center; justify-content: center; min-height: 40px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
+.dest-lista .vpn-of:hover { filter: brightness(1.1); }
+.vpn-caja { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 10px; margin-bottom: 16px; }
+.vpn-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.vpn-cab h2 { margin: 0; font-family: var(--f-display); font-size: 20px; }
+.vpn-cab a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.vpn-tabla { overflow-x: auto; margin: 0 -14px; padding: 0 14px; }
+.vpn-tabla table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 14px; }
+.vpn-tabla th, .vpn-tabla td { padding: 9px 10px; text-align: left; border-top: 1px solid var(--line); vertical-align: middle; }
+.vpn-tabla thead th { border-top: 0; font-weight: 700; white-space: nowrap; }
+.vpn-tabla tbody th { color: var(--muted); font-weight: 600; position: sticky; left: 0; background: var(--surface); min-width: 112px; }
+.vpn-tabla td.gana { color: var(--good); font-weight: 700; }
+.vpn-tabla small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.vpn-p { background: var(--tag); color: var(--tag-ink); border-radius: 6px; padding: 1px 6px; font-weight: 800; }
+.vpn-ini { display: inline-flex; width: 24px; height: 24px; border-radius: 7px; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; margin-right: 6px; vertical-align: middle; }
+.vpn-ir td, .vpn-ir th { border-top: 0; padding-top: 4px; }
+.vpn-ir .btn { display: inline-flex; padding: 8px 12px; font-size: 13.5px; }
+.vpn-nota { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 560px) { .dest-tabs button { font-size: 14px; padding: 7px 11px; } .dest-cab { flex-wrap: wrap; row-gap: 8px; } .dest-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .dest-tabs button { white-space: nowrap; padding: 7px 10px; } .dt-e { font-style: normal; } .vpn-tabla table { min-width: 0; font-size: 13px; } .vpn-tabla thead th { white-space: normal; } .vpn-tabla th, .vpn-tabla td { padding: 8px 6px; } .vpn-tabla tbody th { min-width: 96px; } }
+
 /* Pestañas de la tira: un solo control segmentado, como los filtros de arriba; la elegida, rellena */
 .dest-tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; flex-wrap: nowrap; }
 .dest-tabs button { font: inherit; font-family: var(--f-display); font-weight: 800; font-size: 16px; padding: 7px 16px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); cursor: pointer; touch-action: manipulation; transition: background .2s ease, color .2s ease; }
@@ -993,11 +1021,13 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       </div>
       <div class="tj-sub" id="sw-sub" role="group" aria-label="Tipo de programa" hidden>
         <button type="button" data-k="" aria-pressed="true">Todo</button>
-        <button type="button" data-k="seg" aria-pressed="false">Antivirus y VPN<small></small></button>
+        <button type="button" data-k="seg" aria-pressed="false">Antivirus<small></small></button>
+        <button type="button" data-k="vpn" aria-pressed="false">VPN<small></small></button>
         <button type="button" data-k="win" aria-pressed="false">Windows y Office<small></small></button>
         <button type="button" data-k="srv" aria-pressed="false">Servidores de juegos<small></small></button>
         <button type="button" data-k="otro" aria-pressed="false">Otros programas<small></small></button>
       </div>
+      <div class="vpn-caja" id="vpn-caja" hidden></div>
       <div class="lista" id="lista"></div>
     </section>
   </div>
@@ -2552,10 +2582,21 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     caja.hidden = false;
     // Con los filtros puestos puede que no quede ninguno: una tarjeta del mismo tamaño con el euro roto
     var vacio = xs.length ? "" : vacioHTML("No hay chollos con estos filtros", "Prueba a marcar más tiendas o plataformas");
-    var cab = '<div class="dest-cab"><div class="dest-tabs" role="tablist"><button type="button" role="tab" data-dest="chollos" aria-selected="' + (destVista === "chollos") + '">🔥 Chollos de hoy</button>' +
-      '<button type="button" role="tab" data-dest="packs" aria-selected="' + (destVista === "packs") + '">📦 Packs</button>' +
-      '<button type="button" role="tab" data-dest="skins" aria-selected="' + (destVista === "skins") + '">🎨 Skins</button></div>' +
-      (destVista === "packs" ? '<button type="button" class="dest-todos" data-ver-packs>Ver packs →</button>' : destVista === "skins" ? '<button type="button" class="dest-todos" data-ver-skins>Ver skins →</button>' : '<a class="dest-todos" href="' + (DATOS_REGION + "chollos/") + '">Ver chollos →</a>') + "</div>";
+    var cab = '<div class="dest-cab"><div class="dest-tabs" role="tablist"><button type="button" role="tab" data-dest="chollos" aria-selected="' + (destVista === "chollos") + '"><i class="dt-e">🔥 </i>Chollos de hoy</button>' +
+      '<button type="button" role="tab" data-dest="packs" aria-selected="' + (destVista === "packs") + '"><i class="dt-e">📦 </i>Packs</button>' +
+      '<button type="button" role="tab" data-dest="skins" aria-selected="' + (destVista === "skins") + '"><i class="dt-e">🎨 </i>Skins</button>' +
+      (VPN ? '<button type="button" role="tab" data-dest="vpn" aria-selected="' + (destVista === "vpn") + '"><i class="dt-e">🛡️ </i>VPN</button>' : "") + '</div>' +
+      (destVista === "vpn" ? '<a class="dest-todos vpn-btn" href="vpn/">Comparar todas las VPN →</a>' : destVista === "packs" ? '<button type="button" class="dest-todos" data-ver-packs>Ver packs →</button>' : destVista === "skins" ? '<button type="button" class="dest-todos" data-ver-skins>Ver skins →</button>' : '<a class="dest-todos" href="' + (DATOS_REGION + "chollos/") + '">Ver chollos →</a>') + "</div>";
+    if (destVista === "vpn" && VPN) {
+      // VPN: las de nuestro comparador, de la más barata por mes a la más cara (con el plan más largo)
+      var vs = VPN.vpns.map(function (v) { var p = vpnPlan(v, "largo"); return { v: v, p: p, n: vpnMes(p) }; }).sort(function (a, b) { return a.n - b.n; });
+      poner(caja, cab + '<ul class="dest-lista">' + vs.map(function (x, i) {
+        return '<li class="vpn-li"><a href="vpn/#' + esc(x.v.id) + '"><span class="dest-img"><span class="dest-tj vpn-tj" style="background:' + esc(x.v.colores[0]) + ';color:' + esc(x.v.colores[1]) + '"><small>VPN</small>' + esc(x.v.ini) + '</span>' + (i === 0 ? '<em>La más barata</em>' : "") + '</span>' +
+          '<b>' + esc(x.v.nombre) + '</b><span class="dest-p"><strong>' + vpnUsd(x.n) + '</strong>/mes · ' + esc(x.v.pros[0]) + '</span><span class="vpn-ver">Ver qué trae y comparar →</span></a>' +
+          '<a class="vpn-of" href="' + esc(x.v.url) + '" target="_blank" rel="sponsored noopener" data-t="vpn-' + esc(x.v.id) + '">Ver oferta ↗</a></li>';
+      }).join("") + '<li class="vpn-mas"><a href="vpn/"><span class="dest-img"><span class="dest-tj" style="background:linear-gradient(135deg,#141a2e,#2741d6)"><small>Comparador</small>¿Cuál me conviene?</span></span><b>Compara las ' + VPN.vpns.length + ' VPN: precio, dispositivos y para qué sirve cada una</b><span class="dest-p">Ver la tabla completa →</span></a></li></ul>');
+      return;
+    }
     if (destVista === "skins") {
       // Skins: las más rebajadas de todo el catálogo (son de PC y digitales; no dependen de los filtros de arriba)
       var sk = [];
@@ -2811,17 +2852,45 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     if (/plus\b|game ?pass|ea play|ubisoft\+|netflix|spotify|disney|microsoft 365|switch online|indie pass|\bmes(es)?\b|\bd[ií]as\b|\bdays\b|month|suscrip|subscription/i.test(t)) return "sus";
     if (/v-?bucks|robux|points|puntos|monedas|coins|minecoins|riot|\bnc\b|plex|tarjeta tibur|fichas|lingotes|credits|cr[eé]ditos|\bvc\b|\bcp\b|gemas|gems|diamantes|\buc\b/i.test(t)) return "mon";
     return "saldo"; }
-  // Software: antivirus y VPN, Windows y Office, servidores de juegos (alquiler mensual) y el resto
+  // VPN: data/vpn-web.json (sale de data/vpn.json con los enlaces de afiliado). Solo en España por ahora.
+  var VPN = null;
+  if (REGION === "es") fetch("data/vpn-web.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.vpns && d.vpns.length) { VPN = d; if (datos) pintar(); } }).catch(function () {});
+  function vpnMes(p) { return p ? Math.round(p.total / p.meses * 100) / 100 : 1e9; }
+  function vpnPlan(v, dur) { if (dur === "mes") return v.planes.filter(function (p) { return p.meses === 1; })[0] || null; if (dur === "anio") return v.planes.filter(function (p) { return p.meses === 12; })[0] || null; return v.planes.slice().sort(function (a, b) { return vpnMes(a) - vpnMes(b) || b.meses - a.meses; })[0]; }
+  function vpnUsd(n) { return "$" + n.toLocaleString("es-ES", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function pintarVpnCaja() {
+    var c = $("vpn-caja"); if (!c) return;
+    var ver = !!VPN && f.tipo === "software" && SW_SUB === "vpn" && !f.q.trim();
+    c.hidden = !ver; if (!ver) return;
+    var vs = VPN.vpns.slice().sort(function (a, b) { return vpnMes(vpnPlan(a, "largo")) - vpnMes(vpnPlan(b, "largo")); });
+    var fila = function (nombre, fn, ganaFn) { var vals = vs.map(fn), g = ganaFn ? ganaFn(vs) : []; return '<tr><th scope="row">' + nombre + '</th>' + vals.map(function (t, i) { return '<td' + (g[i] ? ' class="gana"' : "") + '>' + t + '</td>'; }).join("") + '</tr>'; };
+    var minDe = function (dur) { return function (xs) { var ns = xs.map(function (v) { return vpnMes(vpnPlan(v, dur)); }), m = Math.min.apply(null, ns); return ns.map(function (n) { return n === m && n < 1e9; }); }; };
+    var maxDe = function (k) { return function (xs) { var ns = xs.map(function (v) { var d = (v.datos || {})[k]; return d && typeof d.v === "number" ? d.v : -1; }), m = Math.max.apply(null, ns); return ns.map(function (n) { return n === m && n >= 0; }); }; };
+    var dato = function (k) { return function (v) { var d = (v.datos || {})[k] || {}; return esc(d.t || (d.v == null ? "No lo dice" : d.v === true ? "Sí" : d.v === false ? "No" : d.v)); }; };
+    var usoDe = function (v) { return esc(v.usos.map(function (u) { var x = VPN.usos.filter(function (y) { return y.k === u; })[0]; return x ? x.nombre : u; }).slice(0, 2).join(", ")); };
+    c.innerHTML = '<div class="vpn-cab"><h2>VPN: las ' + vs.length + ' de un vistazo</h2><a href="vpn/">Ver el comparador completo →</a></div>' +
+      '<div class="vpn-tabla"><table><thead><tr><th scope="col"></th>' + vs.map(function (v) { return '<th scope="col"><span class="vpn-ini" style="background:' + esc(v.colores[0]) + ';color:' + esc(v.colores[1]) + '">' + esc(v.ini) + '</span>' + esc(v.nombre) + '</th>'; }).join("") + '</tr></thead><tbody>' +
+      fila("Más barata al mes", function (v) { var p = vpnPlan(v, "largo"); return '<span class="vpn-p">' + vpnUsd(vpnMes(p)) + '</span><small>' + esc(p.meses === 1 ? "mes a mes" : p.meses + " meses") + '</small>'; }, minDe("largo")) +
+      fila("Mes a mes", function (v) { var p = vpnPlan(v, "mes"); return p ? vpnUsd(p.total) : "No lo vende"; }, minDe("mes")) +
+      fila("Dispositivos", dato("disp"), maxDe("disp")) +
+      fila("Devolución", dato("devolucion"), maxDe("devolucion")) +
+      fila("Ideal para", usoDe) +
+      '<tr class="vpn-ir"><th scope="row"></th>' + vs.map(function (v) { return '<td><a class="btn" href="' + esc(v.url) + '" target="_blank" rel="sponsored noopener" data-t="vpn-' + esc(v.id) + '">Ver oferta ↗</a></td>'; }).join("") + '</tr>' +
+      '</tbody></table></div><p class="vpn-nota">Precios en dólares de la web de cada VPN, comprobados el ' + esc(new Date(VPN.comprobado + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" })) + '. Debajo, las claves de VPN que venden las tiendas.</p>';
+  }
+  // Software: antivirus, VPN, Windows y Office, servidores de juegos (alquiler mensual) y el resto
   var SW_SUB = "";
   function esServidor(j) { return j.tipo === "software" && j.ofertas.some(function (o) { return o.tienda === "godlike"; }); }
   function claseSw(j) { var t = j.titulo || "";
     if (j._srv === undefined) j._srv = esServidor(j);
     if (j._srv) return "srv";
+    if (/\bvpn\b|surfshark|nordvpn|expressvpn|cyberghost/i.test(t) && !/antivirus|internet security|total security|total protection|ultimate|premium security|\bsuite\b/i.test(t)) return "vpn";
     if (/antivirus|security|norton|mcafee|kaspersky|bitdefender|\beset\b|avast|\bavg\b|panda dome|malware|\bvpn\b|surfshark|nordvpn/i.test(t)) return "seg";
     if (/windows|office|microsoft 365|visio|project 20/i.test(t)) return "win";
     return "otro"; }
-  function pintarSwSub() { var b = $("sw-sub"); if (!b) return; b.hidden = f.tipo !== "software"; if (b.hidden || !datos) return;
-    var n = { seg: 0, win: 0, srv: 0, otro: 0 }; datos.juegos.forEach(function (j) { if (j && j.tipo === "software") n[claseSw(j)]++; });
+  function pintarSwSub() { var b = $("sw-sub"); if (!b) return; b.hidden = f.tipo !== "software"; if (b.hidden || !datos) { pintarVpnCaja(); return; }
+    var n = { seg: 0, vpn: VPN ? VPN.vpns.length : 0, win: 0, srv: 0, otro: 0 }; datos.juegos.forEach(function (j) { if (j && j.tipo === "software") n[claseSw(j)]++; });
+    pintarVpnCaja();
     [].forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", x.dataset.k === SW_SUB); if (x.dataset.k) x.querySelector("small").textContent = n[x.dataset.k]; }); }
   // Precio de un alquiler mensual: «desde 7,40 €/mes»
   function pMes(j, txt) { return j._srv || (j._srv === undefined && (j._srv = esServidor(j))) ? '<small class="p-mes">desde </small>' + txt + '<small class="p-mes">/mes</small>' : txt; }

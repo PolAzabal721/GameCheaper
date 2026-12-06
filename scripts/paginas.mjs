@@ -860,7 +860,6 @@ async function main() {
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
-    else if (f === "index-vpn.html") continue;
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js") await cp(join(RAIZ, f), join(SALIDA, f));
   }
   for (const d of ["fonts", "data/historial", "logos"]) if (existsSync(join(RAIZ, d))) await cp(join(RAIZ, d), join(SALIDA, d), { recursive: true });
@@ -925,8 +924,7 @@ async function main() {
     await writeFile(join(SALIDA, D, "index.html"), proteger(html, datos.buscador));
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
   }
-  // VPN: data/vpn.json con los enlaces de afiliado ya puestos (lo lee la portada) y, de momento, una vista previa escondida
-  // en /prueba-vpn/ (portada con la pestaña VPN) y /prueba-vpn/comparador/ (la página del comparador). Sin indexar.
+  // VPN: data/vpn-web.json (data/vpn.json con los enlaces de afiliado; lo lee la portada) y la página del comparador en /vpn/
   if (existsSync(join(RAIZ, "data", "vpn.json"))) {
     const { cuerpoVpn, enlaceVpn } = await import("./vpn.mjs");
     const vpn = JSON.parse(await readFile(join(RAIZ, "data", "vpn.json"), "utf8"));
@@ -934,19 +932,12 @@ async function main() {
     const web = { ...vpn, _nota: undefined, vpns: vpn.vpns.map((v) => ({ ...v, url: enlaceVpn(v, enl) })) };
     await mkdir(join(SALIDA, "data"), { recursive: true });
     await writeFile(join(SALIDA, "data", "vpn-web.json"), JSON.stringify(web) + "\n");
-    if (existsSync(join(RAIZ, "index-vpn.html"))) {
-      const noindex = '<meta name="robots" content="noindex,nofollow">';
-      let html = (await readFile(join(RAIZ, "index-vpn.html"), "utf8")).replace("<head>", '<head>\n<base href="/">').replace(/href="vpn\/"/g, 'href="/prueba-vpn/comparador/"').replace("</head>", noindex + "</head>");
-      if (REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
-      await mkdir(join(SALIDA, "prueba-vpn", "comparador"), { recursive: true });
-      await writeFile(join(SALIDA, "prueba-vpn", "index.html"), proteger(html, datos.buscador));
-      const { cuerpo, jsonld, desde } = cuerpoVpn(vpn, enl, "/");
-      const pag = plantilla({ titulo: "Comparador de VPN: precios y cuál es mejor para jugar | Pillao", descripcion: `Compara VPN por precio real al mes (desde ${desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: SITIO + "vpn/", raiz: "/", cuerpo, jsonld, inicio: "/prueba-vpn/" });
-      await writeFile(join(SALIDA, "prueba-vpn", "comparador", "index.html"), pag.replace(/<meta charset="utf-8">/i, (m) => m + noindex));
-    }
+    const { cuerpo, jsonld, desde } = cuerpoVpn(vpn, enl, "../");
+    await mkdir(join(SALIDA, "vpn"), { recursive: true });
+    await writeFile(join(SALIDA, "vpn", "index.html"), plantilla({ titulo: "Comparador de VPN: compara precios y paga lo justo | Pillao", descripcion: `Compara VPN por precio real al mes (desde ${desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: SITIO + "vpn/", raiz: "../", cuerpo, jsonld }));
   }
   // Con dominio propio la web está en la raíz: aquí sí vale un robots.txt que indique el sitemap
-  await writeFile(join(SALIDA, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /panel.html\nDisallow: /prueba-vpn/\n\nSitemap: ${SITIO}sitemap.xml\n`);
+  await writeFile(join(SALIDA, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /panel.html\n\nSitemap: ${SITIO}sitemap.xml\n`);
   await writeFile(join(SALIDA, "paginas.css"), estilos());
 
   // 2. Una página por juego
@@ -1018,7 +1009,7 @@ async function main() {
   await mkdir(join(SALIDA, "juegos"), { recursive: true });
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas));
   const dia = datos.actualizado.slice(0, 10);
-  const urls = [SITIO, ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
+  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
   // Google admite como mucho 50.000 direcciones por mapa: se parte en trozos y sitemap.xml es el índice de todos
   const TROZO = 40000, trozos = [];
   for (let k = 0; k < urls.length; k += TROZO) {
