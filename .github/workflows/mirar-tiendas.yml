@@ -1,0 +1,35 @@
+name: Mirar Hacoo y SoftZone
+on: { push: { branches: [mirar-tiendas] } }
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          ADMITAD_CLIENT_ID: ${{ secrets.ADMITAD_CLIENT_ID }}
+          ADMITAD_CLIENT_SECRET: ${{ secrets.ADMITAD_CLIENT_SECRET }}
+        run: node scripts/mirar_tiendas.mjs
+      - run: |
+          python3 - <<'P'
+          import glob,re,csv,collections,io
+          for f in glob.glob("hacoo-*"):
+              s=open(f,encoding="utf-8",errors="replace").read()
+              if f.endswith("csv"):
+                  rows=list(csv.DictReader(io.StringIO(s),delimiter=";" if s[:500].count(";")>s[:500].count(",") else ","))
+                  print(f,"filas",len(rows),"campos",list(rows[0])[:25] if rows else [])
+                  txt=[(r.get("name") or r.get("title") or "")+" | "+(r.get("categoryId") or r.get("category") or "")+" | "+(r.get("price") or "")+" | "+(r.get("vendor") or "") for r in rows]
+              else:
+                  txt=re.findall(r"<name>(.*?)</name>",s); print(f,"items",len(txt))
+              lego=[x for x in txt if re.search(r"\blego\b",x,re.I)]
+              comp=[x for x in txt if re.search(r"bloques|building blocks|compatible.*lego|bricks",x,re.I) and x not in lego]
+              cartas=[x for x in txt if re.search(r"pok[eé]mon|yu-?gi-?oh|magic the gathering|\bmtg\b|one piece card|lorcana|booster|sobres? de cartas|trading card|\btcg\b",x,re.I)]
+              for n,l in (("LEGO",lego),("bloques tipo LEGO",comp),("cartas",cartas)):
+                  print(f"== {n}: {len(l)}"); [print("  ",x[:160]) for x in l[:15]]
+          P
+      - env: { T: "${{ secrets.TRADEDOUBLER_TOKEN }}" }
+        run: |
+          curl -s "https://api.tradedoubler.com/1.0/productFeeds.json?token=$(echo $T|tr -d ' \n')" | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin); fs=d if isinstance(d,list) else d.get('feeds',d)
+          for f in fs: print('FEED', f.get('feedId'), f.get('name'), [p.get('name') if isinstance(p,dict) else p for p in (f.get('programs') or [])][:3], f.get('numberOfProducts'))
+          "
