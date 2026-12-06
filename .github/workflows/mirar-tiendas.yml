@@ -6,7 +6,7 @@ jobs:
     steps:
       - env: { T: "${{ secrets.TRADEDOUBLER_TOKEN }}" }
         run: |
-          curl -sL "https://api.tradedoubler.com/1.0/productsUnlimited.json;fid=51166?token=$(echo $T|tr -d ' \n')" -o s.json; ls -la s.json
+          curl -sL "https://api.tradedoubler.com/1.0/productsUnlimited.json;fid=51166?token=$(echo $T|tr -d ' \n')" -o s.json; cat s.json; echo; curl -sL "https://api.tradedoubler.com/1.0/products.json;fid=51166;limit=300?token=$(echo $T|tr -d " \n")" -o s.json; head -c 300 s.json; echo
           python3 -c "
           import json,collections
           d=json.load(open('s.json')); ps=d.get('products',d)
