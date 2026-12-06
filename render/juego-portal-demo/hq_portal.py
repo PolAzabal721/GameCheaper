@@ -33,8 +33,8 @@ def mat_portal(nombre, color):
     suma = n.new("ShaderNodeMath"); suma.operation = "ADD"; L.new(mezcla.outputs[0], suma.inputs[0]); L.new(nz.outputs["Fac"], suma.inputs[1])
     rp = n.new("ShaderNodeValToRGB"); L.new(suma.outputs[0], rp.inputs[0])
     e = rp.color_ramp.elements; e[0].position = .55; e[0].color = (*[c * .05 for c in color], 1); e[1].position = 1.4 / 1.6; e[1].color = (*color, 1)
-    e.new(1.0).color = (1, 1, 1, 1)
-    em = n.new("ShaderNodeEmission"); L.new(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 6
+    e.new(1.0).color = (*[min(1, c * 1.3 + .25) for c in color], 1)
+    em = n.new("ShaderNodeEmission"); L.new(rp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 2.2
     o = n.new("ShaderNodeOutputMaterial"); L.new(em.outputs[0], o.inputs[0]); return m
 
 def portal(loc, color, f_abre, rot=(math.radians(90), 0, 0), tam=1.0, luz=True, nombre="Portal"):
@@ -43,7 +43,7 @@ def portal(loc, color, f_abre, rot=(math.radians(90), 0, 0), tam=1.0, luz=True, 
     bpy.ops.mesh.primitive_circle_add(vertices=64, radius=1, fill_type="NGON"); d = bpy.context.object; d.data.materials.append(mat_portal(nombre + " int", color))
     d.parent = r; d.location = (0, 0, 0); d.scale = (.62 * tam, 1.0 * tam, 1)
     bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.045, major_segments=96, minor_segments=12); b = bpy.context.object
-    b.data.materials.append(mat_emision(nombre + " borde", color, 14)); b.parent = r; b.location = (0, 0, 0); b.scale = (.62 * tam, 1.0 * tam, 1)
+    b.data.materials.append(mat_emision(nombre + " borde", color, 4.5)); b.parent = r; b.location = (0, 0, 0); b.scale = (.62 * tam, 1.0 * tam, 1)
     if luz:
         bpy.ops.object.light_add(type="POINT", location=(0, 0, 0)); l = bpy.context.object; l.parent = r; l.location = (0, 0, .6)
         l.data.color = color; l.data.shadow_soft_size = 1.2; clave(l.data, "energy", [(1, 0), (f_abre, 0), (f_abre + 6, 900 * tam), (f_abre + 14, 500 * tam)])
@@ -58,6 +58,9 @@ def persona(loc, color, alto=1.75, padre=None, nombre="Persona", pelo=None):
     bv = t.modifiers.new("b", "BEVEL"); bv.width = .08; bv.segments = 4
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.13 * alto / 1.75, segments=24, ring_count=16); h = bpy.context.object; h.data.materials.append(piel); h.parent = r; h.location = (0, 0, 1.62 * alto / 1.75)
     bpy.ops.object.shade_smooth()
+    for x in (-.045, .045):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.018 * alto / 1.75, segments=12, ring_count=8); ey = bpy.context.object; ey.data.materials.append(_m("ojo", (0.02, 0.02, 0.02), .3)); ey.parent = r
+        ey.location = (x * alto / 1.75, -.12 * alto / 1.75, 1.64 * alto / 1.75)
     if pelo:
         bpy.ops.mesh.primitive_uv_sphere_add(radius=.138 * alto / 1.75, segments=24, ring_count=16); p = bpy.context.object; p.data.materials.append(_m("pelo", pelo, .7)); p.parent = r
         p.location = (0, .02, 1.66 * alto / 1.75); p.scale = (1, 1, .8); bpy.ops.object.shade_smooth()
@@ -214,7 +217,7 @@ def hq_feria(c, f0, f1, q, p):
         v = persona((sx + x, sy - 6, cz), (0.08, 0.08, 0.1), 1.82, nombre="Reclutador", pelo=(0.1, 0.08, 0.05))
         _caja((0, 0, 0), (.16, .02, .22), _m("acreditación", NAR, emit=2), v).location = (0, -.22, 1.2)
         clave(v, "location", [(f0, (sx + x, sy - 6, cz)), (f0 + int(d * .55), (sx + x * .9, sy - 1.6, cz)), (f1, (sx + x * .9, sy - 1.5, cz))], "SINE")
-    for x in (-8, 0, 8): area((cx + x, cy + 8, cz + 9), (cx + x, cy + 8, cz), 2500, 6, (1, .97, .9))
+    for x in (-8, 0, 8): area((cx + x, cy + 8, cz + 9), (cx + x, cy + 8, cz), 6000, 8, (1, .97, .9))
     foco_luz((sx, sy - 4, cz + 6), (sx, sy + .5, cz + 1.5), 4000, (1, .85, .6), 30, .5)
     volumen((cx, cy + 10, cz + 3), .008)
     claves = [(f0, (cx + .2, cy - 4, cz + 1.7), (cx, cy + 14, cz + 1.6)), (f1, (cx + .6, cy + 9.2, cz + 1.65), (sx, sy, cz + 1.7))]
@@ -286,8 +289,8 @@ def hq_camara(c, f0, f1, q, p, final=False):
             for x in (-5.4, 5.4): _caja((cx + x, cy + j * 1.2, cz + .6 + k * 1.2), (.1, 1.17, 1.17), blanco, None, .02)
     for i in range(-4, 5):
         for k in range(5): _caja((cx + i * 1.2, cy + 10.2, cz + .6 + k * 1.2), (1.17, .1, 1.17), blanco, None, .02)
-    for i in range(-4, 5): _caja((cx + i * 1.2, cy + 4, cz + 6.1), (.1, 16, .1), _m("luz techo", (1, 1, 1), emit=6))
-    area((cx, cy + 4, cz + 5.8), (cx, cy + 4, cz), 3500, 8)
+    for i in range(-4, 5): _caja((cx + i * 1.2, cy + 4, cz + 6.1), (.1, 16, .1), _m("luz techo", (1, 1, 1), emit=2.5))
+    area((cx, cy + 4, cz + 5.8), (cx, cy + 4, cz), 2200, 8)
     po = portal((cx + 5.33, cy + 5, cz + 1.6), NAR, f0 + 4, rot=(math.radians(90), 0, math.radians(90)), tam=1.3, nombre="Portal naranja")
     pa = portal((cx - 5.33, cy + 5, cz + 1.6), AZU, f0 + 12, rot=(math.radians(90), 0, math.radians(-90)), tam=1.3, nombre="Portal azul")
     cu = cubo_pruebas((cx, cy + 5, cz + 4))
