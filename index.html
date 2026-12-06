@@ -2513,7 +2513,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   }
   // Mientras llega el resto del catálogo, los cambios de pantalla se hacen solo si algo ha cambiado (sin parpadeos)
   var suave = false;
-  function poner(el, html) { if (suave && el._h === html) return; el.innerHTML = html; el._h = html; }
+  // Si no cambia nada no se repinta (así las animaciones de entrada no se repiten al tocar otra cosa)
+  function poner(el, html) { if (el._h === html && el.childNodes.length) return; el.innerHTML = html; el._h = html; }
 
   // ---------- Packs (bundles) ----------
   var destVista = "chollos";
@@ -2918,7 +2919,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     ajustarOrden();
     var lista = $("lista");
     var n = nActivos(); var nb = $("nfiltros"); nb.hidden = !n; nb.textContent = n;
-    if (!datos) { lista.innerHTML = '<div class="vacio"><b>No hay precios cargados</b>Vuelve a probar en unos minutos.</div>'; return; }
+    if (!datos) { lista._h = null; lista.innerHTML = '<div class="vacio"><b>No hay precios cargados</b>Vuelve a probar en unos minutos.</div>'; return; }
     var qTxt = f.q.trim(), q = norm(qTxt);
     var firma = firmaFiltros(); if (firma !== FIRMA_F) { FIRMA_F = firma; FIRMA_VER++; }
     if (f.orden === "packs") { pintarPacks(qTxt); return; }
@@ -2995,7 +2996,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       // Sin filtros puestos no se habla de filtros ni sale el botón de quitarlos (no hay nada que quitar)
       var conF = nActivos() > 0, ef = conF ? " con estos filtros" : "";
       lista._h = null;  // lo que había antes ya no está: la próxima vez hay que volver a pintar aunque la lista sea la misma
-      lista.innerHTML = estadoVivo + (vivo.cargando ? "" : '<div class="vacio"><b>' + (conF ? "Nada con estos filtros" : "No hay resultados") + '</b>' +
+      lista._h = null; lista.innerHTML = estadoVivo + (vivo.cargando ? "" : '<div class="vacio"><b>' + (conF ? "Nada con estos filtros" : "No hay resultados") + '</b>' +
         (f.orden === "recientes" ? "No hay lanzamientos de los últimos 30 días" + ef + "." : f.orden === "proximos" ? "No hay juegos en reserva" + ef + "." : f.orden === "skins" ? "Todavía no hay skins" + ef + "." : f.orden === "sorpresa" ? "Todavía no hay claves sorpresa" + ef + "." :
           q ? "No tenemos «" + esc(qTxt) + "»" + ef + "." : conF ? "Prueba a quitar alguno." : "Vuelve a probar en unos minutos.") + (conF ? '<br><br><button class="btn" type="button" data-limpiar>Quitar filtros</button>' : "") + '</div>');
       return;
