@@ -5,7 +5,7 @@ import bpy, math, os, json, urllib.request
 from mathutils import Vector
 
 def _mat(nombre, color, rough=.5, metal=0., sss=0., emit=0., coat=0.):
-    m = bpy.data.materials.new(nombre); m.use_nodes = True; bs = m.node_tree.nodes.get("Principled BSDF")
+    m = bpy.data.materials.new(nombre); m.use_nodes = True; bs = next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
     bs.inputs["Base Color"].default_value = (*color, 1); bs.inputs["Roughness"].default_value = rough; bs.inputs["Metallic"].default_value = metal
     if sss:
         bs.inputs["Subsurface Weight"].default_value = sss; bs.inputs["Subsurface Radius"].default_value = (1.0, .35, .2); bs.inputs["Subsurface Scale"].default_value = .03
@@ -101,7 +101,7 @@ def pbr(aid, tile=2.0, res="1k"):
     d = os.path.join(CACHE, aid, res); os.makedirs(d, exist_ok=True); fj = os.path.join(CACHE, aid, "files.json")
     if not os.path.exists(fj): open(fj, "wb").write(urllib.request.urlopen(urllib.request.Request("https://api.polyhaven.com/files/" + aid, headers={"User-Agent": "pillao"})).read())
     f = json.load(open(fj))
-    m = bpy.data.materials.new("pbr " + aid); m.use_nodes = True; n = m.node_tree.nodes; L = m.node_tree.links; bs = n.get("Principled BSDF")
+    m = bpy.data.materials.new("pbr " + aid); m.use_nodes = True; n = m.node_tree.nodes; L = m.node_tree.links; bs = next(x for x in n if x.type == "BSDF_PRINCIPLED")
     tc = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); L.new(tc.outputs["Object"], mp.inputs[0]); mp.inputs["Scale"].default_value = (1 / tile,) * 3
     def img(k, srgb):
         u = f[k][res]["jpg"]["url"]; p = os.path.join(d, os.path.basename(u))
@@ -136,4 +136,4 @@ def salon_lujo(c=(0, 0, 0)):
     bpy.ops.object.light_add(type="AREA", location=(cx + 2.5, cy + 3, cz + 2.5)); rim = bpy.context.object; rim.data.energy = 700; rim.data.size = 2; rim.data.color = (.7, .8, 1)
     rim.rotation_euler = (Vector((cx, cy + 1, cz + 1.3)) - Vector(rim.location)).to_track_quat("-Z", "Y").to_euler()
     w = bpy.context.scene.world or bpy.data.worlds.new("Mundo"); bpy.context.scene.world = w; w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (0.25, 0.17, 0.1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .4
+    bg = next(x for x in w.node_tree.nodes if x.type == "BACKGROUND"); bg.inputs[0].default_value = (0.25, 0.17, 0.1, 1); bg.inputs[1].default_value = .4
