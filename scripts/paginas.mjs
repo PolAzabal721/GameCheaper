@@ -724,6 +724,7 @@ for (const [nom, re] of SAGAS) OFERTAS.push({
 const AFILIADAS_PAG = [
   ["loaded", "Loaded", "Claves de PC y consolas", "#ff4f00", "#7a1f00", "loaded.com", TODAS_PLATS],
   ["licencias", "La Tienda de las Licencias", "Licencias de software", "#1d4ed8", "#1e3a8a", "latiendadelaslicencias.com", ["PC"]],
+  ["softzone", "SoftZone", "Licencias de software", "#0ea5e9", "#0c4a6e", "softzone.eu", ["PC"]],
   ["mrkeyshop", "Mr Key Shop", "Licencias de software", "#0f766e", "#134e4a", "mrkeyshop.com", ["PC"]],
   ["g2a", "G2A", "Mercado de claves", "#f05f00", "#1b1b1b", "g2a.com", TODAS_PLATS],
   ["gamivo", "Gamivo", "Mercado de claves", "#1f2937", "#7c3aed", "gamivo.com", TODAS_PLATS],
@@ -789,7 +790,7 @@ const BANNERS_BASE = {
   "juegos-baratos-nintendo-switch": { t: "Chollos de Nintendo", sub: "Switch y Switch 2", c1: "#e60012", c2: "#a3000d", logo: "nintendo.com" },
 };
 // Orden: menos de 5 €, mínimo histórico, tiendas afiliadas (de más a menos beneficio) y luego plataformas
-const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-difmark", "chollos-k4g", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-nuuvem", "chollos-keysworld", "chollos-ebay"];
+const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-softzone", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-difmark", "chollos-k4g", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-nuuvem", "chollos-keysworld", "chollos-ebay"];
 const TODOS_B = { ...BANNERS_BASE, ...BANNERS_AF };
 const BANNERS = {};
 for (const k of ["juegos-por-menos-de-5-euros", "juegos-en-su-minimo-historico", ...ORDEN_AF]) if (TODOS_B[k]) BANNERS[k] = TODOS_B[k];

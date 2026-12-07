@@ -146,6 +146,8 @@ jobs:
           mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
           [ -n "$U" ] && curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-es.json || rm -f feeds/licencias-es.json
           rm -f feeds/licencias.zip
+          # SoftZone (antivirus y licencias de software): por la API de productos con el token
+          TK=$(printf '%s' "$T" | tr -d '[:space:]'); [ -n "$TK" ] && curl -sSL --retry 2 --max-time 300 -o feeds/softzone-api.json "https://api.tradedoubler.com/1.0/products.json;fid=51166;limit=5000?token=$TK" && python3 scripts/td_feed.py feeds/softzone-api.json feeds/softzone.json; rm -f feeds/softzone-api.json
           if [ ! -s feeds/licencias-es.json ] || [ "$(head -c 2 feeds/licencias-es.json)" = "[]" ]; then
             TK=$(printf '%s' "$T" | tr -d '[:space:]'); [ -n "$TK" ] && curl -sSL --retry 2 --max-time 300 -o feeds/licencias-api.json "https://api.tradedoubler.com/1.0/products.json;fid=258932;limit=5000?token=$TK" && python3 scripts/td_feed.py feeds/licencias-api.json feeds/licencias-es.json; rm -f feeds/licencias-api.json
           fi

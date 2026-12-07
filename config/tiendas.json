@@ -378,5 +378,13 @@
   "formatos": [
    "digital"
   ]
+ },
+ {
+  "id": "softzone",
+  "nombre": "SoftZone",
+  "tipo": "revendedor",
+  "formatos": [
+   "digital"
+  ]
  }
 ]
