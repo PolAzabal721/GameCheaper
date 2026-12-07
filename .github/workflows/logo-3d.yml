@@ -1,0 +1,37 @@
+name: Logos 3D (prueba)
+on: { push: { branches: [logo-3d] } }
+permissions: { contents: write }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { que: [juegos, bloques, cartas] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versión de Blender
+        id: v
+        run: |
+          V=$(curl -fsSL https://download.blender.org/release/ | grep -o 'Blender5\.[0-9]*/' | sort -uV | tail -1)
+          F=$(curl -fsSL "https://download.blender.org/release/$V" | grep -o 'blender-5\.[0-9.]*-linux-x64\.tar\.xz' | sort -uV | tail -1)
+          echo "url=https://download.blender.org/release/$V$F" >> "$GITHUB_OUTPUT"; echo "f=$F" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with: { path: ~/blender, key: "blender-${{ steps.v.outputs.f }}" }
+      - run: |
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 ffmpeg webp >/dev/null
+          if [ ! -x ~/blender/blender ]; then mkdir -p ~/blender && curl -fsSL "${{ steps.v.outputs.url }}" | tar -xJ -C ~/blender --strip-components=1; fi
+          ~/blender/blender -b -noaudio -P logo3d/logo3d.py -- ${{ matrix.que }} fr 256 48 2>&1 | grep -v "^Fra:" | tail -15
+          ls fr | head -3; mkdir -p out
+          img2webp -loop 0 -lossy -q 80 -d 42 fr/${{ matrix.que }}_*.png -o out/${{ matrix.que }}.webp
+          cp fr/${{ matrix.que }}_0001.png out/${{ matrix.que }}.png
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: "logo-${{ matrix.que }}", path: out }
+  guardar:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: logo3d/salida, merge-multiple: true }
+      - run: |
+          git config user.name pillao; git config user.email pillao@users.noreply.github.com
+          git add logo3d/salida && git commit -qm "Logos 3D renderizados" && git push -q
