@@ -8,6 +8,19 @@ if zipfile.is_zipfile(origen):
 else:
     datos = open(origen, encoding="utf-8", errors="replace")
 texto = datos.read()
+if texto.lstrip().startswith("{"):
+    # Si el catálogo completo dice «Request Quota exceeded» (Tradedoubler solo deja bajarlo cuando la tienda lo cambia),
+    # el flujo pide los productos por la API normal (products.json con el token): mismo resultado, otro formato
+    filas = []
+    for x in json.loads(texto).get("products", []):
+        o = (x.get("offers") or [{}])[0]; ph = (o.get("priceHistory") or [{}])[0].get("price") or {}
+        try: p = float(ph.get("value") or 0)
+        except ValueError: continue
+        if p <= 0 or not o.get("productUrl") or "out" in str(o.get("availability") or "").lower(): continue
+        filas.append({"n": (x.get("name") or "").strip(), "p": p, "r": 0, "m": ph.get("currency") or "EUR", "u": o["productUrl"], "img": (x.get("productImage") or {}).get("url") or ""})
+    json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"Tradedoubler (API): {len(filas)} productos en {destino}")
+    sys.exit(0)
 d = csv.Sniffer().sniff(texto[:5000]).delimiter
 filas = []
 for x in csv.DictReader(io.StringIO(texto), delimiter=d):

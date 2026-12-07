@@ -141,11 +141,14 @@ jobs:
         continue-on-error: true
         env:
           F: ${{ secrets.TD_LICENCIAS_ES_FEED }}
+          T: ${{ secrets.TRADEDOUBLER_TOKEN }}
         run: |
-          [ -n "$F" ] || exit 0
           mkdir -p feeds; U=$(printf '%s' "$F" | tr -d '[:space:]')
-          curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-es.json || rm -f feeds/licencias-es.json
+          [ -n "$U" ] && curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-es.json || rm -f feeds/licencias-es.json
           rm -f feeds/licencias.zip
+          if [ ! -s feeds/licencias-es.json ] || [ "$(head -c 2 feeds/licencias-es.json)" = "[]" ]; then
+            TK=$(printf '%s' "$T" | tr -d '[:space:]'); [ -n "$TK" ] && curl -sSL --retry 2 --max-time 300 -o feeds/licencias-api.json "https://api.tradedoubler.com/1.0/products.json;fid=258932;limit=5000?token=$TK" && python3 scripts/td_feed.py feeds/licencias-api.json feeds/licencias-es.json; rm -f feeds/licencias-api.json
+          fi
       - name: Catálogo de Keysworld (Awin, licencias de software en euros)
         continue-on-error: true
         env:
@@ -179,6 +182,21 @@ jobs:
         env:
           CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
         run: python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj.json && python3 scripts/gamivo_feed.py feeds/gamivo-cj.json feeds/gamivo.json
+      - name: Respaldo de catálogos (si una tienda falla se usa su catálogo anterior)
+        uses: actions/cache/restore@v4
+        with:
+          path: .respaldo
+          key: respaldo1-${{ github.workflow }}-ninguna
+          restore-keys: respaldo1-${{ github.workflow }}-
+      - name: Usar el catálogo anterior de las tiendas que fallen
+        run: python3 scripts/respaldo_feeds.py feeds .respaldo
+      - name: Guardar el respaldo de catálogos
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .respaldo
+          key: respaldo1-${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
       - name: Catálogo del país (precios-${{ matrix.pais }}.json)
         timeout-minutes: 45
         run: node scripts/europa.mjs
