@@ -1,7 +1,7 @@
 {
  "cobertura": {
   "instantgaming (clave digital)": {
-   "pendientes": 77,
+   "pendientes": 300,
    "ejemplos": [
     "The Regreening",
     "Waltz and Jam",
@@ -11,7 +11,7 @@
    ]
   },
   "xbox (PC o Xbox)": {
-   "pendientes": 94203,
+   "pendientes": 94521,
    "ejemplos": [
     "Hollow 2",
     "Gaokao.Love.100Days",
@@ -21,17 +21,17 @@
    ]
   },
   "game (consola)": {
-   "pendientes": 36976,
+   "pendientes": 37057,
    "ejemplos": [
     "Airport Simulator: Day & Night",
-    "Songbringer",
-    "RIVE: Ultimate Edition",
     "Travis Strikes Again: No More Heroes",
-    "My Last First Kiss"
+    "ACA NEOGEO SAMURAI SHODOWN II",
+    "Songbringer",
+    "ACA NEOGEO SAMURAI SHODOWN IV"
    ]
   },
   "psstore (PS4 o PS5)": {
-   "pendientes": 5674,
+   "pendientes": 5681,
    "ejemplos": [
     "Football Manager 27",
     "Grand Theft Auto: The Trilogy – The Definitive Edition",
@@ -41,255 +41,200 @@
    ]
   },
   "ebay (consola, 2ª mano)": {
-   "pendientes": 17850,
+   "pendientes": 16883,
    "ejemplos": [
     "Transient: Extended Edition",
     "American Truck Simulator",
     "Grab the Bottle",
     "Cronos: Lazarus",
-    "Sorcerer Knights"
+    "Transistor"
    ]
   }
  },
  "playstation": {
-  "sinPrecio": 5674,
-  "sinFicha": 4958,
-  "fichasEncontradas": 1982
+  "sinPrecio": 5681,
+  "sinFicha": 4848,
+  "fichasEncontradas": 2100
  },
  "fotos": {
   "juego": {
-   "total": 100505,
-   "con": 82917,
+   "total": 101134,
+   "con": 83491,
    "porcentaje": 83
   },
   "edicion": {
-   "total": 14184,
-   "con": 12693,
-   "porcentaje": 89
+   "total": 14189,
+   "con": 12702,
+   "porcentaje": 90
   },
   "dlc": {
-   "total": 20024,
-   "con": 19457,
+   "total": 20131,
+   "con": 19563,
    "porcentaje": 97
   },
   "tarjeta": {
-   "total": 21974,
+   "total": 22095,
    "nota": "las tarjetas llevan un dibujo hecho por la web"
   }
  },
  "fotosComprobadas": {
   "steam (antiguas)": {
-   "total": 4301,
+   "total": 5075,
    "probadas": 12,
-   "fallan": 4,
+   "fallan": 7,
    "ejemplos": [
-    "Flick → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4450660/header.jpg",
-    "Hidden Legacy: Herencia oscura Edición Coleccionista → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3620060/header.jpg",
-    "Spiritus Sancti → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3954460/header.jpg"
+    "Lingering Shadow → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4427280/header.jpg",
+    "Train Sim World 7: DB BR 147 Loco Add-On → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4680730/header.jpg",
+    "Tidy Up the Christmas Market → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5224820/header.jpg"
    ]
   },
   "steam (nuevas)": {
-   "total": 3340,
+   "total": 3176,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "nintendo": {
-   "total": 10112,
+   "total": 10136,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "microsoft": {
-   "total": 14373,
+   "total": 14516,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "otras": {
-   "total": 88137,
+   "total": 88264,
    "probadas": 12,
    "fallan": 4,
    "ejemplos": [
-    "UltFoot: Football Manager → 403 https://cdn.aussui.com/products/ultfoot-football-manager-pc-steam-cd-key_cover_693cda7495d8a.jpg",
-    "Fairy Deer → 403 https://cdn.aussui.com/products/fairy-deer-steam-cd-key_cover_6911a757ebf35.jpg",
-    "Exiled Kingdoms → 403 https://cdn.aussui.com/products/exiled-kingdoms-steam-cd-key_cover_68f26c13f1a22.jpg"
+    "Ur Game: The Game of Ancient Gods → 403 https://cdn.aussui.com/products/ur-game-the-game-of-ancient-gods-steam-cd-key_cover_6974b3bcd99bf.jpg",
+    "Origami Lovers → 403 https://cdn.aussui.com/products/origami-lovers-steam-cd-key_cover_69122fa552ad0.jpg",
+    "lil' Sherman → 403 https://cdn.aussui.com/products/lil-sherman-steam-cd-key_cover_68f57cad9f692.jpg"
    ]
   }
  },
  "enlaces": {
   "steam": {
-   "ofertas": 8857,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "instantgaming": {
-   "ofertas": 9249,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "k4g": {
-   "ofertas": 90522,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 4,
-   "ejemplos": []
-  },
-  "driffle": {
-   "ofertas": 19886,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "aussui": {
-   "ofertas": 39657,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "yuplay": {
-   "ofertas": 13435,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "kinguin": {
-   "ofertas": 63554,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "loaded": {
-   "ofertas": 11182,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "gamivo": {
-   "ofertas": 15272,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "voidu": {
-   "ofertas": 4742,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "g2a": {
-   "ofertas": 24397,
-   "probadas": 6,
-   "fallan": 6,
-   "bloqueados": 0,
-   "ejemplos": [
-    "Dofus Kamas - Dakal 70M → 0",
-    "AVG Secure VPN (PC, Android, Mac, iOS) 10 Devices, 2 Years → 0",
-    "Crypto Voucher 2200 CNY → 0"
-   ]
-  },
-  "cjs": {
-   "ofertas": 52314,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "gamersgate": {
-   "ofertas": 10090,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "eshop": {
-   "ofertas": 18639,
+   "ofertas": 10018,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "psstore": {
-   "ofertas": 1396,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "game": {
-   "ofertas": 1714,
+   "ofertas": 1399,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "xbox": {
-   "ofertas": 16612,
+   "ofertas": 16642,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
+  },
+  "instantgaming": {
+   "ofertas": 9381,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "k4g": {
+   "ofertas": 90593,
+   "probadas": 6,
+   "fallan": 2,
+   "bloqueados": 3,
+   "ejemplos": [
+    "Mine the Gold → 404",
+    "Newfound Courage → 404"
+   ]
   },
   "difmark": {
-   "ofertas": 37472,
+   "ofertas": 37642,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "alcampo": {
-   "ofertas": 18,
+  "driffle": {
+   "ofertas": 19990,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "aussui": {
+   "ofertas": 39751,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "yuplay": {
+   "ofertas": 13418,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "mediamarkt": {
-   "ofertas": 1071,
+   "ofertas": 1062,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "xtralife": {
-   "ofertas": 6160,
+   "ofertas": 6153,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "ebay": {
-   "ofertas": 1375,
+  "kinguin": {
+   "ofertas": 63498,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "gamivo": {
+   "ofertas": 15499,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
-  "todoconsolas": {
-   "ofertas": 4643,
+  "voidu": {
+   "ofertas": 4749,
    "probadas": 6,
    "fallan": 0,
-   "bloqueados": 6,
+   "bloqueados": 0,
    "ejemplos": []
   },
   "gamebillet": {
-   "ofertas": 6433,
+   "ofertas": 6429,
    "probadas": 6,
-   "fallan": 1,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "g2a": {
+   "ofertas": 24450,
+   "probadas": 6,
+   "fallan": 6,
    "bloqueados": 0,
    "ejemplos": [
-    "Total War: NAPOLEON – Definitive Edition → 404"
+    "Expeditions: A MudRunner Game - Year 1 Edition → 0",
+    "Rewarble Kraken Gift Card SOL 8 USD → 0",
+    "Destiny: Rise of Iron → 0"
    ]
   },
   "ggpick": {
@@ -299,22 +244,78 @@
    "bloqueados": 0,
    "ejemplos": []
   },
-  "gameseminuevos": {
-   "ofertas": 468,
+  "cjs": {
+   "ofertas": 52214,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "todoconsolas": {
+   "ofertas": 4641,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "gamersgate": {
+   "ofertas": 9991,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "ubisoft": {
-   "ofertas": 317,
+  "ebay": {
+   "ofertas": 1394,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "loaded": {
+   "ofertas": 11155,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "eshop": {
+   "ofertas": 18613,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "game": {
+   "ofertas": 1730,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "alcampo": {
+   "ofertas": 19,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "gameseminuevos": {
+   "ofertas": 466,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "gamesporium": {
-   "ofertas": 2450,
+   "ofertas": 2444,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "ubisoft": {
+   "ofertas": 313,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
@@ -361,13 +362,20 @@
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
+  },
+  "softzone": {
+   "ofertas": 224,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
   }
  },
  "afiliados": {
   "instantGamingSinCodigo": 0
  },
  "preciosRaros": {
-  "total": 26,
+  "total": 25,
   "ejemplos": [
    "MechWarrior 5: Mercenaries: kinguin con región que no vale en España (Clave Steam · United States)",
    "Tarjeta regalo Xbox 5 €: cjs 8.2 € para una tarjeta de 5 €",
@@ -380,35 +388,35 @@
   ]
  },
  "actualizado": {
-  "precios": "2026-12-06T10:01:29.189Z",
-  "diasDesdeLaUltima": 0.2
+  "precios": "2026-12-07T14:56:47.664Z",
+  "diasDesdeLaUltima": 0.11
  },
  "historial": {
-  "series": 90977,
+  "series": 179394,
   "rotas": 0,
-  "alDia": 0,
-  "ultimoDia": "2026-11-17"
+  "alDia": 170711,
+  "ultimoDia": "2026-12-07"
  },
  "red": {
-  "comprobadas": 262,
+  "comprobadas": 268,
   "sinRespuesta": 6,
   "sinConexion": false
  },
  "resumen": {
-  "juegos": 161744,
-  "ofertas": 506576,
-  "tiendas": 60,
+  "juegos": 162836,
+  "ofertas": 508345,
+  "tiendas": 61,
   "conFoto": "74 %"
  },
- "fecha": "2026-12-06T14:46:28.331Z",
+ "fecha": "2026-12-07T17:32:00.819Z",
  "graves": [
-  "g2a: fallan todos los enlaces probados (Dofus Kamas - Dakal 70M → 0)",
-  "el historial no se escribe desde el 2026-11-17"
+  "fotos de steam (antiguas): fallan 7 de 12 (Lingering Shadow → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4427280/header.jpg)",
+  "g2a: fallan todos los enlaces probados (Expeditions: A MudRunner Game - Year 1 Edition → 0)"
  ],
  "avisos": [
-  "xbox (PC o Xbox): 443 juegos populares aún sin consultar (p. ej. Hollow 2, Gaokao.Love.100Days, Rift of the NecroDancer)",
-  "game (consola): 2267 juegos populares aún sin consultar (p. ej. Airport Simulator: Day & Night, Songbringer, RIVE: Ultimate Edition)",
+  "xbox (PC o Xbox): 445 juegos populares aún sin consultar (p. ej. Hollow 2, Gaokao.Love.100Days, Rift of the NecroDancer)",
+  "game (consola): 2310 juegos populares aún sin consultar (p. ej. Airport Simulator: Day & Night, Travis Strikes Again: No More Heroes, ACA NEOGEO SAMURAI SHODOWN II)",
   "psstore (PS4 o PS5): 304 juegos populares aún sin consultar (p. ej. Football Manager 27, Grand Theft Auto: The Trilogy – The Definitive Edition, Cyberpunk 2077: Phantom Liberty)",
-  "ebay (consola, 2ª mano): 686 juegos populares aún sin consultar (p. ej. Transient: Extended Edition, American Truck Simulator, Grab the Bottle)"
+  "ebay (consola, 2ª mano): 737 juegos populares aún sin consultar (p. ej. Transient: Extended Edition, American Truck Simulator, Grab the Bottle)"
  ]
 }
