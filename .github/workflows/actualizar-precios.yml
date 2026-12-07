@@ -217,6 +217,7 @@ jobs:
         continue-on-error: true
         env:
           ES: ${{ secrets.TD_LICENCIAS_ES_FEED }}
+          T: ${{ secrets.TRADEDOUBLER_TOKEN }}
           BR: ${{ secrets.TD_LICENCIAS_BR_FEED }}
         run: |
           mkdir -p feeds
@@ -225,6 +226,9 @@ jobs:
             curl -sSL --retry 2 --max-time 300 -o feeds/licencias.zip "$U" && python3 scripts/td_feed.py feeds/licencias.zip feeds/licencias-$P.json || rm -f feeds/licencias-$P.json
             rm -f feeds/licencias.zip
           done
+          if [ ! -s feeds/licencias-es.json ] || [ "$(head -c 2 feeds/licencias-es.json)" = "[]" ]; then
+            TK=$(printf '%s' "$T" | tr -d '[:space:]'); [ -n "$TK" ] && curl -sSL --retry 2 --max-time 300 -o feeds/licencias-api.json "https://api.tradedoubler.com/1.0/products.json;fid=258932;limit=5000?token=$TK" && python3 scripts/td_feed.py feeds/licencias-api.json feeds/licencias-es.json; rm -f feeds/licencias-api.json
+          fi
       - name: Descargar el catálogo de Todo Consolas (Awin)
         continue-on-error: true
         timeout-minutes: 8
@@ -381,6 +385,21 @@ jobs:
           python3 scripts/cj_catalogo.py 7145521 feeds/yuplay-cj.json || true   # Yuplay (unidos en CJ desde el 23 nov)
           python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj.json && python3 scripts/gamivo_feed.py feeds/gamivo-cj.json feeds/gamivo.json || true   # Gamivo (unidos en CJ desde el 25 nov)
           python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj-usd.json USD && python3 scripts/gamivo_feed.py feeds/gamivo-cj-usd.json feeds/gamivo-usd.json || true
+      - name: Respaldo de catálogos (si una tienda falla se usa su catálogo anterior)
+        uses: actions/cache/restore@v4
+        with:
+          path: .respaldo
+          key: respaldo1-${{ github.workflow }}-ninguna
+          restore-keys: respaldo1-${{ github.workflow }}-
+      - name: Usar el catálogo anterior de las tiendas que fallen
+        run: python3 scripts/respaldo_feeds.py feeds .respaldo
+      - name: Guardar el respaldo de catálogos
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .respaldo
+          key: respaldo1-${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
       - run: |
           # quita espacios o saltos de línea que se cuelan al pegar claves
           export ITAD_KEY=$(printf '%s' "$ITAD_KEY" | tr -d '[:space:]') EBAY_CLIENT_ID=$(printf '%s' "$EBAY_CLIENT_ID" | tr -d '[:space:]') EBAY_CLIENT_SECRET=$(printf '%s' "$EBAY_CLIENT_SECRET" | tr -d '[:space:]')
