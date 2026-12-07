@@ -1,0 +1,34 @@
+name: Cloudflare (prueba de la fase 1)
+on:
+  push:
+    branches: [cf-fase1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - name: La última web publicada (la misma que ve la gente ahora)
+        run: |
+          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación $id"
+          gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art && mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
+      - name: Almacén R2 (si no existe, se crea)
+        run: npx -y wrangler@4 r2 bucket list | grep -q "pillao-web" || npx -y wrangler@4 r2 bucket create pillao-web
+      - name: Subir la web a R2 (solo lo que cambia)
+        run: node --max-old-space-size=6144 scripts/cf_subir.mjs _site cloudflare/assets
+      - name: Desplegar el Worker en la dirección de prueba
+        working-directory: cloudflare
+        run: npx -y wrangler@4 deploy 2>&1 | tail -15
+      - name: Comparar la prueba con la web generada
+        run: |
+          sleep 10
+          node scripts/cf_comparar.mjs _site https://pillao-web.pillao-bb5842.workers.dev 500
