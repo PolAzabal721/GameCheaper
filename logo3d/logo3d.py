@@ -43,7 +43,7 @@ if QUE == "juegos":
     bpy.ops.mesh.primitive_cube_add(size=1); t = bpy.context.object; t.scale = (1.5, 0.28, 1.2)
     bpy.ops.object.transform_apply(scale=True); bisel(t, 0.22, 6); t.data.materials.append(mat("amarillo", hex2("#ffd23f"), 0.3, 0, 0.6)); hijo(t)
     bpy.ops.object.text_add(); tx = bpy.context.object; tx.data.body = "€"; tx.data.align_x = "CENTER"; tx.data.align_y = "CENTER"
-    tx.data.extrude = 0.09; tx.data.bevel_depth = 0.02; tx.data.bevel_resolution = 3; tx.data.size = 1.55
+    tx.data.extrude = 0.09; tx.data.bevel_depth = 0.02; tx.data.bevel_resolution = 3; tx.data.size = 1.12
     tx.rotation_euler = (math.radians(90), 0, 0); tx.location = (0, -0.16, 0.02)
     tx.data.materials.append(mat("tinta", hex2("#1a1300"), 0.45)); hijo(tx)
     raiz.rotation_euler = (0, math.radians(-4), 0)
