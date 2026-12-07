@@ -389,8 +389,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .respaldo
-          key: respaldo1-${{ github.workflow }}-ninguna
-          restore-keys: respaldo1-${{ github.workflow }}-
+          key: respaldo1-precios-ninguna
+          restore-keys: respaldo1-precios-
       - name: Usar el catálogo anterior de las tiendas que fallen
         run: python3 scripts/respaldo_feeds.py feeds .respaldo
       - name: Guardar el respaldo de catálogos
@@ -399,7 +399,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .respaldo
-          key: respaldo1-${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          key: respaldo1-precios-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
       - run: |
           # quita espacios o saltos de línea que se cuelan al pegar claves
           export ITAD_KEY=$(printf '%s' "$ITAD_KEY" | tr -d '[:space:]') EBAY_CLIENT_ID=$(printf '%s' "$EBAY_CLIENT_ID" | tr -d '[:space:]') EBAY_CLIENT_SECRET=$(printf '%s' "$EBAY_CLIENT_SECRET" | tr -d '[:space:]')

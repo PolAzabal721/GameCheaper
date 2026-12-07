@@ -186,8 +186,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .respaldo
-          key: respaldo1-${{ github.workflow }}-ninguna
-          restore-keys: respaldo1-${{ github.workflow }}-
+          key: respaldo1-europa-ninguna
+          restore-keys: respaldo1-europa-
       - name: Usar el catálogo anterior de las tiendas que fallen
         run: python3 scripts/respaldo_feeds.py feeds .respaldo
       - name: Guardar el respaldo de catálogos
@@ -196,7 +196,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .respaldo
-          key: respaldo1-${{ github.workflow }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          key: respaldo1-europa-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
       - name: Catálogo del país (precios-${{ matrix.pais }}.json)
         timeout-minutes: 45
         run: node scripts/europa.mjs
