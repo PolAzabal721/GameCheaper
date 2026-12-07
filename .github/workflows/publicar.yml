@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths-ignore: ["buscador/**", ".github/workflows/buscador.yml", "data/visitas.json", ".github/workflows/visitas.yml", "scripts/visitas.mjs"]
   workflow_run:
-    workflows: ["Actualizar precios"]
+    workflows: ["Actualizar precios", "Actualizar precios de Francia", "Actualizar precios de Portugal, Italia, Bélgica y Reino Unido"]
     types: [completed]
   workflow_dispatch:
 
@@ -18,12 +18,13 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # no se corta una publicación a medias: la nueva espera y sale justo después con lo último
+  cancel-in-progress: false
 
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     environment:
       name: github-pages
       url: ${{ steps.despliegue.outputs.page_url }}
@@ -39,20 +40,30 @@ jobs:
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
-      # GitHub Pages admite unas 10 publicaciones por hora: si dice «try again later», se espera y se vuelve a intentar sola
+      # El artefacto tarda unos segundos en estar disponible: se espera antes de publicar
+      - name: Esperar a que el artefacto esté listo
+        run: sleep 45
+      # La web pesa más de 400 MB y GitHub Pages tarda más de 10 min en copiarla: se le dan 40 min.
+      # Si falla (límite de publicaciones por hora, artefacto aún no visible…), se reintenta hasta 2 veces más
       - id: despliegue
         continue-on-error: true
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          timeout: 2400000
       - name: Esperar antes de reintentar
         if: steps.despliegue.outcome == 'failure'
-        run: sleep 420
+        run: sleep 180
       - id: despliegue2
         if: steps.despliegue.outcome == 'failure'
         continue-on-error: true
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          timeout: 2400000
       - name: Esperar otra vez
         if: steps.despliegue.outcome == 'failure' && steps.despliegue2.outcome == 'failure'
-        run: sleep 900
+        run: sleep 300
       - id: despliegue3
         if: steps.despliegue.outcome == 'failure' && steps.despliegue2.outcome == 'failure'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          timeout: 2400000
