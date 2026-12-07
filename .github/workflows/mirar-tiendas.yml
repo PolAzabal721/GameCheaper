@@ -1,31 +1,15 @@
-name: Mirar banners de Admitad
+name: Mirar Licencias
 on: { push: { branches: [mirar-tiendas] } }
 jobs:
   ver:
     runs-on: ubuntu-latest
-    permissions: { contents: write }
     steps:
-      - uses: actions/checkout@v4
       - env:
-          ADMITAD_CLIENT_ID: ${{ secrets.ADMITAD_CLIENT_ID }}
-          ADMITAD_CLIENT_SECRET: ${{ secrets.ADMITAD_CLIENT_SECRET }}
-        run: node scripts/mirar_tiendas.mjs
-      - uses: actions/upload-artifact@v4
-        with: { name: banners, path: banners.json }
-      - run: |
-          mkdir -p banners-prueba && python3 - <<'P'
-          import json,urllib.request,os,re
-          d=json.load(open("banners.json"))
-          for t in d:
-              n=0
-              for b in t["banners"]:
-                  if not b.get("img") or n>=8: continue
-                  ext=os.path.splitext(b["img"].split("?")[0])[1] or ".png"
-                  f=f"banners-prueba/{re.sub(r'[^a-z0-9]+','-',t['tienda'].lower())}-{b['w']}x{b['h']}-{n}{ext}"
-                  try:
-                      urllib.request.urlretrieve(b["img"],f); n+=1
-                  except Exception as e: print("fallo",b["img"],e)
-          P
-          cp banners.json banners-prueba/
-          git config user.name pillao; git config user.email pillao@users.noreply.github.com
-          git add banners-prueba && git commit -qm "Banners de prueba" && git push -q
+          ES: ${{ secrets.TD_LICENCIAS_ES_FEED }}
+          T: ${{ secrets.TRADEDOUBLER_TOKEN }}
+        run: |
+          U=$(printf '%s' "$ES" | tr -d '[:space:]')
+          echo "fid en el secreto: $(printf '%s' "$U" | grep -o 'fid=[0-9]*')  formato: $(printf '%s' "$U" | grep -o 'products[A-Za-z]*\.[a-z]*')"
+          curl -sSL -o a.bin -w "secreto: HTTP %{http_code} %{size_download} bytes\n" "$U"; file a.bin; (unzip -p a.bin 2>/dev/null || cat a.bin) | head -c 400; echo
+          TK=$(printf '%s' "$T" | tr -d '[:space:]')
+          curl -sL -o b.json -w "token fid 258932: HTTP %{http_code} %{size_download}\n" "https://api.tradedoubler.com/1.0/products.json;fid=258932;limit=5?token=$TK"; head -c 600 b.json; echo
