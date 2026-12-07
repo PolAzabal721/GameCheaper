@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Medir la RAM durante la actualización
+        run: bash scripts/medir_ram.sh empezar
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
@@ -203,3 +205,6 @@ jobs:
             sleep 10
           done
           exit 1
+      - name: Resumen de RAM (pico total y de cada programa)
+        if: always()
+        run: bash scripts/medir_ram.sh resumen
