@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-alan-wake-2</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#050505,#1a1a1f 50%,#4a4a52 90%)", "shader": ["#050505", "#1a1a1f", "#2b2b33", "#4a4a52", "#0f0f12"], "acento": "#e94a4a", "suelo": "#141418"};
+const JUEGO={"titulo": "Alan Wake 2", "tituloCaja": "ALAN WAKE<br>2", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 15.73, "pvp": 59.99, "plat": "Xbox Series", "clave": "CLAVE XBOX"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Alan Wake 2* salió *13 años* después del primero?", p:(lt)=>P.suelo(PALETA.suelo)+[0,1,2,3].map(i=>P.arbol(140+i*260,500+(i%2)*200,'#1f2a22')).join('')+P.cifra(lt,13,0,620,'',' AÑOS',220,PALETA.acento,.3,1.6)},
+{f:"Esta vez hay *dos protagonistas*: el escritor *Alan Wake* y la agente del *FBI* *Saga Anderson*.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(340,1500,1,'sorpresa','#f0c39a','#4a3a2a','#3a2a1f',1)+P.persona(740,1500,1,'enfadado','#c9a27a','#2a2a3a','#14121c',0)+P.lluvia(lt)},
+{f:"Y mezcla el juego con escenas grabadas con *actores reales*.", p:(lt)=>P.suelo(PALETA.suelo)+`<div style="position:absolute;left:240px;top:700px;width:600px;height:400px;border-radius:18px;background:#000;border:8px solid #2b2b33;box-shadow:0 0 60px rgba(255,255,255,.15)"></div>`+P.flash(lt,.5,'#fff')},
+{f:"Lo hizo *Remedy*, un estudio de *Finlandia*, y salió en *2023*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2023',330,760,sg(lt,.3,.7),220,'#fff')+P.lluvia(lt)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

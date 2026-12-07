@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-lies-of-p</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120a06,#3a2412 50%,#a8791f 92%)", "shader": ["#120a06", "#3a2412", "#6b4423", "#a8791f", "#2b1a0e"], "acento": "#f2c94c", "suelo": "#24160c"};
+const JUEGO={"titulo": "Lies of P", "tituloCaja": "LIES<br>OF P", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 17.99, "pvp": 44.39, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Lies of P* es la historia de *Pinocho*… convertida en un juego *de terror y espadas*?", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(540,1500,1.1,'feliz','#e9d0a8','#3a2412','#14121c',0)+`<div style="position:absolute;left:575px;top:1085px;width:${30+sg(lt,1,2)*120}px;height:16px;border-radius:8px;background:#e9d0a8"></div>`},
+{f:"Aquí, cada vez que *mientes* o dices la *verdad*, cambia el *final* que vas a ver.", p:(lt)=>P.suelo(PALETA.suelo)+P.balanza(540,900,lt,Math.sin(lt*1.5)*.6)+P.chip('VERDAD',120,1250,sg(lt,.3,.6),'#2fb36e','#fff',60)+P.chip('MENTIRA',640,1250,sg(lt,.6,.9),'#e94a4a','#fff',60)},
+{f:"Pasa en *Krat*, una ciudad inspirada en la Europa de finales del *siglo XIX*.", p:(lt)=>P.edificios('#24160c','#f2c94c',4)+P.lluvia(lt)+P.suelo(PALETA.suelo)},
+{f:"Lo hizo *Round8 Studio*, de *Corea del Sur*, y salió en *2023*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2023',330,760,sg(lt,.3,.7),220,'#fff')+P.espada(540,1150,1,-30+Math.sin(lt*3)*20,'#f2c94c')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

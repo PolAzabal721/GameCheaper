@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-outer-wilds</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#020208,#0f1430 55%,#2a1f55)", "shader": ["#020208", "#0f1430", "#2a1f55", "#3a6aa8", "#0a0a1a"], "acento": "#7fd3ff", "suelo": "#10132a"};
+const JUEGO={"titulo": "Outer Wilds", "tituloCaja": "OUTER<br>WILDS", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 8.39, "pvp": 23.39, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Outer Wilds* el *sol explota* a los *22 minutos*… y vuelves a empezar?", p:(lt)=>P.estrellas(140)+P.sol(540,900,110+sg(lt,1.5,2.6)*500,'#ffb347')+P.reloj(540,1450,lt*2,90)+P.texto('22:00',380,500,sg(lt,.2,.6),110,PALETA.acento)},
+{f:"Lo único que te llevas de cada vuelta es lo que has *aprendido*.", p:(lt)=>P.estrellas(140)+P.libroAbierto(270,900,1,sg(lt,.2,.7),'#3a2433')+P.planeta(820,520,80,'#8ab8e0','#2a1f55')},
+{f:"Empezó como el proyecto de *máster* de su director, *Alex Beachum*.", p:(lt)=>P.estrellas(100)+P.persona(540,1500,1,'feliz','#f0c39a','#3a5a2a','#3a2a1f',0)+P.libroAbierto(380,700,.6,sg(lt,.4,.8),'#2a1f55')},
+{f:"Lo hizo *Mobius Digital* y salió en *2019*.", p:(lt)=>P.estrellas(140)+P.cohete(540,1100+Math.sin(lt*2)*30,1,1)+P.texto('2019',330,560,sg(lt,.3,.7),200,'#fff')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

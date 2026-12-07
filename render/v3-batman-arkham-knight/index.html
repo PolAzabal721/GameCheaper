@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-batman-arkham-knight</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#05060f,#141a3a 50%,#3a2f5a 85%,#ff8a5a)", "shader": ["#05060f", "#141a3a", "#3a2f5a", "#ff8a5a", "#0a0d1f"], "acento": "#ffb36a", "suelo": "#141626"};
+const JUEGO={"titulo": "Batman: Arkham Knight", "tituloCaja": "BATMAN<br>ARKHAM KNIGHT", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 2.18, "pvp": 19.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Arkham Knight* conduces el *Batmóvil* por primera vez en la saga *Arkham*?", p:(lt)=>P.edificios('#0b0d1a','#ffd36a',3)+P.carretera(lt*7,'#14161f')+P.velocidad(lt)+P.coche(160+lt*70,1480,1.4,'#5a6078','',true)},
+{f:"Y con un botón se convierte en *tanque* para pelear contra drones.", p:(lt)=>P.edificios('#0b0d1a','#ffd36a',3)+P.suelo('#14161f')+P.coche(300,1480,1.6,'#5a6078','',true)+P.flash(lt,1.1,'#ffd36a')+P.particulas(lt,30,700,1300,'#ffb347',700)},
+{f:"Lo hizo *Rocksteady*, un estudio de *Londres*, y salió en *2015*.", p:(lt)=>P.edificios('#0b0d1a','#ffd36a',5)+P.luna(820,520)+P.texto('2015',330,760,sg(lt,.3,.7),220,'#fff')},
+{f:"Cierra la trilogía que empezó con *Arkham Asylum* en *2009*.", p:(lt)=>P.edificios('#0b0d1a','#ffd36a',2)+P.manicomio(540,1500,1,lt)+P.texto('2009',330,640,sg(lt,.4,.8),200,PALETA.acento)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

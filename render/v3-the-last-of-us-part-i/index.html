@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-the-last-of-us-part-i</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0a1a12,#1f4a2f 50%,#9ad08a 92%)", "shader": ["#0a1a12", "#1f4a2f", "#2f7a4a", "#9ad08a", "#14301f"], "acento": "#b8ff6a", "suelo": "#163020"};
+const JUEGO={"titulo": "The Last of Us Part I", "tituloCaja": "THE LAST OF US<br>PART I", "titCaja": 0.11, "tiendaNombre": "Instant Gaming", "precio": 21.49, "pvp": 40.57, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que el hongo de *The Last of Us*, el *Cordyceps*, *existe de verdad*?", p:(lt)=>P.suelo('#163020')+P.hongo(480,1500,1.3,sg(lt,.2,1.6))+P.lupa(780,900,1,-30)},
+{f:"En la vida real infecta a *hormigas* y les controla el cuerpo… por suerte, *no a personas*.", p:(lt)=>P.suelo('#163020')+[0,1,2,3,4].map(i=>`<div style="position:absolute;left:${200+i*150+Math.sin(lt*3+i)*10}px;top:1420px;width:70px;height:30px;border-radius:15px;background:#14121c"></div>`).join('')+P.texto('🐜',440,800,sg(lt,.3,.7),220,'#fff')},
+{f:"*Joel* y *Ellie* cruzan unos *Estados Unidos* destrozados veinte años después del brote.", p:(lt)=>P.edificios('#1f3a2a','#9ad08a',4)+P.suelo('#163020')+P.persona(420+lt*30,1500,1,'enfadado','#f0c39a','#3a4a6a','#5a3a22',1)+P.persona(600+lt*30,1500,.75,'feliz','#f0c39a','#8a3a3a','#5a3a22',1)},
+{f:"Lo hizo *Naughty Dog*: este *remake* salió en *2022* y llegó a *PC* en *2023*.", p:(lt)=>P.suelo('#163020')+P.texto('2022',140,700,sg(lt,.3,.7),180,'rgba(255,255,255,.5)')+P.texto('2023',560,1000,sg(lt,1.2,1.6),200,PALETA.acento)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

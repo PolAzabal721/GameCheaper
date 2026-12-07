@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-fallout-4</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120606,#3a0f0a 50%,#d9431a 85%,#ffb347)", "shader": ["#120606", "#3a0f0a", "#8a1f0a", "#d9431a", "#ffb347"], "acento": "#ffb347", "suelo": "#2a0f0a"};
+const JUEGO={"titulo": "Fallout 4", "tituloCaja": "FALLOUT<br>4", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 5.22, "pvp": 19.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Fallout 4* te *congelan* en un refugio… y despiertas *210 años* después?", p:(lt)=>P.suelo(PALETA.suelo)+`<div style="position:absolute;left:340px;top:700px;width:400px;height:700px;border-radius:200px 200px 30px 30px;background:linear-gradient(180deg,#9fd3ff55,#1c3a6855);border:8px solid #c9cfe0"></div>`+P.persona(540,1360,.9,'sorpresa','#c9e0ff','#3a5ad8','#3a2a1f',0)+P.cifra(lt,210,0,540,'',' AÑOS',150,PALETA.acento,.4,2)},
+{f:"Todo empieza el día en que caen las *bombas* sobre *Boston*.", p:(lt)=>P.edificios('#1a0a0a','#ffb347',3)+P.suelo(PALETA.suelo)+P.derrumbe(380,300,13,lt-.8)+P.flash(lt,.7,'#fff')},
+{f:"Tu primer compañero es un perro… que en español se llama *Albóndiga*.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(380,1500,1,'feliz','#f0c39a','#3a5ad8','#3a2a1f',1)+P.perro(720,1500,1,'#a8693a',lt,-1)+P.texto('ALBÓNDIGA',300,700,sg(lt,.8,1.2),110,PALETA.acento)},
+{f:"Lo hizo *Bethesda* y salió en *2015*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2015',330,760,sg(lt,.3,.7),220,'#fff')+P.particulas(lt,22,540,1300,'#ffb347',500)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

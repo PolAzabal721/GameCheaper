@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-mass-effect-legendary-edition</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#020208,#0f1430 55%,#2a1f55)", "shader": ["#020208", "#0f1430", "#2a1f55", "#3a6aa8", "#0a0a1a"], "acento": "#7fd3ff", "suelo": "#10132a"};
+const JUEGO={"titulo": "Mass Effect Legendary Edition", "tituloCaja": "MASS EFFECT<br>LEGENDARY EDITION", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 7.78, "pvp": 58.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Mass Effect* tus decisiones del *primer* juego se arrastran hasta el *tercero*?", p:(lt)=>P.estrellas(120)+P.planeta(800,500,120,'#3a6aa8','#141a3a',true)+[1,2,3].map(i=>P.chip(String(i),130+(i-1)*300,980,sg(lt,.2+i*.3,.6+i*.3),PALETA.acento,'#0a0a1a',120)).join('')},
+{f:"Si un compañero *muere*… en la siguiente parte *no vuelve*.", p:(lt)=>P.estrellas(100)+P.suelo(PALETA.suelo)+P.persona(380,1500,.9,'feliz','#f0c39a','#3a4a6a','#3a2a1f',1)+`<div style="position:absolute;inset:0;left:540px;background:#000;opacity:${sg(lt,1.2,2)*.85}"></div>`+P.persona(700,1500,.9,'sorpresa','#c9a27a','#6a3a3a','#14121c',0)},
+{f:"La *Legendary Edition* junta los *tres* juegos remasterizados, y salió en *2021*.", p:(lt)=>P.estrellas(100)+[1,2,3].map(i=>P.chip('ME'+i,130+(i-1)*290,760,sg(lt,.2+i*.25,.6+i*.25),PALETA.acento,'#0a0a1a',96)).join('')+P.texto('2021',360,1180,sg(lt,1.2,1.6),180,'#fff')},
+{f:"Lo hizo *BioWare*, un estudio de *Canadá*.", p:(lt)=>P.estrellas(140)+P.nave(540+Math.sin(lt)*40,900,1.3,'#c9cfe0',1)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

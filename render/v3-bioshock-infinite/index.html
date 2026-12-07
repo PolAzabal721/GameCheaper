@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-bioshock-infinite</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0e2a5a,#3a7bd5 50%,#f2d9a8 92%)", "shader": ["#0e2a5a", "#3a7bd5", "#8ab8e0", "#f2d9a8", "#1a3a6a"], "acento": "#ffe14a", "suelo": "#2a3a5a"};
+const JUEGO={"titulo": "BioShock Infinite", "tituloCaja": "BIOSHOCK<br>INFINITE", "titCaja": 0.11, "tiendaNombre": "G2A", "precio": 2.79, "pvp": 29.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *BioShock Infinite* pasa en *Columbia*, una ciudad que *flota en el cielo*?", p:(lt)=>[0,1,2,3].map(i=>P.nube(-100+i*320+Math.sin(lt+i)*40,1200+i*40,2.4)).join('')+P.castillo(380,900+Math.sin(lt)*20,.9,'#d9c8a8','#3a7bd5')+P.texto('1912',360,520,sg(lt,.4,.8),180,'#fff')},
+{f:"Estamos en *1912*, y vas a rescatar a *Elizabeth*, que puede abrir *desgarros* a otros mundos.", p:(lt)=>[0,1,2].map(i=>P.nube(i*380,1300,2.2)).join('')+P.persona(540,1300,1,'sorpresa','#f0c39a','#3a7bd5','#3a2a1f',0)+P.orbe(780,860,90*sg(lt,.8,1.4),'#7fd3ff',lt)},
+{f:"Te mueves entre edificios colgado de *raíles* en el aire.", p:(lt)=>[0,1,2].map(i=>P.nube(i*380,1300,2.2)).join('')+`<div style="position:absolute;left:-40px;right:-40px;top:900px;height:10px;background:#3a2a1f;transform:rotate(-8deg)"></div>`+P.persona(200+lt*120,980-lt*17,.6,'feliz','#f0c39a','#5a3a22','#3a2a1f',1)},
+{f:"Lo dirigió *Ken Levine* en *Irrational Games* y salió en *2013*.", p:(lt)=>P.nube(200,1200,2.5)+P.texto('2013',330,760,sg(lt,.3,.7),220,'#fff')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

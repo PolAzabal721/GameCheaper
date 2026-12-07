@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-overcooked-2</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#1a2a4a,#4a7ab8 45%,#f2d9a8 85%)", "shader": ["#1a2a4a", "#4a7ab8", "#8ab8e0", "#f2d9a8", "#2a3a5a"], "acento": "#ffd36a", "suelo": "#3a5a2a"};
+const JUEGO={"titulo": "Overcooked! 2", "tituloCaja": "OVERCOOKED!<br>2", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 4.71, "pvp": 22.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Overcooked* lo hizo un estudio de *solo dos personas*?", p:(lt)=>P.suelo('#3a5a2a')+[0,1].map(i=>P.persona(360+i*360,1500,.95,'feliz','#f0c39a',['#3a7bd5','#e94a63'][i],'#3a2a1f',i)).join('')+P.cifra(lt,2,0,600,'','',260,PALETA.acento,.2,1)},
+{f:"Se llama *Ghost Town Games* y es del *Reino Unido*.", p:(lt)=>P.suelo('#3a5a2a')+P.casita(330,1500,1.3,'#f2c4a6','#c94a4a')+P.texto('UK',700,700,sg(lt,.4,.8),160,PALETA.acento)},
+{f:"Cocináis hasta *cuatro* en la misma cocina… y la cocina se *mueve*: en camiones, en globos, entre lava.", p:(lt)=>P.carretera(lt*5)+P.camion(320+Math.sin(lt*2)*30,1480,1.3,'#e94a4a','#e9e4da',false,'COCINA')+P.pizza(760,800+Math.sin(lt*4)*40,.8)},
+{f:"Salió en *2018* y es de los mejores juegos para jugar en *sofá* con amigos.", p:(lt)=>P.suelo('#3a5a2a')+P.texto('2018',330,700,sg(lt,.3,.7),220,'#fff')+P.pizza(540,1150,1.1)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

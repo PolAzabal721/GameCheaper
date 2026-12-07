@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-little-nightmares</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#050505,#1a1a1f 50%,#4a4a52 90%)", "shader": ["#050505", "#1a1a1f", "#2b2b33", "#4a4a52", "#0f0f12"], "acento": "#e94a4a", "suelo": "#141418"};
+const JUEGO={"titulo": "Little Nightmares", "tituloCaja": "LITTLE<br>NIGHTMARES", "titCaja": 0.11, "tiendaNombre": "G2A", "precio": 3.26, "pvp": 19.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que la protagonista de *Little Nightmares* es una niña con *impermeable amarillo* llamada *Six*?", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(540,1500,.6,'sorpresa','#f0c39a','#f2c94c','#14121c',0)+P.lluvia(lt)},
+{f:"Está atrapada en *Las Fauces*, un barco enorme lleno de *monstruos* que *comen sin parar*.", p:(lt)=>P.mar(lt,1380,'#14121c')+P.barcoVapor(540,1380,1.3,lt)+P.luna(820,480)},
+{f:"Todo es *gigante* a su lado: las sillas, las mesas… y los cocineros.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(700,1500,1.7,'enfadado','#c9a27a','#e9e4da','#14121c',0)+P.persona(260,1500,.45,'sorpresa','#f0c39a','#f2c94c','#14121c',1)},
+{f:"Lo hizo *Tarsier Studios*, un estudio de *Suecia*, y salió en *2017*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2017',330,760,sg(lt,.3,.7),220,'#fff')+P.lluvia(lt)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

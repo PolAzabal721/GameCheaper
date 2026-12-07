@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-dead-cells</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#0a0618,#2a0f4a 50%,#d92a8a 90%)", "shader": ["#0a0618", "#2a0f4a", "#5a1f8a", "#d92a8a", "#1f0a3a"], "acento": "#ff6ad5", "suelo": "#1a0a2a"};
+const JUEGO={"titulo": "Dead Cells", "tituloCaja": "DEAD<br>CELLS", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 4.19, "pvp": 24.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Dead Cells* no eres una persona, sino un *montón de células* que se mete en un *cuerpo*?", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(540,1500,1,'feliz','#c9cfe0','#3a2a5a','#14121c',0)+[...Array(14)].map((_,i)=>`<i style="position:absolute;left:${500+Math.cos(i+lt*2)*120*sg(lt,0,1)}px;top:${1050+Math.sin(i*1.7+lt*2)*120*sg(lt,0,1)}px;width:26px;height:26px;border-radius:50%;background:#7fe0c9;box-shadow:0 0 14px #7fe0c9"></i>`).join('')},
+{f:"Cada vez que *mueres*, el castillo *cambia* y empiezas de *cero*.", p:(lt)=>P.castillo(540,1500,1.1,'#2a1f55','#ff6ad5')+P.flash(lt,1,'#fff')+P.texto('0',470,600,sg(lt,1.2,1.5),260,PALETA.acento)},
+{f:"Lo hizo *Motion Twin*, un estudio de *Burdeos*, en *Francia*.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('FRANCIA',260,700,sg(lt,.3,.7),150,PALETA.acento)+P.edificios('#1a0a2a','#ff6ad5',4,.6)},
+{f:"Salió completo en *2018* y ha vendido *millones* de copias.", p:(lt)=>P.suelo(PALETA.suelo)+P.texto('2018',330,760,sg(lt,.3,.7),220,'#fff')+P.espada(540,1150,1,-30+Math.sin(lt*3)*20)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

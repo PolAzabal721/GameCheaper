@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-kenshi</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#1a2a4a,#4a7ab8 45%,#f2d9a8 85%)", "shader": ["#1a2a4a", "#4a7ab8", "#8ab8e0", "#f2d9a8", "#2a3a5a"], "acento": "#ffd36a", "suelo": "#3a5a2a"};
+const JUEGO={"titulo": "Kenshi", "tituloCaja": "KENSHI", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 5.99, "pvp": 26.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Kenshi* lo programó prácticamente *una sola persona*, *Chris Hunt*, durante unos *12 años*?", p:(lt)=>P.arena(1500,'#d9b88a')+P.persona(540,1500,1,'feliz','#f0c39a','#3a4a6a','#3a2a1f',0)+P.cifra(lt,12,0,620,'',' AÑOS',200,PALETA.acento,.4,1.8)},
+{f:"Empiezas *sin nada*, en un desierto enorme, y puedes ser *lo que quieras*: comerciante, ladrón o esclavo.", p:(lt)=>P.arena(1500,'#d9b88a')+P.cactus(200,260)+P.cactus(880,200)+P.persona(540,1500,.8,'sorpresa','#f0c39a','#c9b58a','#3a2a1f',0)+P.sol(820,520)},
+{f:"Si pierdes un *brazo* en combate… te puedes poner uno *robótico*.", p:(lt)=>P.arena(1500,'#d9b88a')+P.persona(540,1500,1,'enfadado','#f0c39a','#3a4a6a','#3a2a1f',0)+`<div style="position:absolute;left:640px;top:1150px;width:150px;height:36px;border-radius:12px;background:linear-gradient(90deg,#c9cfe0,#6a7390);opacity:${sg(lt,.8,1.2)}"></div>`},
+{f:"Salió en *2018* después de años en *acceso anticipado*.", p:(lt)=>P.arena(1500,'#d9b88a')+P.texto('2018',330,760,sg(lt,.3,.7),220,'#fff')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

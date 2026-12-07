@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-mortal-kombat-1</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120606,#3a0f0a 50%,#d9431a 85%,#ffb347)", "shader": ["#120606", "#3a0f0a", "#8a1f0a", "#d9431a", "#ffb347"], "acento": "#ffb347", "suelo": "#2a0f0a"};
+const JUEGO={"titulo": "Mortal Kombat 1", "tituloCaja": "MORTAL<br>KOMBAT 1", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 6.99, "pvp": 49.99, "plat": "Xbox Series", "clave": "CLAVE XBOX"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Mortal Kombat* ayudó a crear las *edades recomendadas* de los videojuegos?", p:(lt)=>P.suelo(PALETA.suelo)+P.chip('+18',330,700,sg(lt,.3,.7),'#e94a4a','#fff',200)+P.particulas(lt,20,540,800,'#ffb347',500)},
+{f:"Sus *fatalities* fueron tan polémicos que en *1994* nació la *ESRB*, el sistema de clasificación de Estados Unidos.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(300,1500,1,'enfadado','#f0c39a','#d9b23a','#14121c',1)+P.persona(780,1500,1,'sorpresa','#c9a27a','#3a5ad8','#14121c',0)+P.flash(lt,1.3,'#e94a4a')+P.texto('1994',360,560,sg(lt,1.6,2),180,PALETA.acento)},
+{f:"La saga nació en las *recreativas* en *1992*.", p:(lt)=>P.suelo(PALETA.suelo)+P.maquina(540,1500,sg(lt,.2,.6),'#e94a4a')+P.texto('1992',360,560,sg(lt,.6,1),180,'#fff')},
+{f:"Y *Mortal Kombat 1* (*2023*) reinicia todo el universo. Lo hizo *NetherRealm*, de *Chicago*.", p:(lt)=>P.suelo(PALETA.suelo)+P.edificios('#1a0a0a','#ffb347',6)+P.calendario(330,560,'SEP','2023',sg(lt,.1,.5),0)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

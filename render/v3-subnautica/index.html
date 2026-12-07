@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-subnautica</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#031726,#0a3a5a 50%,#1f8fb0 92%)", "shader": ["#031726", "#0a3a5a", "#14607f", "#1f8fb0", "#062438"], "acento": "#7fe8ff", "suelo": "#062438"};
+const JUEGO={"titulo": "Subnautica", "tituloCaja": "SUBNAUTICA", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 5.99, "pvp": 29.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Subnautica* pasa casi entero *bajo el agua* de un planeta *alienígena*?", p:(lt)=>P.mar(lt,620,'#1f8fb0')+P.planeta(820,330,90,'#7fe8ff','#14607f')+P.astronauta(540,1050+Math.sin(lt*1.5)*30,.9,'#f2f2f7','#ffb347',Math.sin(lt)*8)+P.particulas(lt,18,540,1400,'#cfefff',300)},
+{f:"Tu nave se *estrella* en el planeta *4546B*… y tienes que sobrevivir *buceando*.", p:(lt)=>P.flash(lt,.2,'#ff8a3d')+P.nave(380+lt*60,500+lt*lt*120,1,'#c9cfe0',1)+P.mar(lt,1150,'#1f8fb0')+P.texto('4546B',300,1400,sg(lt,1,1.4),150,PALETA.acento)},
+{f:"Ahí abajo viven los *leviatanes*: bichos de *decenas de metros*.", p:(lt)=>P.mar(lt,300,'#0a3a5a')+P.dragon(560+Math.sin(lt)*80,1050,1.6,'#0e2a3a',0,Math.sin(lt*2))+P.astronauta(220,700,.35,'#f2f2f7','#ffb347',0)},
+{f:"Lo hizo *Unknown Worlds* y salió completo en *2018*, después de años en *acceso anticipado*.", p:(lt)=>P.mar(lt,900,'#1f8fb0')+P.calendario(330,560,'ENE','2018',sg(lt,.1,.5),0)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

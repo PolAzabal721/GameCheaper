@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-slime-rancher</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#1a1040,#4a2a7a 50%,#f2b8d8 92%)", "shader": ["#1a1040", "#4a2a7a", "#8a4ab8", "#f2b8d8", "#2a1a5a"], "acento": "#ffd36a", "suelo": "#2a1a4a"};
+const JUEGO={"titulo": "Slime Rancher", "tituloCaja": "SLIME<br>RANCHER", "titCaja": 0.11, "tiendaNombre": "Loaded", "precio": 1.89, "pvp": 23.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Slime Rancher* tienes una *granja de slimes* en un planeta lejano?", p:(lt)=>P.colinas('#2f7a4a',1250,lt*10)+P.suelo('#2f7a4a')+[0,1,2,3,4].map(i=>`<div style="position:absolute;left:${140+i*180}px;top:${1380-Math.abs(Math.sin(lt*3+i))*120}px;width:120px;height:110px;border-radius:60px 60px 40px 40px;background:${['#ff7ab6','#7fd3ff','#ffd36a','#b8ff6a','#c9a2ff'][i]};box-shadow:inset -12px -10px 0 rgba(0,0,0,.15)"></div>`).join('')},
+{f:"Les das de comer… y sueltan unas *gemas*, los *plorts*, que *vendes* por dinero.", p:(lt)=>P.suelo('#2f7a4a')+[0,1,2].map(i=>P.chip('◆',300+i*180,1100-sg(lt,.4+i*.3,.9+i*.3)*200,sg(lt,.4+i*.3,.9+i*.3),'#ff7ab6','#fff',80)).join('')+P.billete(760,900,sg(lt,1.4,1.8),8)},
+{f:"Pero si un slime se come el plort de *otro*… se convierte en un *híbrido*.", p:(lt)=>P.suelo('#2f7a4a')+`<div style="position:absolute;left:390px;top:1150px;width:300px;height:260px;border-radius:150px 150px 90px 90px;background:linear-gradient(90deg,#ff7ab6,#7fd3ff);transform:scale(${.6+sg(lt,.5,1)*.4})"></div>`},
+{f:"Lo hizo *Monomi Park* y salió en *2017*.", p:(lt)=>P.colinas('#2f7a4a',1250,lt*10)+P.suelo('#2f7a4a')+P.texto('2017',330,760,sg(lt,.3,.7),220,'#fff')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

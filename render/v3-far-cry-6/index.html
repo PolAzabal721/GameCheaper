@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-far-cry-6</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120606,#3a0f0a 50%,#d9431a 85%,#ffb347)", "shader": ["#120606", "#3a0f0a", "#8a1f0a", "#d9431a", "#ffb347"], "acento": "#ffb347", "suelo": "#2a0f0a"};
+const JUEGO={"titulo": "Far Cry 6", "tituloCaja": "FAR CRY<br>6", "titCaja": 0.11, "tiendaNombre": "K4G", "precio": 8.98, "pvp": 59.42, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Far Cry 6* el villano lo interpreta *Giancarlo Esposito*, el *Gus Fring* de *Breaking Bad*?", p:(lt)=>P.suelo(PALETA.suelo)+P.palmera(160,900,Math.sin(lt)*4)+P.palmera(920,800,-Math.sin(lt)*4)+P.persona(540,1500,1.2,'enfadado','#8a5a3a','#e9e4da','#14121c',0)},
+{f:"Hace de *Antón Castillo*, el dictador de *Yara*, una isla del *Caribe* inspirada en *Cuba*.", p:(lt)=>P.mar(lt,1250,'#1f7fb8')+P.arena(1450)+P.palmera(200,700,Math.sin(lt)*4)+P.palmera(860,600,-Math.sin(lt)*4)+P.texto('YARA',360,640,sg(lt,.4,.8),170,PALETA.acento)},
+{f:"Y uno de tus compañeros es *Guapo*, un *cocodrilo*.", p:(lt)=>P.suelo(PALETA.suelo)+P.dino(540,1500,1,'#4f8a3c',Math.max(0,Math.sin(lt*4)))+P.texto('GUAPO',360,700,sg(lt,.5,.9),150,PALETA.acento)},
+{f:"Lo hizo *Ubisoft* y salió en *2021*. Y aquí todo *vuela por los aires*.", p:(lt)=>P.suelo(PALETA.suelo)+P.derrumbe(400,280,12,lt-.6)+P.flash(lt,.6,'#ffb347')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-deep-rock-galactic</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120a06,#3a2412 50%,#a8791f 92%)", "shader": ["#120a06", "#3a2412", "#6b4423", "#a8791f", "#2b1a0e"], "acento": "#f2c94c", "suelo": "#24160c"};
+const JUEGO={"titulo": "Deep Rock Galactic", "tituloCaja": "DEEP ROCK<br>GALACTIC", "titCaja": 0.11, "tiendaNombre": "Instant Gaming", "precio": 7.69, "pvp": 29.96, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Deep Rock Galactic* eres un *enano minero*… en el *espacio*?", p:(lt)=>P.estrellas(80)+P.planeta(780,520,140,'#a8791f','#3a2412')+P.persona(400,1500,.9,'feliz','#f0c39a','#d98a1f','#a8541f',1)},
+{f:"Bajáis *cuatro* jugadores a cuevas que se generan *al azar*: nunca son iguales.", p:(lt)=>P.suelo('#24160c')+P.montana(200,1500,500,800,'#3a2412')+P.montana(860,1500,600,700,'#2b1a0e')+[0,1,2,3].map(i=>P.persona(180+i*230,1500,.6,'feliz','#f0c39a',['#d98a1f','#3a7bd5','#2fb36e','#e94a63'][i],'#a8541f',i%2)).join('')},
+{f:"Y el saludo de los mineros es famoso: *¡Rock and Stone!*", p:(lt)=>P.suelo('#24160c')+P.bocadillo('¡ROCK AND STONE!',180,700,sg(lt,.2,.5),720)+P.particulas(lt,26,540,1300,'#f2c94c',600)+P.flash(lt,.3,'#f2c94c')},
+{f:"Lo hizo *Ghost Ship Games*, un estudio de *Dinamarca*, y salió en *2020*.", p:(lt)=>P.suelo('#24160c')+P.texto('2020',330,760,sg(lt,.3,.7),220,'#fff')+P.lluviaLadrillos(lt,8,['#a8791f','#6b4423','#f2c94c'])}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

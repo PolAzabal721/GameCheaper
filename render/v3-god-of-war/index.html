@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-god-of-war</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#081428,#1c3a68 50%,#8ab8e0 90%)", "shader": ["#081428", "#1c3a68", "#3a6aa8", "#8ab8e0", "#12284a"], "acento": "#9fd3ff", "suelo": "#14284a"};
+const JUEGO={"titulo": "God of War", "tituloCaja": "GOD OF<br>WAR", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 14.43, "pvp": 49.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *God of War* (*2018*) está grabado como un *único plano*, sin *cortes* de cámara?", p:(lt)=>P.montana(240,1500,600,800,'#3a6aa8')+P.montana(820,1500,500,600,'#1c3a68')+P.suelo('#14284a')+`<div style="position:absolute;left:340px;top:640px;width:400px;height:300px;border:10px solid #fff;border-radius:20px;opacity:${sg(lt,.3,.7)}"></div>`+P.texto('1 PLANO',345,1000,sg(lt,.8,1.2),110,PALETA.acento)},
+{f:"*Kratos* deja Grecia y viaja con su hijo *Atreus* a la *mitología nórdica*.", p:(lt)=>P.montana(540,1500,900,900,'#1c3a68')+P.suelo('#14284a')+P.persona(420,1500,1.1,'enfadado','#e8d8c8','#5a3a22','#f2f2f7',1)+P.persona(620,1500,.7,'feliz','#f0c39a','#3a5a2a','#a8541f',0)+[...Array(30)].map((_,i)=>`<i style="position:absolute;left:${(i*97+lt*40)%1080}px;top:${(i*131+lt*160)%1500}px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7"></i>`).join('')},
+{f:"Lo hizo *Santa Monica Studio* y ganó el *juego del año* en *The Game Awards 2018*.", p:(lt)=>P.suelo('#14284a')+P.copa(540,780,1.2)+P.destellos(lt,12,'#ffe14a')},
+{f:"Salió en *PS4* y en *2022* llegó a *PC*.", p:(lt)=>P.suelo('#14284a')+P.texto('2018',140,700,sg(lt,.3,.7),180,'rgba(255,255,255,.5)')+P.texto('2022',560,1000,sg(lt,1.2,1.6),200,PALETA.acento)}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-prey</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#020208,#0f1430 55%,#2a1f55)", "shader": ["#020208", "#0f1430", "#2a1f55", "#3a6aa8", "#0a0a1a"], "acento": "#7fd3ff", "suelo": "#10132a"};
+const JUEGO={"titulo": "Prey", "tituloCaja": "PREY", "titCaja": 0.11, "tiendaNombre": "Yuplay", "precio": 3.95, "pvp": 29.99, "plat": "PC", "clave": "CLAVE STEAM"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que en *Prey* los enemigos se pueden convertir en *cualquier objeto*… como una *taza*?", p:(lt)=>P.suelo(PALETA.suelo)+`<div style="position:absolute;left:470px;top:${1300}px;width:140px;height:160px;border-radius:0 0 30px 30px;background:#e9e4da;opacity:${1-sg(lt,1.4,1.7)}"></div>`+`<div style="position:absolute;left:420px;top:1220px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#14121c,#14121c 50%,transparent 70%);opacity:${sg(lt,1.4,1.8)};transform:scale(${sg(lt,1.4,1.8)})"></div>`},
+{f:"Se llaman *Mimics*, y nunca sabes si la silla de al lado es una silla… o *no*.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(300,1500,1,'sorpresa','#f0c39a','#3a4a6a','#3a2a1f',1)+P.mancha(760,1350,1,'#14121c',lt)},
+{f:"Pasa en *Talos I*, una estación espacial, y tienes un arma que dispara *espuma* para escalar paredes.", p:(lt)=>P.estrellas(120)+P.planeta(820,520,130,'#3a6aa8','#141a3a')+P.nave(380,900,1.4,'#c9cfe0',0)},
+{f:"Lo hizo *Arkane Studios*, en *Austin*, y salió en *2017*.", p:(lt)=>P.estrellas(100)+P.texto('2017',330,760,sg(lt,.3,.7),220,'#fff')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>

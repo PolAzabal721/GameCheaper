@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v3-black-myth-wukong</title></head><body>
+<script src="kit.js"></script>
+<script src="historia.js"></script>
+<script src="piezas2.js"></script>
+<script src="fisica.js"></script>
+<script>
+const PALETA={"cielo": "linear-gradient(180deg,#120a06,#3a2412 50%,#a8791f 92%)", "shader": ["#120a06", "#3a2412", "#6b4423", "#a8791f", "#2b1a0e"], "acento": "#f2c94c", "suelo": "#24160c"};
+const JUEGO={"titulo": "Black Myth: Wukong", "tituloCaja": "BLACK MYTH<br>WUKONG", "titCaja": 0.11, "tiendaNombre": "Aussui", "precio": 27.8, "pvp": 52.76, "plat": "PS5", "clave": "CLAVE PSN"};
+const ESC0=0;
+const ESCENAS=[
+{f:"¿Sabías que *Black Myth: Wukong* se basa en una novela china del *siglo XVI*, *Viaje al Oeste*?", p:(lt)=>P.montana(260,1500,600,900,'#3a2412','#e9dcb8')+P.montana(820,1500,500,700,'#2b1a0e','#e9dcb8')+P.libroAbierto(270,800,1,sg(lt,.3,.8),'#7a2a2a')},
+{f:"Eres el *Rey Mono*, que pelea con un *bastón* que se *estira* a voluntad.", p:(lt)=>P.suelo(PALETA.suelo)+P.persona(380,1500,1.1,'enfadado','#c9a27a','#a8541f','#5a3a22',1)+`<div style="position:absolute;left:450px;top:1180px;width:${120+sg(lt,.6,1.3)*480}px;height:22px;border-radius:11px;background:linear-gradient(90deg,#f2c94c,#a8791f)"></div>`},
+{f:"Vendió más de *10 millones* de copias en sus *tres primeros días*.", p:(lt)=>P.suelo(PALETA.suelo)+P.cifra(lt,10,0,640,'+','M',240,PALETA.acento,.2,1.6)+P.destellos(lt,10,'#ffe14a')},
+{f:"Lo hizo *Game Science*, un estudio *chino*, y salió en *2024*.", p:(lt)=>P.montana(540,1500,900,900,'#3a2412','#e9dcb8')+P.texto('2024',330,600,sg(lt,.3,.7),220,'#fff')}
+];
+montar(); iniciar();
+</script>
+<script src="acabado.js"></script>
+</body></html>
