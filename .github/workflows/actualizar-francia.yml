@@ -166,6 +166,11 @@ jobs:
           if [ ! -s feeds/licencias-es.json ] || [ "$(head -c 2 feeds/licencias-es.json)" = "[]" ]; then
             TK=$(printf '%s' "$T" | tr -d '[:space:]'); [ -n "$TK" ] && curl -sSL --retry 2 --max-time 300 -o feeds/licencias-api.json "https://api.tradedoubler.com/1.0/products.json;fid=258932;limit=5000?token=$TK" && python3 scripts/td_feed.py feeds/licencias-api.json feeds/licencias-es.json; rm -f feeds/licencias-api.json
           fi
+      - name: Catálogo de GOG (Admitad; enlace de afiliado del feed y precio de cada país del catálogo de GOG)
+        continue-on-error: true
+        env:
+          ADMITAD_GOG_FEED: ${{ secrets.ADMITAD_GOG_FEED }}
+        run: python3 scripts/gog_catalogo.py FR
       - name: Respaldo de catálogos (si una tienda falla se usa su catálogo anterior)
         uses: actions/cache/restore@v4
         with:

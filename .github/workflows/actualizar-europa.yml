@@ -184,6 +184,11 @@ jobs:
         env:
           CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
         run: python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj.json && python3 scripts/gamivo_feed.py feeds/gamivo-cj.json feeds/gamivo.json
+      - name: Catálogo de GOG (Admitad; enlace de afiliado del feed y precio de cada país del catálogo de GOG)
+        continue-on-error: true
+        env:
+          ADMITAD_GOG_FEED: ${{ secrets.ADMITAD_GOG_FEED }}
+        run: python3 scripts/gog_catalogo.py $(echo "${{ matrix.pais }}" | sed 's/^uk$/gb/')
       - name: Respaldo de catálogos (si una tienda falla se usa su catálogo anterior)
         uses: actions/cache/restore@v4
         with:

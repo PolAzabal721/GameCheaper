@@ -3,6 +3,7 @@
 // De los catálogos de claves se usan las globales y las de Europa (las que son solo de otro país se descartan); GamersGate con su
 // feed del país; tiendas de PC por IsThereAnyDeal (país del mercado), Microsoft Store, PlayStation Store y Nintendo eShop del país.
 import { k4gFilas } from "./k4g.mjs";
+import { gogFilas } from "./gog.mjs";
 // SoftZone (Tradedoubler): licencias de software. Valen en cualquier país e idioma; las «EXTRANJERA USA/CA» se registran la primera vez con ese país
 const szCond = (n) => { const m = /EXTRANJERA\s+(USA|US|CA|UK|MX)\b/i.exec(n || ""); return "Licencia digital · Global" + (m ? " · registro en " + ({ USA: "EE. UU.", US: "EE. UU.", CA: "Canadá", UK: "Reino Unido", MX: "México" })[m[1].toUpperCase()] : ""); };
 const szNombre = (n) => html2txt(n).replace(/\s+EXTRANJERA\s+\w+\b/i, "").replace(/[™®©]/g, "").replace(/\s+/g, " ").trim()
@@ -270,6 +271,16 @@ async function main() {
       condicion: f.caja ? "Licencia en caja · Reino Unido" : "Licencia · Reino Unido", url: f.u, _loc: 1 });
     suma("mbo");
   }
+  // GOG (Admitad): su catálogo con el precio de este país (Reino Unido, en libras) y nuestro enlace; va con la tienda «itad-gog» de siempre y sustituye
+  // a lo que llegaba de GOG por IsThereAnyDeal (sin duplicar)
+  let gogN = 0;
+  for (const o of gogFilas(await leer(`feeds/gog-${CFG.iso.toLowerCase()}.json`, []))) {
+    const j = juego(o.nombre, o.tipo); if (!j) continue;
+    if (!j.img && o.img) j.img = o.img;
+    tienda("itad-gog", "GOG", "oficial");
+    ofertar(j, { tienda: "itad-gog", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, url: o.url, _loc: 1 });
+    gogN++; suma("gog");
+  }
   // SoftZone (Tradedoubler): licencias de software en euros que valen en cualquier país e idioma
   for (const f of await leer("feeds/softzone.json", [])) {
     if (!(f.p > 0)) continue;
@@ -318,7 +329,7 @@ async function main() {
           for (const x of g.deals || []) {
             if (!(x.price?.amount > 0) || x.price.currency !== MON) continue;
             const nombre = x.shop?.name || String(x.shop?.id), id0 = /^steam$/i.test(nombre) ? "steam" : "itad-" + nombre.toLowerCase().replace(/[^a-z0-9]+/g, "");
-            if (id0 === "itad-gamersgate" || (id0 === "itad-voidu" && voiduN) || (id0 === "itad-gamebillet" && gbN) || (id0 === "itad-gamesporium" && gspN)) continue;   // ya viene de su feed, con nuestro enlace
+            if ((id0 === "itad-gog" && gogN) || id0 === "itad-gamersgate" || (id0 === "itad-voidu" && voiduN) || (id0 === "itad-gamebillet" && gbN) || (id0 === "itad-gamesporium" && gspN)) continue;   // ya viene de su feed, con nuestro enlace
             const id = { "itad-microsoftstore": "xbox" }[id0] || id0;
             const oficial = OFICIALES_PC.test(nombre);
             const j = juego(e.titulo, e.tipo); if (!j) continue;

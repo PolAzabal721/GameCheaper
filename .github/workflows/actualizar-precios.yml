@@ -387,6 +387,11 @@ jobs:
           python3 scripts/cj_catalogo.py 7145521 feeds/yuplay-cj.json || true   # Yuplay (unidos en CJ desde el 23 nov)
           python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj.json && python3 scripts/gamivo_feed.py feeds/gamivo-cj.json feeds/gamivo.json || true   # Gamivo (unidos en CJ desde el 25 nov)
           python3 scripts/cj_catalogo.py 6086371 feeds/gamivo-cj-usd.json USD && python3 scripts/gamivo_feed.py feeds/gamivo-cj-usd.json feeds/gamivo-usd.json || true
+      - name: Catálogo de GOG (Admitad; enlace de afiliado del feed y precio de cada país del catálogo de GOG)
+        continue-on-error: true
+        env:
+          ADMITAD_GOG_FEED: ${{ secrets.ADMITAD_GOG_FEED }}
+        run: python3 scripts/gog_catalogo.py ES DE US AR MX BR CL CO PE PY
       - name: Respaldo de catálogos (si una tienda falla se usa su catálogo anterior)
         uses: actions/cache/restore@v4
         with:

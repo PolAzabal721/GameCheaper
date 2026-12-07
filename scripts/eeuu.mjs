@@ -11,6 +11,7 @@
 //   - Instant Gaming (claves Worldwide en dólares), Yuplay (las que se activan en EE. UU.), Driffle y GamersGate (feed de EE. UU.)
 // Las fotos, los nombres y la popularidad se toman del catálogo de España (precios.json) cuando es el mismo juego.
 import { k4gFilas } from "./k4g.mjs";
+import { gogFilas } from "./gog.mjs";
 // SoftZone (Tradedoubler): licencias de software. Valen en cualquier país e idioma; las «EXTRANJERA USA/CA» se registran la primera vez con ese país
 const szCond = (n) => { const m = /EXTRANJERA\s+(USA|US|CA|UK|MX)\b/i.exec(n || ""); return "Licencia digital · Global" + (m ? " · registro en " + ({ USA: "EE. UU.", US: "EE. UU.", CA: "Canadá", UK: "Reino Unido", MX: "México" })[m[1].toUpperCase()] : ""); };
 const szNombre = (n) => html2txt(n).replace(/\s+EXTRANJERA\s+\w+\b/i, "").replace(/[™®©]/g, "").replace(/\s+/g, " ").trim()
@@ -224,6 +225,16 @@ async function main() {
     ofertar(j, { tienda: "nuuvem", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,
       condicion: `Clave ${f.pl} · Global`, url: f.u });
   }
+  // GOG (Admitad): su catálogo con el precio de EE. UU. (en dólares) y nuestro enlace; va con la tienda «itad-gog» de siempre y sustituye
+  // a lo que llegaba de GOG por IsThereAnyDeal (sin duplicar)
+  let gogN = 0;
+  for (const o of gogFilas(await leer(`feeds/gog-${"us"}.json`, []))) {
+    const j = juego(o.nombre, o.tipo); if (!j) continue;
+    if (!j.img && o.img) j.img = o.img;
+    tienda("itad-gog", "GOG", "oficial");
+    ofertar(j, { tienda: "itad-gog", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, url: o.url });
+    gogN++; cuenta.gog = (cuenta.gog || 0) + 1;
+  }
   // SoftZone (Tradedoubler): licencias de software que valen en cualquier país e idioma; en euros → dólares
   for (const f of await leer("feeds/softzone.json", [])) {
     if (!(f.p > 0) || !tasas.EUR) continue;
@@ -295,7 +306,7 @@ async function main() {
           for (const x of g.deals || []) {
             if (!(x.price?.amount > 0) || x.price.currency !== "USD") continue;
             const nombre = x.shop?.name || String(x.shop?.id), id0 = /^steam$/i.test(nombre) ? "steam" : "itad-" + nombre.toLowerCase().replace(/[^a-z0-9]+/g, "");
-            if ((id0 === "itad-voidu" && voiduN) || (id0 === "itad-gamebillet" && gbN) || (id0 === "itad-gamesporium" && gspUSD.length)) continue;
+            if ((id0 === "itad-gog" && gogN) || (id0 === "itad-voidu" && voiduN) || (id0 === "itad-gamebillet" && gbN) || (id0 === "itad-gamesporium" && gspUSD.length)) continue;
             const id = { "itad-microsoftstore": "xbox", "itad-gamersgate": "gamersgate" }[id0] || id0;
             const oficial = OFICIALES_PC.test(nombre);
             const j = juego(e.titulo, e.tipo); if (!j) continue;

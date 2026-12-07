@@ -17,6 +17,7 @@
 // Si una fuente falla, se conservan sus ofertas anteriores para no dejar huecos.
 
 import { k4gFilas } from "./k4g.mjs";
+import { gogFilas } from "./gog.mjs";
 import { completar, compactar, partir, guardarPartes } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
@@ -1611,6 +1612,25 @@ async function keysworldFeed(juegos) {
   console.log(`Keysworld: ${n} licencias de software`);
   return n;
 }
+// GOG (Admitad): catálogo entero con el precio de España y nuestro enlace; va con la tienda «itad-gog» de siempre (sin duplicar)
+let GOG_OK = false;
+async function gogFeed(juegos) {
+  let filas; try { filas = gogFilas(JSON.parse(await readFile(join(RAIZ, "feeds", "gog-es.json"), "utf8"))); } catch { return 0; }
+  if (!filas.length) return 0;
+  const porLlave = new Map(); for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0, nuevos = 0;
+  for (const o of filas) {
+    const k = llave(o.nombre); if (!k) continue;
+    let j = porLlave.get(k);
+    if (!j) { if (NO_PRODUCTO.test(k)) continue; j = juego(o.nombre, { pop: 99999, ...(o.tipo === "dlc" ? { tipo: "dlc" } : {}) }); if (!j) continue; porLlave.set(k, j); nuevos++; }
+    if (o.img) ponerImagen(j, "gog", o.img);
+    ofertar(j, { tienda: "itad-gog", plataforma: "PC", precio: o.precio, regular: o.regular, stock: true, url: o.url, fuente: "gog" });
+    j.revisado.add("itad-gog"); visitar("gog", j); n++;
+  }
+  GOG_OK = n > 0;
+  console.log(`GOG (Admitad): ${n} precios (${nuevos} productos nuevos en el catálogo)`);
+  return n;
+}
 // SoftZone (Tradedoubler): licencias de software. Valen en cualquier país e idioma; las «EXTRANJERA USA/CA» se registran la primera vez con ese país
 const szCond = (n) => { const m = /EXTRANJERA\s+(USA|US|CA|UK|MX)\b/i.exec(n || ""); return "Licencia digital · Global" + (m ? " · registro en " + ({ USA: "EE. UU.", US: "EE. UU.", CA: "Canadá", UK: "Reino Unido", MX: "México" })[m[1].toUpperCase()] : ""); };
 const szNombre = (n) => html2txt(n).replace(/\s+EXTRANJERA\s+\w+\b/i, "").replace(/[™®©]/g, "").replace(/\s+/g, " ").trim()
@@ -2092,6 +2112,7 @@ async function itad(lista, tiendas) {
         const nombre = x.shop?.name || x.shop?.title || String(x.shop?.id);
         const id = "itad-" + nombre.toLowerCase().replace(/[^a-z0-9]+/g, "");
         if (id === "itad-steam" || id === "itad-gamersgate") continue;   // GamersGate ya viene de su feed (con nuestro enlace de CJ)
+        if (id === "itad-gog" && GOG_OK) continue;   // GOG ya viene de su catálogo propio (con nuestro enlace de Admitad)
         // Microsoft Store ya tiene su propia fuente: se guarda con el mismo nombre de tienda para no duplicarla
         if (id === "itad-microsoftstore") { ofertar(j, { tienda: "xbox", plataforma: "PC", precio: x.price.amount, regular: x.regular?.amount, url: x.url || undefined, fuente: "itad" }); n++; continue; }
         if (!tiendas.some((t) => t.id === id)) tiendas.push({ id, nombre, tipo: OFICIALES_PC.test(nombre) ? "oficial" : "revendedor", formatos: ["digital"], busqueda: BUSQUEDA_PC[id] });
@@ -2376,6 +2397,7 @@ async function main() {
   try { cuenta.keysworld = await keysworldFeed(juegos); } catch (e) { avisos.push("keysworld: " + e.message); }
   try { cuenta.licencias = await licenciasFeed(juegos); } catch (e) { avisos.push("licencias: " + e.message); }
   try { cuenta.softzone = await softzoneFeed(juegos); } catch (e) { avisos.push("softzone: " + e.message); }
+  try { cuenta.gog = await gogFeed(juegos); } catch (e) { avisos.push("gog: " + e.message); }
   try { cuenta.voidu = await voiduFeed(juegos); } catch (e) { avisos.push("voidu: " + e.message); caidas.add("voidu"); }
   try { cuenta.gamebillet = await gamebilletFeed(juegos); } catch (e) { avisos.push("gamebillet: " + e.message); caidas.add("gamebillet"); }
   try { cuenta.g2a = await g2aFeed(juegos); } catch (e) { avisos.push("g2a: " + e.message); caidas.add("g2a"); }

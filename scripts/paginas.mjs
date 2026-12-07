@@ -729,6 +729,7 @@ const AFILIADAS_PAG = [
   ["g2a", "G2A", "Mercado de claves", "#f05f00", "#1b1b1b", "g2a.com", TODAS_PLATS],
   ["gamivo", "Gamivo", "Mercado de claves", "#1f2937", "#7c3aed", "gamivo.com", TODAS_PLATS],
   ["cjs", "CJS CD Keys", "Claves de PC y consolas", "#0369a1", "#0c4a6e", "cjs-cdkeys.com", TODAS_PLATS],
+  ["itad-gog", "GOG", "Juegos de PC sin DRM", "#7c3aed", "#2e1065", "gog.com", ["PC"]],
   ["gamebillet", "GameBillet", "Claves oficiales de PC", "#ea580c", "#7c2d12", "gamebillet.com", ["PC"]],
   ["driffle", "Driffle", "Mercado de claves", "#7c3aed", "#312e81", "driffle.com", TODAS_PLATS],
   ["voidu", "Voidu", "Claves oficiales de PC", "#e11d48", "#881337", "voidu.com", ["PC"]],
@@ -790,7 +791,7 @@ const BANNERS_BASE = {
   "juegos-baratos-nintendo-switch": { t: "Chollos de Nintendo", sub: "Switch y Switch 2", c1: "#e60012", c2: "#a3000d", logo: "nintendo.com" },
 };
 // Orden: menos de 5 €, mínimo histórico, tiendas afiliadas (de más a menos beneficio) y luego plataformas
-const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-softzone", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-difmark", "chollos-k4g", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-nuuvem", "chollos-keysworld", "chollos-ebay"];
+const ORDEN_AF = ["chollos-loaded", "chollos-la-tienda-de-las-licencias", "chollos-softzone", "chollos-mr-key-shop", "chollos-instant-gaming", "chollos-yuplay", "chollos-kinguin", "chollos-difmark", "chollos-k4g", "chollos-g2a", "chollos-gamivo", "chollos-cjs-cd-keys", "chollos-gamersgate", "chollos-gog", "chollos-gamebillet", "chollos-driffle", "chollos-voidu", "chollos-ubisoft-store", "chollos-indiegala", "chollos-playsum", "chollos-gamesporium", "chollos-ggpick", "chollos-aussui", "chollos-todo-consolas", "chollos-xtralife", "chollos-mediamarkt", "chollos-pcbox", "chollos-nuuvem", "chollos-keysworld", "chollos-ebay"];
 const TODOS_B = { ...BANNERS_BASE, ...BANNERS_AF };
 const BANNERS = {};
 for (const k of ["juegos-por-menos-de-5-euros", "juegos-en-su-minimo-historico", ...ORDEN_AF]) if (TODOS_B[k]) BANNERS[k] = TODOS_B[k];
