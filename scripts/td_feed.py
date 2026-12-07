@@ -17,7 +17,7 @@ if texto.lstrip().startswith("{"):
         try: p = float(ph.get("value") or 0)
         except ValueError: continue
         if p <= 0 or not o.get("productUrl") or "out" in str(o.get("availability") or "").lower(): continue
-        filas.append({"n": (x.get("name") or "").strip(), "p": p, "r": 0, "m": ph.get("currency") or "EUR", "u": o["productUrl"], "img": (x.get("productImage") or {}).get("url") or ""})
+        filas.append({"n": (x.get("name") or "").strip(), "p": p, "r": 0, "m": ph.get("currency") or "EUR", "u": o["productUrl"], "img": (x.get("productImage") or {}).get("url") or "", "desc": (x.get("description") or "")[:1500]})
     json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
     print(f"Tradedoubler (API): {len(filas)} productos en {destino}")
     sys.exit(0)
@@ -28,6 +28,6 @@ for x in csv.DictReader(io.StringIO(texto), delimiter=d):
         p = float(x.get("(field)sale_price") or x.get("price") or 0); r = float(x.get("price") or 0)
     except ValueError: continue
     if p <= 0 or not x.get("productUrl") or "out" in (x.get("availability") or "").lower(): continue
-    filas.append({"n": (x.get("name") or "").strip(), "p": p, "r": r if r > p else 0, "m": x.get("currency") or "", "u": x.get("productUrl"), "img": x.get("productImage") or x.get("imageUrl") or ""})
+    filas.append({"n": (x.get("name") or "").strip(), "p": p, "r": r if r > p else 0, "m": x.get("currency") or "", "u": x.get("productUrl"), "img": x.get("productImage") or x.get("imageUrl") or "", "desc": (x.get("description") or "")[:1500]})
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
 print(f"Tradedoubler: {len(filas)} productos en {destino}")

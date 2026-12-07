@@ -936,7 +936,7 @@ async function main() {
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
-    else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js") await cp(join(RAIZ, f), join(SALIDA, f));
+    else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") await cp(join(RAIZ, f), join(SALIDA, f));
   }
   for (const d of ["fonts", "data/historial", "logos"]) if (existsSync(join(RAIZ, d))) await cp(join(RAIZ, d), join(SALIDA, d), { recursive: true });
   // El catálogo en dos partes: los juegos más populares (y las tiendas y packs) llegan primero y se ven al momento;
@@ -1018,6 +1018,18 @@ async function main() {
     await mkdir(join(SALIDA, "vpn"), { recursive: true });
     await writeFile(join(SALIDA, "vpn", "index.html"), plantilla({ titulo: "Comparador de VPN: compara precios y paga lo justo | Pillao", descripcion: `Compara VPN por precio real al mes (desde ${desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: SITIO + "vpn/", raiz: "../", cuerpo, jsonld }));
   }
+  // Antivirus: data/antivirus-web.json (lo lee la portada) y el comparador en /antivirus/ (sale de data/antivirus.json, de scripts/antivirus_feed.py)
+  if (existsSync(join(RAIZ, "data", "antivirus.json"))) {
+    const { cuerpoAntivirus } = await import("./antivirus.mjs");
+    const av = JSON.parse(await readFile(join(RAIZ, "data", "antivirus.json"), "utf8"));
+    if (av.planes?.length) {
+      await mkdir(join(SALIDA, "data"), { recursive: true });
+      await writeFile(join(SALIDA, "data", "antivirus-web.json"), JSON.stringify(av) + "\n");
+      const { cuerpo, jsonld, desde } = cuerpoAntivirus(av, "../");
+      await mkdir(join(SALIDA, "antivirus"), { recursive: true });
+      await writeFile(join(SALIDA, "antivirus", "index.html"), plantilla({ titulo: "Comparador de antivirus: compara precios y paga lo justo | Pillao", descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: SITIO + "antivirus/", raiz: "../", cuerpo, jsonld }));
+    }
+  }
   // Con dominio propio la web está en la raíz: aquí sí vale un robots.txt que indique el sitemap
   await writeFile(join(SALIDA, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /panel.html\n\nSitemap: ${SITIO}sitemap.xml\n`);
   await writeFile(join(SALIDA, "paginas.css"), estilos());
@@ -1091,7 +1103,7 @@ async function main() {
   await mkdir(join(SALIDA, "juegos"), { recursive: true });
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas));
   const dia = datos.actualizado.slice(0, 10);
-  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
+  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
   // Google admite como mucho 50.000 direcciones por mapa: se parte en trozos y sitemap.xml es el índice de todos
   const TROZO = 40000, trozos = [];
   for (let k = 0; k < urls.length; k += TROZO) {
