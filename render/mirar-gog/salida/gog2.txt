@@ -1,0 +1,25 @@
+limit100 -> 100 pages 100 shown 10000
+CLAVES ['id', 'slug', 'features', 'screenshots', 'userPreferredLanguage', 'releaseDate', 'storeReleaseDate', 'productType', 'title', 'coverHorizontal', 'coverVertical', 'logo', 'galaxyBackgroundImage', 'developers', 'publishers', 'operatingSystems', 'price', 'productState', 'genres', 'tags', 'reviewsRating', 'reviewsCount', 'editions', 'ratings', 'storeLink']
+title "Heroes of Might and Magic\u00ae 3: Complete"
+slug "heroes_of_might_and_magic_3_complete_edition"
+productType "game"
+price {"final": "4,55\u00a0\u20ac", "base": "9,09\u00a0\u20ac", "discount": "-50%", "finalMoney": {"amount": "4.55", "currency": "EUR", "discount": "4.54"}, "baseMoney": {"amount": "9.09", "currency": "EUR"}}
+storeLink "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition"
+coverHorizontal "https://images.gog-statics.com/a18a7017bdca7bdd14fb003a46522e320051d3e9c1fb939559a4517d90f86170.png"
+coverVertical "https://images.gog-statics.com/869b56a1048405d97f48358ea537af2c08c9d8cd508f8e4a82883bf8eafad361.jpg"
+productState "default"
+releaseDate "1999.06.01"
+game 6687 6687
+dlc 4800 4800
+pack 1866 1866
+vivo es softzone=224
+vivo de/ softzone=224
+vivo fr/ softzone=224
+vivo it/ softzone=224
+vivo uk/ softzone=224
+vivo nl/ softzone=224
+vivo pt/ softzone=224
+vivo be/ softzone=224
+vivo us/ softzone=224
+vivo latam/ softzone=224
+vivo mx/ softzone=0
