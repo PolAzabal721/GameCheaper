@@ -28,7 +28,7 @@ await b.close();
 JS
 NODE_PATH="$GITHUB_WORKSPACE/node_modules" node grabar.mjs
 kill $SRV || true
-ffmpeg -v error -y -framerate 60 -i fr/f%05d.jpg -vf "tmix=frames=2:weights=1 1,fps=30" -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p -movflags +faststart "$SALIDA/$NOMBRE.mp4"
+ffmpeg -v error -y -framerate 60 -i fr/f%05d.jpg -vf "tmix=frames=2:weights=1 1,fps=30" -c:v libx264 -preset slow -crf 19 -maxrate 9M -bufsize 18M -profile:v high -pix_fmt yuv420p -movflags +faststart "$SALIDA/$NOMBRE.mp4"
 if [ -f voz.json ]; then
   python3 - "$SALIDA/$NOMBRE.mp4" <<'PY'
 import json,subprocess,sys,glob,os
