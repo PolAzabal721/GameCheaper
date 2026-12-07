@@ -3,6 +3,7 @@ on: { push: { branches: [mirar-tiendas] } }
 jobs:
   ver:
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - env:
@@ -11,3 +12,20 @@ jobs:
         run: node scripts/mirar_tiendas.mjs
       - uses: actions/upload-artifact@v4
         with: { name: banners, path: banners.json }
+      - run: |
+          mkdir -p banners-prueba && python3 - <<'P'
+          import json,urllib.request,os,re
+          d=json.load(open("banners.json"))
+          for t in d:
+              n=0
+              for b in t["banners"]:
+                  if not b.get("img") or n>=8: continue
+                  ext=os.path.splitext(b["img"].split("?")[0])[1] or ".png"
+                  f=f"banners-prueba/{re.sub(r'[^a-z0-9]+','-',t['tienda'].lower())}-{b['w']}x{b['h']}-{n}{ext}"
+                  try:
+                      urllib.request.urlretrieve(b["img"],f); n+=1
+                  except Exception as e: print("fallo",b["img"],e)
+          P
+          cp banners.json banners-prueba/
+          git config user.name pillao; git config user.email pillao@users.noreply.github.com
+          git add banners-prueba && git commit -qm "Banners de prueba" && git push -q
