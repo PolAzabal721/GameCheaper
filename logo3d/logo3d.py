@@ -83,8 +83,7 @@ else:
 for f, ang, z in ((1, -22, 0), (FR // 2 + 1, 22, 0.12), (FR + 1, -22, 0)):
     sc.frame_set(f); raiz.rotation_euler[2] = (math.radians(30) if QUE == "bloques" else 0) + math.radians(ang); raiz.location.z = z
     raiz.keyframe_insert("rotation_euler", index=2); raiz.keyframe_insert("location", index=2)
-for fc in raiz.animation_data.action.fcurves:
-    for k in fc.keyframe_points: k.interpolation = "BEZIER"; k.easing = "EASE_IN_OUT"
+# (las claves Bézier por defecto ya entran y salen suaves)
 
 # Cámara y luces de estudio (tres puntos)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
