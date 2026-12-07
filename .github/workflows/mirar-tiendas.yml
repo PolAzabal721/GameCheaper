@@ -1,15 +1,15 @@
-name: Mirar Licencias
+name: Bajar antivirus
 on: { push: { branches: [mirar-tiendas] } }
+permissions: { contents: write }
 jobs:
   ver:
     runs-on: ubuntu-latest
     steps:
-      - env:
-          ES: ${{ secrets.TD_LICENCIAS_ES_FEED }}
-          T: ${{ secrets.TRADEDOUBLER_TOKEN }}
+      - uses: actions/checkout@v4
+      - env: { T: "${{ secrets.TRADEDOUBLER_TOKEN }}" }
         run: |
-          U=$(printf '%s' "$ES" | tr -d '[:space:]')
-          echo "fid en el secreto: $(printf '%s' "$U" | grep -o 'fid=[0-9]*')  formato: $(printf '%s' "$U" | grep -o 'products[A-Za-z]*\.[a-z]*')"
-          curl -sSL -o a.bin -w "secreto: HTTP %{http_code} %{size_download} bytes\n" "$U"; file a.bin; (unzip -p a.bin 2>/dev/null || cat a.bin) | head -c 400; echo
-          TK=$(printf '%s' "$T" | tr -d '[:space:]')
-          curl -sL -o b.json -w "token fid 258932: HTTP %{http_code} %{size_download}\n" "https://api.tradedoubler.com/1.0/products.json;fid=258932;limit=5?token=$TK"; head -c 600 b.json; echo
+          TK=$(printf '%s' "$T" | tr -d '[:space:]'); mkdir -p av
+          curl -sL -o av/softzone.json "https://api.tradedoubler.com/1.0/products.json;fid=51166;limit=1000?token=$TK"
+          curl -sL -o av/licencias.json "https://api.tradedoubler.com/1.0/products.json;fid=258932;limit=1000?token=$TK"
+          ls -la av; git config user.name pillao; git config user.email pillao@users.noreply.github.com
+          git add av && git commit -qm "Antivirus de prueba" && git push -q
