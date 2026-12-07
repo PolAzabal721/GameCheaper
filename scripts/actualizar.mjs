@@ -1611,6 +1611,26 @@ async function keysworldFeed(juegos) {
   console.log(`Keysworld: ${n} licencias de software`);
   return n;
 }
+// SoftZone (Tradedoubler): licencias de software. Valen en cualquier país e idioma; las «EXTRANJERA USA/CA» se registran la primera vez con ese país
+const szCond = (n) => { const m = /EXTRANJERA\s+(USA|US|CA|UK|MX)\b/i.exec(n || ""); return "Licencia digital · Global" + (m ? " · registro en " + ({ USA: "EE. UU.", US: "EE. UU.", CA: "Canadá", UK: "Reino Unido", MX: "México" })[m[1].toUpperCase()] : ""); };
+const szNombre = (n) => html2txt(n).replace(/\s+EXTRANJERA\s+\w+\b/i, "").replace(/[™®©]/g, "").replace(/\s+/g, " ").trim()
+  .replace(/\p{Lu}[\p{Lu}\d.-]*/gu, (w) => /^(VPN|PC|PCS|ESET|AVG|NOD(?:32)?|MAC|IOS|HMA|GB|TB|AI|USB|II|III|IV|XP)$/.test(w) || /\d/.test(w) ? (w === "NOD" ? "NOD32" : w) : w[0] + w.slice(1).toLowerCase());   // «PANDA DOME PREMIUM» → «Panda Dome Premium»
+async function softzoneFeed(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "softzone.json"), "utf8")); } catch { return 0; }
+  const porLlave = new Map(); for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0;
+  for (const f of filas) {
+    if (!(f.p > 0)) continue;
+    const nombre = szNombre(f.n); if (!nombre) continue;
+    let j = porLlave.get(llave(nombre));
+    if (!j) { j = juego(nombre, { pop: 99999, tipo: "software" }); if (!j) continue; porLlave.set(llave(nombre), j); }
+    if (f.img) ponerImagen(j, "softzone", f.img);
+    ofertar(j, { tienda: "softzone", plataforma: "PC", precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, condicion: szCond(f.n), url: f.u, fuente: "softzone" });
+    j.revisado.add("softzone"); visitar("softzone", j); n++;
+  }
+  console.log(`SoftZone: ${n} licencias de software`);
+  return n;
+}
 // La Tienda de las Licencias ES (Tradedoubler): licencias de software en euros que valen en cualquier país
 async function licenciasFeed(juegos) {
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "licencias-es.json"), "utf8")); } catch { return 0; }
@@ -2355,6 +2375,7 @@ async function main() {
   try { cuenta.mrkeyshop = await mrkeyshopFeed(juegos); } catch (e) { avisos.push("mrkeyshop: " + e.message); }
   try { cuenta.keysworld = await keysworldFeed(juegos); } catch (e) { avisos.push("keysworld: " + e.message); }
   try { cuenta.licencias = await licenciasFeed(juegos); } catch (e) { avisos.push("licencias: " + e.message); }
+  try { cuenta.softzone = await softzoneFeed(juegos); } catch (e) { avisos.push("softzone: " + e.message); }
   try { cuenta.voidu = await voiduFeed(juegos); } catch (e) { avisos.push("voidu: " + e.message); caidas.add("voidu"); }
   try { cuenta.gamebillet = await gamebilletFeed(juegos); } catch (e) { avisos.push("gamebillet: " + e.message); caidas.add("gamebillet"); }
   try { cuenta.g2a = await g2aFeed(juegos); } catch (e) { avisos.push("g2a: " + e.message); caidas.add("g2a"); }

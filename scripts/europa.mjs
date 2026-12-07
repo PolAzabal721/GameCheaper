@@ -3,6 +3,10 @@
 // De los catálogos de claves se usan las globales y las de Europa (las que son solo de otro país se descartan); GamersGate con su
 // feed del país; tiendas de PC por IsThereAnyDeal (país del mercado), Microsoft Store, PlayStation Store y Nintendo eShop del país.
 import { k4gFilas } from "./k4g.mjs";
+// SoftZone (Tradedoubler): licencias de software. Valen en cualquier país e idioma; las «EXTRANJERA USA/CA» se registran la primera vez con ese país
+const szCond = (n) => { const m = /EXTRANJERA\s+(USA|US|CA|UK|MX)\b/i.exec(n || ""); return "Licencia digital · Global" + (m ? " · registro en " + ({ USA: "EE. UU.", US: "EE. UU.", CA: "Canadá", UK: "Reino Unido", MX: "México" })[m[1].toUpperCase()] : ""); };
+const szNombre = (n) => html2txt(n).replace(/\s+EXTRANJERA\s+\w+\b/i, "").replace(/[™®©]/g, "").replace(/\s+/g, " ").trim()
+  .replace(/\p{Lu}[\p{Lu}\d.-]*/gu, (w) => /^(VPN|PC|PCS|ESET|AVG|NOD(?:32)?|MAC|IOS|HMA|GB|TB|AI|USB|II|III|IV|XP)$/.test(w) || /\d/.test(w) ? (w === "NOD" ? "NOD32" : w) : w[0] + w.slice(1).toLowerCase());   // «PANDA DOME PREMIUM» → «Panda Dome Premium»
 import { completar, guardarPartes, ubisoftNuestra } from "./completar.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -265,6 +269,15 @@ async function main() {
     ofertar(j, { tienda: "mbo", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p,
       condicion: f.caja ? "Licencia en caja · Reino Unido" : "Licencia · Reino Unido", url: f.u, _loc: 1 });
     suma("mbo");
+  }
+  // SoftZone (Tradedoubler): licencias de software en euros que valen en cualquier país e idioma
+  for (const f of await leer("feeds/softzone.json", [])) {
+    if (!(f.p > 0)) continue;
+    const j = juego(szNombre(f.n), "software"); if (!j) continue;
+    j.tipo = "software"; if (!j.img && f.img) j.img = f.img;
+    tienda("softzone", "SoftZone", "revendedor");
+    ofertar(j, { tienda: "softzone", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined, condicion: szCond(f.n), url: f.u });
+    suma("softzone");
   }
   // La Tienda de las Licencias ES (Tradedoubler): licencias de software en euros que valen en cualquier país
   for (const f of await leer("feeds/licencias-es.json", [])) {
