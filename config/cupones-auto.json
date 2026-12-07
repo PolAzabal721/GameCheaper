@@ -177,50 +177,44 @@
  },
  {
   "t": "mrkeyshop",
-  "c": "BLACK10",
-  "pct": 10,
-  "hasta": "2026-12-06",
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software",
-   "tarjeta",
-   "skins"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "BLACK FRIDAY - EXTRA 10 % RABATT auf das restliche Sortiment Zusätzliche 10 % RABATT auf alle Produkte des Sortiments, d"
- },
- {
-  "t": "mrkeyshop",
-  "c": "BLACK40",
+  "c": "XMAS40",
   "pct": 40,
-  "hasta": "2026-12-06",
+  "hasta": "2027-01-10",
   "para": [
    "juego",
    "edicion",
    "dlc",
-   "software",
-   "tarjeta",
-   "skins"
+   "software"
   ],
   "txt": "En toda la tienda",
-  "nombre": "BLACK FRIDAY - EXTRA 40 % RABATT Zusätzliche 40 % RABATT auf die bereits reduzierten Preise ausgewählter Softwareprodukt"
+  "nombre": "XMAS Deals −40 % - XMAS40 Sichere dir 40 % Extra-Rabatt auf bereits reduzierte Preise für ausgewählte Software."
  },
  {
   "t": "mrkeyshop",
-  "c": "BLACK30",
+  "c": "XMAS30",
   "pct": 30,
-  "hasta": "2026-12-06",
+  "hasta": "2027-01-10",
   "para": [
    "juego",
    "edicion",
    "dlc",
-   "software",
-   "tarjeta",
-   "skins"
+   "software"
   ],
   "txt": "En toda la tienda",
-  "nombre": "BLACK FRIDAY - EXTRA 30 % RABATT Zusätzliche 40 % RABATT auf die bereits reduzierten Preise ausgewählter Softwareprodukt"
+  "nombre": "XMAS Deals −30 % - XMAS30 Sichere dir 30 % Extra-Rabatt auf bereits reduzierte Preise für ausgewählte Software."
+ },
+ {
+  "t": "mrkeyshop",
+  "c": "XMAS20",
+  "pct": 20,
+  "hasta": "2027-01-10",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "XMAS Deals −20 % - XMAS20 Sichere dir 20 % Extra-Rabatt auf bereits reduzierte Preise für ausgewählte Software."
  }
 ]
