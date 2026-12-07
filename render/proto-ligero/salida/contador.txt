@@ -1,0 +1,13 @@
+A 0.2 s:  | tarjetas: 0
+A 0.7 s: Juegos | tarjetas: 0
+A 2.2 s: Games | tarjetas: 0
+A 5.4 s: 0 results 508.233 deals | tarjetas: 31
+A 5.9 s: 159.259 results 508.233 deals | tarjetas: 31
+A 6.4 s: 162.751 results 508.233 deals | tarjetas: 31
+A: primeras tarjetas a los 5.387 s
+B 0.2 s:  | tarjetas: 0
+B 0.7 s: Juegos | tarjetas: 0
+B 2.2 s: Games | tarjetas: 0
+B 3.2 s: 140.042 results 508.233 deals | tarjetas: 31
+B 3.9 s: 162.751 results 508.233 deals | tarjetas: 31
+B: primeras tarjetas a los 3.177 s

@@ -1,0 +1,2 @@
+ACTUAL (A): nota 37/100 · FCP 1.4 s · LCP 2.0 s · TBT 15189 ms · CLS 0.599 · Speed Index 6.2 s · peso 25.94 MB · precios.json 573 KB, precios-resto.json 21039 KB
+LIGERA (B): nota 31/100 · FCP 2.0 s · LCP 13.7 s · TBT 14434 ms · CLS 1.459 · Speed Index 6.1 s · peso 26.32 MB · precios.json 97 KB, precios-resto.json 21517 KB
