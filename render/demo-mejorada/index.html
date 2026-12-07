@@ -1,0 +1,120 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Demo mejorada · Battlefield 6</title>
+<style>
+@font-face{font-family:"Inter";font-weight:600;src:url(fuentes/Inter-SemiBold.otf)}
+@font-face{font-family:"Inter";font-weight:800;src:url(fuentes/Inter-ExtraBold.otf)}
+@font-face{font-family:"Inter Display";font-weight:900;src:url(fuentes/InterDisplay-Black.otf)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07060c}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Inter",sans-serif;color:#fff;transform-origin:0 0}
+#shader,#capa,#luz,#grano,#vin{position:absolute;inset:0}
+#shader{opacity:.95}
+#luz{mix-blend-mode:screen;pointer-events:none}
+#grano{opacity:.09;mix-blend-mode:overlay;background-size:256px 256px}
+#vin{background:radial-gradient(ellipse 80% 65% at 50% 46%,transparent 55%,rgba(0,0,0,.72));pointer-events:none}
+.pal{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em}
+.pal>b{display:inline-block;font-weight:inherit}
+#sub{position:absolute;left:70px;right:70px;bottom:170px;text-align:center;font:600 50px/1.25 "Inter";z-index:9;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+#sub span{color:rgba(255,255,255,.4)} #sub span.ya{color:#fff} #sub span.on{color:#ffd23f;font-weight:800}
+</style></head><body>
+<div id="st"><canvas id="shader" width="1080" height="1920"></canvas><div id="capa"></div><div id="luz"></div><div id="grano"></div><div id="vin"></div><div id="sub"></div></div>
+<script>
+// Demo de 10 s del vídeo de chollo «de toda la vida», con mejor acabado:
+// fondo vivo (Paper Shaders) que cambia de color con la historia, grano de película y viñeta, portada en 3D con brillo,
+// tipografía que entra por máscaras con muelle, contador de precio tipo marcador que rueda cifra a cifra,
+// tachado que se dibuja, sello que cae con aplastamiento, chispas, cámara que empuja y sacudida en el golpe.
+const DUR=10;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2, eexp=x=>x>=1?1:1-Math.pow(2,-10*x);
+const muelle=(x,k=10,z=.42)=>x<=0?0:1-Math.exp(-z*k*x*1.6)*Math.cos(k*x*Math.sqrt(1-z*z)*1.6); // sobreoscila y se asienta
+const mix=(a,b,k)=>a+(b-a)*k;
+function rnd(n){const x=Math.sin(n*91.7+12.3)*43758.5453;return x-Math.floor(x)}
+const PRE=79.99, AHORA=26.39;
+const FRASES=[[0.15,2.3,"¿*Battlefield 6* para PS5 a menos de *30* euros?"],[2.4,5.4,"Salió a *79,99*… y hoy se ha *desplomado.*"],[5.5,8.1,"*26,39* euros en PS Store: un *67* por ciento menos."],[8.2,9.9,"Compáralo en *pillaojuegos.com*"]];
+
+// Texto que entra palabra a palabra desde abajo, con muelle (cada palabra con su máscara)
+function titular(txt,t,t0,tam,col="#fff",gap=.07){let i=0;return txt.split(" ").map(w=>{const k=muelle(sg(t,t0+i++*gap,t0+i*gap+.9));
+ const dest=w.startsWith("*");const p=w.replace(/\*/g,"");return `<span class="pal"><b style="transform:translateY(${(1-k)*110}%) rotate(${(1-k)*8}deg);color:${dest?"#ffd23f":col}">${p}</b></span>`}).join(" ")}
+// Cifra que rueda como un marcador (cada dígito es una tira 0-9 que se desplaza)
+function marcador(v,tam){const s=v.toFixed(2).replace(".",",");let h="";let i=0;
+ for(const c of s){if(c===","){h+=`<span style="display:inline-block;width:.32em">,</span>`;continue}
+  h+=`<span style="display:inline-block;height:1em;overflow:hidden;line-height:1em;vertical-align:top"><span style="display:block;transform:translateY(${-(+c)}em)">${"0123456789".split("").map(d=>`<span style="display:block;height:1em">${d}</span>`).join("")}</span></span>`;i++}
+ return h}
+function valor(t){ // 79,99 → 26,39 con frenada y un pelín de inercia por dígito
+ const k=eexp(sg(t,5.6,7.0));return mix(PRE,AHORA,k)}
+function chispas(t,t0,cx,cy,n=46){const k=sg(t,t0,t0+1.3);if(k<=0||k>=1)return "";let h="";
+ for(let i=0;i<n;i++){const a=rnd(i)*Math.PI*2,v=380+rnd(i+7)*620,g=900;const tt=k*1.3;const x=cx+Math.cos(a)*v*tt,y=cy+Math.sin(a)*v*tt+.5*g*tt*tt;
+  const s=(1-k)*(6+rnd(i+3)*12),col=["#ffd23f","#ff7a3d","#fff","#7cf0b0"][i%4];
+  h+=`<i style="position:absolute;left:${x}px;top:${y}px;width:${s*2.6}px;height:${s}px;border-radius:${s}px;background:${col};transform:rotate(${a*57+tt*300}deg);opacity:${1-k*.8}"></i>`}
+ return h}
+
+function escena(t){
+ // cámara: empuje lento + sacudida al caer el precio
+ const golpe=sg(t,7.0,7.45),sac=golpe>0&&golpe<1?(1-golpe)*14:0;
+ const zoom=1+.05*eio(sg(t,0,10)), sx=Math.sin(t*90)*sac, sy=Math.cos(t*77)*sac;
+ let h=`<div style="position:absolute;inset:0;transform:translate(${sx}px,${sy}px) scale(${zoom});transform-origin:50% 45%">`;
+
+ // 1) Gancho: titular gigante (0–2,4) que se aparta hacia arriba
+ const sal=eio(sg(t,2.1,2.6));
+ if(t<2.7) h+=`<div style="position:absolute;left:80px;right:80px;top:${520-sal*180}px;opacity:${1-sal};font:900 124px/1.02 'Inter Display';letter-spacing:-4px;filter:blur(${sal*10}px)">${titular("¿*Battlefield 6* a menos de *30 €?*",t,.15,124)}</div>`;
+
+ // 2) Portada 3D: llega girando, se asienta con muelle, brillo que la recorre; la sombra respira
+ const kp=muelle(sg(t,2.2,3.6),9,.5), fuera=eio(sg(t,8.1,8.7));
+ if(t>2.2){const ry=mix(-62,-8,kp)+Math.sin(t*1.3)*3, rx=mix(18,4,kp), y=mix(1500,330,kp)-fuera*120, s=mix(.7,1,kp)*(1-fuera*.42);
+  const brillo=sg(t,3.3,4.3);
+  h+=`<div style="position:absolute;left:290px;top:${y}px;width:500px;height:750px;perspective:1600px">
+   <div style="position:absolute;inset:40px 30px -30px;border-radius:30px;background:#000;filter:blur(40px);opacity:${.55*kp};transform:translateY(40px) scale(.95)"></div>
+   <div style="position:absolute;inset:0;border-radius:28px;overflow:hidden;transform:rotateY(${ry}deg) rotateX(${rx}deg) scale(${s});transform-style:preserve-3d;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 30px 80px rgba(0,0,0,.5)">
+    <img src="img/battlefield6.jpg" style="width:100%;height:100%;object-fit:cover;display:block">
+    <div style="position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(${mix(-70,70,eio(brillo))}%)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.45))"></div>
+   </div></div>`;}
+
+ // 3) Precio de salida y tachado que se dibuja (3,6–5,6)
+ if(t>3.5&&t<8.3){const ka=muelle(sg(t,3.6,4.4)),ft=eio(sg(t,4.7,5.3)),va=1-eio(sg(t,5.5,6.0));
+  h+=`<div style="position:absolute;left:0;right:0;top:${1180+(1-ka)*60}px;text-align:center;opacity:${ka*va};font:800 64px 'Inter';color:#cfd3e6">
+   <span style="position:relative;display:inline-block">Salió a 79,99 €<svg style="position:absolute;left:-3%;top:0;width:106%;height:100%;overflow:visible" viewBox="0 0 100 80" preserveAspectRatio="none"><path d="M0 52 Q50 26 100 38" vector-effect="non-scaling-stroke" fill="none" stroke="#ff4f6d" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-ft}"/></svg></span></div>`;}
+
+ // 4) Marcador del precio (5,5–8,2) y sello -67 %
+ if(t>5.5){const kb=muelle(sg(t,5.5,6.2)), fuera2=eio(sg(t,8.1,8.6)), v=valor(t), cae=sg(t,7.0,7.45);
+  h+=`<div style="position:absolute;left:0;right:0;top:${1130-fuera2*290}px;text-align:center;transform:scale(${mix(.6,1,kb)*(1-fuera2*.28)});opacity:${kb}">
+   <div style="display:inline-block;font:900 210px/1 'Inter Display';letter-spacing:-6px;color:${cae>0?'#7cf0b0':'#fff'};text-shadow:0 0 ${cae>0?60:0}px rgba(124,240,176,.6)">${marcador(v)}<span style="font-size:120px;margin-left:12px">€</span></div>
+   <div style="font:700 44px 'Inter';color:#cfd3e6;margin-top:18px">en PS Store · PS5</div></div>`;
+  const ks=sg(t,7.0,7.5); if(ks>0){const sq=ks<.35?mix(2.2,1,eo(ks/.35)):1+Math.sin((ks-.35)*20)*.06*(1-ks);
+   h+=`<div style="position:absolute;left:640px;top:${980-fuera2*300}px;transform-origin:0 50%;transform:translateX(${-fuera2*60}px) rotate(-12deg) scale(${sq},${2-sq>0?Math.max(.7,2-sq):1});opacity:${cl(ks*4)}">
+    <div style="font:900 96px/1 'Inter Display';color:#1a1300;background:#ffd23f;padding:16px 30px;border-radius:24px;box-shadow:0 14px 0 #c79a00,0 24px 50px rgba(0,0,0,.45)">-67%</div></div>`}
+  h+=chispas(t,7.02,540,1230);}
+
+ // 5) Cierre: marca y web (8,3–10)
+ if(t>8.2){const kc=muelle(sg(t,8.3,9.1),9,.5);
+  h+=`<div style="position:absolute;left:0;right:0;top:${1210+(1-kc)*120}px;text-align:center;opacity:${cl(kc)}">
+   <div style="display:inline-flex;align-items:center;gap:22px;font:900 118px 'Inter Display';letter-spacing:-3px">Pillao<span style="display:inline-grid;place-items:center;width:120px;height:120px;border-radius:28px;background:#ffd23f;color:#1a1300;font-size:84px;transform:rotate(${mix(-30,-6,kc)}deg) scale(${kc})">€</span></div>
+   <div style="font:800 52px 'Inter';margin-top:26px;color:#ffd23f">pillaojuegos.com</div>
+   <div style="font:600 38px 'Inter';margin-top:14px;color:#cfd3e6">El comparador de precios de videojuegos</div></div>`;}
+ return h+"</div>";
+}
+// rayos de luz que barren detrás (pantalla) y se intensifican en el golpe
+function luz(t){const g=sg(t,7.0,7.8),k=g>0?1-g:0;const a=t*12;
+ return `<div style="position:absolute;inset:-30%;background:conic-gradient(from ${a}deg at 50% 42%,transparent 0 8deg,rgba(255,210,63,${.07+k*.25}) 10deg 16deg,transparent 18deg 40deg,rgba(255,120,60,${.05+k*.2}) 42deg 47deg,transparent 49deg 90deg,rgba(255,210,63,${.06+k*.22}) 92deg 99deg,transparent 101deg 360deg);filter:blur(6px)"></div>`}
+function subt(t){const f=FRASES.find(f=>t>=f[0]&&t<f[1]+.2);if(!f)return "";const ws=f[2].split(" "),n=ws.length;
+ return ws.map((w,i)=>{const ti=f[0]+(f[1]-f[0])*i/n,dest=w.startsWith("*");return `<span class="${t>=ti?(t<ti+(f[1]-f[0])/n?"on":"ya"):""}">${w.replace(/\*/g,"")}</span>`}).join(" ")}
+// grano de película: ruido propio en un lienzo pequeño que cambia cada fotograma
+const gc=document.createElement("canvas");gc.width=gc.height=256;const gx=gc.getContext("2d");
+function grano(f){const d=gx.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=rnd(i*.37+f*13.1)*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}gx.putImageData(d,0,0);document.getElementById("grano").style.backgroundImage=`url(${gc.toDataURL()})`}
+let SH=null;
+window.render=function(t){
+ if(SH){SH.setFrame(t*700);const k=eio(sg(t,6.8,7.6));SH.setUniforms({u_colors:(k>.5?["#04130c","#0b3d27","#1f8a57","#7cf0b0","#0a2a1c"]:["#120612","#3d0f14","#8a2f1c","#e0782c","#2a0d1c"]).map(SH._c)})}
+ document.getElementById("capa").innerHTML=escena(t);document.getElementById("luz").innerHTML=luz(t);
+ document.getElementById("sub").innerHTML=subt(t);grano(Math.round(t*30));
+};
+(async()=>{
+ await document.fonts.load('900 40px "Inter Display"');await document.fonts.load('600 40px Inter');await document.fonts.load('800 40px Inter');await document.fonts.ready;
+ await new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src="img/battlefield6.jpg"});
+ try{const m=await import("https://cdn.jsdelivr.net/npm/@paper-design/shaders@0.0.82/+esm");
+  const u={u_colors:["#120612","#3d0f14","#8a2f1c","#e0782c","#2a0d1c"].map(m.getShaderColorFromString),u_colorsCount:5,u_distortion:.8,u_swirl:.35,u_grainMixer:0,u_grainOverlay:0,
+   u_fit:m.ShaderFitOptions.cover,u_rotation:0,u_scale:1,u_offsetX:0,u_offsetY:0,u_originX:.5,u_originY:.5,u_worldWidth:0,u_worldHeight:0};
+  SH=new m.ShaderMount(document.getElementById("shader"),m.meshGradientFragmentShader,u,undefined,0,0,1,1080*1920);SH._c=m.getShaderColorFromString;
+  window.shaderFrame=ms=>SH.setFrame(ms);}catch(e){console.log("SIN SHADER",e.message)}
+ if(!/grabar/.test(location.search)){const t0=performance.now();const b=()=>{render(((performance.now()-t0)/1000)%DUR);requestAnimationFrame(b)};b()}
+ window.listo=true;
+})();
+</script></body></html>
