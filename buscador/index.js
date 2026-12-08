@@ -11,6 +11,7 @@
 import { rutasAvisos, revisarAvisos } from "./avisos.js";
 import { rutasContador } from "./contador.js";
 import { rutasGanancias } from "./ganancias.js";
+import { rutasBloqueos } from "./token.js";
 
 const CACHE_SEG = 3 * 3600;      // una misma búsqueda se reutiliza 3 horas
 const MAX_JUEGOS = 8;
@@ -199,6 +200,8 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     const url = new URL(req.url);
     try {
+      const bq = await rutasBloqueos(req, env, ctx, url);
+      if (bq) return bq;
       const av = await rutasAvisos(req, env, ctx, url);
       if (av) return av;
       const cn = await rutasContador(req, env, ctx, url);
