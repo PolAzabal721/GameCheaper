@@ -1,3 +1,8 @@
 #!/bin/bash
-npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-node prototipos/cls.mjs 2>&1 | grep -v '^DBG' | tee capturas/vivo.txt
+npm i --no-save lighthouse@12.6.1 playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+export CHROME_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+for u in / /quienes-somos/ /juego/grand-theft-auto-vi/ /vpn/; do curl -s "https://pillaojuegos.com$u" -o /tmp/p; echo "$u bytes=$(wc -c </tmp/p) fuentes_dentro=$(grep -c '@font-face' /tmp/p) link_fuentes=$(grep -c 'fuentes.css' /tmp/p) link_paginascss=$(grep -c 'paginas.css' /tmp/p) letras_nuevas=$(grep -c '89ae7db39135' /tmp/p) linkedin=$(grep -o 'linkedin.com/[a-z]*/[a-z0-9-]*' /tmp/p | sort -u | tr '\n' ' ') steam_header=$(grep -o '/header.jpg' /tmp/p | wc -l) capsula=$(grep -o 'capsule_616x353' /tmp/p | wc -l)"; done | tee capturas/vivo.txt
+for p in "" chollos/ juegos-en-su-minimo-historico/ chollos-loaded/ juegos-por-menos-de-5-euros/ vpn/ antivirus/ juego/grand-theft-auto-vi/ us/ de/; do u=https://pillaojuegos.com/$p
+  for m in movil escritorio; do e=""; [ $m = escritorio ] && e="--preset=desktop"
+  npx lighthouse "$u" $e --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=/tmp/lh.json >/dev/null 2>&1
+  node -e 'const j=require("/tmp/lh.json");const a=j.audits,c=j.categories;if(!a["network-requests"]){console.log(process.argv[1],"error");process.exit()}console.log(process.argv[1].replace("https://pillaojuegos.com",""),process.argv[2],Object.entries(c).map(([k,v])=>k.slice(0,4)+"="+Math.round(v.score*100)).join(" "),"LCP",a["largest-contentful-paint"].displayValue,"TBT",a["total-blocking-time"].displayValue,"CLS",a["cumulative-layout-shift"].displayValue,"KB",Math.round(a["network-requests"].details.items.reduce((s,i)=>s+(i.transferSize||0),0)/1024))' "$u" "$m"; done; done | tee -a capturas/vivo.txt
