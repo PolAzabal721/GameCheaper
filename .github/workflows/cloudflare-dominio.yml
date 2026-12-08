@@ -91,8 +91,9 @@ jobs:
               r=$(curl -sS "${HA[@]}" "$A/accounts/$CUENTA/access/identity_providers"); echo "$r" | jq -e .success >/dev/null && break; done
             echo "Proveedores de acceso: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], tipos: [.result[]?.type]}')"
             echo "$r" | jq -e '[.result[]?.type] | index("onetimepin")' >/dev/null || curl -sS -X POST "${HA[@]}" "$A/accounts/$CUENTA/access/identity_providers" --data '{"name":"Código por correo","type":"onetimepin","config":{}}' | jq -c '{success, errors: [.errors[]?.message]}'
+            OTP=$(curl -sS "${HA[@]}" "$A/accounts/$CUENTA/access/identity_providers" | jq -r '[.result[]? | select(.type=="onetimepin")][0].id // empty')
             app=$(curl -sS "${HA[@]}" "$A/accounts/$CUENTA/access/apps" | jq -r '.result[]? | select(.name=="Panel de Pillao") | .id')
-            cuerpo=$(jq -cn --arg e "$YO" '{name: "Panel de Pillao", type: "self_hosted", domain: "pillaojuegos.com/panel.html", session_duration: "720h", app_launcher_visible: false, auto_redirect_to_identity: true,
+            cuerpo=$(jq -cn --arg e "$YO" --arg otp "$OTP" '{name: "Panel de Pillao", type: "self_hosted", domain: "pillaojuegos.com/panel.html", session_duration: "720h", app_launcher_visible: false, allowed_idps: [$otp], auto_redirect_to_identity: true,
               policies: [{name: "Solo el dueño", decision: "allow", include: [{email: {email: $e}}], session_duration: "720h"}]}')
             if [ -n "$app" ]; then r=$(curl -sS -X PUT "${HA[@]}" "$A/accounts/$CUENTA/access/apps/$app" --data "$cuerpo"); else r=$(curl -sS -X POST "${HA[@]}" "$A/accounts/$CUENTA/access/apps" --data "$cuerpo"); fi
             echo "Aplicación del panel: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], dominio: .result.domain, sesion: .result.session_duration}')"
