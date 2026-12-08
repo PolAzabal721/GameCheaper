@@ -8,9 +8,12 @@ const todos = []; for await (const f of archivos(SITE)) { const r = relative(SIT
 const html = todos.filter((r) => r.endsWith(".html")), otros = todos.filter((r) => !r.endsWith(".html"));
 const muestra = [...new Set([...html.filter((r) => !r.includes("/") || /^(de|fr|us|latam|mx|br|uk)\/index\.html$/.test(r)), ...Array.from({ length: +NUM }, () => html[Math.floor(Math.random() * html.length)]), ...otros])];
 let bien = 0, mal = 0; const fallos = [];
+// Las páginas (direcciones acabadas en /) tienen un límite de 30 cada 10 s por IP en Cloudflare: se piden a 2 por segundo
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 await Promise.all(Array.from({ length: 16 }, async (_, i) => {
   for (let k = i; k < muestra.length; k += 16) {
     const r = muestra[k], url = BASE + "/" + r.replace(/index\.html$/, "");
+    if (url.endsWith("/")) await espera(8000);
     try {
       const res = await fetch(url, { redirect: "manual", headers: { "sec-fetch-site": "same-origin" } });   // como la propia web (los precios*.json solo son para ella) const b = Buffer.from(await res.arrayBuffer());
       if (res.status === 200 && h(b) === h(await readFile(join(SITE, r)))) bien++; else { mal++; fallos.push(`${res.status} ${r} (${b.length} B)`); }
