@@ -3,7 +3,7 @@
 # Uso (desde la carpeta de la parte, con $SALIDA): bash ../_comun/grabar-historia.sh <nombre-del-mp4>
 set -eu
 NOMBRE="$1"
-cp -r ../_comun/fuentes ../_comun/leo2d.js ../_comun/bloques-comun.js ../_comun/pixelfx . && cp ../_comun/historia2d.html index.html
+cp -r ../_comun/fuentes ../_comun/leo2d.js ../_comun/leo2d-pro.js ../_comun/bloques-comun.js ../_comun/pixelfx . && cp ../_comun/${PLANTILLA:-historia2d.html} index.html
 rm -rf voz voz.json fr
 python3 -m http.server 8744 >/dev/null 2>&1 & SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
@@ -38,5 +38,5 @@ f.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0,atrim=0:{DUR},loudn
 subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(f), "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest", os.environ["SALIDA"] + "/" + sys.argv[1] + ".mp4"], check=True)
 PY
 cp voz.json "$SALIDA/voz.json" 2>/dev/null || true
-rm -rf fr imagen.mp4 grabar.mjs info.json fuentes leo2d.js bloques-comun.js pixelfx index.html
+rm -rf fr imagen.mp4 grabar.mjs info.json fuentes leo2d.js leo2d-pro.js bloques-comun.js pixelfx index.html
 echo "Hecho: $SALIDA/$NOMBRE.mp4"
