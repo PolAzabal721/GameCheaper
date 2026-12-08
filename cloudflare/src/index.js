@@ -91,7 +91,8 @@ async function api(req, env, ctx, m, url) {
   const x = m.idx[r];
   // Misma pregunta, misma respuesta mientras no cambien los precios: se guarda en la caché de Cloudflare con la versión
   const cache = caches.default, ck = new Request("https://api.pillao/" + m.v + url.pathname + "?" + sp.toString());
-  const hit = await cache.match(ck).catch(() => null); if (hit) return hit;
+  const hit = await cache.match(ck).catch(() => null);
+  if (hit) { const h = new Response(hit.body, hit); h.headers.set("cache-control", "public, max-age=60"); return h; }
   let res;
   if (url.pathname === "/api/info") return json({ v: m.v, info: x.info });
   if (url.pathname === "/api/unir") {
@@ -115,7 +116,8 @@ async function api(req, env, ctx, m, url) {
     out.juegos = await juegosDe(env, ctx, x, I, [...new Set([...out.ids.map((i) => i[0]), ...out.dest])]);
     res = json(out);
   }
-  ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
+  // En la caché de Cloudflare se guarda un día (la versión va en la clave: al publicar precios nuevos, todo es nuevo); al navegador, 60 s
+  if (res.status === 200) { const c = new Response(res.clone().body, res); c.headers.set("cache-control", "public, max-age=86400"); ctx.waitUntil(cache.put(ck, c).catch(() => {})); }
   return res;
 }
 
