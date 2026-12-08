@@ -47,10 +47,15 @@ async function preparar(SITE, ASSETS, R2) {
     for (const r of rutas) paquetes[fnv(r) % n].push(r);
     man.packs[g] = [];
     for (let k = 0; k < n; k++) {
-      const obj = {}; for (const ruta of paquetes[k].sort()) obj[ruta] = await readFile(join(SITE, ruta), "utf8");
-      const gz = gzipSync(JSON.stringify(obj), { level: 9 });
-      const clave = `p/${huella(gz)}.gz`; man.packs[g].push(clave);
-      await writeFile(join(R2, clave), gz);
+      // Paquete «.bin»: cabecera (4 bytes con su largo + índice JSON ruta → [inicio, largo]) y detrás cada página comprimida por separado.
+      // El Worker lee de R2 solo la cabecera y los bytes de la página que le piden (lectura por rangos), en vez de descomprimir y leer
+      // el paquete entero (~100 páginas): mucho menos tiempo de procesador por visita, que es lo que cuenta en la factura de Cloudflare
+      const idx = {}, trozos = []; let off = 0;
+      for (const ruta of paquetes[k].sort()) { const gz = gzipSync(await readFile(join(SITE, ruta)), { level: 9 }); idx[ruta] = [off, gz.length]; trozos.push(gz); off += gz.length; }
+      const cab = Buffer.from(JSON.stringify(idx)), largo = Buffer.alloc(4); largo.writeUInt32BE(cab.length);
+      const bin = Buffer.concat([largo, cab, ...trozos]);
+      const clave = `p/${huella(bin)}.bin`; man.packs[g].push(clave);
+      await writeFile(join(R2, clave), bin);
     }
     nPaq += n;
   }

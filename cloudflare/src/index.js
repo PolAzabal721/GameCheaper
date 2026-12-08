@@ -41,9 +41,38 @@ async function paquete(env, ctx, clave) {
 
 const REGIONES = new Set(["de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam", "mx", "ar", "br", "cl", "co", "pe", "ve", "py"]);
 const grupoDe = (ruta) => { const g = ruta.split("/")[0]; return REGIONES.has(g) ? g : "es"; };
+// Paquetes «.bin» (scripts/cf_subir.mjs): solo se lee su cabecera (índice de rutas) y, por rangos, los bytes de la página pedida
+const CAB = new Map();   // cabeceras ya leídas en esta instancia (son pequeñas: ~100 rutas cada una)
+async function rango(env, ctx, clave, off, len) {
+  const ck = new Request("https://rangos.pillao/" + clave + "/" + off + "-" + len);
+  let r = await caches.default.match(ck).catch(() => null);
+  if (!r) {
+    const o = await env.WEB.get(clave, { range: { offset: off, length: len } }); if (!o) return null;
+    r = new Response(await o.arrayBuffer(), { headers: { "cache-control": "public, max-age=31536000, immutable" } });
+    ctx.waitUntil(caches.default.put(ck, r.clone()).catch(() => {}));
+  }
+  return r.arrayBuffer();
+}
+async function cabecera(env, ctx, clave) {
+  if (CAB.has(clave)) return CAB.get(clave);
+  let b = await rango(env, ctx, clave, 0, 16384); if (!b || b.byteLength < 4) return null;
+  const L = new DataView(b).getUint32(0);
+  if (b.byteLength < 4 + L) { b = await rango(env, ctx, clave, 0, 4 + L); if (!b) return null; }
+  const c = { L, idx: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))) };
+  CAB.set(clave, c); if (CAB.size > 3000) CAB.delete(CAB.keys().next().value);
+  return c;
+}
 async function pagina(env, ctx, m, ruta) {
   const lista = m.packs[grupoDe(ruta)]; if (!lista) return undefined;
-  const p = await paquete(env, ctx, lista[fnv(ruta) % lista.length]);
+  const clave = lista[fnv(ruta) % lista.length];
+  if (clave.endsWith(".bin")) {
+    const c = await cabecera(env, ctx, clave); if (!c) return undefined;
+    const x = c.idx[ruta]; if (!x) return undefined;
+    const gz = await rango(env, ctx, clave, 4 + c.L + x[0], x[1]); if (!gz) return undefined;
+    return new Response(new Response(gz).body.pipeThrough(new DecompressionStream("gzip"))).text();
+  }
+  // Paquetes antiguos (.gz con todo el JSON): se siguen entendiendo mientras convivan con los nuevos
+  const p = await paquete(env, ctx, clave);
   return p ? p[ruta] : undefined;
 }
 
