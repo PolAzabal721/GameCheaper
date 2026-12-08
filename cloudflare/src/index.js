@@ -125,6 +125,8 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Método no permitido", { status: 405 });
     const url = new URL(req.url);
+    // Como GitHub Pages: www.pillaojuegos.com → pillaojuegos.com
+    if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     let ruta; try { ruta = decodeURIComponent(url.pathname).replace(/^\/+/, ""); } catch { return new Response("Dirección no válida", { status: 400 }); }
     const m = await manifiesto(env);
     if (!m) return new Response("La web se está publicando. Vuelve a intentarlo en un minuto.", { status: 503, headers: { "retry-after": "60" } });
