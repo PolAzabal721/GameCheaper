@@ -15,7 +15,7 @@ await Promise.all(Array.from({ length: 16 }, async (_, i) => {
     const r = muestra[k], url = BASE + "/" + r.replace(/index\.html$/, "");
     if (url.endsWith("/")) await espera(8000);
     try {
-      const res = await fetch(url, { redirect: "manual", headers: { "sec-fetch-site": "same-origin" } });   // como la propia web (los precios*.json solo son para ella) const b = Buffer.from(await res.arrayBuffer());
+      const res = await fetch(url, { redirect: "manual", headers: { "sec-fetch-site": "same-origin" } }); const b = Buffer.from(await res.arrayBuffer());   // como la propia web (los precios*.json solo son para ella)
       if (res.status === 200 && h(b) === h(await readFile(join(SITE, r)))) bien++; else { mal++; fallos.push(`${res.status} ${r} (${b.length} B)`); }
     } catch (e) { mal++; fallos.push(`ERROR ${r} ${e.message}`); }
   }
