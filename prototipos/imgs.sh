@@ -1,13 +1,8 @@
 #!/bin/bash
-for u in "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/header.jpg" "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/capsule_467x181.jpg" "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/capsule_231x87.jpg" "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/capsule_sm_120.jpg" "https://store-images.s-microsoft.com/image/apps.8573.70508585950767585.c06e59bb-7d80-4022-a1ab-3b4e6b94f58d.9784170a-52bc-4728-9cd?w=320" "https://images.todoconsolas.com/specific_photos/400/285417-specific_photo1.jpg" "https://images.todoconsolas.com/specific_photos/300/285417-specific_photo1.jpg"; do
-  echo "$(curl -s -o /tmp/x -w '%{http_code} %{size_download} %{content_type}' "$u") $(python3 -c "
-import struct,sys
-d=open('/tmp/x','rb').read()
-i=2
-w=h='?'
-while i<len(d)-9 and d[:2]==b'\xff\xd8':
-  if d[i]!=0xFF: break
-  m=d[i+1]; L=struct.unpack('>H',d[i+2:i+4])[0]
-  if m in (0xC0,0xC2): h,w=struct.unpack('>HH',d[i+5:i+9]); break
-  i+=2+L
-print(w,'x',h)") $u"; done | tee capturas/imgs.txt
+npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+node prototipos/vivo2.mjs 2>&1 | tee capturas/vivo.txt
+for u in / /de/ /chollos/ /juego/grand-theft-auto-vi/ /quienes-somos/ /ai/faq.json; do curl -s -A "GPTBot/1.2" "https://pillaojuegos.com$u" -o /tmp/p; echo "$u bytes=$(wc -c </tmp/p) faq=$(grep -c FAQPage /tmp/p) ficha_lazyidiomas=$(grep -c 'pillao-idioma")}catch' /tmp/p) linkedin=$(grep -o 'linkedin.com/[a-z]*/[a-z0-9-]*' /tmp/p | sort -u | tr '\n' ' ') de_spiele=$(grep -o 'Sortieren\|Günstigste' /tmp/p | head -2 | tr '\n' ' ') minif=$(grep -c 'function (' /tmp/p)"; done | tee -a capturas/vivo.txt
+npm i --no-save lighthouse@12.6.1 >/dev/null 2>&1; export CHROME_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+for u in https://pillaojuegos.com/ https://pillaojuegos.com/chollos/ https://pillaojuegos.com/us/ https://pillaojuegos.com/de/ https://pillaojuegos.com/juego/grand-theft-auto-vi/; do for m in movil escritorio; do e=""; [ $m = escritorio ] && e="--preset=desktop"
+  npx lighthouse "$u" $e --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=/tmp/lh.json >/dev/null 2>&1
+  node -e 'const j=require("/tmp/lh.json");const a=j.audits,c=j.categories;console.log(process.argv[1],process.argv[2],Object.entries(c).map(([k,v])=>k.slice(0,4)+"="+Math.round(v.score*100)).join(" "),"LCP",a["largest-contentful-paint"].displayValue,"TBT",a["total-blocking-time"].displayValue,"CLS",a["cumulative-layout-shift"].displayValue,"KB",Math.round(a["network-requests"].details.items.reduce((s,i)=>s+(i.transferSize||0),0)/1024))' "$u" "$m"; done; done | tee -a capturas/vivo.txt
