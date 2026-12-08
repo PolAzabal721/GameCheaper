@@ -35,6 +35,14 @@ jobs:
             for p in "pillaojuegos.com/*" "www.pillaojuegos.com/*"; do echo "$ya" | grep -qxF "$p" || curl -sS -X POST "${H[@]}" "$A/zones/$Z/workers/routes" --data "{\"pattern\":\"$p\",\"script\":\"pillao-web\"}" | jq -r --arg p "$p" '"  ruta \($p): \(.success) \(.errors|tostring)"'; done
             ajuste ssl '"full"'; ajuste always_use_https '"on"'; ajuste min_tls_version '"1.2"'; ajuste brotli '"on"'; ajuste http3 '"on"'; ajuste early_hints '"on"'
             proxy true
+          elif [ "$ACCION" = bots ]; then
+            # Como con GitHub Pages: sin bloquear a los buscadores con IA ni tocar el robots.txt de la web
+            act=$(curl -sS "${H[@]}" "$A/zones/$Z/bot_management" | jq -c '.result')
+            for v in allow disabled; do
+              nuevo=$(echo "$act" | jq -c --arg v "$v" '{enable_js, fight_mode, ai_bots_protection, crawler_protection, ai_training: $v, ai_search: $v, ai_user: $v, cf_robots_variant: "off", is_robots_txt_managed: false} | with_entries(select(.value != null))')
+              r=$(curl -sS -X PUT "${H[@]}" "$A/zones/$Z/bot_management" --data "$nuevo"); echo "  con «$v»: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"
+              echo "$r" | jq -e .success >/dev/null && break
+            done
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done
