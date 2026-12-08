@@ -59,16 +59,14 @@ async function preparar(SITE, ASSETS, R2) {
     await writeFile(join(R2, clave), gz);
   }
   // Índices de búsqueda (uno por región y por país de Latinoamérica) y los juegos completos en trozos, para la portada
-  const { construir, REGIONES: REGS, PAISES, TROZOS, fnv: fnvJ } = await import("../cloudflare/indice.mjs");
+  const { construir, REGIONES: REGS, PAISES } = await import("../cloudflare/indice.mjs");
   man.idx = {}; await mkdir(join(R2, "i"), { recursive: true }); await mkdir(join(R2, "g"), { recursive: true });
   for (const r of REGS) for (const p of r === "latam" ? ["TODO", ...PAISES] : ["TODO"]) {
     const x = await construir(SITE, r, p); if (!x) continue;
     const nombre = p === "TODO" ? r : `${r}-${p}`;
     const gz = gzipSync(x.binario, { level: 9 }), ki = `i/${huella(gz)}.bin.gz`; await writeFile(join(R2, ki), gz);
-    const tr = Array.from({ length: TROZOS }, () => ({})); for (const j of x.juegos) tr[fnvJ(j.id) % TROZOS][j.id] = j;
-    const kj = [];
-    for (let k = 0; k < TROZOS; k++) { const g = gzipSync(JSON.stringify(tr[k]), { level: 6 }), kk = `g/${huella(g)}.json.gz`; await writeFile(join(R2, kk), g); kj.push(kk); }
-    man.idx[nombre] = { i: ki, j: kj, n: x.juegos.length, info: x.info };
+    const kg = `g/${huella(x.juegosBin)}.bin`; await writeFile(join(R2, kg), x.juegosBin);
+    man.idx[nombre] = { i: ki, g: kg, n: x.juegos.length, info: x.info };
   }
   await writeFile(join(R2, "manifest.json"), JSON.stringify(man));
   console.log(`Web: ${nHtml} páginas en ${nPaq} paquetes (${Object.keys(porGrupo).length} grupos), ${nFijos} archivos fijos, ${Object.keys(grandes).length} archivos grandes · preparada en ${Math.round((Date.now() - t0) / 1000)} s (versión ${man.v})`);
@@ -79,13 +77,13 @@ async function limpiar(nuevo, viejo, lista) {
   for (const f of [nuevo, viejo]) {
     if (!existsSync(f)) continue;
     const m = JSON.parse(await readFile(f, "utf8"));
-    Object.values(m.packs || {}).flat().forEach((k) => usadas.add(k)); Object.values(m.idx || {}).forEach((x) => { usadas.add(x.i); (x.j || []).forEach((k) => usadas.add(k)); }); Object.values(m.big || {}).forEach((k) => usadas.add(k));
+    Object.values(m.packs || {}).flat().forEach((k) => usadas.add(k)); Object.values(m.idx || {}).forEach((x) => { usadas.add(x.i); if (x.g) usadas.add(x.g); }); Object.values(m.big || {}).forEach((k) => usadas.add(k));
   }
   const hay = (await readFile(lista, "utf8")).split("\n").map((s) => s.trim()).filter((k) => /^(p|f|i|g)\//.test(k));
   const sobran = hay.filter((k) => !usadas.has(k));
   // Comprobación: todo lo que pide el manifiesto nuevo tiene que estar en R2
   const mn = JSON.parse(await readFile(nuevo, "utf8")), set = new Set(hay);
-  const faltan = [...Object.values(mn.packs).flat(), ...Object.values(mn.big || {}), ...Object.values(mn.idx || {}).flatMap((x) => [x.i, ...(x.j || [])])].filter((k) => !set.has(k));
+  const faltan = [...Object.values(mn.packs).flat(), ...Object.values(mn.big || {}), ...Object.values(mn.idx || {}).flatMap((x) => [x.i, x.g])].filter((k) => !set.has(k));
   if (faltan.length) { console.error(`FALTAN EN R2 ${faltan.length} paquetes: ${faltan.slice(0, 5).join(", ")}`); process.exit(1); }
   // En tandas de 1.000 (lo máximo que acepta R2 por petición de borrado)
   for (let i = 0; i < sobran.length; i += 1000) await writeFile(`borrar-${i / 1000}.json`, JSON.stringify({ Objects: sobran.slice(i, i + 1000).map((Key) => ({ Key })), Quiet: true }));

@@ -12,7 +12,7 @@ const TIPOS = { html: "text/html; charset=utf-8", json: "application/json; chars
 const tipo = (k) => TIPOS[(k.match(/\.([a-z0-9]+)$/) || [])[1]] || "application/octet-stream";
 
 let MAN = null, MAN_T = 0;
-import { abrirIndice, consultarRapido, idsDeClaves } from "./motor.js";
+import { abrirIndice, consultarRapido, idsDeClaves, nDeId } from "./motor.js";
 const PAQ = new Map();   // paquetes ya abiertos en esta instancia (los últimos 8; la memoria de un Worker es de 128 MB)
 
 async function manifiesto(env) {
@@ -50,7 +50,6 @@ async function pagina(env, ctx, m, ruta) {
 
 // ---------- API de la portada ----------
 const IDX = new Map();   // índices de búsqueda abiertos (uno a la vez: cada uno ocupa unos 40 MB)
-const JUE = new Map();   // trozos de juegos completos abiertos (los últimos 8)
 async function gzJSON(env, ctx, clave, comoBuffer) {
   const cache = caches.default, ck = new Request("https://paquetes.pillao/" + clave);
   let r = await cache.match(ck).catch(() => null);
@@ -68,13 +67,19 @@ async function indice(env, ctx, clave) {
   const buf = await gzJSON(env, ctx, clave, true); if (!buf) return null;
   const I = abrirIndice(buf); IDX.set(clave, I); return I;
 }
-async function juegosDe(env, ctx, x, ids) {
-  const porTrozo = {}; for (const id of ids) (porTrozo[fnv(id) % x.j.length] ||= []).push(id);
+// Juegos completos: se leen de R2 solo sus bytes (lectura por rangos), cada uno comprimido por separado
+async function juegosDe(env, ctx, x, I, ids) {
   const out = {};
-  await Promise.all(Object.entries(porTrozo).map(async ([k, lista]) => {
-    const clave = x.j[k]; let tr = JUE.get(clave);
-    if (!tr) { tr = await gzJSON(env, ctx, clave); JUE.set(clave, tr); if (JUE.size > 8) JUE.delete(JUE.keys().next().value); }
-    for (const id of lista) if (tr && tr[id]) out[id] = tr[id];
+  await Promise.all(ids.map(async (id) => {
+    const n = nDeId(I, id); if (n === undefined) return;
+    const off = I.C.goff[n], len = I.C.glen[n], ck = new Request("https://juegos.pillao/" + x.g + "/" + off);
+    let r = await caches.default.match(ck).catch(() => null);
+    if (!r) {
+      const o = await env.WEB.get(x.g, { range: { offset: off, length: len } }); if (!o) return;
+      r = new Response(await o.arrayBuffer(), { headers: { "cache-control": "public, max-age=31536000, immutable" } });
+      ctx.waitUntil(caches.default.put(ck, r.clone()).catch(() => {}));
+    }
+    out[id] = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
   }));
   return out;
 }
@@ -93,11 +98,12 @@ async function api(req, env, ctx, m, url) {
     // Juegos del catálogo con la misma clave de título que lo que trae la búsqueda en vivo (para unir sus precios como hace la portada)
     let claves = []; try { claves = JSON.parse(sp.get("k") || "[]").slice(0, 60); } catch {}
     const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
-    return json({ v: m.v, juegos: await juegosDe(env, ctx, x, idsDeClaves(I, claves.map(String))) });
+    return json({ v: m.v, juegos: await juegosDe(env, ctx, x, I, idsDeClaves(I, claves.map(String))) });
   }
   if (url.pathname === "/api/juegos") {
     const ids = (sp.get("ids") || "").split(",").filter(Boolean).slice(0, 60);
-    res = json({ v: m.v, juegos: await juegosDe(env, ctx, x, ids) });
+    const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
+    res = json({ v: m.v, juegos: await juegosDe(env, ctx, x, I, ids) });
   } else {
     let f; try { f = JSON.parse(sp.get("f") || "{}"); } catch { return json({ error: "Filtros no válidos" }, 400); }
     const BASE = { q: "", formato: "todos", estado: "todos", plats: [], fuera: [], revOff: [], tipo: "todos", mkt: true, part: true, imp: true, stock: false, pmax: null, orden: "populares", calOff: [] };
@@ -106,7 +112,7 @@ async function api(req, env, ctx, m, url) {
     const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
     const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, ov, desde: +sp.get("desde") || 0, cuantos: Math.min(1500, +sp.get("n") || 30), vivoCargando: sp.get("vc") === "1", hayVivoFilas: +sp.get("nv") > 0 });
     out.v = m.v;
-    out.juegos = await juegosDe(env, ctx, x, [...new Set([...out.ids.map((i) => i[0]), ...out.dest])]);
+    out.juegos = await juegosDe(env, ctx, x, I, [...new Set([...out.ids.map((i) => i[0]), ...out.dest])]);
     res = json(out);
   }
   ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));

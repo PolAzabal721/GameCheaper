@@ -47,7 +47,7 @@ export async function construir(SITE, region, pais) {
   // Columnas numéricas (typed arrays) y textos juntos con su posición (sin un objeto por juego: así cabe en 128 MB)
   const C = {
     tipo: new Uint8Array(nJ), pop: new Float64Array(nJ), prem: new Float64Array(nJ), pvp: new Float64Array(nJ), flags: new Uint8Array(nJ), of: new Uint32Array(nJ + 1), pl: new Uint32Array(nJ + 1), plv: new Uint8Array(nPl),
-    hid: new Uint32Array(nJ), hcu: new Uint32Array(nJ), ot: new Uint16Array(nOf), op: new Int16Array(nOf), ofl: new Uint8Array(nOf), ocal: new Uint8Array(nOf), oprecio: new Float64Array(nOf), oenvio: new Float64Array(nOf), oregular: new Float64Array(nOf),
+    hid: new Uint32Array(nJ), hcu: new Uint32Array(nJ), goff: new Float64Array(nJ), glen: new Uint32Array(nJ), ot: new Uint16Array(nOf), op: new Int16Array(nOf), ofl: new Uint8Array(nOf), ocal: new Uint8Array(nOf), oprecio: new Float64Array(nOf), oenvio: new Float64Array(nOf), oregular: new Float64Array(nOf),
   };
   const T = { id: [], titulo: [], lanz: [], marca: [], idx: [], nb: [] };
   let k = 0, kp = 0;
@@ -84,7 +84,11 @@ export async function construir(SITE, region, pais) {
   const porTit = {}; d.juegos.forEach((x) => { if (!x.sorpresa) { const k = N.normBusq(x.titulo); if (!porTit[k]) porTit[k] = x; } });
   d.juegos.forEach((j) => { if (!j.sorpresa) return; const m = String(j.titulo).match(/^(.+?)\s+or\s+mystery\b/i); const b = m && porTit[N.normBusq(m[1])]; if (b) j._base = { titulo: b.titulo, img: b.img, cov: b.cov }; });
   const cab = { v: 2, region, pais, nJ, nOf, tiendas, tipoTienda: tiendas.map((t) => tiendaPorId[t].tipo), plats, cals, tipos, columnas: [], textos: [] };
-  return { region, pais, juegos: d.juegos, info, binario: empaquetar(cab, C, T) };
+  // Juegos completos (para pintar las tarjetas) en un solo archivo: cada juego comprimido por separado y su posición en el índice.
+  // Así el Worker lee de R2 solo los bytes de los juegos que se ven (lectura por rangos), sin abrir trozos enteros.
+  const blobs = []; let pos = 0;
+  d.juegos.forEach((j, n) => { const g = gzipSync(JSON.stringify(j), { level: 9 }); C.goff[n] = pos; C.glen[n] = g.length; pos += g.length; blobs.push(g); });
+  return { region, pais, juegos: d.juegos, info, binario: empaquetar(cab, C, T), juegosBin: Buffer.concat(blobs) };
 }
 
 // Formato: [4 bytes: largo de la cabecera][cabecera JSON][columnas alineadas a 8 bytes][textos en UTF-8, separados por \n]
@@ -114,11 +118,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const nombre = p === "TODO" ? r : `${r}-${p}`;
     const gz = gzipSync(x.binario, { level: 9 });
     await writeFile(join(SAL, nombre + ".bin.gz"), gz);
-    // Juegos completos en trozos (para las tarjetas de lo que se ve)
-    const tr = Array.from({ length: TROZOS }, () => ({}));
-    for (const j of x.juegos) tr[fnv(j.id) % TROZOS][j.id] = j;
-    await mkdir(join(SAL, nombre + ".juegos"), { recursive: true });
-    for (let k = 0; k < TROZOS; k++) await writeFile(join(SAL, nombre + ".juegos", k + ".json.gz"), gzipSync(JSON.stringify(tr[k]), { level: 6 }));
+    await writeFile(join(SAL, nombre + ".juegos.bin"), x.juegosBin);
     console.log(`${nombre}: ${x.juegos.length} productos, ${(gz.length / 1048576).toFixed(1)} MB · binario ${(x.binario.length / 1048576).toFixed(1)} MB · ${Math.round((Date.now() - t0) / 1000)} s`);
   }
 }
