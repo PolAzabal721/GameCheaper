@@ -77,6 +77,21 @@ jobs:
             e='(starts_with(http.request.uri.path, "/api/") or http.request.uri.path contains "/precios") and ip.src.asnum in {16509 14618 15169 396982 14061 16276 24940 63949 20473 45102 37963 132203 31898 51167 12876} and not cf.client.bot'
             cuerpo=$(jq -cn --arg e "$e" '{rules: [{description: "Pillao: comprobación a servidores en la nube (buscador y catálogo)", expression: $e, action: "managed_challenge"}]}')
             curl -sS -X PUT "${H[@]}" "$A/zones/$Z/rulesets/phases/http_request_firewall_custom/entrypoint" --data "$cuerpo" | jq -c '{success, errors: [.errors[]?.message]}'
+          elif [ "$ACCION" = acceso ]; then
+            # Panel protegido con Cloudflare Access: código al correo del dueño de la cuenta de Cloudflare, sesión de un mes
+            T2=$(printf %s "$TK2" | tr -d "[:space:]")
+            YO=$(curl -sS "${H[@]}" "$A/user" | jq -r '.result.email // empty'); [ -n "$YO" ] && echo "::add-mask::$YO"
+            [ -n "$YO" ] || { echo "No puedo leer el correo de la cuenta"; exit 1; }
+            for tk in "$TK" "$T2"; do HA=(-H "Authorization: Bearer $tk" -H "Content-Type: application/json")
+              r=$(curl -sS "${HA[@]}" "$A/accounts/$CUENTA/access/identity_providers"); echo "$r" | jq -e .success >/dev/null && break; done
+            echo "Proveedores de acceso: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], tipos: [.result[]?.type]}')"
+            echo "$r" | jq -e '[.result[]?.type] | index("onetimepin")' >/dev/null || curl -sS -X POST "${HA[@]}" "$A/accounts/$CUENTA/access/identity_providers" --data '{"name":"Código por correo","type":"onetimepin","config":{}}' | jq -c '{success, errors: [.errors[]?.message]}'
+            app=$(curl -sS "${HA[@]}" "$A/accounts/$CUENTA/access/apps" | jq -r '.result[]? | select(.name=="Panel de Pillao") | .id')
+            cuerpo=$(jq -cn --arg e "$YO" '{name: "Panel de Pillao", type: "self_hosted", domain: "pillaojuegos.com/panel.html", session_duration: "720h", app_launcher_visible: false, auto_redirect_to_identity: true,
+              policies: [{name: "Solo el dueño", decision: "allow", include: [{email: {email: $e}}], session_duration: "720h"}]}')
+            if [ -n "$app" ]; then r=$(curl -sS -X PUT "${HA[@]}" "$A/accounts/$CUENTA/access/apps/$app" --data "$cuerpo"); else r=$(curl -sS -X POST "${HA[@]}" "$A/accounts/$CUENTA/access/apps" --data "$cuerpo"); fi
+            echo "Aplicación del panel: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], dominio: .result.domain, sesion: .result.session_duration}')"
+            sleep 20; echo "Panel sin iniciar sesión: $(curl -s -o /dev/null -w '%{http_code} → %{redirect_url}' https://pillaojuegos.com/panel.html | cut -c1-80)"
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done
