@@ -33,7 +33,7 @@ jobs:
         run: bash scripts/medir_ram.sh empezar
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Catálogo de GameBillet (lo descarga el servidor de IP fija, workflow «Catálogo de GameBillet»)
         uses: actions/cache/restore@v4
         continue-on-error: true
