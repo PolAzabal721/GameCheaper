@@ -14,7 +14,6 @@ jobs:
         with: { node-version: 22 }
       - run: |
           mkdir -p capturas
-          pip install --quiet fonttools brotli >/dev/null 2>&1
-          python3 prototipos/fuentes.py | tee capturas/fuentes.txt
+          bash prototipos/imgs.sh || true
           git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git checkout -q --orphan proto-seo-capturas && git rm -rfq --cached . && git add -f capturas && git commit -qm "Capturas" && git push -qf origin proto-seo-capturas
