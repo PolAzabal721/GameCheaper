@@ -1,0 +1,107 @@
+// Construye el índice compacto que usa el Worker para buscar y filtrar sin que el navegador descargue el catálogo entero.
+// Prepara los datos EXACTAMENTE como la portada al cargarlos (usa su propio validar(), copiado de index.html) y guarda solo lo
+// que hace falta para decidir qué sale, en columnas: así cabe en la memoria de un Worker (128 MB).
+// Uso: node cloudflare/indice.mjs <carpeta _site> <salida> [región…]   (sin regiones: todas)
+//   → <salida>/<variante>.bin.gz  (variante: es, de, fr, it, pt, be, nl, uk, us, latam, latam-MX, latam-AR…)
+//   → <salida>/<variante>.juegos/<n>.json.gz  (juegos completos en 512 trozos, para pintar las tarjetas)
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { crearNucleo } from "./src/nucleo.js";
+
+export const TROZOS = 512;
+export const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+const PAISES = ["MX", "AR", "BR", "CL", "CO", "PE", "VE", "PY"];
+const REGIONES = ["es", "de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam"];
+
+async function leer(f) { return JSON.parse(await readFile(f, "utf8")); }
+
+export async function construir(SITE, region, pais) {
+  const dir = region === "es" ? SITE : join(SITE, region);
+  if (!existsSync(join(dir, "precios.json"))) return null;
+  const f = { formato: "todos", estado: "todos", plats: [], fuera: [], calOff: [], revOff: [], mkt: true, part: true, imp: true, stock: false, pmax: null, q: "", tipo: "todos", orden: "populares" };
+  const N = crearNucleo({ f, tiendaPorId: {}, datos: null, REGION: region, PAIS: pais, HOY: "", HACE_30: "" });
+  // Igual que la web: primero el archivo principal (validar + fotos de los «Servidor de…»), luego el resto (validar y unir)
+  const d = N.validar(await leer(join(dir, "precios.json")));
+  const porT = {}; d.juegos.forEach((j) => { if (j.img) porT[N.norm(j.titulo)] = j; });
+  d.juegos.forEach((j) => { const m = !j.img && /^Servidor de (.+?)(?: \(.*\))?$/.exec(j.titulo || ""); const b = m && porT[N.norm(m[1])]; if (b) { j.img = b.img; j.cov = j.cov || b.cov; } });
+  if (d.resto && existsSync(join(SITE, d.resto))) {
+    const r = await leer(join(SITE, d.resto));
+    const v = N.validar({ juegos: r.juegos || [], tiendas: [], prefijos: r.prefijos });
+    const porId = {}; d.tiendas.forEach((t) => { porId[t.id] = t; });
+    v.tiendas.forEach((t) => { if (!porId[t.id]) { d.tiendas.push(t); porId[t.id] = t; } });
+    const ya = {}; d.juegos.forEach((j) => { ya[j.id] = 1; });
+    v.juegos.forEach((j) => { if (!ya[j.id]) d.juegos.push(j); });
+  }
+  N.poner("datos", d);
+  const tiendaPorId = {}; d.tiendas.forEach((t) => { tiendaPorId[t.id] = t; }); N.poner("tiendaPorId", tiendaPorId);
+
+  // Diccionarios
+  const dic = (arr) => { const m = new Map(); arr.forEach((x, i) => m.set(x, i)); return m; };
+  const tiendas = d.tiendas.map((t) => t.id), dT = dic(tiendas);
+  const plats = [...new Set(d.juegos.flatMap((j) => [...j.plataformas, ...j.ofertas.map((o) => o.plataforma)]))].filter((p) => p != null), dP = dic(plats);
+  const cals = [null, "Como nuevo", "Muy bueno", "Bueno", "Aceptable", "Usado"], dC = dic(cals);
+  const tipos = [...new Set(d.juegos.map((j) => j.tipo))], dTi = dic(tipos);
+  const nJ = d.juegos.length, nOf = d.juegos.reduce((s, j) => s + j.ofertas.length, 0), nPl = d.juegos.reduce((s, j) => s + j.plataformas.length, 0);
+  // Columnas numéricas (typed arrays) y textos juntos con su posición (sin un objeto por juego: así cabe en 128 MB)
+  const C = {
+    tipo: new Uint8Array(nJ), pop: new Int32Array(nJ), pvp: new Float64Array(nJ), flags: new Uint8Array(nJ), of: new Uint32Array(nJ + 1), pl: new Uint32Array(nJ + 1), plv: new Uint8Array(nPl),
+    ot: new Uint16Array(nOf), op: new Int16Array(nOf), ofl: new Uint8Array(nOf), ocal: new Uint8Array(nOf), oprecio: new Float64Array(nOf), oenvio: new Float64Array(nOf), oregular: new Float64Array(nOf),
+  };
+  const T = { id: [], titulo: [], lanz: [], marca: [], idx: [], nb: [] };
+  let k = 0, kp = 0;
+  d.juegos.forEach((j, n) => {
+    T.id.push(j.id); T.titulo.push(j.titulo); T.lanz.push(j.lanzamiento || ""); T.marca.push(j.marca || ""); T.idx.push(N.indiceBusq(j.titulo).join(" ")); T.nb.push(N.normBusq(j.titulo));
+    C.tipo[n] = dTi.get(j.tipo); C.pop[n] = j.pop == null ? -1 : j.pop; C.pvp[n] = j.pvp || 0;
+    // reserva, sorpresa, valor, tiene foto (para los destacados), servidor de juegos, y si pop/pvp vienen vacíos
+    C.flags[n] = (j.reserva ? 1 : 0) | (j.sorpresa ? 2 : 0) | (j.valor ? 4 : 0) | ((N.urlsImagen(j, false) || []).length ? 8 : 0) | (N.claseSw(j) === "srv" ? 16 : 0) | (j.pvp == null ? 32 : 0);
+    C.pl[n] = kp; j.plataformas.forEach((p) => { C.plv[kp++] = dP.get(p); });
+    C.of[n] = k;
+    for (const o of j.ofertas) {
+      C.ot[k] = dT.get(o.tienda); C.op[k] = o.plataforma == null ? -1 : dP.get(o.plataforma);
+      C.ofl[k] = (o.formato === "fisico" ? 1 : 0) | (o.estado === "usado" ? 2 : 0) | (o.stock ? 4 : 0) | (o.imp ? 8 : 0) | (o.envio ? 16 : 0) | (o.regular == null ? 32 : 0);
+      C.ocal[k] = dC.get(N.calidadDe(o)) || 0; C.oprecio[k] = o.precio; C.oenvio[k] = o.envio || 0; C.oregular[k] = o.regular == null ? 0 : o.regular;
+      k++;
+    }
+  });
+  C.of[nJ] = k; C.pl[nJ] = kp;
+  const cab = { v: 2, region, pais, nJ, nOf, tiendas, tipoTienda: tiendas.map((t) => tiendaPorId[t].tipo), plats, cals, tipos, columnas: [], textos: [] };
+  return { region, pais, juegos: d.juegos, binario: empaquetar(cab, C, T) };
+}
+
+// Formato: [4 bytes: largo de la cabecera][cabecera JSON][columnas alineadas a 8 bytes][textos en UTF-8, separados por \n]
+function empaquetar(cab, C, T) {
+  const partes = []; let pos = 0;
+  const alinear = () => { const r = pos % 8; if (r) { partes.push(Buffer.alloc(8 - r)); pos += 8 - r; } };
+  const cuerpo = [];
+  for (const [nombre, arr] of Object.entries(C)) { cab.columnas.push([nombre, arr.constructor.name, arr.length]); }
+  for (const [nombre, lista] of Object.entries(T)) { const b = Buffer.from(lista.join("\n"), "utf8"); cab.textos.push([nombre, b.length]); cuerpo.push(b); }
+  const cj = Buffer.from(JSON.stringify(cab), "utf8"), largo = Buffer.alloc(4); largo.writeUInt32LE(cj.length);
+  partes.push(largo, cj); pos = 4 + cj.length;
+  for (const arr of Object.values(C)) { alinear(); const b = Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength); partes.push(b); pos += b.length; }
+  for (const b of cuerpo) { partes.push(b); pos += b.length; }
+  return Buffer.concat(partes);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [SITE, SAL, ...pedidas] = process.argv.slice(2);
+  await mkdir(SAL, { recursive: true });
+  const variantes = [];
+  for (const r of pedidas.length ? pedidas : REGIONES) {
+    if (r === "latam") { variantes.push(["latam", "TODO"]); PAISES.forEach((p) => variantes.push(["latam", p])); } else variantes.push([r, "TODO"]);
+  }
+  for (const [r, p] of variantes) {
+    const t0 = Date.now();
+    const x = await construir(SITE, r, p); if (!x) { console.log(`${r}: sin datos`); continue; }
+    const nombre = p === "TODO" ? r : `${r}-${p}`;
+    const gz = gzipSync(x.binario, { level: 9 });
+    await writeFile(join(SAL, nombre + ".bin.gz"), gz);
+    // Juegos completos en trozos (para las tarjetas de lo que se ve)
+    const tr = Array.from({ length: TROZOS }, () => ({}));
+    for (const j of x.juegos) tr[fnv(j.id) % TROZOS][j.id] = j;
+    await mkdir(join(SAL, nombre + ".juegos"), { recursive: true });
+    for (let k = 0; k < TROZOS; k++) await writeFile(join(SAL, nombre + ".juegos", k + ".json.gz"), gzipSync(JSON.stringify(tr[k]), { level: 6 }));
+    console.log(`${nombre}: ${x.juegos.length} productos, ${(gz.length / 1048576).toFixed(1)} MB · binario ${(x.binario.length / 1048576).toFixed(1)} MB · ${Math.round((Date.now() - t0) / 1000)} s`);
+  }
+}
