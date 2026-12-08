@@ -1,0 +1,29 @@
+name: Prueba del correo de contacto
+on:
+  push:
+    branches: [prueba-correo]
+permissions:
+  contents: read
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BREVO: ${{ secrets.BREVO_API_KEY }}
+      DE: ${{ secrets.AVISOS_REMITENTE }}
+      TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+    steps:
+      - name: Enviar correo de prueba a contacto@pillaojuegos.com
+        run: |
+          BREVO=$(printf %s "$BREVO" | tr -d "[:space:]"); DE=$(printf %s "$DE" | tr -d "[:space:]")
+          hora=$(TZ=Europe/Madrid date '+%d/%m/%Y %H:%M')
+          body=$(jq -cn --arg de "$DE" --arg h "$hora" '{sender:{name:"Pillao (prueba)",email:$de},to:[{email:"contacto@pillaojuegos.com"}],subject:("Prueba del correo de contacto de Pillao · " + $h),textContent:("Hola Pol:\n\nEste es un correo de prueba enviado a contacto@pillaojuegos.com el " + $h + ".\nSi lo estás leyendo en tu carpeta de Pillao, el reenvío de Cloudflare funciona bien.\n\nPillao")}')
+          curl -sS -X POST https://api.brevo.com/v3/smtp/email -H "api-key: $BREVO" -H "Content-Type: application/json" --data "$body" | jq -c '{enviado: (.messageId != null), error: .message}'
+      - name: Mirar en Cloudflare si llegó y se reenvió
+        run: |
+          sleep 90
+          TK=$(printf %s "$TK" | tr -d "[:space:]"); A=https://api.cloudflare.com/client/v4
+          Z=$(curl -sS -H "Authorization: Bearer $TK" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id')
+          d=$(date -u -d '-15 min' +%Y-%m-%dT%H:%M:%SZ)
+          q=$(jq -cn --arg z "$Z" --arg d "$d" '{query:"query($z:String!,$d:Time!){viewer{zones(filter:{zoneTag:$z}){emailRoutingAdaptive(limit:20,filter:{datetime_geq:$d},orderBy:[datetime_DESC]){datetime action status to subject isSpam spf dkim dmarc errorDetail}}}}",variables:{z:$z,d:$d}}')
+          curl -sS -X POST "$A/graphql" -H "Authorization: Bearer $TK" -H "Content-Type: application/json" --data "$q" | jq '.data.viewer.zones[0].emailRoutingAdaptive // .errors'
