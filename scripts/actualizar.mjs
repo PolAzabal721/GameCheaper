@@ -2453,6 +2453,7 @@ async function main() {
       if (o.fuente === "kinguin" && (cuenta.kinguin || 0) > 1000) continue;  // su catálogo llega entero: lo que ya no está, fuera
       if (o.fuente === "aussui" && (cuenta.aussui || 0) > 1000) continue;    // igual con Aussui y Driffle (catálogos enteros)
       if (o.fuente === "driffle" && (cuenta.drifflecj || 0) > 1000) continue;
+      if (o.tienda === "itad-gog" && GOG_OK) continue;                    // GOG llega entero por su catálogo (Admitad): fuera lo viejo de IsThereAnyDeal
       if (viejo.titulo.includes("…") && /^(aussui|driffle)$/.test(o.fuente)) continue; // fichas viejas con el nombre cortado: fuera
       if (/^(steam (deck|controller|machine|frame|link)|valve index)/i.test(viejo.titulo)) continue; // hardware, no juegos
       if (VISITAS.get(o.fuente)?.has(viejo.id)) continue;                // revisado ahora: manda lo nuevo
