@@ -254,6 +254,8 @@ export default {
         const cache = caches.default;
         const enCache = await cache.match(cacheKey);
         if (enCache) return enCache;
+        // Las búsquedas que no están en caché gastan consultas de otras webs: 20 por minuto y persona como mucho
+        if (env.LIMITE) { const { success } = await env.LIMITE.limit({ key: req.headers.get("cf-connecting-ip") || "x" }); if (!success) return json({ error: "Demasiadas búsquedas seguidas. Espera un minuto." }, 429, { "Retry-After": "60" }); }
         const resp = json(await buscar(q, env, ctx), 200, { "Cache-Control": `public, max-age=${CACHE_SEG}` });
         ctx.waitUntil(cache.put(cacheKey, resp.clone()));
         return resp;

@@ -15,3 +15,9 @@ database_id = "__D1_ID__"
 # Cada hora se revisan los avisos de precio por email
 [triggers]
 crons = ["41 * * * *"]
+
+# Límite por persona (IP) a la búsqueda en vivo: cada búsqueda nueva gasta consultas de Steam, eShop, eBay e IsThereAnyDeal
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
