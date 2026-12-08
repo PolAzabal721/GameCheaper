@@ -1,10 +1,10 @@
 name: Cloudflare (prueba de la fase 1)
+# Solo a mano: R2 y el Worker ya son la web real (los despliega «Publicar web»)
 on:
-  push:
-    branches: [cf-fase1]
+  workflow_dispatch:
 # Una prueba detrás de otra: dos a la vez se pisarían al subir y limpiar R2
 concurrency:
-  group: cf-prueba
+  group: pages
   cancel-in-progress: false
 permissions:
   contents: write

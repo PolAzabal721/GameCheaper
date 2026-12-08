@@ -1,3 +1,10 @@
 _site/
 feeds/
 __pycache__/
+cloudflare/assets/
+_r2/
+manifest-prev.json
+lista.txt
+borrar-*.json
+lh-*.json
+capturas/

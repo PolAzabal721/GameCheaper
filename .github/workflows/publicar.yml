@@ -1,6 +1,7 @@
 name: Publicar web
 
-# Construye la web con una página por juego (para que Google las encuentre) y la publica en GitHub Pages.
+# Construye la web con una página por juego (para que Google las encuentre) y la publica en Cloudflare (la que ve la gente) y en
+# GitHub Pages (respaldo).
 # Requiere: Settings → Pages → Build and deployment → Source: «GitHub Actions».
 on:
   push:
@@ -34,9 +35,28 @@ jobs:
           ref: main
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Construir
         run: node --max-old-space-size=12288 scripts/paginas.mjs
+      # Cloudflare: páginas en paquetes en R2, índices de búsqueda de la portada y el Worker. Si algo falla, la publicación sigue
+      # (GitHub Pages) y Cloudflare se queda con la versión anterior, que sigue funcionando
+      - name: Cloudflare - preparar la web y los índices de búsqueda
+        id: cf
+        continue-on-error: true
+        run: |
+          node cloudflare/extraer.mjs
+          node --max-old-space-size=12288 scripts/cf_subir.mjs preparar _site cloudflare/assets _r2
+      - name: Cloudflare - subir a R2 y desplegar el Worker
+        if: steps.cf.outcome == 'success'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          export CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]")
+          bash scripts/cf_r2.sh
+          cd cloudflare && npx -y wrangler@4 deploy 2>&1 | tail -6
+          rm -rf assets ../_r2
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
