@@ -32,7 +32,7 @@ const platOtra = (j, re, salvo) => j.ofertas.some((o) => re.test(o.plataforma ||
 const juegosReales = juegos.filter((j) => j.tipo !== "tarjeta");
 const cobertura = {
   "instantgaming (clave digital)": juegosReales.filter((j) => !tiene(j, "instantgaming") && !revisado(j, "instantgaming")),
-  "xbox (PC o Xbox)": juegosReales.filter((j) => (j.plataformas || []).some((p) => p === "PC" || /^Xbox/.test(p)) && !tiene(j, "xbox") && !revisado(j, "xbox")),
+  "xbox (consola Xbox)": juegosReales.filter((j) => (j.plataformas || []).some((p) => /^Xbox/.test(p)) && !tiene(j, "xbox") && !revisado(j, "xbox")),
   "game (consola)": juegosReales.filter((j) => (j.plataformas || []).some((p) => p !== "PC") && !tiene(j, "game") && !revisado(j, "game")),
   "psstore (PS4 o PS5)": juegosReales.filter((j) => platOtra(j, /^PS/, "psstore") && !tiene(j, "psstore")),
   "ebay (consola, 2ª mano)": juegosReales.filter((j) => j.tipo !== "dlc" && (j.plataformas || []).some((p) => p !== "PC") && !tiene(j, "ebay") && !revisado(j, "ebay")),

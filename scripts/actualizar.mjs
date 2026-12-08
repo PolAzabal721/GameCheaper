@@ -2309,7 +2309,11 @@ async function main() {
     cuenta["xbox (mapa)"] = nMS;
   }
   const candidatosMS = [...juegos.values()].filter((j) => !enMapaMS.has(j) && j.tipo !== "tarjeta" && (j.plataformas.has("PC") || j.plataformas.has("Xbox Series") || j._buscarEn?.includes("Xbox Series"))).sort((a, b) => a.pop - b.pop);
-  await recorrerFuente("xbox", [...candidatosMS.slice(0, MS_MAX), ...ventana(candidatosMS.slice(MS_MAX), MS_ROTA)], microsoftStore, 300);
+  // Búsqueda a mano: sobre todo juegos de Xbox (los solo de PC ya se comprueban con el mapa de xbox.com y buscarlos a mano casi
+  // nunca da nada: 67 precios de ~700 búsquedas el 8-dic-2026), más los 50 de PC más populares por si están en la Microsoft Store de PC
+  const esXbox = (j) => [...j.plataformas].some((p) => /^Xbox/.test(p)) || j._buscarEn?.includes("Xbox Series");
+  const xboxMS = candidatosMS.filter(esXbox), pcMS = candidatosMS.filter((j) => !esXbox(j)).slice(0, 50);
+  await recorrerFuente("xbox", [...xboxMS.slice(0, MS_MAX), ...pcMS, ...ventana(xboxMS.slice(MS_MAX), MS_ROTA)], microsoftStore, 300);
   // Instant Gaming: el mapa de productos dice qué tiene de cada juego. Los del catálogo que no salen ahí quedan revisados;
   // de los que sí, leemos sus fichas (los populares siempre y el resto por turnos). Lo que vende y no teníamos se añade.
   let productosIG = null;
