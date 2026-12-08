@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>La web de Leo · Parte 1</title>
+<style>
+@font-face{font-family:"ID";src:url(fuentes/InterDisplay-Black.otf)}
+@font-face{font-family:"IB";src:url(fuentes/Inter-ExtraBold.otf)}
+@font-face{font-family:"MONO";src:url(fuentes/DejaVuSansMono-Bold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b1026}
+#v{position:absolute;inset:0;overflow:hidden}
+.sub{position:absolute;left:60px;right:60px;top:1010px;text-align:center;font:900 92px/1.08 "ID";letter-spacing:-.02em;color:#fff;
+  -webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.35)}
+.sub .k{color:#ffd23f}
+#grano{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.22}
+</style></head>
+<body><div id="v"></div><canvas id="grano" width="540" height="960"></canvas>
+<script>
+// ---------- Guion (la voz se graba frase a frase; con voz.json cada frase dura lo que su audio) ----------
+const ESC = [
+  { f: "A las tres de la mañana, la web de Leo recibió *un millón* de visitas.", s: "contador" },
+  { f: "Todas de la *misma persona*.", s: "mapa" },
+  { f: "Leo compara precios de videojuegos desde su cuarto… con un ordenador viejo *debajo de la cama*.", s: "cuarto" },
+  { f: "Entonces el ordenador empezó a *temblar*.", s: "tiembla" },
+  { f: "Y después… a *respirar*.", s: "respira" },
+  { f: "En el buscador apareció una búsqueda nueva: ¿Dónde está más barato… *Leo*?", s: "busca" },
+  { f: "Un solo resultado: Debajo de tu cama. *Recogida inmediata*.", s: "resultado" },
+];
+const peso = (w) => Math.max(1, w.replace(/[^\wáéíóúñü]/gi, "").length / 4.2) + (/[.,…:?]$/.test(w) ? .5 : 0);
+const durFrase = (f) => Math.max(1.9, .45 + f.split(" ").reduce((a, w) => a + peso(w), 0) * .25);
+let VOZ = null;
+if (!/sinvoz/.test(location.search)) try { const x = new XMLHttpRequest(); x.open("GET", "voz.json", false); x.send(); if (x.status == 200) VOZ = JSON.parse(x.responseText).d; } catch (e) {}
+let t = 0; window.TRAMOS = [];
+ESC.forEach((e, i) => { const d = VOZ && VOZ[i] ? VOZ[i] + .12 : durFrase(e.f); TRAMOS.push({ ...e, t0: t, t1: t + d }); t += d + .05; });
+const FIN_T = t + .25;               // corte a «PARTE 2»
+window.DUR = Math.round((FIN_T + 2.2) * 30) / 30;
+// Efectos de sonido (segundo, archivo de render/_comun/sfx2, volumen) y fin de la música
+const T = Object.fromEntries(TRAMOS.map((e) => [e.s, e]));
+window.SFX = [[0, "encender", .7], [1.4, "golpe", .9], [T.mapa.t0, "latido", 1], [T.cuarto.t0, "whoosh", .5], [T.tiembla.t0, "fallo", .9], [T.tiembla.t0 + .1, "rotura", .35],
+  [T.respira.t0, "latido", 1], [T.respira.t0 + 1.2, "latido", .8], ...[...Array(10)].map((_, i) => [T.busca.t0 + .3 + i * .35, "tecla", .45]),
+  [T.resultado.t0, "ding", .6], [T.resultado.t0 + (T.resultado.t1 - T.resultado.t0) * .55 + .45, "golpe", 1], [FIN_T, "golpe", .8]];
+window.MUSICA_FIN = T.resultado.t0 + (T.resultado.t1 - T.resultado.t0) * .55;
+
+// ---------- utilidades ----------
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3);                         // salida suave
+const back = (x) => { x = cl(x); const c = 1.70158 * 1.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };  // con rebote
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (s) => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+const P = { noche: "#0b1026", pared: "#151d45", pared2: "#1b2558", suelo: "#0f1536", luna: "#fff1c9", cian: "#49e0ff", amar: "#ffd23f", coral: "#ff5a4e", menta: "#2ee6a8", piel: "#f2b58b", sudadera: "#ff7a3d", pelo: "#2a1b3d", madera: "#3a2a5e", cama: "#3c4fb8", sabana: "#e9ecff" };
+
+// ---------- piezas ----------
+function monitor(x, y, w, h, contenido, brillo = 1) {
+  return `<g transform="translate(${x},${y})">
+    <rect x="${-w / 2 - 22}" y="${-h / 2 - 22}" width="${w + 44}" height="${h + 44}" rx="26" fill="#0a0e22"/>
+    <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="#08142e"/>
+    <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="10" fill="${P.cian}" opacity="${.07 * brillo}"/>
+    <g>${contenido}</g>
+    <rect x="-34" y="${h / 2 + 22}" width="68" height="70" fill="#0a0e22"/><rect x="-120" y="${h / 2 + 88}" width="240" height="22" rx="11" fill="#0a0e22"/>
+  </g>`;
+}
+function torre(x, y, s = 1, resp = 0, luz = P.menta, sac = 0) {
+  const sx = 1 + resp * .07, sy = 1 + resp * .05;
+  const leds = [0, 1, 2].map((i) => `<circle cx="${-40 + i * 40}" cy="-150" r="11" fill="${luz}"/><circle cx="${-40 + i * 40}" cy="-150" r="26" fill="${luz}" opacity=".25"/>`).join("");
+  return `<g transform="translate(${x + sac},${y}) scale(${s * sx},${s * sy})">
+    <rect x="-120" y="-260" width="240" height="260" rx="22" fill="#2b3470"/>
+    <rect x="-120" y="-260" width="240" height="40" rx="18" fill="#36418a"/>
+    ${leds}
+    ${[0, 1, 2, 3].map((i) => `<rect x="-80" y="${-100 + i * 22}" width="160" height="9" rx="4.5" fill="#1a2152"/>`).join("")}
+  </g>`;
+}
+function cables(x, y, k, mueve) {
+  return [0, 1, 2].map((i) => { const a = Math.sin(k * 3 + i) * 30 * mueve; return `<path d="M${x - 90 + i * 60} ${y} C ${x - 150 + i * 40} ${y + 60 + a}, ${x - 260 + i * 30} ${y + 20 - a}, ${x - 320 + i * 20} ${y + 90}" stroke="${["#ff5a4e", "#49e0ff", "#ffd23f"][i]}" stroke-width="10" fill="none" stroke-linecap="round" opacity=".85"/>`; }).join("");
+}
+function leo(x, y, s, giro = 0, sudor = 0, parpa = 0, k = 0) {
+  const ojoH = 16 * (1 - parpa);
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-120" y="-40" width="240" height="300" rx="90" fill="${P.sudadera}"/>
+    <rect x="-40" y="-40" width="80" height="120" rx="30" fill="#e0662f"/>
+    <g transform="translate(${giro * 30},0) rotate(${giro * 8})">
+      <circle cx="0" cy="-150" r="110" fill="${P.piel}"/>
+      <path d="M-112 -170 Q -100 -280 0 -270 Q 110 -285 116 -160 Q 60 -230 -112 -170Z" fill="${P.pelo}"/>
+      <ellipse cx="${-38 + giro * 26}" cy="-145" rx="14" ry="${ojoH}" fill="#1a1030"/><ellipse cx="${38 + giro * 26}" cy="-145" rx="14" ry="${ojoH}" fill="#1a1030"/>
+      <path d="M${-22 + giro * 26} -92 Q ${giro * 26} ${-104 + giro * 6} ${22 + giro * 26} -92" stroke="#1a1030" stroke-width="8" fill="none" stroke-linecap="round"/>
+      ${sudor > 0 ? `<path d="M100 -200 q 18 34 0 48 q -18 -14 0 -48z" fill="#9fe8ff" transform="translate(0,${sudor * 40})" opacity="${cl(1.4 - sudor)}"/>` : ""}
+    </g>
+  </g>`;
+}
+function cuarto(k, o = {}) {
+  const parp = o.parpadeo ? (rnd(Math.floor(k * 14)) > .55 ? .25 : 1) : 1;
+  return `
+  <rect width="1080" height="1920" fill="${P.pared}"/>
+  <rect y="1380" width="1080" height="540" fill="${P.suelo}"/>
+  <g transform="translate(760,420)"><rect x="-170" y="-200" width="340" height="400" rx="18" fill="#0c1233"/><circle cx="40" cy="-40" r="78" fill="${P.luna}"/><circle cx="74" cy="-64" r="70" fill="#0c1233"/>
+    ${[...Array(9)].map((_, i) => `<circle cx="${-150 + rnd(i) * 300}" cy="${-180 + rnd(i + 7) * 360}" r="${2 + rnd(i + 3) * 3}" fill="#fff" opacity="${.4 + .6 * Math.abs(Math.sin(k * 2 + i))}"/>`).join("")}
+    <rect x="-8" y="-200" width="16" height="400" fill="${P.pared2}"/><rect x="-170" y="-8" width="340" height="16" fill="${P.pared2}"/></g>
+  <!-- mesa y monitor -->
+  <ellipse cx="330" cy="760" rx="420" ry="300" fill="${P.cian}" opacity="${.10 * parp}"/>
+  <rect x="40" y="1020" width="600" height="34" rx="12" fill="${P.madera}"/><rect x="80" y="1054" width="30" height="330" fill="${P.madera}"/><rect x="570" y="1054" width="30" height="330" fill="${P.madera}"/>
+  ${monitor(330, 830, 380, 240, `<rect x="-150" y="-80" width="300" height="34" rx="17" fill="#13254f"/><rect x="-150" y="-20" width="200" height="16" rx="8" fill="#1d3b73"/><rect x="-150" y="10" width="250" height="16" rx="8" fill="#1d3b73"/><rect x="-150" y="40" width="170" height="16" rx="8" fill="#1d3b73"/>`, parp)}
+  <!-- cama -->
+  <rect x="560" y="1200" width="520" height="150" rx="20" fill="${P.cama}"/><rect x="560" y="1160" width="520" height="70" rx="26" fill="${P.sabana}"/><rect x="900" y="1120" width="150" height="70" rx="30" fill="#fff"/>
+  <rect x="560" y="1350" width="520" height="110" fill="#070a1c"/>
+  <rect x="580" y="1350" width="22" height="120" fill="${P.madera}"/><rect x="1040" y="1350" width="22" height="120" fill="${P.madera}"/>
+  ${torre(800, 1455, .55, o.resp || 0, o.luz || P.menta, o.sac || 0)}
+  ${cables(720, 1440, k, o.cables || 0)}`;
+}
+function particulas(k, n, x, y, w, h, col = "#fff", vel = 40) {
+  return [...Array(n)].map((_, i) => { const yy = y + ((rnd(i) * h + k * vel * (.5 + rnd(i + 9))) % h), xx = x + rnd(i + 3) * w + Math.sin(k + i) * 12; return `<circle cx="${xx}" cy="${yy}" r="${2 + rnd(i + 5) * 4}" fill="${col}" opacity="${.15 + rnd(i + 2) * .45}"/>`; }).join("");
+}
+const fmtN = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+// ---------- escenas (k = segundos dentro de la escena, D = duración) ----------
+const S = {
+  contador(k, D) {
+    const p = eo(k / 1.4), n = 120000 + 880000 * Math.pow(p, 1.6), llega = k > 1.4;
+    const golpe = llega ? Math.max(0, 1 - (k - 1.4) * 3) : 0;
+    const zoom = 1 + k * .03 + golpe * .06, sx = golpe * Math.sin(k * 90) * 14;
+    const barras = [...Array(14)].map((_, i) => { const hh = i < 13 ? 30 + rnd(i) * 60 : 40 + 380 * p; return `<rect x="${-300 + i * 44}" y="${180 - hh}" width="30" height="${hh}" rx="6" fill="${i == 13 ? P.coral : "#2a5b9a"}"/>`; }).join("");
+    return `<svg width="1080" height="1920"><g transform="translate(${540 + sx},960) scale(${zoom}) translate(-540,-960)">
+      <rect width="1080" height="1920" fill="${P.noche}"/>
+      <circle cx="540" cy="1150" r="700" fill="${P.cian}" opacity=".08"/>
+      ${monitor(540, 1450, 760, 460, `<g transform="translate(0,40)">${barras}</g><text x="-330" y="-170" font-family="MONO" font-size="40" fill="${P.cian}">VISITAS · EN DIRECTO</text>`)}
+      <text x="540" y="300" text-anchor="middle" font-family="MONO" font-size="64" fill="${P.coral}" opacity="${.6 + .4 * Math.round((k * 2) % 1)}">● 03:07</text>
+      <text x="540" y="560" text-anchor="middle" font-family="ID" font-size="${190 + golpe * 30}" fill="${P.amar}" stroke="#000" stroke-width="12" paint-order="stroke">${fmtN(n)}</text>
+      <text x="540" y="660" text-anchor="middle" font-family="ID" font-size="64" fill="#fff" stroke="#000" stroke-width="10" paint-order="stroke">VISITAS</text>
+      ${particulas(k, 30, 0, 700, 1080, 600, P.cian, 60)}
+    </g></svg>`;
+  },
+  mapa(k, D) {
+    const z = 1 + eo(k / D) * .9, lat = .5 + .5 * Math.sin(k * 9);
+    const pts = [...Array(60)].map((_, i) => `<circle cx="${80 + rnd(i) * 920}" cy="${560 + rnd(i + 40) * 620}" r="9" fill="#26336e"/>`).join("");
+    return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="${P.noche}"/>
+      <g transform="translate(560,860) scale(${z}) translate(-560,-860)">
+        <path d="M140 640 Q 300 520 460 600 T 760 560 Q 940 600 980 760 Q 900 900 760 880 Q 600 1000 420 940 Q 240 1000 160 880 Q 80 760 140 640Z" fill="#18225a"/>
+        ${pts}
+        <circle cx="560" cy="860" r="${70 + lat * 40}" fill="${P.coral}" opacity=".22"/><circle cx="560" cy="860" r="34" fill="${P.coral}"/>
+      </g>
+      <text x="540" y="430" text-anchor="middle" font-family="ID" font-size="150" fill="${P.coral}" stroke="#000" stroke-width="12" paint-order="stroke" transform="translate(540,400) scale(${back(k / .4)}) translate(-540,-400)">×1.000.000</text>
+      <text x="540" y="1500" text-anchor="middle" font-family="MONO" font-size="44" fill="#8fa3ff">MISMA IP · MISMA HORA</text></svg>`;
+  },
+  cuarto(k, D) {
+    // 1.ª mitad: Leo en su mesa; 2.ª mitad: la cámara baja hasta la torre de debajo de la cama
+    const q = eo((k - D * .45) / (D * .35)), z = lerp(1.45, 1.75, q) + k * .01, cx = lerp(380, 790, q), cy = lerp(1060, 1240, q);
+    return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="${P.suelo}"/><g transform="translate(540,${lerp(820, 640, q)}) scale(${z}) translate(${-cx},${-cy})">
+      ${cuarto(k, { cables: .3 })}${leo(330, 1180, .9, 0, 0, (k % 3.2) < .12 ? 1 : 0, k)}
+      ${particulas(k, 24, 120, 600, 460, 500, P.cian, 12)}
+    </g></svg>`;
+  },
+  tiembla(k, D) {
+    const s = Math.sin(k * 75) * 16 * (1 - k / D * .4), z = 2.2 + k * .05;
+    return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="${P.suelo}"/><g transform="translate(${540 + s * .8},${780 + Math.cos(k * 63) * 8}) scale(${z}) translate(-800,-1380)">
+      ${cuarto(k, { sac: s, cables: 1, parpadeo: 1, luz: P.amar })}
+      ${particulas(k, 40, 560, 1250, 520, 260, "#c9d2ff", 140)}
+    </g></svg>`;
+  },
+  respira(k, D) {
+    const r = Math.sin(k * 2.6) * .5 + .5, z = lerp(1.15, 1.5, eo(k / D));
+    return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="${P.suelo}"/><g transform="translate(540,1430) scale(${z}) translate(-700,-1400)">
+      ${cuarto(k, { resp: r, luz: P.coral, cables: .6 })}${leo(330, 1180, .9, 1, eo(k / D), 0, k)}
+      <ellipse cx="800" cy="1380" rx="${220 + r * 40}" ry="70" fill="${P.coral}" opacity="${.12 + r * .12}"/>
+    </g></svg>`;
+  },
+  busca(k, D) {
+    const txt = "¿Dónde está más barato… Leo?", n = Math.floor(cl((k - .25) / (D * .78)) * txt.length), cursor = (k * 2.2) % 1 < .5 ? "|" : "";
+    const z = 1 + k * .02;
+    return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="${P.noche}"/>
+      <g transform="translate(540,760) scale(${z}) translate(-540,-760)">
+      ${monitor(540, 700, 920, 620, `<rect x="-400" y="-60" width="800" height="120" rx="60" fill="#fff"/><circle cx="-340" cy="0" r="22" fill="none" stroke="#8a94c7" stroke-width="7"/>
+        <text x="-300" y="18" font-family="IB" font-size="42" fill="#11183a">${txt.slice(0, n)}<tspan fill="${P.coral}">${cursor}</tspan></text>
+        <text x="-400" y="-150" font-family="ID" font-size="44" fill="${P.cian}">BÚSQUEDA NUEVA</text>`)}
+      </g>${particulas(k, 20, 0, 1100, 1080, 700, P.cian, 25)}</svg>`;
+  },
+  resultado(k, D) {
+    const cambio = D * .55;
+    if (k < cambio) {
+      const a = back(k / .5);
+      return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="${P.noche}"/>
+        ${monitor(540, 700, 920, 620, `<g transform="scale(${a})"><rect x="-400" y="-210" width="800" height="400" rx="30" fill="#fff"/>
+          <text x="-350" y="-130" font-family="IB" font-size="34" fill="#8a94c7">1 RESULTADO</text>
+          <text x="-350" y="-50" font-family="ID" font-size="66" fill="#11183a">Debajo de tu cama</text>
+          <rect x="-350" y="10" width="420" height="70" rx="35" fill="${P.menta}"/><text x="-140" y="58" text-anchor="middle" font-family="ID" font-size="38" fill="#06301f">RECOGIDA INMEDIATA</text>
+          <text x="-350" y="160" font-family="ID" font-size="72" fill="${P.coral}">GRATIS</text></g>`)}
+      </svg>`;
+    }
+    const q = k - cambio, ojo = eo((q - .5) / .35), tiem = q > 1.4 ? Math.sin(q * 80) * 6 : 0;
+    return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="#030510"/>
+      <g transform="translate(${tiem},0)">
+      <rect x="0" y="560" width="1080" height="120" fill="${P.cama}" opacity=".5"/>
+      ${[-1, 1].map((sg) => `<g transform="translate(${540 + sg * 170},${830})"><ellipse rx="110" ry="${70 * ojo}" fill="${P.amar}"/><ellipse rx="${16 + 10 * (1 - ojo)}" ry="${60 * ojo}" fill="#120600"/><ellipse rx="${200}" ry="${130 * ojo}" fill="${P.amar}" opacity=".12"/></g>`).join("")}
+      </g></svg>`;
+  },
+};
+function fin(k) {
+  const a = back(k / .45);
+  return `<svg width="1080" height="1920"><rect width="1080" height="1920" fill="${P.noche}"/><circle cx="540" cy="960" r="${600 + k * 40}" fill="${P.coral}" opacity=".07"/>
+    <text x="540" y="860" text-anchor="middle" font-family="ID" font-size="96" fill="#fff" opacity="${eo(k / .3)}">CONTINUARÁ</text>
+    <g transform="translate(540,1060) scale(${a})"><text text-anchor="middle" font-family="ID" font-size="210" fill="${P.amar}" stroke="#000" stroke-width="14" paint-order="stroke">PARTE 2</text></g>
+    <text x="540" y="1620" text-anchor="middle" font-family="IB" font-size="38" fill="#8fa3ff" opacity="${eo((k - .4) / .4)}">pillaojuegos.com</text></svg>`;
+}
+
+// ---------- subtítulos palabra a palabra (2–3 palabras por golpe) ----------
+function subtitulo(tt) {
+  const e = TRAMOS.find((x) => tt >= x.t0 && tt < x.t1 + .05); if (!e) return "";
+  const pal = e.f.split(" "), pesos = pal.map(peso), tot = pesos.reduce((a, b) => a + b, 0), dur = e.t1 - e.t0;
+  let acc = 0; const ini = pesos.map((p) => { const r = acc; acc += p; return e.t0 + r / tot * dur * .95; });
+  let i = 0; while (i + 1 < pal.length && tt >= ini[i + 1]) i++;
+  const g0 = Math.floor(i / 3) * 3, grupo = pal.slice(g0, g0 + 3);
+  let clave = false;
+  const html = grupo.map((w, j) => { const ab = w.startsWith("*"); if (ab) clave = true; const k = clave; if (w.endsWith("*") || w.replace(/[.,…:?]+$/, "").endsWith("*")) clave = false;
+    const vis = g0 + j <= i; return `<span class="${k ? "k" : ""}" style="opacity:${vis ? 1 : 0}">${w.replace(/\*/g, "")}</span>`; }).join(" ");
+  const pop = 1 + .08 * (1 - cl((tt - ini[i]) / .12));
+  return `<div class="sub" style="transform:scale(${pop})">${html}</div>`;
+}
+
+// ---------- grano ----------
+const gc = document.getElementById("grano").getContext("2d"), gimg = gc.createImageData(540, 960);
+function grano(f) { const d = gimg.data; let s = f * 9301 + 49297; for (let i = 0; i < d.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; const v = s & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } gc.putImageData(gimg, 0, 0); }
+
+window.render = window.renderAt = (tt) => {
+  let html;
+  if (tt >= FIN_T) html = fin(tt - FIN_T);
+  else { const e = TRAMOS.find((x) => tt < x.t1 + .05) || TRAMOS[TRAMOS.length - 1]; html = S[e.s](Math.max(0, tt - e.t0), e.t1 - e.t0) + subtitulo(tt); }
+  document.getElementById("v").innerHTML = html; grano(Math.floor(tt * 30));
+};
+window.__ready = true;
+if (!/grabar/.test(location.search)) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
+</script></body></html>
