@@ -37,9 +37,9 @@ async function preparar(SITE, ASSETS, R2) {
     if ((await stat(f)).size > GRANDE) { grandes[ruta] = f; continue; }
     await mkdir(dirname(join(ASSETS, ruta)), { recursive: true }); await copyFile(f, join(ASSETS, ruta)); nFijos++;
   }
-  // Misma caché en el navegador que daba GitHub Pages (10 minutos)
+  // Misma caché en el navegador que daba GitHub Pages (10 minutos); logos e iconos, una semana; .js y .css, una hora (y mientras se renuevan, la copia guardada)
   // Las letras llevan su huella en el nombre (si cambian, cambia el nombre): se guardan un año en el navegador
-  await writeFile(join(ASSETS, "_headers"), "/*\n  Cache-Control: public, max-age=600\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Strict-Transport-Security: max-age=31536000\n  Referrer-Policy: strict-origin-when-cross-origin\n/fonts/*.woff2\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n");
+  await writeFile(join(ASSETS, "_headers"), "/*\n  Cache-Control: public, max-age=600\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Strict-Transport-Security: max-age=31536000\n  Referrer-Policy: strict-origin-when-cross-origin\n/fonts/*.woff2\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n/logos/*\n  ! Cache-Control\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n/icono-*\n  ! Cache-Control\n  Cache-Control: public, max-age=604800\n/idiomas.js\n  ! Cache-Control\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400\n/banners.js\n  ! Cache-Control\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400\n/aviso-ficha.js\n  ! Cache-Control\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400\n/paginas.css\n  ! Cache-Control\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400\n");
   const man = { v: new Date().toISOString(), packs: {}, big: {} };
   let nPaq = 0;
   for (const [g, rutas] of Object.entries(porGrupo)) {
