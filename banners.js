@@ -41,6 +41,10 @@
       '<g transform="translate(372 96)" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"><circle r="56"/><ellipse class="vb-meri" rx="24" ry="56"/><ellipse class="vb-meri vb-meri2" rx="44" ry="56"/><path d="M-56 0h112M-48-28h96M-48 28h96"/></g>' +
       '<path d="M40 70 C120 20 220 30 316 96" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 8"/><circle cx="40" cy="70" r="7" fill="#fff"/><circle class="vb-pulso" cx="316" cy="96" r="7" fill="#9ff0c4"/>' +
       '<circle class="vb-viaje" r="5" fill="#fff" style="offset-path:path(\'M40 70 C120 20 220 30 316 96\')"/>' + textos(v.nombre, "Sin registro · conectas con un clic") + '</svg>'; },
+    nordvpn: function (v) { return abre(v.id, "nord") + fondo(v.id, "#2a5ccf") +
+      '<g transform="translate(372 96)" fill="none" stroke="#fff" stroke-width="2"><circle class="vb-anillo" r="40" stroke-opacity=".5"/><circle class="vb-anillo vb-anillo2" r="40" stroke-opacity=".5"/></g>' +
+      '<g transform="translate(372 96)"><g class="vb-flota"><path d="M-34 26 L-8 -30 L4 -6 L12 -18 L34 26 Z" fill="#fff"/><path d="M-8 -30 L4 -6 L-2 6 Z" fill="#cfe0ff"/></g></g>' +
+      textos(v.nombre, "10 dispositivos · NordLynx") + '</svg>'; },
     hidemyname: function (v) { return abre(v.id, "hmn") + fondo(v.id, "#b35d06") +
       '<defs><clipPath id="vb-ipc"><rect x="26" y="40" width="300" height="56" rx="10"/></clipPath></defs><rect x="26" y="40" width="300" height="56" rx="10" fill="#000" fill-opacity=".22"/>' +
       '<g clip-path="url(#vb-ipc)"><text class="vb-ip" x="44" y="79">185.76.203.41</text><rect class="vb-tapa" x="26" y="40" width="300" height="56" fill="#fff"/><text class="vb-ip vb-ip2" x="44" y="79">•••.••.•••.••</text></g>' +
