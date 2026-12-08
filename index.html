@@ -3069,8 +3069,9 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       var claveS = varianteSrv() + "|" + JSON.stringify(prmS), sr = SRV.cache[claveS];
       if (!sr) {
         pedirSrv(claveS, prmS);
-        if (!SRV.ult) { $("titulo-res").innerHTML = "…"; poner(lista, '<div class="vacio"><b>Buscando en todo el catálogo…</b>Un momento.</div>'); }
-        return;   // lo que se ve se queda igual hasta que llega la respuesta (sin parpadeos)
+        // Como la portada de siempre: mientras llega la respuesta se avisa de que se está buscando (decidido por Pol)
+        $("titulo-res").innerHTML = "…"; poner(lista, '<div class="vacio"><b>Buscando en todo el catálogo…</b>Un momento.</div>');
+        return;
       }
       var nViv = filas.length, ofViv = filas.reduce(function (s, r) { return s + r.ofs.length; }, 0);
       sr.ids.forEach(function (x) { var j = buscarJuego(x[0]); var r = j && fila(j); if (r) { r.nota = x[1]; filas.push(r); } });
