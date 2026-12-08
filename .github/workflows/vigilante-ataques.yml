@@ -1,6 +1,6 @@
 name: Vigilante de ataques
 # Cada 15 minutos mira cuántas peticiones ha recibido el Worker de pillaojuegos.com. Solo si es algo desmesurado (más de 20 veces lo
-# normal de los últimos 7 días Y más de 150.000 peticiones en 15 minutos, unas 40 veces el tráfico de ahora) activa el modo
+# normal de las últimas 24 horas Y más de 150.000 peticiones en 15 minutos, unas 40 veces el tráfico de ahora) activa el modo
 # «Bajo ataque» de Cloudflare (pide comprobación a todos) y avisa (esta ejecución sale en rojo y GitHub manda un correo).
 # Cuando vuelve a lo normal (menos de 3 veces lo habitual), lo quita solo. Un día con mucho tráfico de verdad no llega ni de lejos.
 on:
@@ -33,9 +33,9 @@ jobs:
           }
           ahora=$(date -u +%Y-%m-%dT%H:%M:%SZ); hace15=$(date -u -d '-15 min' +%Y-%m-%dT%H:%M:%SZ)
           n15=$(peticiones "$hace15" "$ahora")
-          # Lo normal: media de cada 15 minutos en los últimos 7 días (la API da como mucho un día por consulta)
-          tot=0; for d in 1 2 3 4 5 6 7; do x=$(peticiones "$(date -u -d "-$d day" +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -d "-$((d-1)) day" +%Y-%m-%dT%H:%M:%SZ)"); [ "$x" = ERROR ] && x=0; tot=$((tot + x)); done
-          normal=$(( tot / (7 * 96) )); [ "$normal" -lt 500 ] && normal=500
+          # Lo normal: media de cada 15 minutos en las últimas 24 horas (en tramos de una hora, que es lo que deja consultar la API)
+          tot=0; ok=0; for hh in $(seq 1 24); do x=$(peticiones "$(date -u -d "-$hh hour" +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -d "-$((hh-1)) hour" +%Y-%m-%dT%H:%M:%SZ)" 2>/dev/null); [ "$x" = ERROR ] && continue; tot=$((tot + x)); ok=$((ok + 1)); done
+          normal=500; [ "$ok" -gt 0 ] && normal=$(( tot / (ok * 4) )); [ "$normal" -lt 500 ] && normal=500
           [ "$n15" = ERROR ] && { echo "No puedo leer las estadísticas de Cloudflare (permiso de análisis del token)"; exit 1; }
           echo "Últimos 15 minutos: $n15 peticiones · lo normal: $normal cada 15 minutos"
           H=(-H "Authorization: Bearer $TK" -H "Content-Type: application/json")
