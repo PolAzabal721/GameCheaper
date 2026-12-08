@@ -25,7 +25,7 @@ concurrency:
 jobs:
   tiktok:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -42,7 +42,11 @@ jobs:
           case "$QUE" in
             autorizar) node scripts/tiktok.mjs url ;;
             canjear)   node scripts/tiktok.mjs canjear "$CODIGO" ;;
-            subir)     read -ra A <<< "$ARCHIVOS"; for f in "${A[@]}"; do case "$f" in *..*|/*) echo "Ruta no válida: $f"; exit 1;; esac; done; node scripts/tiktok.mjs subir 5 "${A[@]}" ;;
+            subir)     read -ra A <<< "$ARCHIVOS"; B=()
+                       for f in "${A[@]}"; do case "$f" in *..*|/*) echo "Ruta no válida: $f"; exit 1;; esac
+                         # comprimido para TikTok: H.264 ~8 Mbps, AAC 128k, faststart (mismo aspecto en el móvil, la mitad de peso)
+                         o="/tmp/tt-$(basename "$f")"; ffmpeg -v error -y -i "$f" -c:v libx264 -preset medium -crf 20 -maxrate 8M -bufsize 16M -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "$o" && B+=("$o") || B+=("$f"); done
+                       node scripts/tiktok.mjs subir 5 "${B[@]}" ;;
           esac
       - name: Guardar el permiso renovado
         if: always()

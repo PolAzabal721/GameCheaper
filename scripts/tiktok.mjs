@@ -85,7 +85,17 @@ if (modo === "url") {
         if (!sub.ok && sub.status !== 206) throw new Error(`subida del trozo ${i + 1}/${n}: ${sub.status} ${(await sub.text()).slice(0, 120)}`);
       }
       subidos++;
-      console.log(`  ${ruta} → en tus borradores de TikTok (${(tam / MB).toFixed(1)} MB, ${n} trozo${n > 1 ? "s" : ""})`);
+      const pid = ini.data?.publish_id;
+      console.log(`  ${ruta} → subido (${(tam / MB).toFixed(1)} MB, ${n} trozo${n > 1 ? "s" : ""}) · publish_id ${pid}`);
+      // Pregunta a TikTok cómo va (hasta 3 minutos): PROCESSING_UPLOAD → SEND_TO_USER_INBOX (listo en la bandeja) o FAILED
+      for (let k = 0; k < 18 && pid; k++) {
+        await new Promise((z) => setTimeout(z, 10000));
+        const e = await (await fetch("https://open.tiktokapis.com/v2/post/publish/status/fetch/", { method: "POST",
+          headers: { Authorization: `Bearer ${acceso}`, "Content-Type": "application/json; charset=UTF-8" }, body: JSON.stringify({ publish_id: pid }) })).json();
+        const st = e.data?.status, fr = e.data?.fail_reason;
+        console.log(`    estado: ${st || JSON.stringify(e.error || e).slice(0, 160)}${fr ? " · motivo: " + fr : ""}`);
+        if (!st || st === "FAILED" || st === "SEND_TO_USER_INBOX" || st === "PUBLISH_COMPLETE") break;
+      }
     } catch (e) { console.warn(`  ${ruta}: ${e.message}`); }
   }
   console.log(`TikTok: ${subidos} de ${ficheros.length} vídeos en borradores.`);
