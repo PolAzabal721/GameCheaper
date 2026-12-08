@@ -1,0 +1,40 @@
+name: Probar Admitad desde Cloudflare
+on:
+  push:
+    branches: [prueba-admitad]
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ID: ${{ secrets.ADMITAD_CLIENT_ID }}
+      SEC: ${{ secrets.ADMITAD_CLIENT_SECRET }}
+      CT: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          export CLOUDFLARE_API_TOKEN=$(printf %s "$CT" | tr -d "[:space:]") CLOUDFLARE_ACCOUNT_ID=$(printf %s "$CA" | tr -d "[:space:]")
+          mkdir w && cd w
+          cat > w.js <<'JS'
+          export default { async fetch(req, env) {
+            const id = (env.ID || "").trim(), sec = (env.SEC || "").trim(), out = { tieneId: !!id, tieneSec: !!sec };
+            const r = await fetch("https://api.admitad.com/token/", { method: "POST", headers: { Authorization: "Basic " + btoa(id + ":" + sec), "Content-Type": "application/x-www-form-urlencoded" }, body: `grant_type=client_credentials&client_id=${encodeURIComponent(id)}&scope=statistics` });
+            const txt = await r.text(); out.token = { status: r.status, cuerpo: txt.slice(0, 300).replace(/"access_token":"[^"]+"/, '"access_token":"(oculto)"').replace(/"refresh_token":"[^"]+"/, '"refresh_token":"(oculto)"') };
+            let t = null; try { t = JSON.parse(txt).access_token; } catch (e) {}
+            if (t) { const s = await fetch("https://api.admitad.com/statistics/actions/?date_start=06.12.2026&date_end=08.12.2026&limit=5", { headers: { Authorization: "Bearer " + t } }); out.stats = { status: s.status, cuerpo: (await s.text()).slice(0, 200) }; }
+            return Response.json(out);
+          } };
+          JS
+          printf 'name = "pillao-prueba-admitad"\nmain = "w.js"\ncompatibility_date = "2026-11-01"\nworkers_dev = true\n' > wrangler.toml
+          npx -y wrangler@4.86.0 deploy 2>&1 | grep -E "https://|Error" | sed 's/https:\/\/\([^ ]*\)/URL \1/'
+          printf %s "$ID" | tr -d "[:space:]" | npx -y wrangler@4.86.0 secret put ID >/dev/null 2>&1; printf %s "$SEC" | tr -d "[:space:]" | npx -y wrangler@4.86.0 secret put SEC >/dev/null 2>&1
+          sleep 8
+          U=$(npx -y wrangler@4.86.0 deployments list 2>/dev/null | head -0); SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r .result.subdomain)
+          for i in 1 2; do curl -s "https://pillao-prueba-admitad.$SUB.workers.dev/" | jq .; sleep 3; done
+          echo "--- Desde GitHub (otra IP), para comparar:"
+          curl -s -o /dev/null -w "token desde GitHub: %{http_code}\n" -X POST https://api.admitad.com/token/ -u "$(printf %s "$ID"|tr -d '[:space:]'):$(printf %s "$SEC"|tr -d '[:space:]')" -d "grant_type=client_credentials&client_id=$(printf %s "$ID"|tr -d '[:space:]')&scope=statistics"
+          npx -y wrangler@4.86.0 delete --force >/dev/null 2>&1 && echo "Worker de prueba borrado"
