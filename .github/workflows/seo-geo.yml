@@ -29,7 +29,7 @@ jobs:
           geo audit --url "$U" --format json --output informes/geo-audit.json || true
           geo audit --url "$U" --format text 2>&1 | tee informes/geo-audit.txt | tail -80
           geo access --url "$U" 2>&1 | tee informes/geo-access.txt | tail -40
-          geo llms --base-url "$U" 2>&1 | tee informes/geo-llms.txt | tail -20
+          geo fix --url "$U" 2>&1 | tee informes/geo-fix.txt | tail -20
       - name: SEO + GEO (alinaqi)
         continue-on-error: true
         run: |
