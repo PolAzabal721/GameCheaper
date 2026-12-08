@@ -72,23 +72,24 @@ L.leo = (x, y, s, o = {}) => {
     asombro: `<ellipse cx="0" cy="-84" rx="13" ry="16" fill="#1a1030"/>`,
     miedo: `<path d="M-26 -80 q 7 -10 13 0 q 7 10 13 0 q 7 -10 13 0 q 7 10 13 0" stroke="#1a1030" stroke-width="7" fill="none" stroke-linecap="round"/>`,
     sonrisa: `<path d="M-30 -94 Q 0 -58 30 -94Z" fill="#1a1030"/><path d="M-20 -84 Q 0 -70 20 -84" fill="#ff8fa3"/>` }[cara];
-  const br = o.brazos || "mesa";
+  const br = o.brazos || "mesa", ROPA = o.ropa || P.sudadera, ROPA2 = o.ropa2 || P.sudadera2, PELO = o.pelo || P.pelo;
   const brazo = (lado) => { const sg = lado; let ang = { mesa: 14, arriba: -150, cara: -120, cadera: 40 }[br] * sg; if (br === "arriba") ang += Math.sin(k * 14 + lado) * 10;
-    return `<g transform="translate(${sg * 112},0) rotate(${ang})"><rect x="-26" y="0" width="52" height="${br === "cara" ? 140 : 170}" rx="26" fill="${P.sudadera2}"/><circle cx="0" cy="${br === "cara" ? 150 : 178}" r="28" fill="${P.piel}"/></g>`; };
+    return `<g transform="translate(${sg * 112},0) rotate(${ang})"><rect x="-26" y="0" width="52" height="${br === "cara" ? 140 : 170}" rx="26" fill="${ROPA2}"/><circle cx="0" cy="${br === "cara" ? 150 : 178}" r="28" fill="${P.piel}"/></g>`; };
   return `<g transform="translate(${x},${y + resp * .3}) scale(${s})">
     ${o.silla === false ? "" : `<rect x="-150" y="-60" width="300" height="250" rx="40" fill="#2b2f5e"/>`}
-    <path d="M-125 250 Q -130 -10 -60 -40 L 60 -40 Q 130 -10 125 250Z" fill="${P.sudadera}"/>
-    <path d="M-70 -40 Q 0 30 70 -40" stroke="${P.sudadera2}" stroke-width="14" fill="none"/>
+    <path d="M-125 250 Q -130 -10 -60 -40 L 60 -40 Q 130 -10 125 250Z" fill="${ROPA}"/>
+    <path d="M-70 -40 Q 0 30 70 -40" stroke="${ROPA2}" stroke-width="14" fill="none"/>
     <path d="M-12 0 L -18 80 M12 0 L 18 80" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>
     ${o.silla === false ? "" : `<rect x="-170" y="230" width="340" height="44" rx="22" fill="#363b75"/><rect x="-12" y="274" width="24" height="110" fill="#2b2f5e"/><rect x="-110" y="374" width="220" height="20" rx="10" fill="#2b2f5e"/>`}
     ${br !== "cara" ? brazo(-1) + brazo(1) : ""}
     <g transform="translate(${mira * 24},${resp}) rotate(${mira * 7 + (o.ladeo || 0)})">
       <ellipse cx="-108" cy="-140" rx="20" ry="28" fill="${P.piel2}"/><ellipse cx="108" cy="-140" rx="20" ry="28" fill="${P.piel2}"/>
+      ${o.pelolargo ? `<path d="M-120 -170 Q -150 40 -95 60 L 95 60 Q 150 40 120 -170Z" fill="${PELO}"/>` : ""}
       <circle cx="0" cy="-150" r="110" fill="${P.piel}"/>
-      <path d="M-114 -160 Q -112 -282 0 -272 Q 118 -286 116 -150 Q 80 -222 20 -214 Q 40 -250 -10 -236 Q -60 -232 -114 -160Z" fill="${P.pelo}"/>
+      <path d="M-114 -160 Q -112 -282 0 -272 Q 118 -286 116 -150 Q 80 -222 20 -214 Q 40 -250 -10 -236 Q -60 -232 -114 -160Z" fill="${PELO}"/>
       <circle cx="-62" cy="-108" r="18" fill="#ff8f8f" opacity=".35"/><circle cx="62" cy="-108" r="18" fill="#ff8f8f" opacity=".35"/>
-      <rect x="${-60 + mx}" y="${-196 + ceja[0]}" width="44" height="10" rx="5" fill="${P.pelo}" transform="rotate(${ceja[1]} ${-38 + mx} -190)"/>
-      <rect x="${16 + mx}" y="${-196 + ceja[0]}" width="44" height="10" rx="5" fill="${P.pelo}" transform="rotate(${-ceja[1]} ${38 + mx} -190)"/>
+      <rect x="${-60 + mx}" y="${-196 + ceja[0]}" width="44" height="10" rx="5" fill="${PELO}" transform="rotate(${ceja[1]} ${-38 + mx} -190)"/>
+      <rect x="${16 + mx}" y="${-196 + ceja[0]}" width="44" height="10" rx="5" fill="${PELO}" transform="rotate(${-ceja[1]} ${38 + mx} -190)"/>
       <ellipse cx="${-38 + mx}" cy="-145" rx="${ojoR * .85}" ry="${ojoH}" fill="#1a1030"/><ellipse cx="${38 + mx}" cy="-145" rx="${ojoR * .85}" ry="${ojoH}" fill="#1a1030"/>
       ${parpa < .5 ? `<circle cx="${-33 + mx}" cy="-151" r="5" fill="#fff"/><circle cx="${43 + mx}" cy="-151" r="5" fill="#fff"/>` : ""}
       <g transform="translate(${mx * .6},0)">${boca}</g>
@@ -97,6 +98,33 @@ L.leo = (x, y, s, o = {}) => {
     ${br === "cara" ? `<g transform="translate(${mira * 24},0)"><circle cx="-60" cy="-96" r="34" fill="${P.piel}"/><circle cx="60" cy="-96" r="34" fill="${P.piel}"/></g>` : ""}
   </g>`;
 };
+L.carta = (x, y, s, o = {}) => { const k = o.k || 0, brillo = o.brillo || 0, rot = o.rot || 0, c = o.color || "#7b4dff";
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">${brillo ? L.glow(0, 0, 420, P.amar, .45 * brillo) : ""}
+    <rect x="-150" y="-210" width="300" height="420" rx="22" fill="#f6d36b"/><rect x="-134" y="-194" width="268" height="388" rx="14" fill="${c}"/>
+    <rect x="-118" y="-170" width="236" height="200" rx="10" fill="#1b1640"/>${o.dibujo || `<circle cx="0" cy="-70" r="60" fill="${P.amar}" opacity=".9"/>`}
+    <rect x="-118" y="50" width="236" height="22" rx="8" fill="#fff" opacity=".85"/><rect x="-118" y="86" width="170" height="14" rx="7" fill="#fff" opacity=".5"/><rect x="-118" y="110" width="200" height="14" rx="7" fill="#fff" opacity=".5"/>
+    ${brillo ? `<path d="M-150 ${-210 + ((k * 300) % 620)} l 300 -160 v 60 l -300 160z" fill="#fff" opacity=".35"/>` : ""}
+    ${o.ojo !== undefined ? `<g transform="translate(0,-70)"><ellipse rx="26" ry="${26 * (1 - o.ojo)}" fill="#fff"/><circle r="12" fill="#1a1030" opacity="${1 - o.ojo}"/>${o.ojo > .5 ? `<path d="M-26 0 Q 0 14 26 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>` : ""}</g>` : ""}</g>`; };
+L.dragon = (x, y, s, o = {}) => { const k = o.k || 0, ala = Math.sin(k * 7) * 18, boca = o.boca || 0;
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <g transform="rotate(${-20 - ala} -40 -40)"><path d="M-40 -40 L -260 -190 L -210 -60 L -280 -40 L -150 20Z" fill="#5b2fd6"/></g>
+    <g transform="rotate(${20 + ala} 40 -40)"><path d="M40 -40 L 260 -190 L 210 -60 L 280 -40 L 150 20Z" fill="#5b2fd6"/></g>
+    <path d="M60 120 Q 220 160 230 60 Q 240 0 200 -10" stroke="#7b4dff" stroke-width="40" fill="none" stroke-linecap="round"/>
+    <ellipse cx="0" cy="40" rx="120" ry="130" fill="#7b4dff"/><ellipse cx="0" cy="70" rx="70" ry="90" fill="#c9b6ff"/>
+    <g transform="translate(0,-110)"><ellipse rx="110" ry="90" fill="#7b4dff"/><path d="M-60 -70 l -20 -60 l 50 40Z M60 -70 l 20 -60 l -50 40Z" fill="${P.amar}"/>
+      <ellipse cx="-40" cy="-10" rx="22" ry="26" fill="#fff"/><ellipse cx="40" cy="-10" rx="22" ry="26" fill="#fff"/><circle cx="-36" cy="-6" r="11" fill="#1a1030"/><circle cx="44" cy="-6" r="11" fill="#1a1030"/>
+      <path d="M-50 40 Q 0 ${50 + 50 * boca} 50 40" stroke="#1a1030" stroke-width="10" fill="${boca > .2 ? "#3a0d24" : "none"}" stroke-linecap="round"/></g>
+    ${boca > .5 ? `<g transform="translate(0,-60)">${[...Array(6)].map((_, i) => `<circle cx="${(i - 2.5) * 30}" cy="${-40 - ((k * 300 + i * 50) % 300)}" r="${18 + (i % 3) * 8}" fill="${["#ff7a3d", P.amar, P.coral][i % 3]}" opacity=".85"/>`).join("")}</g>` : ""}</g>`; };
+L.bloque = (x, y, w, h, col, o = {}) => { const n = Math.max(1, Math.round(w / 60));
+  return `<g transform="translate(${x},${y}) rotate(${o.rot || 0})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="6" fill="${col}"/><rect x="${-w / 2}" y="${h / 2 - 10}" width="${w}" height="10" fill="#000" opacity=".15"/>
+    ${[...Array(n)].map((_, i) => `<rect x="${-w / 2 + (i + .5) * w / n - 16}" y="${-h / 2 - 14}" width="32" height="16" rx="5" fill="${col}"/><rect x="${-w / 2 + (i + .5) * w / n - 16}" y="${-h / 2 - 14}" width="32" height="5" rx="2" fill="#fff" opacity=".3"/>`).join("")}</g>`; };
+// Figura de bloques: un robotito cuadrado (diseño propio)
+L.figura = (x, y, s, o = {}) => { const k = o.k || 0, c = o.color || P.coral, paso = Math.sin(k * 10) * (o.anda ? 14 : 0);
+  return `<g transform="translate(${x},${y + Math.abs(paso) * -.4}) scale(${s})">
+    <rect x="-50" y="60" width="40" height="${80 + paso}" rx="8" fill="#2b2f5e"/><rect x="10" y="60" width="40" height="${80 - paso}" rx="8" fill="#2b2f5e"/>
+    <rect x="-70" y="-60" width="140" height="130" rx="16" fill="${c}"/><rect x="-100" y="-50" width="34" height="100" rx="14" fill="${c}" transform="rotate(${o.saluda ? -140 + Math.sin(k * 12) * 20 : paso} -83 -45)"/><rect x="66" y="-50" width="34" height="100" rx="14" fill="${c}" transform="rotate(${-paso} 83 -45)"/>
+    <rect x="-60" y="-170" width="120" height="110" rx="20" fill="#ffe08a"/><rect x="-20" y="-195" width="40" height="28" rx="8" fill="#ffe08a"/>
+    <circle cx="-24" cy="-120" r="10" fill="#1a1030"/><circle cx="24" cy="-120" r="10" fill="#1a1030"/><path d="M-22 -88 Q 0 -72 22 -88" stroke="#1a1030" stroke-width="7" fill="none" stroke-linecap="round"/></g>`; };
 // El bicho de debajo de la cama: una mancha de cables con ojos amarillos y dientes
 L.bicho = (x, y, s, o = {}) => {
   const k = o.k || 0, boca = o.boca ?? .2, ojos = o.ojos ?? 1, feliz = o.feliz || 0, tamb = Math.sin(k * 3) * 6;
@@ -174,7 +202,7 @@ function fin(k) {
     ${L.texto(540, 860, H.continua || "CONTINUARÁ", 96, "#fff", { borde: false, extra: `opacity="${L.eo(k / .3)}"` })}
     <g transform="translate(540,1060) scale(${a})">${L.texto(0, 0, H.siguiente, H.siguiente.length > 7 ? 150 : 210, P.amar, { borde: 14 })}</g>
     ${L.texto(540, 1200, H.titulo, 46, "#c9d2ff", { borde: false, fuente: "IB", extra: `opacity="${L.eo((k - .25) / .4)}"` })}
-    ${L.texto(540, 1620, "pillaojuegos.com", 38, "#8fa3ff", { borde: false, fuente: "IB", extra: `opacity="${L.eo((k - .4) / .4)}"` })}`);
+    ${L.texto(540, 1620, H.web || "pillaojuegos.com", 38, "#8fa3ff", { borde: false, fuente: "IB", extra: `opacity="${L.eo((k - .4) / .4)}"` })}`);
 }
 // ---------- grano ----------
 const gc = document.getElementById("grano").getContext("2d"), gimg = gc.createImageData(540, 960);
