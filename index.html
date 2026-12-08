@@ -1494,7 +1494,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   // La búsqueda y los filtros los calcula el Worker (/api/lista) con el mismo código que esta página, y el navegador no descarga el
   // catálogo entero (21 MB). Si algo falla, se vuelve al modo de siempre: el catálogo entero en el navegador.
   var MODO_SRV = false, SRV = { info: null, cache: {}, pend: {}, ult: null, extra: [] };
-  var API_SRV = /(^|\.)pillaojuegos\.com$|\.workers\.dev$/.test(location.hostname) && window.fetch && window.DecompressionStream ? "/api/" : "";
+  var API_SRV = (/(^|\.)pillaojuegos\.com$|\.workers\.dev$/.test(location.hostname) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]api=1/.test(location.search))) && window.fetch ? "/api/" : "";
   function varianteSrv() { return REGION === "latam" ? (PAIS === "TODO" ? "latam" : "latam-" + PAIS) : REGION; }
   function apiSrv(ruta, prm) {
     var q = Object.keys(prm).map(function (k) { return k + "=" + encodeURIComponent(prm[k]); }).join("&");
