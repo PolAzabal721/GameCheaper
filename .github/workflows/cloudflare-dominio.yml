@@ -1,0 +1,42 @@
+name: Cloudflare - dominio
+# Pone pillaojuegos.com delante de Cloudflare (proxy activado + rutas del Worker) o lo devuelve a GitHub Pages (accion: quitar).
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "activar (Cloudflare sirve la web), quitar (vuelve GitHub Pages) o ver (solo mirar)"
+        default: ver
+permissions:
+  contents: read
+jobs:
+  dominio:
+    runs-on: ubuntu-latest
+    env:
+      TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+      ACCION: ${{ inputs.accion }}
+    steps:
+      - name: Dominio
+        run: |
+          TK=$(printf %s "$TK" | tr -d "[:space:]"); A="https://api.cloudflare.com/client/v4"; H=(-H "Authorization: Bearer $TK" -H "Content-Type: application/json")
+          Z=$(curl -sS "${H[@]}" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id'); echo "zona: ${Z:0:6}…"
+          ver() {
+            echo "Registros DNS:"; curl -sS "${H[@]}" "$A/zones/$Z/dns_records?per_page=100" | jq -r '.result[] | select(.type=="A" or .type=="CNAME" or .type=="AAAA") | "  \(.type) \(.name) → \(.content) · proxy \(.proxied)"'
+            echo "Rutas del Worker:"; curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[] | "  \(.pattern) → \(.script)"'
+            for s in ssl always_use_https min_tls_version brotli http3 early_hints 0rtt; do echo "  ajuste $s: $(curl -sS "${H[@]}" "$A/zones/$Z/settings/$s" | jq -r '.result.value // .errors[0].message')"; done
+            echo "Certificado: $(curl -sS "${H[@]}" "$A/zones/$Z/ssl/universal/settings" | jq -c '.result // .errors')"
+          }
+          proxy() { for id in $(curl -sS "${H[@]}" "$A/zones/$Z/dns_records?per_page=100" | jq -r '.result[] | select((.type=="A" or .type=="CNAME") and (.name=="pillaojuegos.com" or .name=="www.pillaojuegos.com")) | .id'); do
+              curl -sS -X PATCH "${H[@]}" "$A/zones/$Z/dns_records/$id" --data "{\"proxied\":$1}" | jq -r '"  \(.result.name) proxy=\(.result.proxied) \(.errors|tostring)"'; done; }
+          ajuste() { curl -sS -X PATCH "${H[@]}" "$A/zones/$Z/settings/$1" --data "{\"value\":$2}" | jq -r --arg s "$1" '"  \($s) = \(.result.value // .errors[0].message)"'; }
+          if [ "$ACCION" = activar ]; then
+            ya=$(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].pattern')
+            for p in "pillaojuegos.com/*" "www.pillaojuegos.com/*"; do echo "$ya" | grep -qxF "$p" || curl -sS -X POST "${H[@]}" "$A/zones/$Z/workers/routes" --data "{\"pattern\":\"$p\",\"script\":\"pillao-web\"}" | jq -r --arg p "$p" '"  ruta \($p): \(.success) \(.errors|tostring)"'; done
+            ajuste ssl '"full"'; ajuste always_use_https '"on"'; ajuste min_tls_version '"1.2"'; ajuste brotli '"on"'; ajuste http3 '"on"'; ajuste early_hints '"on"'
+            proxy true
+          elif [ "$ACCION" = quitar ]; then
+            proxy false
+            for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done
+          fi
+          ver
+          if [ "$ACCION" != ver ]; then sleep 30; for u in https://pillaojuegos.com/ https://www.pillaojuegos.com/ https://pillaojuegos.com/juego/0-degrees http://pillaojuegos.com/ https://pillaojuegos.com/api/info?r=es https://pillaojuegos.com/no-existe; do
+            echo "$u → $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url} %{size_download}B' "$u") · $(curl -sSI "$u" | grep -iE '^(x-pillao|server):' | tr -d '\r' | tr '\n' ' ')"; done; fi
