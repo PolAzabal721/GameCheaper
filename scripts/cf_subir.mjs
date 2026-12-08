@@ -68,7 +68,7 @@ async function preparar(SITE, ASSETS, R2) {
     const tr = Array.from({ length: TROZOS }, () => ({})); for (const j of x.juegos) tr[fnvJ(j.id) % TROZOS][j.id] = j;
     const kj = [];
     for (let k = 0; k < TROZOS; k++) { const g = gzipSync(JSON.stringify(tr[k]), { level: 6 }), kk = `g/${huella(g)}.json.gz`; await writeFile(join(R2, kk), g); kj.push(kk); }
-    man.idx[nombre] = { i: ki, j: kj, n: x.juegos.length };
+    man.idx[nombre] = { i: ki, j: kj, n: x.juegos.length, info: x.info };
   }
   await writeFile(join(R2, "manifest.json"), JSON.stringify(man));
   console.log(`Web: ${nHtml} páginas en ${nPaq} paquetes (${Object.keys(porGrupo).length} grupos), ${nFijos} archivos fijos, ${Object.keys(grandes).length} archivos grandes · preparada en ${Math.round((Date.now() - t0) / 1000)} s (versión ${man.v})`);
