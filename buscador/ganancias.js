@@ -1,8 +1,9 @@
 // Ganancias de afiliados para el panel privado (/panel.html, pestaña «Ganancias»).
-//   GET  /ganancias?k=TOKEN&desde=AAAA-MM-DD   → comisiones de cada red (se piden en el momento; caché de 30 min) y lo apuntado a mano
-//   POST /ganancias/apuntar?k=TOKEN            → {tienda, fecha, eur}: guarda (o borra con eur vacío) una cifra apuntada a mano
+//   GET  /ganancias?desde=AAAA-MM-DD   → comisiones de cada red (se piden en el momento; caché de 30 min) y lo apuntado a mano
+//   POST /ganancias/apuntar                   → {tienda, fecha, eur}: guarda (o borra con eur vacío) una cifra apuntada a mano
 // Nada de esto se guarda en el repositorio (es público): las redes se consultan en directo con sus claves, que son secretos del Worker,
 // y lo apuntado a mano vive en el KV («g:tienda:fecha», unas pocas escrituras al mes).
+import { comprobarToken } from "./token.js";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type" };
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...CORS } });
 const dia = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(d);
@@ -222,7 +223,9 @@ const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replac
 async function rutasDaisycon(req, env, url) {
   const vuelta = url.origin + "/daisycon/vuelta";
   if (url.pathname === "/daisycon/conectar") {
-    if (!env.PANEL_TOKEN || (url.searchParams.get("k") || "").trim() !== String(env.PANEL_TOKEN).trim()) return new Response("Token del panel incorrecto", { status: 403 });
+    // Es un enlace que se abre en el navegador: aquí el token sí va en la dirección (?k=)
+    const mal = await comprobarToken(req, env, url, { enDireccion: true });
+    if (mal) return mal;
     const ver = b64url(crypto.getRandomValues(new Uint8Array(48))), reto = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ver))), estado = b64url(crypto.getRandomValues(new Uint8Array(16)));
     await env.PILLAO.put("daisycon:pkce:" + estado, ver, { expirationTtl: 900 });
     return Response.redirect(`https://login.daisycon.com/oauth/authorize?response_type=code&client_id=${encodeURIComponent(env.DAISYCON_CLIENT_ID.trim())}&redirect_uri=${encodeURIComponent(vuelta)}&code_challenge=${reto}&code_challenge_method=S256&state=${estado}`, 302);
@@ -242,7 +245,8 @@ async function rutasDaisycon(req, env, url) {
 export async function rutasGanancias(req, env, ctx, url) {
   if (url.pathname.startsWith("/daisycon/")) return rutasDaisycon(req, env, url);
   if (!url.pathname.startsWith("/ganancias")) return null;
-  if (!env.PANEL_TOKEN || (req.headers.get("x-panel-token") || url.searchParams.get("k") || "").trim() !== String(env.PANEL_TOKEN).trim()) return json({ error: "token" }, 403);
+  const mal = await comprobarToken(req, env, url, { respuesta: (texto, estado) => json({ error: estado === 403 ? "token" : texto }, estado) });
+  if (mal) return mal;
   if (url.pathname === "/ganancias/apuntar" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
     const tienda = String(b.tienda || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30), fecha = String(b.fecha || "");

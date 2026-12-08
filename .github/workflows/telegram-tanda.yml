@@ -34,7 +34,7 @@ jobs:
           node-version: 22
       - name: Navegador para las imágenes
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.65.2
           npx playwright install --with-deps chromium
       - name: Publicar
         run: node scripts/telegram.mjs

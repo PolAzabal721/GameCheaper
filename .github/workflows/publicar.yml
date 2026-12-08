@@ -59,7 +59,7 @@ jobs:
         run: |
           export CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]")
           bash scripts/cf_r2.sh
-          cd cloudflare && npx -y wrangler@4 deploy 2>&1 | tail -6
+          cd cloudflare && npx -y wrangler@4.86.0 deploy 2>&1 | tail -6
           rm -rf assets ../_r2
       - name: Aviso si Cloudflare no se ha actualizado
         if: steps.cf.outcome == 'failure' || steps.cfsubir.outcome == 'failure'

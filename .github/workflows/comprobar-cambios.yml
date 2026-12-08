@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
       - run: |
-          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          npm i --no-save playwright@1.65.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
           mkdir -p capturas && node prototipos/comprobar_cambios.mjs capturas
           git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git checkout -q --orphan cambios-capturas && git rm -rfq --cached . && git add -f capturas && git commit -qm "Comprobación" && git push -qf origin cambios-capturas

@@ -2,13 +2,14 @@
 //
 //   GET /v?p=/ruta&r=telegram.org     → suma una visita (lo llama la web al cargar)
 //   GET /c?t=tienda&j=juego           → suma un clic en una oferta
-//   GET /panel?k=TOKEN&dias=14        → resumen en JSON (necesita el secreto PANEL_TOKEN), con el desglose por día
+//   GET /panel?dias=14 (token en la cabecera X-Panel-Token)       → resumen en JSON (necesita el secreto PANEL_TOKEN), con el desglose por día
 //                                        (hasta 400 días) para que pillaojuegos.com/panel.html filtre por fechas
 //
 // Se guarda solo el recuento por día: ni IP, ni identificadores, ni nada de la persona.
 // Los contadores viven en una base D1 (DB, tabla n: clave → recuento): el plan gratis de D1 aguanta 100.000 escrituras
 // al día, y el de KV solo 1.000 (lo superábamos y Cloudflare bloqueaba el KV, avisos de precio incluidos).
 // Lo que se contó antes en el KV (claves «n:…») se pasa solo a D1 la primera vez que se abre el panel.
+import { comprobarToken } from "./token.js";
 
 const hoy = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
 const corto = (s, n) => String(s || "").slice(0, n).replace(/[^\w\-./:áéíóúñ ]/gi, "");
@@ -87,10 +88,9 @@ export async function rutasContador(req, env, ctx, url) {
   }
   if (url.pathname === "/panel") {
     // Mensajes distintos para saber qué falla sin enseñar nada
-    if (!env.PANEL_TOKEN) return new Response("Falta el secreto PANEL_TOKEN en el Worker.", { status: 503 });
-    const dado = req.headers.get("x-panel-token") || url.searchParams.get("k");   // mejor por cabecera: no queda en historiales ni registros
-    if (!dado) return new Response("Falta el token del panel.", { status: 401, headers: { "Access-Control-Allow-Origin": "*" } });
-    if (dado.trim() !== String(env.PANEL_TOKEN).trim()) return new Response("Ese token no es el bueno.", { status: 403, headers: { "Access-Control-Allow-Origin": "*" } });
+    // Token solo por cabecera (no queda en historiales ni registros) y con límite de intentos fallidos por IP
+    const mal = await comprobarToken(req, env, url);
+    if (mal) return mal;
     const dias = Math.min(400, Math.max(1, +url.searchParams.get("dias") || 14));
     const fechas = [...Array(dias).keys()].map((i) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(Date.now() - i * 86400000))).reverse();
     const desde = fechas[0];

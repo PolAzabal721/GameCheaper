@@ -48,9 +48,9 @@ jobs:
       - name: Preparar el navegador y HyperFrames
         # Playwright instala las librerías del sistema que necesita el navegador; HyperFrames hace el vídeo a partir del HTML
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.65.2
           npx playwright install --with-deps chromium
-          npm install -g hyperframes
+          npm install -g hyperframes@0.10.23
           hyperframes --version
       - name: Hacer los vídeos
         env:

@@ -39,9 +39,9 @@ jobs:
           echo "MX: $(dig +short MX pillaojuegos.com) · webmail: $(dig +short webmail.pillaojuegos.com | head -1)"
       - name: Nota de Google (móvil y ordenador), saltos y capturas
         run: |
-          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          npm i --no-save playwright@1.65.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
           export CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")
-          for ff in mobile desktop; do for i in 1 2 3; do npx -y lighthouse@12 "$B/" --only-categories=performance,seo,accessibility,best-practices $([ $ff = desktop ] && echo --preset=desktop) --output=json --output-path=lh-$ff-$i.json --quiet --chrome-flags="--headless=new --no-sandbox" || true; done
+          for ff in mobile desktop; do for i in 1 2 3; do npx -y lighthouse@12.8.2 "$B/" --only-categories=performance,seo,accessibility,best-practices $([ $ff = desktop ] && echo --preset=desktop) --output=json --output-path=lh-$ff-$i.json --quiet --chrome-flags="--headless=new --no-sandbox" || true; done
             node -e 'const fs=require("fs");const v=process.argv[1];const rs=[1,2,3].map(i=>"lh-"+v+"-"+i+".json").filter(fs.existsSync).map(f=>JSON.parse(fs.readFileSync(f)));const md=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];const au=k=>md(rs.map(r=>r.audits[k].numericValue));const c=k=>Math.round(md(rs.map(r=>r.categories[k].score))*100);console.log(`LIGHTHOUSE ${v}: rendimiento ${c("performance")} · SEO ${c("seo")} · accesibilidad ${c("accessibility")} · buenas prácticas ${c("best-practices")} · FCP ${(au("first-contentful-paint")/1000).toFixed(1)} s · LCP ${(au("largest-contentful-paint")/1000).toFixed(1)} s · bloqueo ${Math.round(au("total-blocking-time"))} ms · CLS ${au("cumulative-layout-shift").toFixed(3)} · peso ${(au("total-byte-weight")/1048576).toFixed(1)} MB`)' $ff; done
           node cloudflare/cls_vivo.mjs $B/ real || true
           mkdir -p capturas; cp lh-mobile-1.json lh-desktop-1.json capturas/ 2>/dev/null || true
