@@ -1,0 +1,45 @@
+name: Cloudflare - comprobar la web en vivo
+# Compara pillaojuegos.com (Cloudflare) con la última web publicada, prueba la búsqueda, mide la nota de Google y hace capturas.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publicar web"]
+    types: [completed]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: cf-verificar
+  cancel-in-progress: true
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      B: https://pillaojuegos.com
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - name: La última web publicada
+        run: |
+          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación $id"
+          gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art && mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
+      - name: Páginas iguales byte a byte y búsqueda
+        run: |
+          node scripts/cf_comparar.mjs _site $B 1500 || true
+          for q in 'f=%7B%7D' 'f=%7B%22q%22%3A%22gta%22%7D' 'f=%7B%22q%22%3A%22zelfa%20breth%22%7D'; do for r in es de latam-MX us; do t0=$(date +%s%3N); out=$(curl -s "$B/api/lista?r=$r&$q"); t1=$(date +%s%3N); echo "API $r $q: $((t1-t0)) ms · $(echo "$out" | jq -c '{n,nOf,ids:(.ids[:3]|map(.[0])),error}')"; done; done
+          for u in / /de/ /latam/ /us/ /fr/ /juego/grand-theft-auto-vi/ /chollos/ /sitemap.xml /robots.txt /precios.json /precios-resto.json /ads.txt; do echo "$u → $(curl -s -o /dev/null -w '%{http_code} %{size_download}B %{time_total}s' $B$u)"; done
+          echo "MX: $(dig +short MX pillaojuegos.com) · webmail: $(dig +short webmail.pillaojuegos.com | head -1)"
+      - name: Nota de Google (móvil y ordenador), saltos y capturas
+        run: |
+          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          export CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          for ff in mobile desktop; do for i in 1 2 3; do npx -y lighthouse@12 "$B/" --only-categories=performance,seo,accessibility,best-practices $([ $ff = desktop ] && echo --preset=desktop) --output=json --output-path=lh-$ff-$i.json --quiet --chrome-flags="--headless=new --no-sandbox" || true; done
+            node -e 'const fs=require("fs");const v=process.argv[1];const rs=[1,2,3].map(i=>"lh-"+v+"-"+i+".json").filter(fs.existsSync).map(f=>JSON.parse(fs.readFileSync(f)));const md=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];const au=k=>md(rs.map(r=>r.audits[k].numericValue));const c=k=>Math.round(md(rs.map(r=>r.categories[k].score))*100);console.log(`LIGHTHOUSE ${v}: rendimiento ${c("performance")} · SEO ${c("seo")} · accesibilidad ${c("accessibility")} · buenas prácticas ${c("best-practices")} · FCP ${(au("first-contentful-paint")/1000).toFixed(1)} s · LCP ${(au("largest-contentful-paint")/1000).toFixed(1)} s · bloqueo ${Math.round(au("total-blocking-time"))} ms · CLS ${au("cumulative-layout-shift").toFixed(3)} · peso ${(au("total-byte-weight")/1048576).toFixed(1)} MB`)' $ff; done
+          node cloudflare/cls_vivo.mjs $B/ real || true
+          mkdir -p capturas; cp lh-mobile-1.json lh-desktop-1.json capturas/ 2>/dev/null || true
+          node scripts/cf_capturas.mjs $B $B capturas | grep -v DeprecationWarning || true
+          git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan cf-capturas && git rm -rfq --cached . && git add -f capturas && git commit -qm "Comprobación en vivo" && git push -qf origin cf-capturas
