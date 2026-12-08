@@ -1,0 +1,16 @@
+name: Revisión en vivo
+on:
+  push:
+    branches: [revision-vivo]
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { ref: revision-vivo }
+      - shell: bash {0}
+        run: |
+          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          node rev.mjs
