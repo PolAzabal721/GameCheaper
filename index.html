@@ -1890,7 +1890,12 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       var id = v.slice(2), h = STEAM_IMG + id + "/header.jpg";
       return vertical ? [STEAM_IMG + id + "/library_600x900.jpg", h] : [h];
     }
-    return [v];
+    return [fotoMs(v, 460)];
+  }
+  // Fotos de la tienda de Microsoft: se piden ya en JPG al tamaño que se ve (algunas vienen en PNG enormes: 296 KB → 43 KB)
+  function fotoMs(u, w) {
+    if (!/^https:\/\/store-images\.s-microsoft\.com\//.test(u)) return u;
+    try { var x = new URL(u); x.searchParams.set("w", w); x.searchParams.set("q", "75"); x.searchParams.set("format", "jpg"); return x.toString(); } catch (e) { return u; }
   }
   // ---------- Claves sorpresa: imagen propia según su nombre (las de la tienda no cargan) ----------
   // «Juego X or Mystery»: la portada de ese juego si está en el catálogo (con la etiqueta «¿o sorpresa?»)
@@ -2893,7 +2898,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var ofs = j.ofertas.filter(function (o) { return o.stock !== false && o.estado !== "usado"; }).sort(function (a, b) { return total(a) - total(b); });
     var vistas = {}, lista = [];
     ofs.forEach(function (o) { var k = o.tienda + "|" + o.plataforma + "|" + o.formato; if (!vistas[k] && lista.length < 4) { vistas[k] = 1; lista.push(o); } });
-    var img = (j.img || "").replace(/\?w=\d+/, "?w=1100");
+    var img = fotoMs(larga(j.img || ""), 1100);
     var falta = Math.max(0, sale - new Date()), d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60;
     var div = document.createElement("div"); div.className = "gta-fondo"; div.setAttribute("role", "dialog"); div.setAttribute("aria-modal", "true"); div.setAttribute("aria-labelledby", "gta-t");
     div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619" fetchpriority="high">' : "") +
