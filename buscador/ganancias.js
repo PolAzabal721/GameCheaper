@@ -56,12 +56,24 @@ async function aEur(cantidad, moneda) { if (!moneda || moneda === "EUR") return 
 async function admitad(env, desde, hasta) {
   if (!env.ADMITAD_CLIENT_ID || !env.ADMITAD_CLIENT_SECRET) return { red: "Admitad", estado: "falta" };
   const id = env.ADMITAD_CLIENT_ID.trim(), sec = env.ADMITAD_CLIENT_SECRET.trim();
-  const t = await (await fetch("https://api.admitad.com/token/", { method: "POST", headers: { Authorization: "Basic " + btoa(id + ":" + sec), "Content-Type": "application/x-www-form-urlencoded" },
-    body: `grant_type=client_credentials&client_id=${encodeURIComponent(id)}&scope=statistics` })).json();
-  if (!t.access_token) throw new Error(t.error_description || t.error || "sin token");
+  // El token de Admitad dura 7 días: se guarda y se reutiliza (pedir uno nuevo en cada consulta hace que Admitad lo deniegue)
+  const pedirToken = async () => {
+    const r = await fetch("https://api.admitad.com/token/", { method: "POST", headers: { Authorization: "Basic " + btoa(id + ":" + sec), "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=client_credentials&client_id=${encodeURIComponent(id)}&scope=statistics` });
+    const txt = await r.text(); let t = {}; try { t = JSON.parse(txt); } catch (e) {}
+    if (!t.access_token) throw new Error(`token: HTTP ${r.status} ${t.error_description || t.error || txt.slice(0, 80)}`);
+    if (env.PILLAO) await env.PILLAO.put("admitad:token", t.access_token, { expirationTtl: Math.max(3600, (+t.expires_in || 604800) - 3600) });
+    return t.access_token;
+  };
+  let token = env.PILLAO ? await env.PILLAO.get("admitad:token") : null;
+  if (!token) token = await pedirToken();
   const filas = [];
   for (let off = 0; off < 5000; off += 500) {
-    const d = await (await fetch(`https://api.admitad.com/statistics/actions/?date_start=${fechaDMY(desde)}&date_end=${fechaDMY(hasta)}&limit=500&offset=${off}`, { headers: { Authorization: "Bearer " + t.access_token } })).json();
+    const u = `https://api.admitad.com/statistics/actions/?date_start=${fechaDMY(desde)}&date_end=${fechaDMY(hasta)}&limit=500&offset=${off}`;
+    let r = await fetch(u, { headers: { Authorization: "Bearer " + token } });
+    if (r.status === 401 || r.status === 403) { token = await pedirToken(); r = await fetch(u, { headers: { Authorization: "Bearer " + token } }); }
+    if (!r.ok) throw new Error("estadísticas: HTTP " + r.status);
+    const d = await r.json();
     for (const x of d.results || []) if (x.status !== "declined") filas.push({ f: String(x.action_date).slice(0, 10), tienda: tiendaDe(x.advcampaign_name), eur: Math.round((await aEur(num(x.payment), x.currency)) * 100) / 100, conf: x.status === "approved" });
     if ((d.results || []).length < 500) break;
   }
