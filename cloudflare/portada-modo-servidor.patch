@@ -1,8 +1,17 @@
 diff --git a/index.html b/index.html
-index a1fcf46..5df0b71 100644
+index a1fcf46..cc2e0a3 100644
 --- a/index.html
 +++ b/index.html
-@@ -1243,7 +1243,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -261,6 +261,8 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
+ .btn-vista:hover { border-color: var(--muted); }
+ .btn-vista svg { width: 18px; height: 18px; }
+ /* Vista en cuadrícula */
++/* Mientras llega la lista se guarda su sitio: así el pie de página no salta hacia abajo al aparecer los juegos */
++.lista:empty { min-height: 150vh; }
+ .lista.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-items: start; }
+ .lista.cuadricula > .juego, .lista.cuadricula > .mas-juegos, .lista.cuadricula > .busca-vivo, .lista.cuadricula > .vacio { grid-column: 1 / -1; }
+ .lista.cuadricula > .mas-juegos { justify-self: center; }
+@@ -1243,7 +1245,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
    function pintarTiendas() {
      if (!datos) return;
      var conOf = {};
@@ -12,7 +21,7 @@ index a1fcf46..5df0b71 100644
      var grupos = [["Tiendas oficiales", function (t, i) { return i && i.of; }],
        ["Revendedores de claves", function (t, i) { return t.tipo === "revendedor" && !(i && i.of); }],
        ["Mercados de claves", function (t) { return t.tipo === "marketplace"; }],
-@@ -1489,6 +1490,48 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -1489,6 +1492,48 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
  
    // El catálogo llega en dos partes: los más populares primero (se ven al momento) y el resto justo después
    var restoPendiente = false;
@@ -61,7 +70,7 @@ index a1fcf46..5df0b71 100644
    function traerResto(archivo) {
      return fetch(archivo, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
    }
-@@ -1519,11 +1562,15 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -1519,11 +1564,15 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
      if (origen === "propio" && !manual) return;
      var est = $("estado"); est.className = "estado"; $("estado-txt").textContent = "Buscando precios…";
      // «no-cache»: el navegador pregunta si hay precios nuevos y solo los descarga si han cambiado
@@ -80,7 +89,7 @@ index a1fcf46..5df0b71 100644
          // Al refrescar: se trae todo y se cambia de una vez, sin que la lista se quede a medias
          return traerResto(d.resto).then(function (r) {
            suave = true; try { usarDatos(d, "servidor"); unirResto(r); pintarControles(); pintar(); } finally { suave = false; }
-@@ -1597,7 +1644,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -1597,7 +1646,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
    function pintarControles() {
      // plataformas
      var plats = [];
@@ -90,7 +99,7 @@ index a1fcf46..5df0b71 100644
      var orden = ["PC", "PS5", "PS4", "Xbox Series", "Xbox One", "Switch 2", "Switch"];
      plats.sort(function (a, b) { var ia = orden.indexOf(a), ib = orden.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
      f.plats = f.plats.filter(function (p) { return plats.indexOf(p) >= 0; });
-@@ -1608,7 +1656,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -1608,7 +1658,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
      // tiendas agrupadas por tipo (solo las que tienen algún precio)
      conOfertas = {};
      // Mientras llega el resto del catálogo se usan los contadores del catálogo entero (así no saltan a los 2 segundos)
@@ -100,7 +109,7 @@ index a1fcf46..5df0b71 100644
      else datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { conOfertas[o.tienda] = (conOfertas[o.tienda] || 0) + 1; }); });
      // Bloques de tiendas; los grandes (como los revendedores de claves) van plegados en un desplegable
      var BLOQUES = [
-@@ -1661,7 +1710,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -1661,7 +1712,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
      };
      // precio
      var max = 10;
@@ -110,7 +119,7 @@ index a1fcf46..5df0b71 100644
      max = Math.ceil(max / 5) * 5;
      var r = $("pmax"); r.max = max; $("pmax-top").textContent = DOLAR ? "US$ " + max : LIBRA ? "£" + max : max + " €"; if (DOLAR) $("pmax-min").textContent = "US$ 5"; if (LIBRA) $("pmax-min").textContent = "£5";
      if (f.pmax != null && f.pmax >= max) f.pmax = null;
-@@ -1856,6 +1906,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -1856,6 +1908,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
    }
    var mapaTitulos = null;
    function juegoDeSorpresa(j) {
@@ -118,7 +127,16 @@ index a1fcf46..5df0b71 100644
      var m = String(j.titulo).match(/^(.+?)\s+or\s+mystery\b/i); if (!m || !datos) return null;
      if (!mapaTitulos || mapaTitulos._n !== datos.juegos.length) { mapaTitulos = { _n: datos.juegos.length }; datos.juegos.forEach(function (x) { if (!x.sorpresa) { var k = normBusq(x.titulo); if (!mapaTitulos[k]) mapaTitulos[k] = x; } }); }
      return mapaTitulos[normBusq(m[1])] || null;
-@@ -2519,10 +2570,14 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -1936,7 +1989,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+     var u = urlsImagen(j, vertical);
+     if (!u && j.tipo === "tarjeta") return tarjetaArte(j, clase);
+     if (!u) return '<div class="pt-img vacia ' + clase + '">' + ICONO_MANDO + "</div>";
+-    return '<div class="pt-img ' + clase + '"><img src="' + esc(u[0]) + '"' + (u.length > 1 ? ' data-alt="' + esc(u.slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(j.titulo) + '" loading=""lazy" decoding="async">' + (j.sorpresa && juegoDeSorpresa(j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + "</div>";
++    return '<div class="pt-img ' + clase + '"><img src="' + esc(u[0]) + '"' + (u.length > 1 ? ' data-alt="' + esc(u.slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(j.titulo) + '" loading="lazy" decoding="async">' + (j.sorpresa && juegoDeSorpresa(j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + "</div>";
+   }
+   // Si una imagen no carga: probamos la alternativa y, si tampoco, dejamos el hueco con el icono
+   document.addEventListener("error", function (e) {
+@@ -2519,10 +2572,14 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
    function parecidos(q, juegos) {
      var qs = normBusq(q).split(" ").filter(function (x) { return x.length >= 2; }); if (!qs.length) return [];
      // Las palabras distintas del catálogo (con sus pares de letras), calculadas una sola vez
@@ -135,7 +153,7 @@ index a1fcf46..5df0b71 100644
        for (var t in vocab) {
          if (Math.abs(t.length - w.length) > 4) continue;
          var d = dice(pw, vocab[t]); if (d < 0.25 && t[0] !== w[0]) continue;
-@@ -2531,12 +2586,20 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -2531,12 +2588,20 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
        }
        return m;
      });
@@ -158,7 +176,16 @@ index a1fcf46..5df0b71 100644
        var nota = Math.max(suma / qs.length, entero);
        if (nota >= 0.75) res.push([nota, j]);
      });
-@@ -2622,7 +2685,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -2590,7 +2655,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+   function collage(p) {
+     var ims = (p.portadas || []).slice(0, 3);
+     if (!ims.length) return '<span class="pk-col n0"><span>📦<b>' + p.juegos + " juegos</b></span></span>";
+-    return '<span class="pk-col n' + ims.length + '">' + ims.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.titulo) + '" loading=""lazy" width="400" height="187">'; }).join("") + "</span>";
++    return '<span class="pk-col n' + ims.length + '">' + ims.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.titulo) + '" loading="lazy" width="400" height="187">'; }).join("") + "</span>";
+   }
+   function tarjetaPackMini(p) {
+     var t = tiendaDePack(p);
+@@ -2622,7 +2687,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
    }
  
    // Chollos de hoy: una tira con los juegos conocidos más rebajados, solo en la portada sin búsqueda ni filtros
@@ -167,7 +194,7 @@ index a1fcf46..5df0b71 100644
      var caja = $("destacados");
      if (qTxt || f.orden !== "populares") { caja.hidden = true; return; }
      // Sin resultados con estos filtros: tampoco hay tira
-@@ -2631,7 +2694,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -2631,7 +2696,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
      // aquí se ajusta qué tipo de producto sale y cuánto tiene que estar rebajado
      var usado = f.estado === "usado", tipoF = f.tipo === "dlc" || f.tipo === "tarjeta" || f.tipo === "software" ? f.tipo : "juego";
      var popMax = tipoF === "juego" && !usado ? 600 : 4000, dtoMin = tipoF === "tarjeta" ? 3 : tipoF === "juego" && !usado ? 50 : 25;
@@ -176,7 +203,7 @@ index a1fcf46..5df0b71 100644
        var tt = (tiendaPorId[r.mejor.tienda] || {}).tipo, tipoJ = (r.j.tipo === "edicion" ? "juego" : r.j.tipo) || "juego";
        if (tt === "marketplace" || (tt === "particulares" && !usado)) return false;
        if ((r.mejor.estado === "usado") !== usado && f.estado !== "todos") return false;
-@@ -2677,7 +2740,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -2677,7 +2742,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
      if (destVista === "skins") {
        // Skins: las más rebajadas de todo el catálogo (son de PC y digitales; no dependen de los filtros de arriba)
        var sk = [];
@@ -185,7 +212,34 @@ index a1fcf46..5df0b71 100644
          if (j.tipo !== "skins" || !j.ofertas.length) return;
          var m = j.ofertas.reduce(function (a, o) { return total(o) < total(a) ? o : a; });
          sk.push({ j: j, m: m, dto: m.regular > m.precio ? Math.round(100 - m.precio / m.regular * 100) : 0 });
-@@ -2967,13 +3030,15 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -2685,7 +2750,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+       sk = sk.sort(function (a, b) { return b.dto - a.dto || total(a.m) - total(b.m); }).slice(0, 10);
+       poner(caja, cab + '<ul class="dest-lista">' + sk.map(function (r) {
+         var t = tiendaPorId[r.m.tienda] || { nombre: r.m.tienda }, im = urlsImagen(r.j, false) || [];
+-        return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (im.length ? '<img src="' + esc(im[0]) + '" alt="Portada de ' + esc(r.j.titulo) + '" loading=""lazy" width="460" height="215">'
++        return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (im.length ? '<img src="' + esc(im[0]) + '" alt="Portada de ' + esc(r.j.titulo) + '" loading="lazy" width="460" height="215">'
+           : '<span class="dest-tj" style="background:linear-gradient(135deg,#7a1d1d,#d9480f)"><small>Skin</small>🎨</span>') + (r.dto ? '<em>−' + r.dto + '%</em>' : "") + '</span>' +
+           '<b>' + esc(r.j.titulo) + '</b><span class="dest-p"><strong>' + eur.format(total(r.m)) + '</strong> ' + logoT(r.m.tienda, "c-logo") + esc(t.nombre) + "</span></a></li>";
+       }).join("") + (sk.length ? "" : vacioHTML("Todavía no hay skins", "Se están cargando desde las tiendas")) + "</ul>");
+@@ -2698,7 +2763,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+     }
+     poner(caja, cab + '<ul class="dest-lista">' + xs.map(function (r) {
+       var m = r.mejor, t = tiendaPorId[m.tienda] || { nombre: m.tienda };
+-      return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (r.j.sorpresa && juegoDeSorpresa(r.j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + ((urlsImagen(r.j, false) || []).length ? '<img src="' + esc(urlsImagen(r.j, false)[0]) + '"' + (urlsImagen(r.j, false).length > 1 ? ' data-alt="' + esc(urlsImagen(r.j, false).slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(r.j.titulo) + '" loading=""lazy" width="460" height="215">'
++      return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (r.j.sorpresa && juegoDeSorpresa(r.j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + ((urlsImagen(r.j, false) || []).length ? '<img src="' + esc(urlsImagen(r.j, false)[0]) + '"' + (urlsImagen(r.j, false).length > 1 ? ' data-alt="' + esc(urlsImagen(r.j, false).slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(r.j.titulo) + '" loading="lazy" width="460" height="215">'
+         : '<span class="dest-tj" style="background:linear-gradient(135deg,' + ((TJ_MARCAS[r.j.marca] || ["#3b2bd6", "#0e7490"]).join(",")) + ')"><small>' + esc(r.j.marca || "") + "</small>" + esc(r.j.valor ? r.j.valor + " €" : "") + "</span>") + '<em>−' + r.dto + '%</em></span>' +
+         '<b>' + esc(r.j.titulo) + '</b><span class="dest-p"><strong>' + eur.format(total(m)) + '</strong> ' + logoT(m.tienda, "c-logo") + esc(t.nombre) + "</span></a></li>";
+     }).join("") + vacio + "</ul>");
+@@ -2814,7 +2879,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+     var img = (j.img || "").replace(/\?w=\d+/, "?w=1100");
+     var falta = Math.max(0, sale - new Date()), d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60;
+     var div = document.createElement("div"); div.className = "gta-fondo"; div.setAttribute("role", "dialog"); div.setAttribute("aria-modal", "true"); div.setAttribute("aria-labelledby", "gta-t");
+-    div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619">' : "") +
++    div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619" fetchpriority="high">' : "") +
+       '<span class="gta-chip"><i></i>' + (ya ? "Ya a la venta" : "Sale el jueves 19 de noviembre") + '</span><button type="button" class="gta-x" aria-label="Cerrar">×</button></div>' +
+       '<div class="gta-cuerpo"><h2 id="gta-t">' + (ya ? "¿Aún no tienes <span>GTA VI</span>?" : "<span>GTA VI</span> está a punto de salir") + "</h2>" +
+       "<p>" + (ya ? "No te lo pierdas: estas son las tiendas donde está más barato ahora mismo." : "Resérvalo donde esté más barato: comparamos " + ofs.length + " ofertas para PS5 y Xbox Series, en digital y en disco.") + "</p>" +
+@@ -2967,13 +3032,15 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
      if (/windows|office|microsoft 365|visio|project 20/i.test(t)) return "win";
      return "otro"; }
    function pintarSwSub() { var b = $("sw-sub"); if (!b) return; b.hidden = f.tipo !== "software"; if (b.hidden || !datos) { pintarVpnCaja(); return; }
@@ -203,7 +257,7 @@ index a1fcf46..5df0b71 100644
      [].forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", x.dataset.k === TJ_SUB); if (x.dataset.k) x.querySelector("small").textContent = n[x.dataset.k]; }); }
    function pintar() { pintarTjSub();
      ajustarOrden();
-@@ -2998,7 +3063,21 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -2998,7 +3065,21 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
        if (!esDelTipo(j) || (porFecha && !porFecha(j))) return;
        var r = fila(j); if (r) { filas.push(r); vistos[norm(j.titulo)] = 1; }
      });
@@ -226,7 +280,7 @@ index a1fcf46..5df0b71 100644
        if (!esDelTipo(j)) return;
        var nota = palabras.length ? notaBusq(qTxt, j) : 1;
        if (!nota) return;
-@@ -3008,8 +3087,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -3008,8 +3089,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
      });
      var TIPO_ORDEN = { juego: 0, edicion: 1, dlc: 2, tarjeta: 3 };
      // Nada con ese nombre: enseñamos lo que más se parece
@@ -237,7 +291,7 @@ index a1fcf46..5df0b71 100644
        parecidos(qTxt, datos.juegos).forEach(function (x) {
          var j = x[1];
          if (!esDelTipo(j)) return;
-@@ -3033,13 +3112,13 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -3033,13 +3114,13 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
        if (f.orden === "barato") return total(a.mejor) - total(b.mejor);
        return (a.j.pop || 99999) - (b.j.pop || 99999);
      });
@@ -255,7 +309,7 @@ index a1fcf46..5df0b71 100644
      var estadoVivo = "";
      if (datos.buscador && q.length >= 3) {
        estadoVivo = vivo.cargando ? '<div class="busca-vivo">Buscando «' + esc(qTxt) + '» en las tiendas…</div>'
-@@ -3062,7 +3141,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
+@@ -3062,7 +3143,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
        return;
      }
      if (hayParecidos) estadoVivo += '<div class="busca-vivo">No encontramos «' + esc(qTxt) + '» tal cual. Esto es lo que más se parece:</div>';

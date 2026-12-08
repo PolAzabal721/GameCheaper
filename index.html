@@ -261,6 +261,8 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .btn-vista:hover { border-color: var(--muted); }
 .btn-vista svg { width: 18px; height: 18px; }
 /* Vista en cuadrícula */
+/* Mientras llega la lista se guarda su sitio: así el pie de página no salta hacia abajo al aparecer los juegos */
+.lista:empty { min-height: 150vh; }
 .lista.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-items: start; }
 .lista.cuadricula > .juego, .lista.cuadricula > .mas-juegos, .lista.cuadricula > .busca-vivo, .lista.cuadricula > .vacio { grid-column: 1 / -1; }
 .lista.cuadricula > .mas-juegos { justify-self: center; }
@@ -1987,7 +1989,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var u = urlsImagen(j, vertical);
     if (!u && j.tipo === "tarjeta") return tarjetaArte(j, clase);
     if (!u) return '<div class="pt-img vacia ' + clase + '">' + ICONO_MANDO + "</div>";
-    return '<div class="pt-img ' + clase + '"><img src="' + esc(u[0]) + '"' + (u.length > 1 ? ' data-alt="' + esc(u.slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(j.titulo) + '" loading=""lazy" decoding="async">' + (j.sorpresa && juegoDeSorpresa(j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + "</div>";
+    return '<div class="pt-img ' + clase + '"><img src="' + esc(u[0]) + '"' + (u.length > 1 ? ' data-alt="' + esc(u.slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(j.titulo) + '" loading="lazy" decoding="async">' + (j.sorpresa && juegoDeSorpresa(j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + "</div>";
   }
   // Si una imagen no carga: probamos la alternativa y, si tampoco, dejamos el hueco con el icono
   document.addEventListener("error", function (e) {
@@ -2653,7 +2655,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   function collage(p) {
     var ims = (p.portadas || []).slice(0, 3);
     if (!ims.length) return '<span class="pk-col n0"><span>📦<b>' + p.juegos + " juegos</b></span></span>";
-    return '<span class="pk-col n' + ims.length + '">' + ims.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.titulo) + '" loading=""lazy" width="400" height="187">'; }).join("") + "</span>";
+    return '<span class="pk-col n' + ims.length + '">' + ims.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.titulo) + '" loading="lazy" width="400" height="187">'; }).join("") + "</span>";
   }
   function tarjetaPackMini(p) {
     var t = tiendaDePack(p);
@@ -2748,7 +2750,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       sk = sk.sort(function (a, b) { return b.dto - a.dto || total(a.m) - total(b.m); }).slice(0, 10);
       poner(caja, cab + '<ul class="dest-lista">' + sk.map(function (r) {
         var t = tiendaPorId[r.m.tienda] || { nombre: r.m.tienda }, im = urlsImagen(r.j, false) || [];
-        return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (im.length ? '<img src="' + esc(im[0]) + '" alt="Portada de ' + esc(r.j.titulo) + '" loading=""lazy" width="460" height="215">'
+        return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (im.length ? '<img src="' + esc(im[0]) + '" alt="Portada de ' + esc(r.j.titulo) + '" loading="lazy" width="460" height="215">'
           : '<span class="dest-tj" style="background:linear-gradient(135deg,#7a1d1d,#d9480f)"><small>Skin</small>🎨</span>') + (r.dto ? '<em>−' + r.dto + '%</em>' : "") + '</span>' +
           '<b>' + esc(r.j.titulo) + '</b><span class="dest-p"><strong>' + eur.format(total(r.m)) + '</strong> ' + logoT(r.m.tienda, "c-logo") + esc(t.nombre) + "</span></a></li>";
       }).join("") + (sk.length ? "" : vacioHTML("Todavía no hay skins", "Se están cargando desde las tiendas")) + "</ul>");
@@ -2761,7 +2763,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     }
     poner(caja, cab + '<ul class="dest-lista">' + xs.map(function (r) {
       var m = r.mejor, t = tiendaPorId[m.tienda] || { nombre: m.tienda };
-      return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (r.j.sorpresa && juegoDeSorpresa(r.j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + ((urlsImagen(r.j, false) || []).length ? '<img src="' + esc(urlsImagen(r.j, false)[0]) + '"' + (urlsImagen(r.j, false).length > 1 ? ' data-alt="' + esc(urlsImagen(r.j, false).slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(r.j.titulo) + '" loading=""lazy" width="460" height="215">'
+      return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (r.j.sorpresa && juegoDeSorpresa(r.j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + ((urlsImagen(r.j, false) || []).length ? '<img src="' + esc(urlsImagen(r.j, false)[0]) + '"' + (urlsImagen(r.j, false).length > 1 ? ' data-alt="' + esc(urlsImagen(r.j, false).slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(r.j.titulo) + '" loading="lazy" width="460" height="215">'
         : '<span class="dest-tj" style="background:linear-gradient(135deg,' + ((TJ_MARCAS[r.j.marca] || ["#3b2bd6", "#0e7490"]).join(",")) + ')"><small>' + esc(r.j.marca || "") + "</small>" + esc(r.j.valor ? r.j.valor + " €" : "") + "</span>") + '<em>−' + r.dto + '%</em></span>' +
         '<b>' + esc(r.j.titulo) + '</b><span class="dest-p"><strong>' + eur.format(total(m)) + '</strong> ' + logoT(m.tienda, "c-logo") + esc(t.nombre) + "</span></a></li>";
     }).join("") + vacio + "</ul>");
@@ -2877,7 +2879,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var img = (j.img || "").replace(/\?w=\d+/, "?w=1100");
     var falta = Math.max(0, sale - new Date()), d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60;
     var div = document.createElement("div"); div.className = "gta-fondo"; div.setAttribute("role", "dialog"); div.setAttribute("aria-modal", "true"); div.setAttribute("aria-labelledby", "gta-t");
-    div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619">' : "") +
+    div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619" fetchpriority="high">' : "") +
       '<span class="gta-chip"><i></i>' + (ya ? "Ya a la venta" : "Sale el jueves 19 de noviembre") + '</span><button type="button" class="gta-x" aria-label="Cerrar">×</button></div>' +
       '<div class="gta-cuerpo"><h2 id="gta-t">' + (ya ? "¿Aún no tienes <span>GTA VI</span>?" : "<span>GTA VI</span> está a punto de salir") + "</h2>" +
       "<p>" + (ya ? "No te lo pierdas: estas son las tiendas donde está más barato ahora mismo." : "Resérvalo donde esté más barato: comparamos " + ofs.length + " ofertas para PS5 y Xbox Series, en digital y en disco.") + "</p>" +
