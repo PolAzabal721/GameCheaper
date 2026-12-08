@@ -2635,9 +2635,12 @@ async function main() {
   // Accesorios que se cuelan en las tiendas físicas (GAME, MediaMarkt…): auriculares, discos SSD, fundas, cables… Fuera: aquí solo hay juegos
   for (const j of lista) if (ACCESORIO.test(j.titulo || "")) j.ofertas = j.ofertas.filter((o) => !TIENDAS_FISICAS.has(o.tienda));
   for (let i = lista.length - 1; i >= 0; i--) if (!lista[i].ofertas.length && ACCESORIO.test(lista[i].titulo || "")) lista.splice(i, 1);
-  const NOMBRES_ITAD = { "itad-dlgamer": "DLGamer" };
-  for (const j of lista) for (const o of j.ofertas) if (!tiendas.some((t) => t.id === o.tienda) && o.tienda.startsWith("itad-"))
-    tiendas.push({ id: o.tienda, nombre: NOMBRES_ITAD[o.tienda] || o.tienda.slice(5).replace(/^./, (c) => c.toUpperCase()), tipo: "revendedor", formatos: ["digital"] });
+  // GOG llega por su catálogo propio (Admitad) y ya no pasa por IsThereAnyDeal: se le da aquí su nombre y su sitio (oficial), como en los demás países
+  const NOMBRES_ITAD = { "itad-dlgamer": "DLGamer", "itad-gog": "GOG" };
+  for (const j of lista) for (const o of j.ofertas) if (!tiendas.some((t) => t.id === o.tienda) && o.tienda.startsWith("itad-")) {
+    const nombre = NOMBRES_ITAD[o.tienda] || o.tienda.slice(5).replace(/^./, (c) => c.toUpperCase());
+    tiendas.push({ id: o.tienda, nombre, tipo: OFICIALES_PC.test(nombre) ? "oficial" : "revendedor", formatos: ["digital"], busqueda: BUSQUEDA_PC[o.tienda] });
+  }
   const salida = { actualizado: new Date().toISOString(), ejemplo: false, revisadoV: 2, caidas: caidas.size ? [...caidas] : undefined, buscador: buscador || undefined, tiendas, packs: packs.filter((p) => !p.expira || Date.parse(p.expira) > Date.now()), juegos: lista };
   // Partido en dos (precios.json con los más populares y precios-2.json con el resto): GitHub no deja subir archivos de más de 100 MB
   // (y, si hiciera falta, precios-3.json y siguientes: hay sitio para varias partes)
