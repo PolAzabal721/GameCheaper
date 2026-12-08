@@ -12,7 +12,7 @@ const TIPOS = { html: "text/html; charset=utf-8", json: "application/json; chars
 const tipo = (k) => TIPOS[(k.match(/\.([a-z0-9]+)$/) || [])[1]] || "application/octet-stream";
 
 let MAN = null, MAN_T = 0;
-import { abrirIndice, consultarRapido } from "./motor.js";
+import { abrirIndice, consultarRapido, idsDeClaves } from "./motor.js";
 const PAQ = new Map();   // paquetes ya abiertos en esta instancia (los últimos 8; la memoria de un Worker es de 128 MB)
 
 async function manifiesto(env) {
@@ -88,6 +88,13 @@ async function api(req, env, ctx, m, url) {
   const cache = caches.default, ck = new Request("https://api.pillao/" + m.v + url.pathname + "?" + sp.toString());
   const hit = await cache.match(ck).catch(() => null); if (hit) return hit;
   let res;
+  if (url.pathname === "/api/info") return json({ v: m.v, info: x.info });
+  if (url.pathname === "/api/unir") {
+    // Juegos del catálogo con la misma clave de título que lo que trae la búsqueda en vivo (para unir sus precios como hace la portada)
+    let claves = []; try { claves = JSON.parse(sp.get("k") || "[]").slice(0, 60); } catch {}
+    const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
+    return json({ v: m.v, juegos: await juegosDe(env, ctx, x, idsDeClaves(I, claves.map(String))) });
+  }
   if (url.pathname === "/api/juegos") {
     const ids = (sp.get("ids") || "").split(",").filter(Boolean).slice(0, 60);
     res = json({ v: m.v, juegos: await juegosDe(env, ctx, x, ids) });
@@ -95,9 +102,9 @@ async function api(req, env, ctx, m, url) {
     let f; try { f = JSON.parse(sp.get("f") || "{}"); } catch { return json({ error: "Filtros no válidos" }, 400); }
     const BASE = { q: "", formato: "todos", estado: "todos", plats: [], fuera: [], revOff: [], tipo: "todos", mkt: true, part: true, imp: true, stock: false, pmax: null, orden: "populares", calOff: [] };
     f = Object.assign(BASE, f); ["plats", "fuera", "revOff", "calOff"].forEach((k) => { if (!Array.isArray(f[k])) f[k] = []; });
-    let vivo = []; try { vivo = JSON.parse(sp.get("vivo") || "[]"); } catch {}
+    let vivo = [], ov = {}; try { vivo = JSON.parse(sp.get("vivo") || "[]"); ov = JSON.parse(sp.get("ov") || "{}"); } catch {}
     const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
-    const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, desde: +sp.get("desde") || 0, cuantos: Math.min(60, +sp.get("n") || 30), vivoCargando: sp.get("vc") === "1" });
+    const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, ov, desde: +sp.get("desde") || 0, cuantos: Math.min(1500, +sp.get("n") || 30), vivoCargando: sp.get("vc") === "1", hayVivoFilas: +sp.get("nv") > 0 });
     out.v = m.v;
     out.juegos = await juegosDe(env, ctx, x, [...new Set([...out.ids.map((i) => i[0]), ...out.dest])]);
     res = json(out);
@@ -116,7 +123,7 @@ export default {
     const m = await manifiesto(env);
     if (!m) return new Response("La web se está publicando. Vuelve a intentarlo en un minuto.", { status: 503, headers: { "retry-after": "60" } });
     const cuerpo = (b) => req.method === "HEAD" ? null : b;
-    if (ruta === "api/lista" || ruta === "api/juegos") return api(req, env, ctx, m, url);
+    if (/^api\/(lista|juegos|info|unir)$/.test(ruta)) return api(req, env, ctx, m, url);
 
     // Archivos grandes (ya comprimidos en R2)
     const grande = m.big && m.big[ruta];

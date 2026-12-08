@@ -306,6 +306,15 @@ export function crearNucleo(entorno) {
   function premio(j) { var ps = premiosDe(j); return ps ? ps[0] : null; }
   function puntosPremio(j) { var ps = premiosDe(j); return ps ? ps.reduce(function (s, p) { return s + p.p; }, 0) : 0; }
   function claveTitulo(t) { return norm(String(t).replace(/[™®©]/g, "")).replace(/[^a-z0-9]+/g, " ").trim(); }
+  var COLA_T = /(?:\s|^)(?:en|eng|multi ?language|multilang|global|worldwide|eu|europe|row|ww|key|cd ?key|code|codigo|clave|digital|steam|pc|gog|epic games|epic|ea app|origin|ubisoft connect|uplay|rockstar|microsoft store|windows 10|windows|xbox one|xbox series x ?s|xbox series|xbox|ps4|ps5|playstation 4|playstation 5|nintendo switch 2|nintendo switch|switch 2|switch|mac|linux|download|dlc)$/;
+  var IDIOMAS_T = /(?:\s(?:en|eng|de|fr|it|es|pl|ru|pt|br|nl|cz|cs|sk|tr|jp|ja|ko|kr|zh|cn|sv|se|da|dk|fi|no|hu|ro|gr|el|ar|uk|ua|latam|multi)){2,}$/;
+  var EDICION_T = { oro: "gold", definitiva: "definitive", completa: "complete", estandar: "standard", especial: "special", coleccionista: "collectors", remasterizada: "remastered", platino: "platinum", mejorada: "enhanced", aniversario: "anniversary", legendaria: "legendary", suprema: "supreme" };
+  function claveUnir(t) {
+      var s = norm(String(t)).replace(/[®™©]/g, "").replace(/&amp;/g, "&").replace(/(\w)['’]s\b/g, "$1s").replace(/(\w)-(\w)/g, "$1$2").replace(/\+/g, " plus ").replace(/[^a-z0-9&]+/g, " ").trim();
+      s = s.replace(/\bedicion (?:del? )?juego del ano\b/g, "game of the year edition").replace(/\bjuego del ano\b/g, "game of the year").replace(/\bedicion (?:de |del )?([a-z0-9]+)\b/g, function (_, w) { return (EDICION_T[w] || w) + " edition"; });
+      for (var i = 0; i < 8; i++) { var n = s.replace(IDIOMAS_T, "").replace(COLA_T, "").trim(); if (n === s) break; s = n; }
+      return s;
+    }
   var PAIS_INFO = { MX: { n: "México", m: "MXN", s: "MX$", l: "es-MX" }, AR: { n: "Argentina", m: "ARS", s: "AR$", l: "es-AR" }, BR: { n: "Brasil", m: "BRL", s: "R$", l: "pt-BR" },
       CL: { n: "Chile", m: "CLP", s: "CLP$", l: "es-CL" }, CO: { n: "Colombia", m: "COP", s: "COL$", l: "es-CO" }, PE: { n: "Perú", m: "PEN", s: "S/", l: "es-PE" }, VE: { n: "Venezuela", m: "VES", s: "Bs.", l: "es-VE" }, PY: { n: "Paraguay", m: "PYG", s: "₲", l: "es-PY" } };
   var TASA_PAIS = 0;
@@ -383,6 +392,6 @@ export function crearNucleo(entorno) {
     }
   return { total: total, porPrecio: porPrecio, ofertasFiltradas: ofertasFiltradas, nActivos: nActivos, fila: fila, esProximo: esProximo, esReciente: esReciente,
     urlsImagen: urlsImagen, normBusq: normBusq, indiceBusq: indiceBusq, notaBusq: notaBusq, parecidos: parecidos, claseTj: claseTj, claseSw: claseSw,
-    premio: premio, puntosPremio: puntosPremio, norm: norm, calidadDe: calidadDe, validar: validar, claveTitulo: claveTitulo,
+    premio: premio, puntosPremio: puntosPremio, norm: norm, calidadDe: calidadDe, validar: validar, claveTitulo: claveTitulo, claveUnir: claveUnir,
     poner: function (k, v) { if (k === "f") f = v; else if (k === "datos") datos = v; else if (k === "tiendaPorId") tiendaPorId = v; else if (k === "TJ_SUB") TJ_SUB = v; else if (k === "SW_SUB") SW_SUB = v; else if (k === "FIRMA_VER") FIRMA_VER = v; } };
 }

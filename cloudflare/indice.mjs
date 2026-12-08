@@ -47,13 +47,14 @@ export async function construir(SITE, region, pais) {
   // Columnas numéricas (typed arrays) y textos juntos con su posición (sin un objeto por juego: así cabe en 128 MB)
   const C = {
     tipo: new Uint8Array(nJ), pop: new Float64Array(nJ), prem: new Float64Array(nJ), pvp: new Float64Array(nJ), flags: new Uint8Array(nJ), of: new Uint32Array(nJ + 1), pl: new Uint32Array(nJ + 1), plv: new Uint8Array(nPl),
-    ot: new Uint16Array(nOf), op: new Int16Array(nOf), ofl: new Uint8Array(nOf), ocal: new Uint8Array(nOf), oprecio: new Float64Array(nOf), oenvio: new Float64Array(nOf), oregular: new Float64Array(nOf),
+    hid: new Uint32Array(nJ), hcu: new Uint32Array(nJ), ot: new Uint16Array(nOf), op: new Int16Array(nOf), ofl: new Uint8Array(nOf), ocal: new Uint8Array(nOf), oprecio: new Float64Array(nOf), oenvio: new Float64Array(nOf), oregular: new Float64Array(nOf),
   };
   const T = { id: [], titulo: [], lanz: [], marca: [], idx: [], nb: [] };
   let k = 0, kp = 0;
   d.juegos.forEach((j, n) => {
     T.id.push(j.id); T.titulo.push(j.titulo); T.lanz.push(j.lanzamiento || ""); T.marca.push(j.marca || ""); T.idx.push(N.indiceBusq(j.titulo).join(" ")); T.nb.push(N.normBusq(j.titulo));
     C.prem[n] = N.premio(j) ? N.puntosPremio(j) : -1;   // premios (para «Premiados»): -1 = ninguno
+    C.hid[n] = fnv(j.id); C.hcu[n] = fnv(N.claveUnir(j.titulo));   // para encontrar un juego por id o por título (búsqueda en vivo)
     C.tipo[n] = dTi.get(j.tipo); C.pop[n] = j.pop == null ? -1 : j.pop; C.pvp[n] = j.pvp || 0;
     // reserva, sorpresa, valor, tiene foto (para los destacados), servidor de juegos, y si pop/pvp vienen vacíos
     C.flags[n] = (j.reserva ? 1 : 0) | (j.sorpresa ? 2 : 0) | (j.valor ? 4 : 0) | ((N.urlsImagen(j, false) || []).length ? 8 : 0) | (N.claseSw(j) === "srv" ? 16 : 0) | (j.pvp == null ? 32 : 0);
@@ -67,8 +68,23 @@ export async function construir(SITE, region, pais) {
     }
   });
   C.of[nJ] = k; C.pl[nJ] = kp;
+  // Lo que la portada calcula con el catálogo entero para sus controles (contadores de tiendas, plataformas, precio máximo, subpestañas)
+  const info = { porTienda: {}, plats: [], max: 10, sw: { seg: 0, vpn: 0, win: 0, srv: 0, otro: 0 }, tj: { mon: 0, saldo: 0, sus: 0 } };
+  for (const j of d.juegos) {
+    j.plataformas.forEach((p) => { if (p !== "Tarjeta regalo" && info.plats.indexOf(p) < 0) info.plats.push(p); });
+    j.ofertas.forEach((o) => { info.porTienda[o.tienda] = (info.porTienda[o.tienda] || 0) + 1; if (N.total(o) > info.max) info.max = N.total(o); });
+    if (j.tipo === "software") info.sw[N.claseSw(j)]++;
+    if (j.tipo === "tarjeta") info.tj[N.claseTj(j)]++;
+  }
+  // Pestaña «Skins» de la tira: las 10 más rebajadas de todo el catálogo (mismo cálculo que pintarDestacados)
+  let sk = [];
+  d.juegos.forEach((j) => { if (j.tipo !== "skins" || !j.ofertas.length) return; const m = j.ofertas.reduce((a, o) => N.total(o) < N.total(a) ? o : a); sk.push({ j, m, dto: m.regular > m.precio ? Math.round(100 - m.precio / m.regular * 100) : 0 }); });
+  info.skins = sk.sort((a, b) => b.dto - a.dto || N.total(a.m) - N.total(b.m)).slice(0, 10).map((x) => x.j.id);
+  // Claves sorpresa: la portada usa la foto del juego del que es la sorpresa («X or Mystery»); se guarda con el juego para pintarla igual
+  const porTit = {}; d.juegos.forEach((x) => { if (!x.sorpresa) { const k = N.normBusq(x.titulo); if (!porTit[k]) porTit[k] = x; } });
+  d.juegos.forEach((j) => { if (!j.sorpresa) return; const m = String(j.titulo).match(/^(.+?)\s+or\s+mystery\b/i); const b = m && porTit[N.normBusq(m[1])]; if (b) j._base = { titulo: b.titulo, img: b.img, cov: b.cov }; });
   const cab = { v: 2, region, pais, nJ, nOf, tiendas, tipoTienda: tiendas.map((t) => tiendaPorId[t].tipo), plats, cals, tipos, columnas: [], textos: [] };
-  return { region, pais, juegos: d.juegos, binario: empaquetar(cab, C, T) };
+  return { region, pais, juegos: d.juegos, info, binario: empaquetar(cab, C, T) };
 }
 
 // Formato: [4 bytes: largo de la cabecera][cabecera JSON][columnas alineadas a 8 bytes][textos en UTF-8, separados por \n]

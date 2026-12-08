@@ -14,7 +14,7 @@ export const PIEZAS = [
   "total", "porPrecio", "subtipo", "calidadDe", "norm", "ofertasFiltradas", "nActivos", "fila", "filaC",
   "esProximo", "esReciente", "urlsDe", "arteSorpresa", "mapaTitulos", "juegoDeSorpresa", "urlsImagen",
   "normBusq", "indiceBusq", "unaLetra", "notaPalabra", "QS_TXT", "notaBusq", "distancia", "pares", "dice", "VOCAB", "parecidos",
-  "claseTj", "esServidor", "claseSw", "premiosDe", "premio", "puntosPremio", "claveTitulo",
+  "claseTj", "esServidor", "claseSw", "premiosDe", "premio", "puntosPremio", "claveTitulo", "COLA_T", "IDIOMAS_T", "EDICION_T", "claveUnir",
   // Preparación de los datos al cargarlos (la usa el constructor del índice, para que quede igual que en la web)
   "PAIS_INFO", "TASA_PAIS", "expandir", "unaUbisoft", "validar",
 ];
@@ -69,7 +69,7 @@ export function crearNucleo(entorno) {
 ${cuerpo.split("\n").map((l) => "  " + l).join("\n")}
   return { total: total, porPrecio: porPrecio, ofertasFiltradas: ofertasFiltradas, nActivos: nActivos, fila: fila, esProximo: esProximo, esReciente: esReciente,
     urlsImagen: urlsImagen, normBusq: normBusq, indiceBusq: indiceBusq, notaBusq: notaBusq, parecidos: parecidos, claseTj: claseTj, claseSw: claseSw,
-    premio: premio, puntosPremio: puntosPremio, norm: norm, calidadDe: calidadDe, validar: validar, claveTitulo: claveTitulo,
+    premio: premio, puntosPremio: puntosPremio, norm: norm, calidadDe: calidadDe, validar: validar, claveTitulo: claveTitulo, claveUnir: claveUnir,
     poner: function (k, v) { if (k === "f") f = v; else if (k === "datos") datos = v; else if (k === "tiendaPorId") tiendaPorId = v; else if (k === "TJ_SUB") TJ_SUB = v; else if (k === "SW_SUB") SW_SUB = v; else if (k === "FIRMA_VER") FIRMA_VER = v; } };
 }
 `;

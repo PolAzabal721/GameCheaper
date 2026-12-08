@@ -82,7 +82,7 @@ export function consultar(I, p) {
   }
   const TIPO_ORDEN = { juego: 0, edicion: 1, dlc: 2, tarjeta: 3 };
   let hayParecidos = false;
-  if (!filas.length && palabras.length && !porFecha && !p.vivoCargando) {
+  if (!filas.length && palabras.length && !porFecha && !p.vivoCargando && !p.hayVivoFilas) {
     const todos = []; for (let n = 0; n < I.nJ; n++) { const j = juegoBase(I, n); j._idx = I.texto("idx", n).split(" "); j._nb = I.texto("nb", n); todos.push(j); }
     N.parecidos(qTxt, todos).forEach(function (x) {
       const j = x[1]; if (!esDelTipo(j)) return;
@@ -125,6 +125,23 @@ export function consultar(I, p) {
   };
 }
 
+// Buscar juegos por la huella de su id o de su claveUnir (orden por huella, calculado una vez por instancia; sin mapas grandes)
+function porHuella(I, col, h) {
+  const k = "_ord_" + col, C = I.C;
+  if (!I[k]) { const o = new Uint32Array(I.nJ); for (let i = 0; i < I.nJ; i++) o[i] = i; I[k] = o.sort((a, b) => C[col][a] - C[col][b]); }
+  const o = I[k], out = []; let lo = 0, hi = o.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (C[col][o[m]] < h) lo = m + 1; else hi = m; }
+  for (let i = lo; i < o.length && C[col][o[i]] === h; i++) out.push(o[i]);
+  return out;
+}
+const fnv1 = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+export function nDeId(I, id) { return porHuella(I, "hid", fnv1(id)).find((n) => I.texto("id", n) === id); }
+// Juegos del catálogo con la misma claveUnir que estos títulos (para unir la búsqueda en vivo igual que la portada)
+export function idsDeClaves(I, claves) {
+  const out = []; for (const c of claves) for (const n of porHuella(I, "hcu", fnv1(c))) out.push(I.texto("id", n));
+  return [...new Set(out)];
+}
+
 // ---------- Versión rápida (la que usa el Worker) ----------
 // Hace las mismas cuentas que consultar() pero con números sobre el índice, sin crear un objeto por juego ni por oferta.
 // Su equivalencia con consultar() (y por tanto con la portada) la comprueba cloudflare/comprobar.mjs con miles de combinaciones.
@@ -151,6 +168,8 @@ export function consultarRapido(I, p) {
   const vistos = {}; (p.vivo || []).forEach((t) => { vistos[N.norm(t)] = 1; });
   const hayVivo = (p.vivo || []).length > 0;
   const rows = [];   // [n, nota, mejor, nOfs, dto]
+  // Juegos con precios de la búsqueda en vivo ya unidos en el navegador (unirOfertas): se calculan con sus ofertas, con el código de la web
+  const ov = {}; for (const id in (p.ov || {})) { const n = nDeId(I, id); if (n !== undefined) ov[n] = p.ov[id]; }
   let nOfTotal = 0;
   for (let n = 0; n < I.nJ; n++) {
     const tipo = tipoIdx[C.tipo[n]], tipoJ = (tipo === "edicion" ? "juego" : tipo) || "juego";
@@ -173,6 +192,13 @@ export function consultarRapido(I, p) {
       else if (porFechaTipo === "sorpresa") { if (!(fl & 2)) continue; }
     }
     if (hayVivo && vistos[N.norm(I.texto("titulo", n))]) continue;
+    if (ov[n]) {
+      const j = juegoBase(I, n); j.plataformas = ov[n].plataformas.slice(); j.ofertas = ov[n].ofertas;
+      const r = N.fila(j); if (!r) continue;
+      nOfTotal += r.ofs.length;
+      rows.push({ n, nota, mejorObj: r.mejor, cnt: r.ofs.length, dto: r.dto, tot: N.total(r.mejor), pop: C.pop[n] >= 0 ? C.pop[n] : undefined, tipo });
+      continue;
+    }
     // fila(): ofertas que pasan los filtros, la mejor (porPrecio, estable) y el descuento
     const a = C.of[n], b = C.of[n + 1];
     let cnt = 0, mejor = -1, mejorSt = 0, mejorC = 0, mejorAf = 0, maxTot = 0;
@@ -207,7 +233,7 @@ export function consultarRapido(I, p) {
     rows.push({ n, nota, mejor, cnt, dto, tot: totM, pop: C.pop[n] >= 0 ? C.pop[n] : undefined, tipo });
   }
   // Sin resultados buscando: lo más parecido (raro): se hace con la versión completa
-  if (!rows.length && palabras.length && !porFechaTipo && !p.vivoCargando) return consultar(I, p);
+  if (!rows.length && palabras.length && !porFechaTipo && !p.vivoCargando && !p.hayVivoFilas) return consultar(I, p);
   const TIPO_ORDEN = { juego: 0, edicion: 1, dlc: 2, tarjeta: 3 };
   const P = (r) => r.pop || 99999;
   const fijoN = !palabras.length && f.orden === "populares" && ahora < new Date("2027-01-01T00:00:00+01:00") ? "grand-theft-auto-vi" : "";
@@ -231,7 +257,8 @@ export function consultarRapido(I, p) {
     const usado = f.estado === "usado", tipoF = f.tipo === "dlc" || f.tipo === "tarjeta" || f.tipo === "software" ? f.tipo : "juego";
     const popMax = tipoF === "juego" && !usado ? 600 : 4000, dtoMin = tipoF === "tarjeta" ? 3 : tipoF === "juego" && !usado ? 50 : 25;
     dest = rows.filter(function (r) {
-      const tt = cab.tipoTienda[C.ot[r.mejor]], tipoJ = (r.tipo === "edicion" ? "juego" : r.tipo) || "juego", mUsado = !!(C.ofl[r.mejor] & 2);
+      const tt = r.mejorObj ? (I.tiendaPorId[r.mejorObj.tienda] || {}).tipo : cab.tipoTienda[C.ot[r.mejor]], tipoJ = (r.tipo === "edicion" ? "juego" : r.tipo) || "juego";
+      const mUsado = r.mejorObj ? r.mejorObj.estado === "usado" : !!(C.ofl[r.mejor] & 2);
       if (tt === "marketplace" || (tt === "particulares" && !usado)) return false;
       if (mUsado !== usado && f.estado !== "todos") return false;
       if (f.estado === "todos" && mUsado) return false;
