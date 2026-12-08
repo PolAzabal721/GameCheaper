@@ -1193,9 +1193,9 @@ async function main() {
     let nT = 0;
     for await (const f of htmlsDe(dir)) {
       let html = await readFile(f, "utf8");
-      // El comparador (index con su JavaScript) se traduce solo en el navegador; aquí, solo su cabecera (título y descripción)
-      if (html.includes('id="reg-btn"')) { const k = html.indexOf("</head>"); html = traducirHtml(html.slice(0, k), LANG_REG[r.id], tr) + html.slice(k); }
-      else html = traducirHtml(html, LANG_REG[r.id], tr);
+      // Todo el HTML ya en el idioma del país (también la portada del comparador): Google y los robots de IA no ejecutan JavaScript
+      // y antes leían la portada de /de/, /us/… en español. Lo que pinta el JavaScript después lo sigue traduciendo idiomas.js en el navegador.
+      html = traducirHtml(html, LANG_REG[r.id], tr);
       html = html
         .replace(/<html lang="[^"]*">/, `<html lang="${IDIOMA_REG[r.id]}">`).replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE_REG[r.id]}">`);
       await writeFile(f, html); nT++;
