@@ -47,6 +47,7 @@ jobs:
           node cloudflare/extraer.mjs
           node --max-old-space-size=12288 scripts/cf_subir.mjs preparar _site cloudflare/assets _r2
       - name: Cloudflare - subir a R2 y desplegar el Worker
+        id: cfsubir
         if: steps.cf.outcome == 'success'
         continue-on-error: true
         env:
@@ -57,6 +58,9 @@ jobs:
           bash scripts/cf_r2.sh
           cd cloudflare && npx -y wrangler@4 deploy 2>&1 | tail -6
           rm -rf assets ../_r2
+      - name: Aviso si Cloudflare no se ha actualizado
+        if: steps.cf.outcome == 'failure' || steps.cfsubir.outcome == 'failure'
+        run: echo "::warning::Cloudflare NO se ha actualizado en esta publicación (sigue la versión anterior). Mira el paso «Cloudflare - preparar» o «subir»."
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
