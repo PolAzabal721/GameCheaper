@@ -6,7 +6,7 @@
 
 import { completar } from "./completar.mjs";
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
@@ -188,7 +188,13 @@ function minificar(html) {
   return html.replace(/(<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>)([\s\S]*?)(<\/script>)/g, (m, a, c, z) => a + mini(c, "js") + z)
     .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, c, z) => a + mini(c, "css") + z);
 }
+// Las letras (fonts/fuentes.css, ~6 KB) van dentro de la página: un archivo menos que esperar antes de pintar
+let ESTILOS = null;
+const FUENTES = (() => { try { return readFileSync(join(RAIZ, "fonts", "fuentes.css"), "utf8").replace(/\/\*[^*]*\*\//g, ""); } catch { return null; } })();
 function proteger(html, buscador) {
+  if (FUENTES) html = html.replace(/<link rel="stylesheet" href="([^"]*)fonts\/fuentes\.css">/, (m, pre) => `<style>${FUENTES.replace(/url\(([a-z0-9]+\.woff2)\)/g, (x, f) => `url(${pre}fonts/${f})`)}</style>`);
+  // Igual con los estilos de las páginas sueltas (paginas.css): las fichas suelen ser la primera página que se abre desde Google
+  html = html.replace(/<link rel="stylesheet" href="[^"]*paginas\.css">/, () => `<style>${ESTILOS || (ESTILOS = estilos())}</style>`);
   html = minificar(html);
   const huellas = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
