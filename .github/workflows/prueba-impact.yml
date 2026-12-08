@@ -1,0 +1,58 @@
+name: Ganancias de los últimos días (todas las redes)
+on:
+  push:
+    branches: [prueba-impact]
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ADMITAD_CLIENT_ID: ${{ secrets.ADMITAD_CLIENT_ID }}
+      ADMITAD_CLIENT_SECRET: ${{ secrets.ADMITAD_CLIENT_SECRET }}
+      AVISOS_REMITENTE: ${{ secrets.AVISOS_REMITENTE }}
+      AWIN_API_TOKEN: ${{ secrets.AWIN_API_TOKEN }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DAISYCON_CLIENT_ID: ${{ secrets.DAISYCON_CLIENT_ID }}
+      DAISYCON_CLIENT_SECRET: ${{ secrets.DAISYCON_CLIENT_SECRET }}
+      DAISYCON_EXPORT_URL: ${{ secrets.DAISYCON_EXPORT_URL }}
+      DAISYCON_PUBLISHER_ID: ${{ secrets.DAISYCON_PUBLISHER_ID }}
+      DAISYCON_REFRESH_TOKEN: ${{ secrets.DAISYCON_REFRESH_TOKEN }}
+      EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+      EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      EPN_ACCOUNT_SID: ${{ secrets.EPN_ACCOUNT_SID }}
+      EPN_AUTH_TOKEN: ${{ secrets.EPN_AUTH_TOKEN }}
+      EPN_LEGACY_ACCOUNT_SID: ${{ secrets.EPN_LEGACY_ACCOUNT_SID }}
+      EPN_LEGACY_AUTH_TOKEN: ${{ secrets.EPN_LEGACY_AUTH_TOKEN }}
+      IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+      IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+      ITAD_KEY: ${{ secrets.ITAD_KEY }}
+      RAKUTEN_CLIENT_ID: ${{ secrets.RAKUTEN_CLIENT_ID }}
+      RAKUTEN_CLIENT_SECRET: ${{ secrets.RAKUTEN_CLIENT_SECRET }}
+      TRADEDOUBLER_CLIENT_ID: ${{ secrets.TRADEDOUBLER_CLIENT_ID }}
+      TRADEDOUBLER_PASS: ${{ secrets.TRADEDOUBLER_PASS }}
+      TRADEDOUBLER_SECRET: ${{ secrets.TRADEDOUBLER_SECRET }}
+      TRADEDOUBLER_USER: ${{ secrets.TRADEDOUBLER_USER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          cp buscador/ganancias.js /tmp/g.mjs && echo 'export { REDES };' >> /tmp/g.mjs
+          cat > /tmp/run.mjs <<'JS'
+          globalThis.caches = { default: { match: async () => null, put: async () => {} } };
+          const { REDES } = await import("/tmp/g.mjs");
+          const env = { ...process.env, PILLAO: { get: async () => null, put: async () => {} } };
+          for (const f of REDES) {
+            try { const r = await f(env, "2026-12-01", new Date().toISOString().slice(0, 10));
+              const fil = (r.filas || []).filter((x) => x.f >= "2026-12-06");
+              console.log(`${r.red}: ${r.estado} ${r.msg || ""} · ${(r.filas || []).length} filas`);
+              for (const x of fil) console.log(`   ${x.f} · ${x.tienda} · ${x.eur} € · ${x.conf ? "confirmada" : "pendiente"} · ${x.web || ""}`);
+            } catch (e) { console.log(`${f.name}: ERROR ${e.message}`); }
+          }
+          JS
+          node /tmp/run.mjs
