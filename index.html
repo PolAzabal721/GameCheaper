@@ -1495,6 +1495,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   // catálogo entero (21 MB). Si algo falla, se vuelve al modo de siempre: el catálogo entero en el navegador.
   var MODO_SRV = false, SRV = { info: null, cache: {}, pend: {}, ult: null, extra: [] };
   var API_SRV = (/(^|\.)pillaojuegos\.com$|\.workers\.dev$/.test(location.hostname) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]api=1/.test(location.search))) && window.fetch ? "/api/" : "";
+  var SRV_LIGERO = !!API_SRV;   // con el Worker se empieza por precios-srv.json (100 productos) en vez de precios.json
   function varianteSrv() { return REGION === "latam" ? (PAIS === "TODO" ? "latam" : "latam-" + PAIS) : REGION; }
   function apiSrv(ruta, prm) {
     var q = Object.keys(prm).map(function (k) { return k + "=" + encodeURIComponent(prm[k]); }).join("&");
@@ -1502,6 +1503,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   }
   function juntarSrv(js) { var l = Object.keys(js || {}).map(function (k) { return js[k]; }); if (l.length) unirResto({ juegos: l }); }
   function salirSrv() {   // algo ha fallado: se carga el catálogo entero como siempre
+    // Con la versión ligera faltan los populares: se vuelve a empezar con precios.json y el resto, como siempre
+    if (SRV_LIGERO) { SRV_LIGERO = false; MODO_SRV = false; SRV.info = null; restoPendiente = false; leerServidor(true); return; }
     if (!MODO_SRV && !SRV.info) { if (datos && datos.resto && !restoPendiente) { restoPendiente = true; cargarResto(datos.resto); } return; }
     MODO_SRV = false; SRV.info = null; restoPendiente = !!(datos && datos.resto); pintarControles(); pintar(); if (datos && datos.resto) cargarResto(datos.resto);
   }
@@ -1514,7 +1517,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
         MODO_SRV = true; restoPendiente = false; aplicarAvisoDeLaUrl();
         suave = true; try { pintarControles(); pintar(); } finally { suave = false; }
       });
-    }).catch(function () { MODO_SRV = false; SRV.info = null; cargarResto(resto); });
+    }).catch(function () { if (SRV_LIGERO) return salirSrv(); MODO_SRV = false; SRV.info = null; cargarResto(resto); });
   }
   function pedirSrv(clave, prm) {
     if (SRV.pend[clave]) return; SRV.pend[clave] = 1;
@@ -1559,9 +1562,11 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     if (origen === "propio" && !manual) return;
     var est = $("estado"); est.className = "estado"; $("estado-txt").textContent = "Buscando precios…";
     // «no-cache»: el navegador pregunta si hay precios nuevos y solo los descarga si han cambiado
-    fetch(DATOS_REGION + "precios.json", { cache: "no-cache" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    // Con el Worker (modo servidor) basta la versión ligera; si no está, la de siempre
+    fetch(DATOS_REGION + (SRV_LIGERO ? "precios-srv.json" : "precios.json"), { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) { if (SRV_LIGERO) { SRV_LIGERO = false; leerServidor(manual); return null; } throw new Error("HTTP " + r.status); } return r.json(); })
       .then(function (d) {
+        if (!d) return;
         // Primera vez: lo popular al momento y el resto por detrás
         if (!datos || origen !== "servidor" || !d.resto) { restoPendiente = !!d.resto; usarDatos(d, "servidor"); if (API_SRV && d.resto) iniciarSrv(d.resto); else cargarResto(d.resto); return; }
         // Modo servidor: precios nuevos → se vuelve a preguntar al Worker (lo que se ve no cambia hasta que llega la respuesta)
