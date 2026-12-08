@@ -3,7 +3,7 @@
 // Tres modos:
 //   node scripts/tiktok.mjs url                 → enseña el enlace con el que autorizas tu cuenta
 //   node scripts/tiktok.mjs canjear <codigo>    → cambia ese código por el permiso de larga duración y lo guarda cifrado
-//   node scripts/tiktok.mjs subir [n]           → sube los n últimos vídeos a tus borradores de TikTok
+//   node scripts/tiktok.mjs subir [n] [rutas…]  → sube a tus borradores de TikTok los vídeos indicados (o los n de hoy en videos/)
 //
 // El permiso se guarda en data/tiktok.enc, cifrado con la clave secreta de la app (TIKTOK_CLIENT_SECRET),
 // así que el fichero del repositorio no sirve de nada sin ese secreto, que solo está en GitHub.
@@ -60,25 +60,33 @@ if (modo === "url") {
   if (d.refresh_token && d.refresh_token !== guardado.refresco) await guardar(d.refresh_token);
   const acceso = d.access_token;
 
+  // Vídeos: los que se pasen por la línea de órdenes (rutas) o, si no, los de hoy en videos/
+  const rutas = process.argv.slice(3).filter((x) => x.endsWith(".mp4"));
   const hoy = new Date().toISOString().slice(0, 10);
-  const ficheros = (await readdir("videos")).filter((f) => f.startsWith(hoy) && f.endsWith(".mp4")).sort().slice(0, cuantos);
-  if (!ficheros.length) { console.log("No hay vídeos de hoy que subir."); process.exit(0); }
+  const ficheros = rutas.length ? rutas : (await readdir("videos")).filter((f) => f.startsWith(hoy) && f.endsWith(".mp4")).sort().slice(0, cuantos).map((f) => join("videos", f));
+  if (!ficheros.length) { console.log("No hay vídeos que subir."); process.exit(0); }
   let subidos = 0;
-  for (const f of ficheros) {
-    const ruta = join("videos", f), tam = (await stat(ruta)).size;
+  for (const ruta of ficheros) {
+    const tam = (await stat(ruta)).size, MB = 1024 * 1024;
+    // TikTok: trozos de 5 a 64 MB; hasta 64 MB va en uno; si no, trozos de 20 MB y el último se queda con el resto
+    const trozo = tam <= 64 * MB ? tam : 20 * MB, n = tam <= 64 * MB ? 1 : Math.floor(tam / trozo);
     try {
       const r = await fetch("https://open.tiktokapis.com/v2/post/publish/inbox/video/init/", { method: "POST",
         headers: { Authorization: `Bearer ${acceso}`, "Content-Type": "application/json; charset=UTF-8" },
-        body: JSON.stringify({ source_info: { source: "FILE_UPLOAD", video_size: tam, chunk_size: tam, total_chunk_count: 1 } }) });
+        body: JSON.stringify({ source_info: { source: "FILE_UPLOAD", video_size: tam, chunk_size: trozo, total_chunk_count: n } }) });
       const ini = await r.json();
       const sitio = ini.data?.upload_url;
       if (!sitio) throw new Error(ini.error?.message || JSON.stringify(ini).slice(0, 160));
-      const sub = await fetch(sitio, { method: "PUT", body: await readFile(ruta),
-        headers: { "Content-Type": "video/mp4", "Content-Length": String(tam), "Content-Range": `bytes 0-${tam - 1}/${tam}` } });
-      if (!sub.ok) throw new Error(`subida: ${sub.status}`);
+      const datos = await readFile(ruta);
+      for (let i = 0; i < n; i++) {
+        const a = i * trozo, b = i === n - 1 ? tam : a + trozo;
+        const sub = await fetch(sitio, { method: "PUT", body: datos.subarray(a, b),
+          headers: { "Content-Type": "video/mp4", "Content-Length": String(b - a), "Content-Range": `bytes ${a}-${b - 1}/${tam}` } });
+        if (!sub.ok && sub.status !== 206) throw new Error(`subida del trozo ${i + 1}/${n}: ${sub.status} ${(await sub.text()).slice(0, 120)}`);
+      }
       subidos++;
-      console.log(`  ${f} → en tus borradores de TikTok`);
-    } catch (e) { console.warn(`  ${f}: ${e.message}`); }
+      console.log(`  ${ruta} → en tus borradores de TikTok (${(tam / MB).toFixed(1)} MB, ${n} trozo${n > 1 ? "s" : ""})`);
+    } catch (e) { console.warn(`  ${ruta}: ${e.message}`); }
   }
   console.log(`TikTok: ${subidos} de ${ficheros.length} vídeos en borradores.`);
 } else { console.error("Modos: url | canjear <codigo> | subir [n]"); process.exit(1); }

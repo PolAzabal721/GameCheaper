@@ -12,6 +12,9 @@ on:
       codigo:
         description: "Solo para «canjear»: la dirección a la que te ha devuelto TikTok"
         required: false
+      archivos:
+        description: "Solo para «subir»: rutas de los .mp4 separadas por espacios (vacío = los de hoy en videos/)"
+        required: false
 
 permissions:
   contents: write
@@ -27,16 +30,19 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Hacerlo
         env:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          QUE: ${{ inputs.que }}
+          CODIGO: ${{ inputs.codigo }}
+          ARCHIVOS: ${{ inputs.archivos }}
         run: |
-          case "${{ inputs.que }}" in
+          case "$QUE" in
             autorizar) node scripts/tiktok.mjs url ;;
-            canjear)   node scripts/tiktok.mjs canjear "${{ inputs.codigo }}" ;;
-            subir)     node scripts/tiktok.mjs subir ;;
+            canjear)   node scripts/tiktok.mjs canjear "$CODIGO" ;;
+            subir)     read -ra A <<< "$ARCHIVOS"; for f in "${A[@]}"; do case "$f" in *..*|/*) echo "Ruta no válida: $f"; exit 1;; esac; done; node scripts/tiktok.mjs subir 5 "${A[@]}" ;;
           esac
       - name: Guardar el permiso renovado
         if: always()
