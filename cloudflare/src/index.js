@@ -140,7 +140,11 @@ export default {
       return new Response(cuerpo(o.body), { encodeBody: "manual", headers: cabeceras(ruta, { "content-encoding": "gzip" }) });
     }
 
-    // Páginas
+    // Páginas: primero la caché de Cloudflare de este centro (por versión publicada: al publicar, todo es nuevo); si no está,
+    // se saca de su paquete y se guarda un día. Así la mayoría de visitas no abren ningún paquete
+    const ckP = new Request("https://paginas.pillao/" + encodeURIComponent(m.v) + url.pathname);
+    if (req.method === "GET") { const ya = await caches.default.match(ckP).catch(() => null); if (ya) { const r = new Response(ya.body, ya); r.headers.set("cache-control", "max-age=600"); return r; } }
+    const guardar = (res) => { if (req.method === "GET") { const c = new Response(res.clone().body, res); c.headers.set("cache-control", "public, max-age=86400"); ctx.waitUntil(caches.default.put(ckP, c).then(() => {}, () => {})); } return res; };
     let clave = ruta === "" || ruta.endsWith("/") ? ruta + "index.html" : ruta;
     let html = await pagina(env, ctx, m, clave);
     if (html === undefined && !/\.[a-z0-9]+$/i.test(ruta)) {
@@ -150,8 +154,8 @@ export default {
         return new Response(null, { status: 301, headers: { location: url.pathname + url.search, "cache-control": "max-age=600" } });
       }
     }
-    if (html !== undefined) return new Response(cuerpo(html), { headers: cabeceras(clave) });
+    if (html !== undefined) return guardar(new Response(cuerpo(html), { headers: cabeceras(clave) }));
     const no = await pagina(env, ctx, m, "404.html");
-    return new Response(cuerpo(no || "No encontrado"), { status: 404, headers: cabeceras("404.html") });
+    return guardar(new Response(cuerpo(no || "No encontrado"), { status: 404, headers: cabeceras("404.html") }));
   },
 };
