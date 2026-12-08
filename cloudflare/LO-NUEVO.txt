@@ -64,9 +64,15 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
    (máximo 400 palabras): al ir escribiendo o repetir búsquedas no se vuelve a calcular. Mismo resultado:
    40 de 40 iguales (las 20 búsquedas dos veces). Tiempo total: 88 s → 28 s (la segunda vez casi gratis).
 
+5) Comprobador otra vez en marcha (sobre las 02:25)
+   Nuevo: cloudflare/instrumentar.mjs. Crea la copia de index.html que usa el comprobador (__T con vivo(),
+   __ULT y __DEST), que no estaba en el repo. Cómo se pasa:
+     node cloudflare/instrumentar.mjs /tmp/web/index.html   (y en /tmp/web: precios.json, precios-resto.json,
+     idiomas.js, aviso-ficha.js, banners.js, minimos.json)
+     node cloudflare/indice.mjs <carpeta _site> /tmp/idx es
+     node --max-old-space-size=6000 cloudflare/comprobar.mjs /tmp/web /tmp/idx/es.bin.gz 500
+
 POR DÓNDE SEGUIR
-   - Volver a pasar el comprobador de 500 combinaciones (hace falta el index.html instrumentado con __T,
-     __ULT, __DEST y ahora también __T.vivo; no está en el repo, estaba en el otro chat).
    - parecidos() la primera vez sigue tardando ~1 s por búsqueda en el ordenador de pruebas: se podría
      acelerar la comparación con el vocabulario (distancia y pares) si hiciera falta.
    - Decidir con Pol lo de «se queda la lista anterior mientras responde» en el modo servidor.
