@@ -23,12 +23,14 @@ jobs:
           gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art && mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
       - name: Almacén R2 (si no existe, se crea)
         run: npx -y wrangler@4 r2 bucket list | grep -q "pillao-web" || npx -y wrangler@4 r2 bucket create pillao-web
-      - name: Subir la web a R2 (solo lo que cambia)
-        run: node --max-old-space-size=6144 scripts/cf_subir.mjs _site cloudflare/assets
+      - name: Preparar la web en paquetes
+        run: node --max-old-space-size=6144 scripts/cf_subir.mjs preparar _site cloudflare/assets _r2
+      - name: Subir a R2 solo lo que cambia
+        run: bash scripts/cf_r2.sh
       - name: Desplegar el Worker en la dirección de prueba
         working-directory: cloudflare
         run: npx -y wrangler@4 deploy 2>&1 | tail -15
       - name: Comparar la prueba con la web generada
         run: |
           sleep 10
-          node scripts/cf_comparar.mjs _site https://pillao-web.pillao-bb5842.workers.dev 500
+          node scripts/cf_comparar.mjs _site https://pillao-web.pillao-bb5842.workers.dev 3000
