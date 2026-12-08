@@ -1,0 +1,11 @@
+PILLAO JUEGOS EN CLOUDFLARE — lo nuevo de esta sesión (8-dic-2026)
+==================================================================
+Esta rama sale de cf-fase1 (commit 1f4157c) y solo lleva el trabajo nuevo de Cloudflare.
+Nada está en main. Pol tiene que ver y decir «súbelo» antes de integrar nada.
+
+Punto de partida (resumen de Pol de las 01:50, cloudflare/PLAN-BUSQUEDA.md):
+- Comprobador contra la portada real: 491 de 500 combinaciones iguales.
+- Los 9 distintos: búsquedas mal escritas («metro egzodus», «zelfa breth of te wild») con otro filtro;
+  la portada real da 0 y el motor da «parecidos».
+
+Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
