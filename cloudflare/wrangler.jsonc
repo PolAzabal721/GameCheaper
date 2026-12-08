@@ -4,7 +4,8 @@
   "name": "pillao-web",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
-  "workers_dev": true,
+  // Sin la dirección *.workers.dev: así todo pasa por pillaojuegos.com, con sus protecciones (límite de peticiones, acceso al panel…)
+  "workers_dev": false,
   "assets": {
     // Archivos fijos de la web (los prepara scripts/cf_subir.mjs): los sirve Cloudflare sin ejecutar el Worker (no cuentan como peticiones)
     "directory": "./assets",

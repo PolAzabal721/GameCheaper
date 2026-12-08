@@ -457,10 +457,10 @@ function paginaQuienes(datos) {
 <h2>Cómo ganamos dinero</h2>
 <p><span>Algunos enlaces son de afiliado: si compras, la tienda nos paga una pequeña comisión.</span> <span>A ti te cuesta lo mismo y nunca cambia el orden: siempre sale primero el precio más barato, pague o no la tienda.</span></p>
 <h2>Contacto</h2>
-<p><a href="https://t.me/pillaoChollos">Telegram</a> · <a href="https://www.tiktok.com/@pillao_juegos">TikTok</a></p>`;
+<p><a href="mailto:contacto@pillaojuegos.com">contacto@pillaojuegos.com</a> · <a href="https://t.me/pillaoChollos">Telegram</a> · <a href="https://www.tiktok.com/@pillao_juegos">TikTok</a></p>`;
   const jsonld = [{ "@context": "https://schema.org", "@type": "AboutPage", url: SITIO + "quienes-somos/", name: "Quiénes somos | Pillao",
     mainEntity: { "@type": "Organization", name: "Pillao", alternateName: "Pillaojuegos", url: SITIO, logo: SITIO + "icono-192.png",
-      founder: { "@type": "Person", name: "Pol Azabal", jobTitle: "CEO" }, sameAs: ["https://www.tiktok.com/@pillao_juegos", "https://t.me/pillaoChollos"] } }];
+      founder: { "@type": "Person", name: "Pol Azabal", jobTitle: "CEO" }, email: "contacto@pillaojuegos.com", contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "contacto@pillaojuegos.com", availableLanguage: ["es", "en"] }, sameAs: ["https://www.tiktok.com/@pillao_juegos", "https://t.me/pillaoChollos"] } }];
   return plantilla({ titulo: "Quiénes somos | Pillao", descripcion: "Quién hace Pillao, cómo comparamos los precios de videojuegos de decenas de tiendas y cómo ganamos dinero sin que te cueste más.",
     canonica: SITIO + "quienes-somos/", raiz: "../", cuerpo, jsonld });
 }
