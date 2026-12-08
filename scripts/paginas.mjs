@@ -358,7 +358,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 @media(max-width:600px){.banners{grid-template-columns:1fr 1fr;gap:10px}.banner:last-child:nth-child(odd){grid-column:1/-1}
 .banner{flex-direction:column;align-items:flex-start;gap:10px;min-height:0;padding:14px;border-radius:16px}.b-covs,.b-ir,.b-cnt{display:none}
 .b-logo{width:44px;height:44px;border-radius:12px}.b-logo img{width:30px;height:30px}.b-logo svg{width:26px;height:26px}
-.b-txt b{font-size:17px;line-height:1.15}.b-txt small{font-size:12.5px}.b-num{display:block;font-weight:800;font-size:15px;margin-top:4px}.b-num small{display:block;font-weight:600;font-size:12.5px;opacity:.85}}
+.b-txt b{font-size:17px;line-height:1.15}.b-txt small{font-size:12.5px}.b-num{display:block;font-weight:800;font-size:15px;margin-top:4px}.b-num small{display:block;font-weight:600;font-size:12.5px}}
 @media(max-width:600px){.hero h1{font-size:26px}.ofertas{grid-template-columns:1fr 1fr;gap:8px}.of-p strong{font-size:17px}}
 @media(max-width:600px){h1{font-size:24px}.ficha>div:first-child{flex-basis:100%}.etiqueta{align-self:flex-start}th:nth-child(3),td:nth-child(3){display:none}th,td{padding:9px 8px;font-size:13px}td a .l{display:none}}`;
 }
@@ -897,7 +897,7 @@ let FEED_CHOLLOS = "";
 function paginaChollos(datos) {
   const eur = (n) => MONEDA !== "EUR" ? FMT(n, "\u00a0") : n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€";
   const USADAS = new Set();
-  const IMG_BLOQ = /^https:\/\/(www\.)?mrkeyshop\.com\//;
+  const IMG_BLOQ = /^https:\/\/((www\.)?mrkeyshop\.com|cdn\.aussui\.com)\//;   // tiendas que no dejan enseñar sus fotos fuera (salen rotas)
   let softCache = null;
   const SOFT_FOTOS = (d) => softCache || (softCache = d.juegos.filter((j) => j.tipo === "software" && imagenDe(j) && !IMG_BLOQ.test(imagenDe(j))).sort((a, c) => (a.pop || 99999) - (c.pop || 99999)).slice(0, 30).map((j) => ({ j })));
   const grupoDe = (r) => /^juegos-baratos-/.test(r) ? "plataformas" : /^chollos-/.test(r) ? "tiendas" : "precio";

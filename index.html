@@ -542,7 +542,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .usado.imp { background: #2a3a5a; color: #cfe0ff; }
 .premio-tag { align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #c9b8ff; background: #2b2152; padding: 2px 7px; border-radius: 4px; }
 .premio-tag.oro { color: #1d1600; background: linear-gradient(90deg, #ffd23f, #ffb703); }
-.premio-tag.mas { color: #e4dcff; background: transparent; border: 1px solid #5a4ca0; }
+.premio-tag.mas { color: var(--ink); background: transparent; border: 1px solid #8a7cd6; }
 .premios { display: flex; flex-wrap: wrap; gap: 5px; }
 .minimo-tag { align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--tag-ink); background: var(--tag); padding: 2px 7px; border-radius: 4px; }
 .tipo-tag { align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
@@ -2821,7 +2821,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
       '<a class="btn" href="' + esc(c.url) + '" target="_blank" rel="sponsored noopener">Ver promoción ↗</a></li>';
     if (c.pct == null) return CUPONES.filter(function (x) { return x.pct == null && x.t === c.t && x.para.indexOf(j.tipo || "juego") >= 0 && cuponVivo(x) && (!x.juego || x.juego.test(j.titulo || "")); }).map(function (c) { return '<li class="cupon"><span aria-hidden="true">🎟️</span><span class="cu-largo">Con el cupón</span><span class="cu-cod" translate="no">' + c.c + "</span>" +
       '<span class="cu-meta"><span class="cu-largo">' + esc(c.txt) + " · Sin fecha de fin</span><span class=\"cu-corto\">" + esc(c.txt) + "</span></span>" +
-      '<button type="button" data-copiar="' + c.c + '" aria-label="Copiar el código ' + c.c + '">Copiar<span class="cu-largo"> código</span></button></li>'; }).join("");
+      '<button type="button" data-copiar="' + c.c + '" aria-label="Copiar código ' + c.c + '">Copiar<span class="cu-largo"> código</span></button></li>'; }).join("");
     var conC = Math.round(o.precio * (100 - c.pct)) / 100 + (o.envio || 0);
     var dias = c.hasta ? Math.ceil((new Date(c.hasta + "T23:59:59") - new Date()) / 864e5) : null;
     var fecha = c.hasta ? new Date(c.hasta + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : null;
@@ -2830,12 +2830,12 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
       '<span class="cu-dto">−' + c.pct + '&nbsp;%</span><span class="cu-largo" aria-hidden="true">→</span><span class="cu-p">' + eur.format(conC) + "</span>" +
       '<span class="cu-meta' + (pronto ? " pronto" : "") + '"><span class="cu-largo">' + (dias === null ? "Sin fecha de fin" : pronto ? "Caduca en " + dias + (dias === 1 ? " día" : " días") : "Hasta el " + fecha) +
       (c.max ? " · cesta máx. " + c.max + "&nbsp;€" : "") + (c.usos ? " · " + c.usos + " usos por persona" : "") + (c.nota ? " · " + c.nota : "") + '</span><span class="cu-corto">' + (dias === null ? "" : pronto ? "caduca en " + dias + " d" : "hasta " + fecha) + "</span></span>" +
-      '<button type="button" data-copiar="' + c.c + '" aria-label="Copiar el código ' + c.c + '">Copiar<span class="cu-largo"> código</span></button></li>';
+      '<button type="button" data-copiar="' + c.c + '" aria-label="Copiar código ' + c.c + '">Copiar<span class="cu-largo"> código</span></button></li>';
   }
   function cuponesTiendaHTML(tid) {
     var vivos = CUPONES.filter(function (c) { return cuponVivo(c) && (c.t || "kinguin") === tid; }); if (!vivos.length) return "";
     return '<details class="ti-cupones"><summary><b>🎟️ Cupones activos (' + vivos.length + ')</b><span class="cu-flecha" aria-hidden="true">▾</span></summary><ul>' + vivos.map(function (c) {
-      return '<li>' + (c.c ? '<code translate="no">' + c.c + '</code>' : "<code>Sin código</code>") + '' + (c.pct != null ? '<span class="cu-pct">−' + c.pct + '&nbsp;%</span>' : "") + '' + (c.c ? '<button type="button" class="btn" data-copiar="' + c.c + '" aria-label="Copiar el código ' + c.c + '">Copiar</button>' : '<a class="btn" href="' + c.url + '" target="_blank" rel="sponsored noopener">Ver ↗</a>') +
+      return '<li>' + (c.c ? '<code translate="no">' + c.c + '</code>' : "<code>Sin código</code>") + '' + (c.pct != null ? '<span class="cu-pct">−' + c.pct + '&nbsp;%</span>' : "") + '' + (c.c ? '<button type="button" class="btn" data-copiar="' + c.c + '" aria-label="Copiar código ' + c.c + '">Copiar</button>' : '<a class="btn" href="' + c.url + '" target="_blank" rel="sponsored noopener">Ver ↗</a>') +
         '<span class="cu-que">' + c.txt + '</span><span class="cu-cond">' + (c.hasta ? "Hasta el " + new Date(c.hasta + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : "Sin fecha de fin") + (c.max ? " · cesta máx. " + c.max + "&nbsp;€" : "") + (c.usos ? " · " + c.usos + " usos por persona" : "") + (c.nota ? " · " + c.nota : "") + "</span></li>";
     }).join("") + "</ul></details>";
   }

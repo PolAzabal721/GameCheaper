@@ -54,7 +54,7 @@ export function cuerpoVpn(vpn, enlaces, raiz = "../") {
   const ahorro = (v) => { const m = v.planes.find((p) => p.meses === 1), l = planDe(v, "largo"); return m && l && l.meses > 1 ? Math.round(100 - porMes(l) / m.total * 100) : 0; };
 
   const tarjeta = ({ v, p }, i) => `<article class="vp-t${i === 0 ? " primera" : ""}" data-id="${esc(v.id)}" id="${esc(v.id)}" style="--c1:${esc(v.colores[0])};--c2:${esc(v.colores[1])}">
-<div class="vp-top"><span class="vp-ini">${esc(v.ini)}</span><div class="vp-nom"><h3>${esc(v.nombre)}</h3><span class="vp-plan">${esc(textoPlan(p))}</span></div>
+<div class="vp-top"><span class="vp-ini">${esc(v.ini)}</span><div class="vp-nom"><h2>${esc(v.nombre)}</h2><span class="vp-plan">${esc(textoPlan(p))}</span></div>
 <span class="vp-cinta"${porMes(p) === min ? "" : " hidden"}>La más barata</span></div>
 <div class="vp-precio"><span class="vp-cifra" data-n="${porMes(p)}">${dolar(porMes(p))}</span><span class="vp-mes">/mes</span><span class="vp-encaja" hidden>${svg("ok")}Encaja</span></div>
 <div class="vp-ahorro"${ahorro(v) ? "" : " hidden"}><span style="--a:${ahorro(v)}%"></span><small>Ahorras un ${ahorro(v)}% frente a pagar mes a mes</small></div>
@@ -140,7 +140,7 @@ ${[0, 1, 2, 3, 4].map((k) => `<rect width="16" height="7" rx="3.5" x="-8" y="-3.
 .vp-top{display:flex;gap:12px;align-items:center;padding:16px 16px 14px;background:var(--c1);color:var(--c2);position:relative}
 .vp-ini{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font:800 17px "Bricolage Grotesque",sans-serif;background:var(--c2);color:var(--c1);flex:none}
 .vp-ini.mini{width:26px;height:26px;border-radius:8px;font-size:11px;display:inline-flex;margin-right:8px;vertical-align:middle}
-.vp-nom{flex:1;min-width:0}.vp-nom h3{margin:0;font:800 20px/1.15 "Bricolage Grotesque",sans-serif}.vp-plan{font-size:13px;opacity:.85}
+.vp-nom{flex:1;min-width:0}.vp-nom h2{margin:0;font:800 20px/1.15 "Bricolage Grotesque",sans-serif}.vp-plan{font-size:13px}
 .vp-cinta{position:absolute;top:12px;right:-34px;transform:rotate(35deg);background:var(--tag);color:var(--tag-ink);font-weight:800;font-size:11.5px;padding:4px 40px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .vp-precio{display:flex;align-items:baseline;gap:4px;padding:0 16px}.vp-cifra{font:800 44px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
 .vp-mes{color:var(--muted);font-weight:600}.vp-encaja{margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-weight:700;font-size:12.5px;border-radius:99px;padding:3px 10px}.vp-encaja .ic{width:14px;height:14px}
