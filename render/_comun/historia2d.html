@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Historia 2D de Pillao</title>
+<style>
+@font-face{font-family:"ID";src:url(fuentes/InterDisplay-Black.otf)}
+@font-face{font-family:"IB";src:url(fuentes/Inter-ExtraBold.otf)}
+@font-face{font-family:"MONO";src:url(fuentes/DejaVuSansMono-Bold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b1026}
+#v{position:absolute;inset:0;overflow:hidden}
+.sub{position:absolute;left:50px;right:50px;text-align:center;font:900 94px/1.08 "ID";letter-spacing:-.02em;color:#fff;
+  -webkit-text-stroke:15px #000;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.35);transform-origin:50% 50%}
+.sub .k{color:#ffd23f}
+#grano{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;mix-blend-mode:overlay;opacity:.2}
+</style></head>
+<body><div id="v"></div><canvas id="grano" width="540" height="960"></canvas>
+<script src="historia.js"></script><script src="leo2d.js"></script>
+</body></html>
