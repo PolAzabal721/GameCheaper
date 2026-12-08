@@ -27,3 +27,26 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
      «_base» de la sorpresa que ya estaba en index.html y faltaba extraer).
    Pendiente: volver a pasar el comprobador (500) con el index.html instrumentado; la instrumentación
    (__T, __ULT, __DEST) no está en el repo: hay que añadir __T.vivo = function () { return vivo; }.
+
+2) Prueba del modo servidor en local (02:30)
+   Nuevo: cloudflare/servidor_local.mjs. Sirve la portada y responde /api/* con el mismo motor que el
+   Worker (solo España). Uso: preparar una carpeta tipo _site con precios.json + precios-resto.json y
+   node --max-old-space-size=6000 cloudflare/servidor_local.mjs <carpeta> 8130 ; abrir http://127.0.0.1:8130/?api=1
+   (Se probó con el catálogo del repo: 162.835 productos; índice en 10 s.)
+   Resultados (Chromium, escritorio 1366 y móvil 390):
+   - Sin errores de JavaScript en la página en ninguno de los dos modos.
+   - Datos descargados al abrir (sin comprimir, 12 s): modo de siempre 191 MB (baja precios-resto.json);
+     modo servidor 10 MB (no baja el resto, solo precios.json y lo fijo) y 2 llamadas a la API.
+   - Búsquedas normales en el motor: 130-320 ms («gta», «elden ring», «zelfa», «zelfa br»).
+   - «zelfa breth of te wild» y «metro egzodus» salen bien (Zelda BOTW, Metro Exodus) con «parecidos».
+   Problemas encontrados:
+   - Las búsquedas con «parecidos» (mal escritas) tardan 3-5 s en el motor: el algoritmo recorre todo el
+     catálogo. Mejora hecha: motor.js guarda la lista de juegos con el índice (I._todos) para no rehacer la
+     tabla de palabras en cada búsqueda (de ~3,7 s a ~3 s). En el Worker son segundos de CPU por búsqueda
+     mal escrita (la caché por URL ayuda con las repetidas). Pendiente: acelerar parecidos() en el motor.
+   - Diferencia visible: en el modo servidor, mientras llega la respuesta se queda a la vista la lista
+     anterior (está hecho así a propósito, «sin parpadeos»); si la búsqueda en vivo está cargando, la
+     portada de siempre enseña «Buscando en las tiendas…» y la del servidor sigue con lo de antes hasta
+     que responde. Decidir con Pol si se deja así.
+   - index.html ya vaciaba VOCAB al unir el resto (unirResto); mi cambio de VOCAB del punto 1 es una
+     segunda protección, no hacía falta para el caso normal.

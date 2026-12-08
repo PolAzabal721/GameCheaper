@@ -83,7 +83,8 @@ export function consultar(I, p) {
   const TIPO_ORDEN = { juego: 0, edicion: 1, dlc: 2, tarjeta: 3 };
   let hayParecidos = false;
   if (!filas.length && palabras.length && !porFecha && !p.vivoCargando && !p.hayVivoFilas) {
-    const todos = []; for (let n = 0; n < I.nJ; n++) { const j = juegoBase(I, n); j._idx = I.texto("idx", n).split(" "); j._nb = I.texto("nb", n); todos.push(j); }
+    // la lista se guarda con el índice: así parecidos() no rehace su tabla de palabras (VOCAB) en cada búsqueda (antes: unos 3,7 s)
+    const todos = I._todos || (I._todos = (function () { const t = []; for (let n = 0; n < I.nJ; n++) { const j = juegoBase(I, n); j._idx = I.texto("idx", n).split(" "); j._nb = I.texto("nb", n); t.push(j); } return t; })());
     N.parecidos(qTxt, todos).forEach(function (x) {
       const j = x[1]; if (!esDelTipo(j)) return;
       const r = N.fila(conOfertas(I, j)); if (r) { r.nota = x[0]; filas.push(r); }
