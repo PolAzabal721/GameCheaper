@@ -80,7 +80,12 @@ jobs:
           elif [ "$ACCION" = acceso ]; then
             # Panel protegido con Cloudflare Access: código al correo del dueño de la cuenta de Cloudflare, sesión de un mes
             T2=$(printf %s "$TK2" | tr -d "[:space:]")
-            YO=$(curl -sS "${H[@]}" "$A/user" | jq -r '.result.email // empty'); [ -n "$YO" ] && echo "::add-mask::$YO"
+            # El correo del dueño: de su usuario, de los miembros de la cuenta o del aviso de gasto que ya manda Cloudflare (nunca se escribe en el registro)
+            YO=""; for tk in "$TK" "$T2"; do HB=(-H "Authorization: Bearer $tk")
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/user" | jq -r '.result.email // empty')
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/accounts/$CUENTA/members" | jq -r '[.result[]? | select((.roles // [])[]?.name | test("Super Administrator"))][0].user.email // empty')
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/accounts/$CUENTA/alerting/v3/policies" | jq -r '[.result[]?.mechanisms.email[]?.id][0] // empty')
+            done; [ -n "$YO" ] && echo "::add-mask::$YO"
             [ -n "$YO" ] || { echo "No puedo leer el correo de la cuenta"; exit 1; }
             for tk in "$TK" "$T2"; do HA=(-H "Authorization: Bearer $tk" -H "Content-Type: application/json")
               r=$(curl -sS "${HA[@]}" "$A/accounts/$CUENTA/access/identity_providers"); echo "$r" | jq -e .success >/dev/null && break; done
