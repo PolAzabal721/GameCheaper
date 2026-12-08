@@ -166,7 +166,20 @@ function geoPortada(html, pre, actualizado) {
     .replace("</head>", `<link rel="alternate" type="application/rss+xml" title="Chollos de hoy" href="${feed}"><script type="application/ld+json">${JSON.stringify(web)}</script></head>`);
 }
 
+// Minificar el JavaScript y el CSS que van dentro de las páginas (la portada lleva ~230 KB de JavaScript): menos que descargar y que leer en el móvil.
+// Si esbuild no está instalado o algo falla, la página sale tal cual. Mismo código → mismo resultado (se guarda para no repetirlo en cada página).
+let esb = null; try { esb = await import("esbuild"); } catch {}
+const MINI = new Map();
+function minificar(html) {
+  if (!esb) return html;
+  const mini = (code, loader) => { if (code.length < 1500) return code; const k = loader + code; if (MINI.has(k)) return MINI.get(k);
+    let r = code; try { r = esb.transformSync(code, { loader, minify: true, target: loader === "js" ? "es2018" : "chrome90", legalComments: "none" }).code.trim(); } catch (e) { console.log("Sin minificar (" + loader + "):", e.message.split("\n")[0]); }
+    MINI.set(k, r); return r; };
+  return html.replace(/(<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>)([\s\S]*?)(<\/script>)/g, (m, a, c, z) => a + mini(c, "js") + z)
+    .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, c, z) => a + mini(c, "css") + z);
+}
 function proteger(html, buscador) {
+  html = minificar(html);
   const huellas = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
   const fijos = "https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com";

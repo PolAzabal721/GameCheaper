@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - name: Instalar el minificador
+        run: npm i --no-save --no-audit --no-fund esbuild@0.24.2 >/dev/null 2>&1 || echo "Sin esbuild, las páginas salen sin minificar"
       - name: Construir
         run: node --max-old-space-size=12288 scripts/paginas.mjs
       # Cloudflare: páginas en paquetes en R2, índices de búsqueda de la portada y el Worker. Si algo falla, la publicación sigue
