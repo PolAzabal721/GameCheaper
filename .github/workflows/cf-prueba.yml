@@ -2,6 +2,10 @@ name: Cloudflare (prueba de la fase 1)
 on:
   push:
     branches: [cf-fase1]
+# Una prueba detrás de otra: dos a la vez se pisarían al subir y limpiar R2
+concurrency:
+  group: cf-prueba
+  cancel-in-progress: false
 permissions:
   contents: write
   actions: read
