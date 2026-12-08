@@ -261,6 +261,14 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .btn-vista:hover { border-color: var(--muted); }
 .btn-vista svg { width: 18px; height: 18px; }
 /* Vista en cuadrícula */
+/* Mientras llega la lista se guarda su sitio: así el pie de página no salta hacia abajo al aparecer los juegos */
+.lista:empty { min-height: 150vh; }
+/* Lo mismo con la fila de plataformas, que se rellena al llegar los precios: así la página no baja de golpe */
+.quick #plataformas:empty { min-height: 33px; width: 100%; }
+@media (max-width: 700px) { .quick #plataformas:empty { min-height: 54px; } }
+/* Y con la tira de chollos destacados: su hueco se guarda hasta que llega la lista */
+.layout section:has(> .lista:empty) > .destacados[hidden] { display: block !important; visibility: hidden; min-height: 244px; }
+@media (max-width: 700px) { .layout section:has(> .lista:empty) > .destacados[hidden] { min-height: 252px; } }
 .lista.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-items: start; }
 .lista.cuadricula > .juego, .lista.cuadricula > .mas-juegos, .lista.cuadricula > .busca-vivo, .lista.cuadricula > .vacio { grid-column: 1 / -1; }
 .lista.cuadricula > .mas-juegos { justify-self: center; }
@@ -965,7 +973,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       </div>
       <button class="tema-btn" id="tema-btn" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
     </div>
-    <div class="quick" role="toolbar" aria-label="Filtros rápidos">
+    <div class="quick recogido" role="toolbar" aria-label="Filtros rápidos">
       <div class="seg" id="formato" role="group" aria-label="Formato">
         <button type="button" data-v="digital" aria-pressed="false">Digital</button>
         <button type="button" data-v="fisico" aria-pressed="false">En disco</button>
@@ -1243,7 +1251,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   function pintarTiendas() {
     if (!datos) return;
     var conOf = {};
-    datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { conOf[o.tienda] = (conOf[o.tienda] || 0) + 1; }); });
+    if (MODO_SRV && SRV.info) conOf = Object.assign({}, SRV.info.porTienda);
+    else datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { conOf[o.tienda] = (conOf[o.tienda] || 0) + 1; }); });
     var grupos = [["Tiendas oficiales", function (t, i) { return i && i.of; }],
       ["Revendedores de claves", function (t, i) { return t.tipo === "revendedor" && !(i && i.of); }],
       ["Mercados de claves", function (t) { return t.tipo === "marketplace"; }],
@@ -1489,6 +1498,49 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
 
   // El catálogo llega en dos partes: los más populares primero (se ven al momento) y el resto justo después
   var restoPendiente = false;
+  // ---------- Modo servidor (web en Cloudflare) ----------
+  // La búsqueda y los filtros los calcula el Worker (/api/lista) con el mismo código que esta página, y el navegador no descarga el
+  // catálogo entero (21 MB). Si algo falla, se vuelve al modo de siempre: el catálogo entero en el navegador.
+  var MODO_SRV = false, SRV = { info: null, cache: {}, pend: {}, ult: null, extra: [], ini: false };
+  var API_SRV = (/(^|\.)pillaojuegos\.com$|\.workers\.dev$/.test(location.hostname) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]api=1/.test(location.search))) && window.fetch ? "/api/" : "";
+  var SRV_LIGERO = !!API_SRV;   // con el Worker se empieza por precios-srv.json (100 productos) en vez de precios.json
+  function varianteSrv() { return REGION === "latam" ? (PAIS === "TODO" ? "latam" : "latam-" + PAIS) : REGION; }
+  function apiSrv(ruta, prm) {
+    var q = Object.keys(prm).map(function (k) { return k + "=" + encodeURIComponent(prm[k]); }).join("&");
+    return fetch(API_SRV + ruta + "?r=" + varianteSrv() + (q ? "&" + q : "")).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  function juntarSrv(js) { var l = Object.keys(js || {}).map(function (k) { return js[k]; }); if (l.length) unirResto({ juegos: l }); }
+  function salirSrv() {   // algo ha fallado: se carga el catálogo entero como siempre
+    // Con la versión ligera faltan los populares: se vuelve a empezar con precios.json y el resto, como siempre
+    if (SRV_LIGERO) { SRV_LIGERO = false; MODO_SRV = false; SRV.info = null; restoPendiente = false; leerServidor(true); return; }
+    if (!MODO_SRV && !SRV.info) { if (datos && datos.resto && !restoPendiente) { restoPendiente = true; cargarResto(datos.resto); } return; }
+    MODO_SRV = false; SRV.info = null; restoPendiente = !!(datos && datos.resto); pintarControles(); pintar(); if (datos && datos.resto) cargarResto(datos.resto);
+  }
+  function iniciarSrv(resto) {
+    apiSrv("info", {}).then(function (x) {
+      SRV.info = x.info; SRV.cache = {};
+      var ids = Object.keys(avisos || {}).concat(avisoUrl ? [avisoUrl] : [], x.info.skins || [], SRV.extra).filter(function (id, i, a) { return id && a.indexOf(id) === i && !buscarJuego(id); });
+      return (ids.length ? apiSrv("juegos", { ids: ids.slice(0, 60).join(",") }) : Promise.resolve({ juegos: {} })).then(function (g) {
+        juntarSrv(g.juegos);
+        // Al pasar al Worker, lo que ya se ve se queda hasta que llega su respuesta (sin el aviso «Buscando…» de por medio)
+        MODO_SRV = true; SRV.ini = true; restoPendiente = false; aplicarAvisoDeLaUrl();
+        suave = true; try { pintarControles(); pintar(); } finally { suave = false; }
+      });
+    }).catch(function () { if (SRV_LIGERO) return salirSrv(); MODO_SRV = false; SRV.info = null; cargarResto(resto); });
+  }
+  function pedirSrv(clave, prm) {
+    if (SRV.pend[clave]) return; SRV.pend[clave] = 1;
+    apiSrv("lista", prm).then(function (d) {
+      delete SRV.pend[clave]; SRV.ini = false; juntarSrv(d.juegos);
+      SRV.cache[clave] = d; SRV.ult = clave; pintar();
+    }).catch(function () { delete SRV.pend[clave]; salirSrv(); });
+  }
+  // Ofertas que la búsqueda en vivo ha unido a un juego del catálogo (unirOfertas): el Worker las usa para ese juego
+  function ovSrv() {
+    var ov = {}, n = 0;
+    datos.juegos.forEach(function (j) { if (j._ov && n < 40) { n++; ov[j.id] = { plataformas: j.plataformas, ofertas: j.ofertas.map(function (o) { var x = { tienda: o.tienda, plataforma: o.plataforma, formato: o.formato, estado: o.estado, stock: o.stock, precio: o.precio, envio: o.envio }; if (o.imp) x.imp = o.imp; if (o.regular != null) x.regular = o.regular; var c = calidadDe(o); if (c) x.calidad = c; return x; }) }; } });
+    return n ? JSON.stringify(ov) : "";
+  }
   function traerResto(archivo) {
     return fetch(archivo, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   }
@@ -1519,11 +1571,15 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     if (origen === "propio" && !manual) return;
     var est = $("estado"); est.className = "estado"; $("estado-txt").textContent = "Buscando precios…";
     // «no-cache»: el navegador pregunta si hay precios nuevos y solo los descarga si han cambiado
-    fetch(DATOS_REGION + "precios.json", { cache: "no-cache" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    // Con el Worker (modo servidor) basta la versión ligera; si no está, la de siempre
+    fetch(DATOS_REGION + (SRV_LIGERO ? "precios-srv.json" : "precios.json"), { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) { if (SRV_LIGERO) { SRV_LIGERO = false; leerServidor(manual); return null; } throw new Error("HTTP " + r.status); } return r.json(); })
       .then(function (d) {
+        if (!d) return;
         // Primera vez: lo popular al momento y el resto por detrás
-        if (!datos || origen !== "servidor" || !d.resto) { restoPendiente = !!d.resto; usarDatos(d, "servidor"); cargarResto(d.resto); return; }
+        if (!datos || origen !== "servidor" || !d.resto) { restoPendiente = !!d.resto; usarDatos(d, "servidor"); if (API_SRV && d.resto) iniciarSrv(d.resto); else cargarResto(d.resto); return; }
+        // Modo servidor: precios nuevos → se vuelve a preguntar al Worker (lo que se ve no cambia hasta que llega la respuesta)
+        if (MODO_SRV) { SRV.extra = datos.juegos.filter(function (j) { return j._srvExtra; }).map(function (j) { return j.id; }); SRV.cache = {}; usarDatos(d, "servidor"); iniciarSrv(d.resto); return; }
         // Al refrescar: se trae todo y se cambia de una vez, sin que la lista se quede a medias
         return traerResto(d.resto).then(function (r) {
           suave = true; try { usarDatos(d, "servidor"); unirResto(r); pintarControles(); pintar(); } finally { suave = false; }
@@ -1597,7 +1653,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   function pintarControles() {
     // plataformas
     var plats = [];
-    datos.juegos.forEach(function (j) { j.plataformas.forEach(function (p) { if (p !== "Tarjeta regalo" && plats.indexOf(p) < 0) plats.push(p); }); });
+    if (MODO_SRV && SRV.info) plats = SRV.info.plats.slice();
+    else datos.juegos.forEach(function (j) { j.plataformas.forEach(function (p) { if (p !== "Tarjeta regalo" && plats.indexOf(p) < 0) plats.push(p); }); });
     var orden = ["PC", "PS5", "PS4", "Xbox Series", "Xbox One", "Switch 2", "Switch"];
     plats.sort(function (a, b) { var ia = orden.indexOf(a), ib = orden.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
     f.plats = f.plats.filter(function (p) { return plats.indexOf(p) >= 0; });
@@ -1608,7 +1665,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     // tiendas agrupadas por tipo (solo las que tienen algún precio)
     conOfertas = {};
     // Mientras llega el resto del catálogo se usan los contadores del catálogo entero (así no saltan a los 2 segundos)
-    if (restoPendiente && datos.totales && datos.totales.porTienda) conOfertas = Object.assign({}, datos.totales.porTienda);
+    if (MODO_SRV && SRV.info) conOfertas = Object.assign({}, SRV.info.porTienda);
+    else if (restoPendiente && datos.totales && datos.totales.porTienda) conOfertas = Object.assign({}, datos.totales.porTienda);
     else datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { conOfertas[o.tienda] = (conOfertas[o.tienda] || 0) + 1; }); });
     // Bloques de tiendas; los grandes (como los revendedores de claves) van plegados en un desplegable
     var BLOQUES = [
@@ -1661,7 +1719,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     };
     // precio
     var max = 10;
-    datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { if (total(o) > max) max = total(o); }); });
+    if (MODO_SRV && SRV.info) max = SRV.info.max;
+    else datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { if (total(o) > max) max = total(o); }); });
     max = Math.ceil(max / 5) * 5;
     var r = $("pmax"); r.max = max; $("pmax-top").textContent = DOLAR ? "US$ " + max : LIBRA ? "£" + max : max + " €"; if (DOLAR) $("pmax-min").textContent = "US$ 5"; if (LIBRA) $("pmax-min").textContent = "£5";
     if (f.pmax != null && f.pmax >= max) f.pmax = null;
@@ -1856,6 +1915,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   }
   var mapaTitulos = null;
   function juegoDeSorpresa(j) {
+    if (j._base) return j._base;   // modo servidor: el Worker ya dice cuál es el juego de la sorpresa
     var m = String(j.titulo).match(/^(.+?)\s+or\s+mystery\b/i); if (!m || !datos) return null;
     if (!mapaTitulos || mapaTitulos._n !== datos.juegos.length) { mapaTitulos = { _n: datos.juegos.length }; datos.juegos.forEach(function (x) { if (!x.sorpresa) { var k = normBusq(x.titulo); if (!mapaTitulos[k]) mapaTitulos[k] = x; } }); }
     return mapaTitulos[normBusq(m[1])] || null;
@@ -1936,7 +1996,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var u = urlsImagen(j, vertical);
     if (!u && j.tipo === "tarjeta") return tarjetaArte(j, clase);
     if (!u) return '<div class="pt-img vacia ' + clase + '">' + ICONO_MANDO + "</div>";
-    return '<div class="pt-img ' + clase + '"><img src="' + esc(u[0]) + '"' + (u.length > 1 ? ' data-alt="' + esc(u.slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(j.titulo) + '" loading=""lazy" decoding="async">' + (j.sorpresa && juegoDeSorpresa(j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + "</div>";
+    return '<div class="pt-img ' + clase + '"><img src="' + esc(u[0]) + '"' + (u.length > 1 ? ' data-alt="' + esc(u.slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(j.titulo) + '" loading="lazy" decoding="async">' + (j.sorpresa && juegoDeSorpresa(j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + "</div>";
   }
   // Si una imagen no carga: probamos la alternativa y, si tampoco, dejamos el hueco con el icono
   document.addEventListener("error", function (e) {
@@ -2519,10 +2579,14 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   function parecidos(q, juegos) {
     var qs = normBusq(q).split(" ").filter(function (x) { return x.length >= 2; }); if (!qs.length) return [];
     // Las palabras distintas del catálogo (con sus pares de letras), calculadas una sola vez
-    if (VOCAB.de !== juegos) { VOCAB = { de: juegos, pal: {} }; juegos.forEach(function (j) { (j._idx || (j._idx = indiceBusq(j.titulo))).forEach(function (t) { if (!VOCAB.pal[t]) VOCAB.pal[t] = pares(t); }); }); }
+    if (VOCAB.de !== juegos || VOCAB.n !== juegos.length) { VOCAB = { de: juegos, n: juegos.length, pal: {} }; juegos.forEach(function (j) { (j._idx || (j._idx = indiceBusq(j.titulo))).forEach(function (t) { if (!VOCAB.pal[t]) VOCAB.pal[t] = pares(t); }); }); }
     var vocab = VOCAB.pal;
+    // Lo que se parece cada palabra se guarda (mientras no cambie el catálogo): al escribir se repiten las mismas palabras
+    if (!VOCAB.sim) { VOCAB.sim = {}; VOCAB.nSim = 0; }
     var sims = qs.map(function (w) {
-      var pw = pares(w), m = {};
+      if (VOCAB.sim[" " + w]) return VOCAB.sim[" " + w];
+      if (VOCAB.nSim > 400) { VOCAB.sim = {}; VOCAB.nSim = 0; }
+      var pw = pares(w), m = {}; VOCAB.sim[" " + w] = m; VOCAB.nSim++;
       for (var t in vocab) {
         if (Math.abs(t.length - w.length) > 4) continue;
         var d = dice(pw, vocab[t]); if (d < 0.25 && t[0] !== w[0]) continue;
@@ -2531,12 +2595,20 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       }
       return m;
     });
-    var junto = pares(qs.join("")), largo = qs.join("").length;
+    // Parecido del título entero (pares de letras, como dice()), pero sin crear un objeto por juego: mismo resultado, mucho más rápido
+    var jq = qs.join(""), largo = jq.length, qm = {}, qn = 0, usado = {}, tocados = [];
+    (function () { var s = " " + jq + " "; for (var i = 0; i < s.length - 1; i++) { var c = s.charCodeAt(i) * 256 + s.charCodeAt(i + 1); qm[c] = (qm[c] || 0) + 1; qn++; } })();
+    function enteroDe(t) {
+      var s = " " + t.replace(/ /g, "").slice(0, largo + 6) + " ", c = 0, k;
+      for (var i = 0; i < s.length - 1; i++) { k = s.charCodeAt(i) * 256 + s.charCodeAt(i + 1); var a = qm[k]; if (a) { var u = usado[k] || 0; if (u < a) { c++; usado[k] = u + 1; if (!u) tocados.push(k); } } }
+      for (i = 0; i < tocados.length; i++) usado[tocados[i]] = 0; tocados.length = 0;
+      return 2 * c / (qn + s.length - 1);
+    }
     var res = [];
     juegos.forEach(function (j) {
       var suma = 0;
       for (var i = 0; i < qs.length; i++) { var mejor = 0; j._idx.forEach(function (t) { var s = sims[i][t]; if (s > mejor) mejor = s; }); suma += mejor; }
-      var t = j._nb || (j._nb = normBusq(j.titulo)), entero = dice(junto, pares(t.replace(/ /g, "").slice(0, largo + 6)));
+      var t = j._nb || (j._nb = normBusq(j.titulo)), entero = enteroDe(t);
       var nota = Math.max(suma / qs.length, entero);
       if (nota >= 0.75) res.push([nota, j]);
     });
@@ -2590,7 +2662,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   function collage(p) {
     var ims = (p.portadas || []).slice(0, 3);
     if (!ims.length) return '<span class="pk-col n0"><span>📦<b>' + p.juegos + " juegos</b></span></span>";
-    return '<span class="pk-col n' + ims.length + '">' + ims.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.titulo) + '" loading=""lazy" width="400" height="187">'; }).join("") + "</span>";
+    return '<span class="pk-col n' + ims.length + '">' + ims.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(p.titulo) + '" loading="lazy" width="400" height="187">'; }).join("") + "</span>";
   }
   function tarjetaPackMini(p) {
     var t = tiendaDePack(p);
@@ -2622,7 +2694,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   }
 
   // Chollos de hoy: una tira con los juegos conocidos más rebajados, solo en la portada sin búsqueda ni filtros
-  function pintarDestacados(filas, qTxt) {
+  function pintarDestacados(filas, qTxt, xsSrv) {
     var caja = $("destacados");
     if (qTxt || f.orden !== "populares") { caja.hidden = true; return; }
     // Sin resultados con estos filtros: tampoco hay tira
@@ -2631,7 +2703,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     // aquí se ajusta qué tipo de producto sale y cuánto tiene que estar rebajado
     var usado = f.estado === "usado", tipoF = f.tipo === "dlc" || f.tipo === "tarjeta" || f.tipo === "software" ? f.tipo : "juego";
     var popMax = tipoF === "juego" && !usado ? 600 : 4000, dtoMin = tipoF === "tarjeta" ? 3 : tipoF === "juego" && !usado ? 50 : 25;
-    var xs = filas.filter(function (r) {
+    var xs = xsSrv ? xsSrv : filas.filter(function (r) {
       var tt = (tiendaPorId[r.mejor.tienda] || {}).tipo, tipoJ = (r.j.tipo === "edicion" ? "juego" : r.j.tipo) || "juego";
       if (tt === "marketplace" || (tt === "particulares" && !usado)) return false;
       if ((r.mejor.estado === "usado") !== usado && f.estado !== "todos") return false;
@@ -2677,7 +2749,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     if (destVista === "skins") {
       // Skins: las más rebajadas de todo el catálogo (son de PC y digitales; no dependen de los filtros de arriba)
       var sk = [];
-      datos.juegos.forEach(function (j) {
+      (MODO_SRV && SRV.info ? (SRV.info.skins || []).map(buscarJuego).filter(Boolean) : datos.juegos).forEach(function (j) {
         if (j.tipo !== "skins" || !j.ofertas.length) return;
         var m = j.ofertas.reduce(function (a, o) { return total(o) < total(a) ? o : a; });
         sk.push({ j: j, m: m, dto: m.regular > m.precio ? Math.round(100 - m.precio / m.regular * 100) : 0 });
@@ -2685,7 +2757,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       sk = sk.sort(function (a, b) { return b.dto - a.dto || total(a.m) - total(b.m); }).slice(0, 10);
       poner(caja, cab + '<ul class="dest-lista">' + sk.map(function (r) {
         var t = tiendaPorId[r.m.tienda] || { nombre: r.m.tienda }, im = urlsImagen(r.j, false) || [];
-        return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (im.length ? '<img src="' + esc(im[0]) + '" alt="Portada de ' + esc(r.j.titulo) + '" loading=""lazy" width="460" height="215">'
+        return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (im.length ? '<img src="' + esc(im[0]) + '" alt="Portada de ' + esc(r.j.titulo) + '" loading="lazy" width="460" height="215">'
           : '<span class="dest-tj" style="background:linear-gradient(135deg,#7a1d1d,#d9480f)"><small>Skin</small>🎨</span>') + (r.dto ? '<em>−' + r.dto + '%</em>' : "") + '</span>' +
           '<b>' + esc(r.j.titulo) + '</b><span class="dest-p"><strong>' + eur.format(total(r.m)) + '</strong> ' + logoT(r.m.tienda, "c-logo") + esc(t.nombre) + "</span></a></li>";
       }).join("") + (sk.length ? "" : vacioHTML("Todavía no hay skins", "Se están cargando desde las tiendas")) + "</ul>");
@@ -2698,7 +2770,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     }
     poner(caja, cab + '<ul class="dest-lista">' + xs.map(function (r) {
       var m = r.mejor, t = tiendaPorId[m.tienda] || { nombre: m.tienda };
-      return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (r.j.sorpresa && juegoDeSorpresa(r.j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + ((urlsImagen(r.j, false) || []).length ? '<img src="' + esc(urlsImagen(r.j, false)[0]) + '"' + (urlsImagen(r.j, false).length > 1 ? ' data-alt="' + esc(urlsImagen(r.j, false).slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(r.j.titulo) + '" loading=""lazy" width="460" height="215">'
+      return '<li><a href="juego/' + esc(r.j.id) + '/"><span class="dest-img">' + (r.j.sorpresa && juegoDeSorpresa(r.j) ? '<i class="sor-tag">¿o sorpresa?</i>' : "") + ((urlsImagen(r.j, false) || []).length ? '<img src="' + esc(urlsImagen(r.j, false)[0]) + '"' + (urlsImagen(r.j, false).length > 1 ? ' data-alt="' + esc(urlsImagen(r.j, false).slice(1).join("|")) + '"' : "") + ' alt="Portada de ' + esc(r.j.titulo) + '" loading="lazy" width="460" height="215">'
         : '<span class="dest-tj" style="background:linear-gradient(135deg,' + ((TJ_MARCAS[r.j.marca] || ["#3b2bd6", "#0e7490"]).join(",")) + ')"><small>' + esc(r.j.marca || "") + "</small>" + esc(r.j.valor ? r.j.valor + " €" : "") + "</span>") + '<em>−' + r.dto + '%</em></span>' +
         '<b>' + esc(r.j.titulo) + '</b><span class="dest-p"><strong>' + eur.format(total(m)) + '</strong> ' + logoT(m.tienda, "c-logo") + esc(t.nombre) + "</span></a></li>";
     }).join("") + vacio + "</ul>");
@@ -2814,7 +2886,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var img = (j.img || "").replace(/\?w=\d+/, "?w=1100");
     var falta = Math.max(0, sale - new Date()), d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60;
     var div = document.createElement("div"); div.className = "gta-fondo"; div.setAttribute("role", "dialog"); div.setAttribute("aria-modal", "true"); div.setAttribute("aria-labelledby", "gta-t");
-    div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619">' : "") +
+    div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619" fetchpriority="high">' : "") +
       '<span class="gta-chip"><i></i>' + (ya ? "Ya a la venta" : "Sale el jueves 19 de noviembre") + '</span><button type="button" class="gta-x" aria-label="Cerrar">×</button></div>' +
       '<div class="gta-cuerpo"><h2 id="gta-t">' + (ya ? "¿Aún no tienes <span>GTA VI</span>?" : "<span>GTA VI</span> está a punto de salir") + "</h2>" +
       "<p>" + (ya ? "No te lo pierdas: estas son las tiendas donde está más barato ahora mismo." : "Resérvalo donde esté más barato: comparamos " + ofs.length + " ofertas para PS5 y Xbox Series, en digital y en disco.") + "</p>" +
@@ -2967,13 +3039,15 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     if (/windows|office|microsoft 365|visio|project 20/i.test(t)) return "win";
     return "otro"; }
   function pintarSwSub() { var b = $("sw-sub"); if (!b) return; b.hidden = f.tipo !== "software"; if (b.hidden || !datos) { pintarVpnCaja(); return; }
-    var n = { seg: 0, vpn: VPN ? VPN.vpns.length : 0, win: 0, srv: 0, otro: 0 }; datos.juegos.forEach(function (j) { if (j && j.tipo === "software") n[claseSw(j)]++; });
+    var n = { seg: 0, vpn: VPN ? VPN.vpns.length : 0, win: 0, srv: 0, otro: 0 };
+    if (MODO_SRV && SRV.info) Object.keys(n).forEach(function (k) { n[k] += SRV.info.sw[k] || 0; }); else datos.juegos.forEach(function (j) { if (j && j.tipo === "software") n[claseSw(j)]++; });
     pintarVpnCaja();
     [].forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", x.dataset.k === SW_SUB); if (x.dataset.k) x.querySelector("small").textContent = n[x.dataset.k]; }); }
   // Precio de un alquiler mensual: «desde 7,40 €/mes»
   function pMes(j, txt) { return j._srv || (j._srv === undefined && (j._srv = esServidor(j))) ? '<small class="p-mes">desde </small>' + txt + '<small class="p-mes">/mes</small>' : txt; }
   function pintarTjSub() { pintarSwSub(); var b = $("tj-sub"); if (!b) return; b.hidden = f.tipo !== "tarjeta"; if (b.hidden || !datos) return;
-    var n = { mon: 0, saldo: 0, sus: 0 }; datos.juegos.forEach(function (j) { if (j && j.tipo === "tarjeta") n[claseTj(j)]++; });
+    var n = { mon: 0, saldo: 0, sus: 0 };
+    if (MODO_SRV && SRV.info) Object.keys(n).forEach(function (k) { n[k] = SRV.info.tj[k] || 0; }); else datos.juegos.forEach(function (j) { if (j && j.tipo === "tarjeta") n[claseTj(j)]++; });
     [].forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", x.dataset.k === TJ_SUB); if (x.dataset.k) x.querySelector("small").textContent = n[x.dataset.k]; }); }
   function pintar() { pintarTjSub();
     ajustarOrden();
@@ -2998,7 +3072,22 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       if (!esDelTipo(j) || (porFecha && !porFecha(j))) return;
       var r = fila(j); if (r) { filas.push(r); vistos[norm(j.titulo)] = 1; }
     });
-    datos.juegos.forEach(function (j) {
+    var SRV_R = null;
+    if (MODO_SRV) {
+      var prmS = { f: JSON.stringify(f), tj: TJ_SUB || "", sw: SW_SUB || "", n: Math.max(mostrar, PAGINA), vivo: JSON.stringify(filas.map(function (r) { return r.j.titulo; })), nv: filas.length, vc: vivo.cargando ? 1 : 0, ov: ovSrv() };
+      var claveS = varianteSrv() + "|" + JSON.stringify(prmS), sr = SRV.cache[claveS];
+      if (!sr) {
+        pedirSrv(claveS, prmS);
+        if (SRV.ini && lista.children.length) return;
+        // Como la portada de siempre: mientras llega la respuesta se avisa de que se está buscando (decidido por Pol)
+        $("titulo-res").innerHTML = "…"; poner(lista, '<div class="vacio"><b>Buscando en todo el catálogo…</b>Un momento.</div>');
+        return;
+      }
+      var nViv = filas.length, ofViv = filas.reduce(function (s, r) { return s + r.ofs.length; }, 0);
+      sr.ids.forEach(function (x) { var j = buscarJuego(x[0]); var r = j && fila(j); if (r) { r.nota = x[1]; filas.push(r); } });
+      SRV_R = { n: nViv + sr.n, nOf: ofViv + sr.nOf, par: !!sr.parecidos, dest: (sr.dest || []).map(function (id) { var j = buscarJuego(id); return j && fila(j); }).filter(Boolean) };
+    }
+    if (!MODO_SRV) datos.juegos.forEach(function (j) {
       if (!esDelTipo(j)) return;
       var nota = palabras.length ? notaBusq(qTxt, j) : 1;
       if (!nota) return;
@@ -3008,8 +3097,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     });
     var TIPO_ORDEN = { juego: 0, edicion: 1, dlc: 2, tarjeta: 3 };
     // Nada con ese nombre: enseñamos lo que más se parece
-    var hayParecidos = false;
-    if (!filas.length && palabras.length && !porFecha && !vivo.cargando) {
+    var hayParecidos = SRV_R ? SRV_R.par : false;
+    if (!MODO_SRV && !filas.length && palabras.length && !porFecha && !vivo.cargando) {
       parecidos(qTxt, datos.juegos).forEach(function (x) {
         var j = x[1];
         if (!esDelTipo(j)) return;
@@ -3033,13 +3122,13 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       if (f.orden === "barato") return total(a.mejor) - total(b.mejor);
       return (a.j.pop || 99999) - (b.j.pop || 99999);
     });
-    try { pintarDestacados(filas, qTxt); } catch (e) { $("destacados").hidden = true; }
-    var nf = filas.length.toLocaleString("es-ES");
+    try { pintarDestacados(filas, qTxt, SRV_R && SRV_R.dest); } catch (e) { $("destacados").hidden = true; }
+    var nTot = SRV_R ? SRV_R.n : filas.length, nf = nTot.toLocaleString("es-ES");
     var nombreTipo = { juego: ["juego", "juegos"], dlc: ["DLC", "DLC"], tarjeta: ["tarjeta regalo", "tarjetas regalo"], software: ["programa", "programas"], skins: ["skin", "skins"] }[f.tipo] || ["resultado", "resultados"];
-    var nOf = filas.reduce(function (s, r) { return s + r.ofs.length; }, 0);
+    var nOf = SRV_R ? SRV_R.nOf : filas.reduce(function (s, r) { return s + r.ofs.length; }, 0);
     // Mientras llega el resto del catálogo, sin búsqueda ni filtros se enseñan ya los totales (así el número no salta)
     if (restoPendiente && datos.totales && !qTxt && !nActivos()) { var tt = REGION === "latam" && PAIS !== "TODO" ? (datos.totales.paises || {})[PAIS] : datos.totales; if (tt) { nf = tt.juegos.toLocaleString("es-ES"); nOf = tt.ofertas; } }
-    $("titulo-res").innerHTML = nf + " " + nombreTipo[filas.length === 1 ? 0 : 1] + ' <span>' + nOf.toLocaleString("es-ES") + " ofertas</span>";
+    $("titulo-res").innerHTML = nf + " " + nombreTipo[nTot === 1 ? 0 : 1] + ' <span>' + nOf.toLocaleString("es-ES") + " ofertas</span>";
     var estadoVivo = "";
     if (datos.buscador && q.length >= 3) {
       estadoVivo = vivo.cargando ? '<div class="busca-vivo">Buscando «' + esc(qTxt) + '» en las tiendas…</div>'
@@ -3062,7 +3151,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       return;
     }
     if (hayParecidos) estadoVivo += '<div class="busca-vivo">No encontramos «' + esc(qTxt) + '» tal cual. Esto es lo que más se parece:</div>';
-    var resto = filas.length - mostrar;
+    var resto = nTot - mostrar;
     lista.classList.toggle("cuadricula", f.vista === "cuadricula");
     setTimeout(calentar, 300);
     poner(lista, estadoVivo + filas.slice(0, mostrar).map(function (r) { return f.vista === "cuadricula" && !abiertosGrid[r.j.id] ? mini(r) : tarjeta(r); }).join("") +

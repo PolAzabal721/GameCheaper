@@ -1,0 +1,18 @@
+{
+  // Worker que sirve pillaojuegos.com (ver src/index.js). Lo despliega el flujo de GitHub tras «Publicar web».
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "pillao-web",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": {
+    // Archivos fijos de la web (los prepara scripts/cf_subir.mjs): los sirve Cloudflare sin ejecutar el Worker (no cuentan como peticiones)
+    "directory": "./assets",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "r2_buckets": [{ "binding": "WEB", "bucket_name": "pillao-web" }],
+  "observability": { "enabled": true },
+  "limits": { "cpu_ms": 5000 }
+}

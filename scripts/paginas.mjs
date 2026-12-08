@@ -955,6 +955,11 @@ async function main() {
   // Los totales los calcula la web con todo el catálogo; aquí se guardan los de la última vez para enseñarlos desde el primer momento
   const totales = totalesWeb(todo.juegos);
   await writeFile(join(SALIDA, "precios.json"), JSON.stringify({ ...todo, totales, juegos: todo.juegos.filter((j) => primeros.has(j.id)), resto: "precios-resto.json" }) + "\n");
+  // Versión aún más ligera para el modo servidor (Cloudflare): lo demás se lo pide la portada al Worker. Si algo falla, la portada
+  // vuelve a precios.json y al catálogo entero como siempre
+  const ligeros = (js, ids) => new Set(js.filter((j) => ids.has(j.id)).sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, 100).map((j) => j.id));
+  const lig = ligeros(todo.juegos, primeros);
+  await writeFile(join(SALIDA, "precios-srv.json"), JSON.stringify({ ...todo, totales, juegos: todo.juegos.filter((j) => lig.has(j.id)), resto: "precios-resto.json" }) + "\n");
   await writeFile(join(SALIDA, "precios-resto.json"), JSON.stringify({ prefijos: todo.prefijos, juegos: todo.juegos.filter((j) => !primeros.has(j.id)) }) + "\n");
   await writeFile(join(SALIDA, ".nojekyll"), "");
   for (const reg of REGIONES) if (reg.hay) {
@@ -994,6 +999,8 @@ async function main() {
     const totL = totalesWeb(latam.juegos); if (D === "latam") totL.paises = Object.fromEntries(Object.entries(PAISES_LATAM).map(([c, nom]) => [c, totalesWeb(latam.juegos, nom)]));
     if (!reg.pais) {
     await writeFile(join(SALIDA, D, "precios.json"), JSON.stringify({ ...tl, totales: totL, juegos: tl.juegos.filter((j) => primL.has(j.id)), resto: D + "/precios-resto.json" }) + "\n");
+    const ligL = ligeros(tl.juegos, primL);
+    await writeFile(join(SALIDA, D, "precios-srv.json"), JSON.stringify({ ...tl, totales: totL, juegos: tl.juegos.filter((j) => ligL.has(j.id)), resto: D + "/precios-resto.json" }) + "\n");
     await writeFile(join(SALIDA, D, "precios-resto.json"), JSON.stringify({ prefijos: tl.prefijos, juegos: tl.juegos.filter((j) => !primL.has(j.id)) }) + "\n");
     }
     // La página es la misma que la de Europa: base en la raíz (logos, fuentes, legal…), región LATAM y su dirección propia

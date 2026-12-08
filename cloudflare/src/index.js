@@ -1,0 +1,157 @@
+// Pillao en Cloudflare: sirve la web que genera «Publicar web» (scripts/paginas.mjs), sin cambiar ni una letra del HTML.
+// - Los archivos fijos (css, js, logos, fuentes, json pequeños) son «assets» del Worker: los sirve Cloudflare directamente,
+//   gratis y sin pasar por este código.
+// - Las 200.000+ páginas HTML están en R2 en paquetes comprimidos por región (scripts/cf_subir.mjs). Cada página va siempre al
+//   paquete fnv1a(ruta) % N de su región; manifest.json dice qué paquete (por contenido) toca en cada número.
+// - /api/lista y /api/juegos: la búsqueda y los filtros de la portada (motor.js), para que el navegador no descargue el catálogo.
+// - Los archivos grandes (precios-resto.json…) están en R2 ya comprimidos y se sirven tal cual.
+// Se comporta como GitHub Pages: /ruta → 301 a /ruta/ si es una carpeta, 404.html con estado 404, y max-age=600.
+
+const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+const TIPOS = { html: "text/html; charset=utf-8", json: "application/json; charset=utf-8", xml: "application/xml", txt: "text/plain; charset=utf-8", js: "application/javascript; charset=utf-8", css: "text/css; charset=utf-8" };
+const tipo = (k) => TIPOS[(k.match(/\.([a-z0-9]+)$/) || [])[1]] || "application/octet-stream";
+
+let MAN = null, MAN_T = 0;
+import { abrirIndice, consultarRapido, idsDeClaves, nDeId } from "./motor.js";
+const PAQ = new Map();   // paquetes ya abiertos en esta instancia (los últimos 8; la memoria de un Worker es de 128 MB)
+
+async function manifiesto(env) {
+  if (MAN && Date.now() - MAN_T < 20000) return MAN;
+  const o = await env.WEB.get("manifest.json");
+  if (o) { MAN = await o.json(); MAN_T = Date.now(); }
+  return MAN;
+}
+
+// Trae un paquete: primero de la memoria, luego de la caché de Cloudflare (su nombre es su contenido: no caduca) y si no, de R2
+async function paquete(env, ctx, clave) {
+  if (PAQ.has(clave)) { const p = PAQ.get(clave); PAQ.delete(clave); PAQ.set(clave, p); return p; }
+  const cache = caches.default, ck = new Request("https://paquetes.pillao/" + clave);
+  let r = await cache.match(ck).catch(() => null);
+  if (!r) {
+    const o = await env.WEB.get(clave); if (!o) return null;
+    const buf = await o.arrayBuffer();
+    r = new Response(buf, { headers: { "cache-control": "public, max-age=31536000, immutable" } });
+    ctx.waitUntil(cache.put(ck, r.clone()).catch(() => {}));
+  }
+  const txt = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text();
+  const p = JSON.parse(txt);
+  PAQ.set(clave, p); if (PAQ.size > 8) PAQ.delete(PAQ.keys().next().value);
+  return p;
+}
+
+const REGIONES = new Set(["de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam", "mx", "ar", "br", "cl", "co", "pe", "ve", "py"]);
+const grupoDe = (ruta) => { const g = ruta.split("/")[0]; return REGIONES.has(g) ? g : "es"; };
+async function pagina(env, ctx, m, ruta) {
+  const lista = m.packs[grupoDe(ruta)]; if (!lista) return undefined;
+  const p = await paquete(env, ctx, lista[fnv(ruta) % lista.length]);
+  return p ? p[ruta] : undefined;
+}
+
+
+// ---------- API de la portada ----------
+const IDX = new Map();   // índices de búsqueda abiertos (uno a la vez: cada uno ocupa unos 40 MB)
+async function gzJSON(env, ctx, clave, comoBuffer) {
+  const cache = caches.default, ck = new Request("https://paquetes.pillao/" + clave);
+  let r = await cache.match(ck).catch(() => null);
+  if (!r) {
+    const o = await env.WEB.get(clave); if (!o) return null;
+    r = new Response(await o.arrayBuffer(), { headers: { "cache-control": "public, max-age=31536000, immutable" } });
+    ctx.waitUntil(cache.put(ck, r.clone()).catch(() => {}));
+  }
+  const d = new Response(r.body.pipeThrough(new DecompressionStream("gzip")));
+  return comoBuffer ? d.arrayBuffer() : d.json();
+}
+async function indice(env, ctx, clave) {
+  if (IDX.has(clave)) return IDX.get(clave);
+  IDX.clear();
+  const buf = await gzJSON(env, ctx, clave, true); if (!buf) return null;
+  const I = abrirIndice(buf); IDX.set(clave, I); return I;
+}
+// Juegos completos: se leen de R2 solo sus bytes (lectura por rangos), cada uno comprimido por separado
+async function juegosDe(env, ctx, x, I, ids) {
+  const out = {};
+  await Promise.all(ids.map(async (id) => {
+    const n = nDeId(I, id); if (n === undefined) return;
+    const off = I.C.goff[n], len = I.C.glen[n], ck = new Request("https://juegos.pillao/" + x.g + "/" + off);
+    let r = await caches.default.match(ck).catch(() => null);
+    if (!r) {
+      const o = await env.WEB.get(x.g, { range: { offset: off, length: len } }); if (!o) return;
+      r = new Response(await o.arrayBuffer(), { headers: { "cache-control": "public, max-age=31536000, immutable" } });
+      ctx.waitUntil(caches.default.put(ck, r.clone()).catch(() => {}));
+    }
+    out[id] = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  }));
+  return out;
+}
+const VARIANTE = /^(es|de|fr|it|pt|be|nl|uk|us|latam|latam-(MX|AR|BR|CL|CO|PE|VE|PY))$/;
+async function api(req, env, ctx, m, url) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json; charset=utf-8", "cache-control": st === 200 ? "public, max-age=60" : "no-store", "access-control-allow-origin": "*" } });
+  const sp = url.searchParams, r = sp.get("r") || "es";
+  if (!VARIANTE.test(r) || !m.idx || !m.idx[r]) return json({ error: "Región no válida" }, 400);
+  const x = m.idx[r];
+  // Misma pregunta, misma respuesta mientras no cambien los precios: se guarda en la caché de Cloudflare con la versión
+  const cache = caches.default, ck = new Request("https://api.pillao/" + m.v + url.pathname + "?" + sp.toString());
+  const hit = await cache.match(ck).catch(() => null); if (hit) return hit;
+  let res;
+  if (url.pathname === "/api/info") return json({ v: m.v, info: x.info });
+  if (url.pathname === "/api/unir") {
+    // Juegos del catálogo con la misma clave de título que lo que trae la búsqueda en vivo (para unir sus precios como hace la portada)
+    let claves = []; try { claves = JSON.parse(sp.get("k") || "[]").slice(0, 60); } catch {}
+    const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
+    return json({ v: m.v, juegos: await juegosDe(env, ctx, x, I, idsDeClaves(I, claves.map(String))) });
+  }
+  if (url.pathname === "/api/juegos") {
+    const ids = (sp.get("ids") || "").split(",").filter(Boolean).slice(0, 60);
+    const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
+    res = json({ v: m.v, juegos: await juegosDe(env, ctx, x, I, ids) });
+  } else {
+    let f; try { f = JSON.parse(sp.get("f") || "{}"); } catch { return json({ error: "Filtros no válidos" }, 400); }
+    const BASE = { q: "", formato: "todos", estado: "todos", plats: [], fuera: [], revOff: [], tipo: "todos", mkt: true, part: true, imp: true, stock: false, pmax: null, orden: "populares", calOff: [] };
+    f = Object.assign(BASE, f); ["plats", "fuera", "revOff", "calOff"].forEach((k) => { if (!Array.isArray(f[k])) f[k] = []; });
+    let vivo = [], ov = {}; try { vivo = JSON.parse(sp.get("vivo") || "[]"); ov = JSON.parse(sp.get("ov") || "{}"); } catch {}
+    const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
+    const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, ov, desde: +sp.get("desde") || 0, cuantos: Math.min(1500, +sp.get("n") || 30), vivoCargando: sp.get("vc") === "1", hayVivoFilas: +sp.get("nv") > 0 });
+    out.v = m.v;
+    out.juegos = await juegosDe(env, ctx, x, I, [...new Set([...out.ids.map((i) => i[0]), ...out.dest])]);
+    res = json(out);
+  }
+  ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
+  return res;
+}
+
+const cabeceras = (k, extra = {}) => ({ "content-type": tipo(k), "cache-control": "max-age=600", "x-pillao": "cf", ...extra });
+
+export default {
+  async fetch(req, env, ctx) {
+    if (req.method !== "GET" && req.method !== "HEAD") return new Response("Método no permitido", { status: 405 });
+    const url = new URL(req.url);
+    // Como GitHub Pages: www.pillaojuegos.com → pillaojuegos.com
+    if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
+    let ruta; try { ruta = decodeURIComponent(url.pathname).replace(/^\/+/, ""); } catch { return new Response("Dirección no válida", { status: 400 }); }
+    const m = await manifiesto(env);
+    if (!m) return new Response("La web se está publicando. Vuelve a intentarlo en un minuto.", { status: 503, headers: { "retry-after": "60" } });
+    const cuerpo = (b) => req.method === "HEAD" ? null : b;
+    if (/^api\/(lista|juegos|info|unir)$/.test(ruta)) return api(req, env, ctx, m, url);
+
+    // Archivos grandes (ya comprimidos en R2)
+    const grande = m.big && m.big[ruta];
+    if (grande) {
+      const o = await env.WEB.get(grande); if (!o) return new Response("No encontrado", { status: 404 });
+      return new Response(cuerpo(o.body), { encodeBody: "manual", headers: cabeceras(ruta, { "content-encoding": "gzip" }) });
+    }
+
+    // Páginas
+    let clave = ruta === "" || ruta.endsWith("/") ? ruta + "index.html" : ruta;
+    let html = await pagina(env, ctx, m, clave);
+    if (html === undefined && !/\.[a-z0-9]+$/i.test(ruta)) {
+      // Como GitHub Pages: /juego/x → /juego/x/ si existe la carpeta
+      if (await pagina(env, ctx, m, ruta + "/index.html") !== undefined) {
+        url.pathname = "/" + ruta + "/";
+        return new Response(null, { status: 301, headers: { location: url.pathname + url.search, "cache-control": "max-age=600" } });
+      }
+    }
+    if (html !== undefined) return new Response(cuerpo(html), { headers: cabeceras(clave) });
+    const no = await pagina(env, ctx, m, "404.html");
+    return new Response(cuerpo(no || "No encontrado"), { status: 404, headers: cabeceras("404.html") });
+  },
+};

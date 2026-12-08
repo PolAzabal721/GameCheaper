@@ -1,0 +1,63 @@
+name: Cloudflare (prueba de la fase 1)
+on:
+  push:
+    branches: [cf-fase1]
+# Una prueba detrás de otra: dos a la vez se pisarían al subir y limpiar R2
+concurrency:
+  group: cf-prueba
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - name: La última web publicada (la misma que ve la gente ahora)
+        run: |
+          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación $id"
+          gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art && mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
+      - name: Prototipo - la portada en modo servidor (mismo cambio que index.html de esta rama, aplicado a las portadas generadas)
+        run: |
+          ok=0; mal=0
+          for f in $(grep -rl 'id="reg-btn"' _site --include=index.html); do if patch -s -F3 --no-backup-if-mismatch "$f" < cloudflare/portada-modo-servidor.patch >/dev/null 2>&1; then ok=$((ok+1)); else mal=$((mal+1)); echo "no se pudo: $f"; fi; done
+          echo "Portadas con el modo servidor: $ok (fallos: $mal)"
+          node cloudflare/csp.mjs $(grep -rl 'id="reg-btn"' _site --include=index.html)
+          node cloudflare/ligero.mjs _site
+      - name: Copiar de index.html el núcleo de la portada para el Worker
+        run: node cloudflare/extraer.mjs
+      - name: Preparar la web en paquetes e índices de búsqueda
+        run: node --max-old-space-size=12288 scripts/cf_subir.mjs preparar _site cloudflare/assets _r2
+      - name: Subir a R2 solo lo que cambia
+        run: bash scripts/cf_r2.sh
+      - name: Desplegar el Worker en la dirección de prueba
+        working-directory: cloudflare
+        run: npx -y wrangler@4 deploy 2>&1 | tail -6
+      - name: Comprobar páginas y la API de búsqueda
+        run: |
+          sleep 10; B=https://pillao-web.pillao-bb5842.workers.dev
+          node scripts/cf_comparar.mjs _site $B 1500
+          for q in 'f=%7B%7D' 'f=%7B%22q%22%3A%22gta%22%7D' 'f=%7B%22orden%22%3A%22barato%22%2C%22plats%22%3A%5B%22PS5%22%5D%7D' 'f=%7B%22q%22%3A%22zelfa%20breth%22%7D'; do
+            for r in es latam-MX us; do t0=$(date +%s%3N); out=$(curl -s "$B/api/lista?r=$r&$q"); t1=$(date +%s%3N); echo "API $r $q: $((t1-t0)) ms · $(echo "$out" | jq -c '{n,nOf,parecidos,ids:(.ids[:3]|map(.[0])),dest:(.dest|length),juegos:(.juegos|length),error}')"; done; done
+          t0=$(date +%s%3N); curl -s "$B/api/lista?r=es&f=%7B%7D" > /dev/null; t1=$(date +%s%3N); echo "API es (segunda vez): $((t1-t0)) ms"
+      - name: Nota de Google (Lighthouse, móvil) y capturas
+        run: |
+          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          export CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          for v in real prueba; do u=$([ $v = real ] && echo https://pillaojuegos.com/ || echo https://pillao-web.pillao-bb5842.workers.dev/)
+            for i in 1 2 3; do npx -y lighthouse@12 "$u" --only-categories=performance --form-factor=mobile --output=json --output-path=lh-$v-$i.json --quiet --chrome-flags="--headless=new --no-sandbox" || true; done
+            node -e 'const fs=require("fs");const v=process.argv[1];const rs=[1,2,3].map(i=>"lh-"+v+"-"+i+".json").filter(fs.existsSync).map(f=>JSON.parse(fs.readFileSync(f)));const md=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];const au=k=>md(rs.map(r=>r.audits[k].numericValue));console.log(`LIGHTHOUSE ${v}: nota ${Math.round(md(rs.map(r=>r.categories.performance.score))*100)}/100 · FCP ${(au("first-contentful-paint")/1000).toFixed(1)} s · LCP ${(au("largest-contentful-paint")/1000).toFixed(1)} s · bloqueo ${Math.round(au("total-blocking-time"))} ms · CLS ${au("cumulative-layout-shift").toFixed(3)} · Speed Index ${(au("speed-index")/1000).toFixed(1)} s · peso ${(au("total-byte-weight")/1048576).toFixed(1)} MB`)' $v
+          done
+          node cloudflare/cls_vivo.mjs https://pillao-web.pillao-bb5842.workers.dev/ prueba || true
+          node cloudflare/cls_vivo.mjs https://pillaojuegos.com/ real || true
+          mkdir -p capturas; cp lh-real-1.json lh-prueba-1.json capturas/ 2>/dev/null || true; node scripts/cf_capturas.mjs https://pillaojuegos.com https://pillao-web.pillao-bb5842.workers.dev capturas | grep -v DeprecationWarning
+          git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan cf-capturas && git rm -rfq --cached . && git add capturas && git commit -qm "Capturas real contra prueba" && git push -qf origin cf-capturas
