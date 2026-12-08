@@ -155,6 +155,17 @@ async function* htmlsDe(dir) {
   }
 }
 
+// Portada (todas las regiones): hora del último precio en el pie, enlace al RSS de chollos de esa región y fecha para Google y las IA
+function geoPortada(html, pre, actualizado) {
+  const d = new Date(actualizado || Date.now()), iso = d.toISOString(), feed = `${SITIO}${pre}chollos/feed.xml`;
+  const txt = d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
+  const web = { "@context": "https://schema.org", "@type": "WebPage", url: SITIO + pre, dateModified: iso, isPartOf: { "@type": "WebSite", url: SITIO } };
+  return html
+    .replace('<time id="pie-act" datetime="">–</time>', `<time id="pie-act" datetime="${iso}">${txt}</time>`)
+    .replace('<a href="chollos/feed.xml" id="pie-rss">', `<a href="${feed}" id="pie-rss">`)
+    .replace("</head>", `<link rel="alternate" type="application/rss+xml" title="Chollos de hoy" href="${feed}"><script type="application/ld+json">${JSON.stringify(web)}</script></head>`);
+}
+
 function proteger(html, buscador) {
   const huellas = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
@@ -999,6 +1010,7 @@ async function main() {
     if (/^(index|legal)\.html$/.test(f)) {
       let html = await readFile(join(RAIZ, f), "utf8");
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
+      if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") await cp(join(RAIZ, f), join(SALIDA, f));
@@ -1076,7 +1088,7 @@ async function main() {
       .replace('content="Pillao Juegos: comparador de precios de videojuegos. Compara juegos digitales, en disco y de segunda mano en más de 40 tiendas españolas y encuentra el más barato."', `content="Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${reg.moneda === "EUR" ? "en euros" : "en dólares"} y actualizados cada pocas horas."`)
       .replace('<meta property="og:url" content="https://pillaojuegos.com/">', `<meta property="og:url" content="https://pillaojuegos.com/${D}/">`)
       .replace('<html lang="es">', `<html lang="${reg.lang}">`);
-    await writeFile(join(SALIDA, D, "index.html"), proteger(html, datos.buscador));
+    await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
   }
   // VPN: data/vpn-web.json (data/vpn.json con los enlaces de afiliado; lo lee la portada) y la página del comparador en /vpn/
@@ -1210,6 +1222,10 @@ async function main() {
     "## Juegos más populares", "", ...populares.slice(0, 50).map((j) => `- [${j.titulo}](${SITIO}juego/${j.id}/)`), "",
     "## Optional", "", `- [Mapa del sitio](${SITIO}sitemap.xml)`, `- [Aviso legal y privacidad](${SITIO}legal.html)`, ""];
   await writeFile(join(SALIDA, "llms.txt"), llms.join("\n"));
+  // Para los buscadores con IA: permisos (/.well-known/ai.txt) y resumen de la web (/ai/summary.json)
+  await mkdir(join(SALIDA, ".well-known"), { recursive: true }); await mkdir(join(SALIDA, "ai"), { recursive: true });
+  await writeFile(join(SALIDA, ".well-known", "ai.txt"), `# Pillao Juegos: permisos para IA\nUser-Agent: *\nAllow: /\nDisallow: /panel.html\n# Resumen para IA: ${SITIO}llms.txt\n# Datos de la web: ${SITIO}ai/summary.json\n# Contacto: contacto@pillaojuegos.com\n`);
+  await writeFile(join(SALIDA, "ai", "summary.json"), JSON.stringify({ name: "Pillao Juegos", url: SITIO, description: "Comparador independiente de precios de videojuegos: juegos digitales, claves, en disco y de segunda mano, DLC, tarjetas regalo y software en más de 40 tiendas, actualizado varias veces al día.", updated: new Date(datos.actualizado || Date.now()).toISOString(), regions: REGIONES.filter((r) => r.hay).map((r) => ({ id: r.id, url: SITIO + r.id + "/" })), languages: ["es", "es-419", "en", "pt", "de", "fr", "it", "nl"], llms: SITIO + "llms.txt", feed: SITIO + "chollos/feed.xml", sitemap: SITIO + "sitemap.xml", contact: "contacto@pillaojuegos.com", about: SITIO + "quienes-somos/" }, null, 2) + "\n");
   console.log(`Web lista en _site: ${n} páginas de juego, sitemap con ${urls.length} direcciones en ${trozos.length} trozos (${SITIO}).`);
 }
 
