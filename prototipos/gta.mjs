@@ -4,7 +4,7 @@
 import { chromium, devices } from "playwright";
 const URL_ = process.argv[2] || "https://pillao-web.pillao-bb5842.workers.dev/", OUT = process.argv[3] || "capturas";
 const CSS = `
-.gtab { position: fixed; z-index: 80; right: 20px; bottom: 20px; width: 380px; display: grid; grid-template-columns: 132px 1fr; gap: 0;
+.gtab { position: fixed; z-index: 80; right: 20px; bottom: 20px; width: 400px; display: grid; grid-template-columns: 150px 1fr; gap: 0;
   background: #0d0f1c; color: #f4f1ff; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.09);
   box-shadow: 0 18px 48px rgba(6,8,18,.38), 0 2px 8px rgba(6,8,18,.2); font-family: var(--f-body, system-ui);
   transform: translateY(0); opacity: 1; transition: transform .28s cubic-bezier(.23,1,.32,1), opacity .28s cubic-bezier(.23,1,.32,1); }
@@ -23,7 +23,7 @@ const CSS = `
   background: #ff9f43; color: #160b00; font-weight: 800; font-size: 14px; text-decoration: none; }
 .gtab a:focus-visible, .gtab button:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
 .gtab button { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
-@media (max-width: 700px) { .gtab { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; grid-template-columns: 108px 1fr; }
+@media (max-width: 700px) { .gtab { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; grid-template-columns: 116px 1fr; }
   .gtab h2 { font-size: 17px; } }
 `;
 async function datosGTA(pg) {
@@ -41,16 +41,20 @@ for (const [disp, ctxo] of [["movil", { ...devices["Pixel 7"] }], ["ordenador", 
   // A: la ventana de siempre
   let pg = await c.newPage(); await pg.goto(URL_, { waitUntil: "load" }); await pg.waitForTimeout(6000);
   await pg.evaluate(() => { const k = document.getElementById("cookies"); if (k) k.remove(); });
-  await pg.screenshot({ path: `${OUT}/A-ventana-${disp}.jpg`, type: "jpeg", quality: 85 }); await pg.close();
+  await pg.screenshot({ path: `${OUT}/A-ventana-${disp}.jpg`, type: "jpeg", quality: 85 });
+  // Los mismos datos que enseña la ventana (mejor oferta, número de ofertas, imagen)
+  const dV = await pg.evaluate(() => { const g = document.querySelector(".gta"); if (!g) return null; const m = g.querySelector(".gta-mejor");
+    return { img: g.querySelector(".gta-arte img").src.replace(/\?w=\d+/, "?w=640"), pr: m.querySelector(".pr").innerText.replace(/Mejor precio/i, "").replace("€", "").trim(), t: m.querySelector(".t").innerText.trim() + ", " + m.querySelector(".d").innerText.trim().replace(" · ", " "), n: (g.querySelector(".gta-acc a").innerText.match(/\d+/) || ["29"])[0] }; });
+  await pg.close();
   // B: tarjeta flotante
   await c.addInitScript(() => { try { sessionStorage.setItem("pillao-gta", "1"); } catch (e) {} });
   pg = await c.newPage(); await pg.goto(URL_, { waitUntil: "load" }); await pg.waitForTimeout(5000);
-  const d = await datosGTA(pg);
+  const d = dV || await datosGTA(pg);
   await pg.evaluate(({ CSS, d }) => {
     const k = document.getElementById("cookies"); if (k) k.remove();
     const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s);
     const el = document.createElement("aside"); el.className = "gtab"; el.setAttribute("aria-label", "GTA VI");
-    el.innerHTML = `<div class="gtab-arte"><img src="${d.img}" alt="" width="600" height="338"></div><div class="gtab-cuerpo"><span class="gtab-chip"><i></i>Ya a la venta</span><h2>¿Aún no tienes GTA VI?</h2><p>Desde <b>${d.pr} €</b> en ${d.t.split("·")[0].trim()}</p><a href="juego/grand-theft-auto-vi/">Ver las ${d.n} ofertas</a></div><button type="button" aria-label="Cerrar">×</button>`;
+    el.innerHTML = `<div class="gtab-arte"><img src="${d.img}" alt="" width="640" height="360"></div><div class="gtab-cuerpo"><span class="gtab-chip"><i></i>Ya a la venta</span><h2>¿Aún no tienes GTA VI?</h2><p>Desde <b>${d.pr} €</b> en ${d.t}</p><a href="juego/grand-theft-auto-vi/">Ver las ${d.n} ofertas</a></div><button type="button" aria-label="Cerrar">×</button>`;
     document.body.appendChild(el);
   }, { CSS, d });
   await pg.waitForTimeout(1500);
