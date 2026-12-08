@@ -41,12 +41,12 @@ jobs:
           exit 1
       - name: Navegador
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright@1.65.2
           npx playwright install --with-deps chromium
       - name: Herramientas
         run: |
           mkdir -p "$HERR"
-          npm install -g hyperframes
+          npm install -g hyperframes@0.10.23
           hyperframes --version
           git clone -q --depth 1 https://github.com/JohnHeibel/ClaudeAnimationBase.git "$HERR/ClaudeAnimationBase"
           (cd "$HERR/ClaudeAnimationBase" && npm ci --no-audit --no-fund)

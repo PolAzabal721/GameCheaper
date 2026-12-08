@@ -40,7 +40,7 @@ jobs:
         run: bash scripts/cf_r2.sh
       - name: Desplegar el Worker en la dirección de prueba
         working-directory: cloudflare
-        run: npx -y wrangler@4 deploy 2>&1 | tail -6
+        run: npx -y wrangler@4.86.0 deploy 2>&1 | tail -6
       - name: Comprobar páginas y la API de búsqueda
         run: |
           sleep 10; B=https://pillao-web.pillao-bb5842.workers.dev
@@ -50,10 +50,10 @@ jobs:
           t0=$(date +%s%3N); curl -s "$B/api/lista?r=es&f=%7B%7D" > /dev/null; t1=$(date +%s%3N); echo "API es (segunda vez): $((t1-t0)) ms"
       - name: Nota de Google (Lighthouse, móvil) y capturas
         run: |
-          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          npm i --no-save playwright@1.65.2 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
           export CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")
           for v in real prueba; do u=$([ $v = real ] && echo https://pillaojuegos.com/ || echo https://pillao-web.pillao-bb5842.workers.dev/)
-            for i in 1 2 3; do npx -y lighthouse@12 "$u" --only-categories=performance --form-factor=mobile --output=json --output-path=lh-$v-$i.json --quiet --chrome-flags="--headless=new --no-sandbox" || true; done
+            for i in 1 2 3; do npx -y lighthouse@12.8.2 "$u" --only-categories=performance --form-factor=mobile --output=json --output-path=lh-$v-$i.json --quiet --chrome-flags="--headless=new --no-sandbox" || true; done
             node -e 'const fs=require("fs");const v=process.argv[1];const rs=[1,2,3].map(i=>"lh-"+v+"-"+i+".json").filter(fs.existsSync).map(f=>JSON.parse(fs.readFileSync(f)));const md=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];const au=k=>md(rs.map(r=>r.audits[k].numericValue));console.log(`LIGHTHOUSE ${v}: nota ${Math.round(md(rs.map(r=>r.categories.performance.score))*100)}/100 · FCP ${(au("first-contentful-paint")/1000).toFixed(1)} s · LCP ${(au("largest-contentful-paint")/1000).toFixed(1)} s · bloqueo ${Math.round(au("total-blocking-time"))} ms · CLS ${au("cumulative-layout-shift").toFixed(3)} · Speed Index ${(au("speed-index")/1000).toFixed(1)} s · peso ${(au("total-byte-weight")/1048576).toFixed(1)} MB`)' $v
           done
           node cloudflare/cls_vivo.mjs https://pillao-web.pillao-bb5842.workers.dev/ prueba || true

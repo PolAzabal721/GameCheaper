@@ -20,7 +20,7 @@ jobs:
       - name: Navegador
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          npm install --no-save playwright && npx playwright install --with-deps chromium
+          npm install --no-save playwright@1.65.2 && npx playwright install --with-deps chromium
       - name: Voces
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

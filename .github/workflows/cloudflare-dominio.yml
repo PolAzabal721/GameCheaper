@@ -16,6 +16,7 @@ jobs:
       CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TK2: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       ACCION: ${{ inputs.accion }}
+      AVISOS_REMITENTE: ${{ secrets.AVISOS_REMITENTE }}
     steps:
       - name: Dominio
         run: |
@@ -135,6 +136,17 @@ jobs:
               echo "Regla contacto@: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"; echo "$r" | jq -e .success >/dev/null && break; done
             echo "Estado: $(curl -sS "${H[@]}" "$A/zones/$Z/email/routing" | jq -c '{activo: .result.enabled, estado: .result.status}')"
             echo "MX ahora: $(dig +short MX pillaojuegos.com @1.1.1.1 | tr '\n' ' ')"
+          elif [ "$ACCION" = dmarc ]; then
+            # DMARC: que nadie pueda mandar correos haciéndose pasar por @pillaojuegos.com. Si los avisos (Brevo) salen desde
+            # una dirección del dominio, se pone en modo «solo vigilar» (p=none) para no cortar esos correos; si no, «rechazar».
+            REM=$(printf %s "$AVISOS_REMITENTE" | tr -d "[:space:]" | tr A-Z a-z)
+            if [ "${REM##*@}" = pillaojuegos.com ]; then POL=none; echo "::warning::Los avisos salen desde @pillaojuegos.com: DMARC en p=none. Activa DKIM de Brevo para el dominio y luego cambia a p=reject."; else POL=reject; fi
+            VAL="v=DMARC1; p=$POL; sp=$POL; adkim=r; aspf=r"
+            id=$(curl -sS "${H[@]}" "$A/zones/$Z/dns_records?type=TXT&name=_dmarc.pillaojuegos.com" | jq -r '.result[0].id // empty')
+            cuerpo=$(jq -cn --arg v "$VAL" '{type: "TXT", name: "_dmarc.pillaojuegos.com", content: $v, ttl: 3600}')
+            if [ -n "$id" ]; then r=$(curl -sS -X PUT "${H[@]}" "$A/zones/$Z/dns_records/$id" --data "$cuerpo"); else r=$(curl -sS -X POST "${H[@]}" "$A/zones/$Z/dns_records" --data "$cuerpo"); fi
+            echo "DMARC: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], content: .result.content}')"
+            echo "$r" | jq -e .success >/dev/null || exit 1
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done

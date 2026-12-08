@@ -25,7 +25,9 @@ const SIN_CONFIRMAR_SEG = 2 * 86400;    // un aviso sin confirmar se borra a los
 const ENVIADO_SEG = 30 * 86400;          // un aviso ya enviado se guarda 30 días (para que la web enseñe «te avisamos»)
 const MAX_POR_JUEGO = 5;
 const MAX_POR_EMAIL = 50;
-const MAX_ALTAS_HORA = 10;               // altas por IP y hora
+const MAX_ALTAS_HORA = 10;
+// Enlaces, direcciones web o de correo y caracteres invisibles: solo se mira cuando no se ha podido sacar el título de nuestra web
+const ENGANO_RE = /https?:|www\.|@|[a-z0-9-]{1,}\s*(\.|\[\.\]|\(\.\)|\s+dot\s+)\s*(com|net|org|es|eu|io|co|me|ly|app|xyz|top|info|biz|ru|cn|link|click|shop|site|online|live|store|pro|cc|tk|gg|to)\b|[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/i;               // altas por IP y hora
 const MAX_ENVIOS_HORA = 40;              // el plan gratis de Brevo permite 300 correos al día
 const ID_RE = /^[a-f0-9]{12}:[a-z0-9-]{1,80}:[a-f0-9]{24}$/;
 const EMAIL_RE = /^[^\s@<>"',;]{1,64}@[^\s@<>"',;]{1,190}\.[a-z]{2,}$/i;
@@ -74,14 +76,42 @@ async function leerAviso(env, id) {
   return value === null ? null : metadata;
 }
 
+// Título de verdad de un producto, sacado de nuestra web: el texto, "" si existe pero no sabemos su nombre o si no se ha
+// podido comprobar (entonces se usa el del navegador solo si no lleva enlaces), o null si ese producto no existe
+const desHTML = (t) => t.replace(/&quot;/g, '"').replace(/&#39;|&#039;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+async function tituloReal(w, juego) {
+  try {
+    if (!w) {
+      const r = await fetch(`${WEB}juego/${juego}/`, { cf: { cacheTtl: 3600, cacheEverything: true } });
+      if (r.status === 404) return null;
+      if (!r.ok) return "";
+      const m = (await r.text()).match(/<meta property="og:title" content="([^"]*)"/);
+      if (!m) return "";
+      const t = desHTML(m[1]), i = t.lastIndexOf(": precio más barato");
+      return (i > 0 ? t.slice(0, i) : t.replace(/\s*\|\s*Pillao.*$/, "")).trim() || "";
+    }
+    const r = await fetch(SITIOS[w].web + "datos/productos.json", { cf: { cacheTtl: 600, cacheEverything: true } });
+    if (!r.ok) return "";
+    const pr = ((await r.json()).productos || []).find((x) => slug(x.id) === juego);
+    if (!pr) return null;
+    return String(pr.nombre || pr.titulo || pr.title || pr.name || "").trim();
+  } catch { return ""; }
+}
+
 async function crear(req, env, origen) {
   if (!env.BREVO_API_KEY || !env.AVISOS_REMITENTE) return json({ error: "Los avisos por email todavía no están activados. Vuelve a probar en unos días." }, 503);
   let d; try { d = await req.json(); } catch { return json({ error: "Petición no válida." }, 400); }
-  const email = String(d.email || "").trim().toLowerCase(), juego = String(d.juego || ""), titulo = String(d.titulo || "").slice(0, 120);
+  let titulo = String(d.titulo || "").slice(0, 120);
+  const email = String(d.email || "").trim().toLowerCase(), juego = String(d.juego || "");
   const w = SITIOS[d.web] ? d.web : undefined, sitio = sitioDe(w);
   const precio = Math.round(Number(d.precio) * 100) / 100;
   if (!EMAIL_RE.test(email)) return json({ error: "Ese email no parece válido." }, 400);
   if (!/^[a-z0-9-]{1,80}$/.test(juego) || !titulo) return json({ error: "Juego no válido." }, 400);
+  // El título sale en el asunto y en el correo: se coge de nuestra web, nunca el que manda el navegador. Así nadie puede
+  // usar Pillao para mandar correos de engaño («Confirma tu aviso de precio de <tu cuenta está bloqueada, entra en …>»)
+  const real = await tituloReal(w, juego);
+  if (real === null || (real === "" && ENGANO_RE.test(titulo))) return json({ error: "Juego no válido." }, 400);
+  if (real) titulo = real.slice(0, 120);
   if (!(precio >= 0.5 && precio <= 1000)) return json({ error: "Pon un precio entre 0,50 € y 1.000 €." }, 400);
 
   // Límite de altas por IP (para que nadie use Pillao para llenar de correos a otra persona)
