@@ -98,6 +98,28 @@ jobs:
             if [ -n "$app" ]; then r=$(curl -sS -X PUT "${HA[@]}" "$A/accounts/$CUENTA/access/apps/$app" --data "$cuerpo"); else r=$(curl -sS -X POST "${HA[@]}" "$A/accounts/$CUENTA/access/apps" --data "$cuerpo"); fi
             echo "Aplicación del panel: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], dominio: .result.domain, sesion: .result.session_duration}')"
             sleep 20; echo "Panel sin iniciar sesión: $(curl -s -o /dev/null -w '%{http_code} → %{redirect_url}' https://pillaojuegos.com/panel.html | cut -c1-80)"
+          elif [ "$ACCION" = correo ]; then
+            # contacto@pillaojuegos.com → correo del dueño, con el reenvío gratis de Cloudflare. El correo de Arsys no está contratado:
+            # se quitan sus registros MX/SPF y Cloudflare pone los suyos
+            T2=$(printf %s "$TK2" | tr -d "[:space:]"); YO=""
+            for tk in "$TK" "$T2"; do HB=(-H "Authorization: Bearer $tk")
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/user" | jq -r '.result.email // empty')
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/accounts/$CUENTA/members" | jq -r '[.result[]? | select((.roles // [])[]?.name | test("Super Administrator"))][0].user.email // empty')
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/accounts/$CUENTA/alerting/v3/policies" | jq -r '[.result[]?.mechanisms.email[]?.id][0] // empty')
+            done; [ -n "$YO" ] || { echo "No puedo leer el correo de la cuenta"; exit 1; }; echo "::add-mask::$YO"
+            H2=(-H "Authorization: Bearer $T2" -H "Content-Type: application/json")
+            echo "Destino: $(curl -sS -X POST "${H2[@]}" "$A/accounts/$CUENTA/email/routing/addresses" --data "$(jq -cn --arg e "$YO" '{email: $e}')" | jq -c '{success, errors: [.errors[]?.message], verificado: .result.verified}')"
+            for id in $(curl -sS "${H[@]}" "$A/zones/$Z/dns_records?per_page=100" | jq -r '.result[] | select(.type=="MX" or (.type=="TXT" and (.content|test("v=spf1")))) | .id'); do
+              curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/dns_records/$id" | jq -c '{borrado: .success}'; done
+            for tk in "$TK" "$T2"; do HC=(-H "Authorization: Bearer $tk" -H "Content-Type: application/json")
+              r=$(curl -sS -X POST "${HC[@]}" "$A/zones/$Z/email/routing/dns" --data '{}'); echo "Registros del reenvío: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"; echo "$r" | jq -e .success >/dev/null && break
+              r=$(curl -sS -X POST "${HC[@]}" "$A/zones/$Z/email/routing/enable" --data '{}'); echo "Activar reenvío: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"; echo "$r" | jq -e .success >/dev/null && break
+            done
+            for tk in "$TK" "$T2"; do HC=(-H "Authorization: Bearer $tk" -H "Content-Type: application/json")
+              r=$(curl -sS -X POST "${HC[@]}" "$A/zones/$Z/email/routing/rules" --data "$(jq -cn --arg e "$YO" '{name: "contacto", enabled: true, matchers: [{type: "literal", field: "to", value: "contacto@pillaojuegos.com"}], actions: [{type: "forward", value: [$e]}]}')")
+              echo "Regla contacto@: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"; echo "$r" | jq -e .success >/dev/null && break; done
+            echo "Estado: $(curl -sS "${H[@]}" "$A/zones/$Z/email/routing" | jq -c '{activo: .result.enabled, estado: .result.status}')"
+            echo "MX ahora: $(dig +short MX pillaojuegos.com @1.1.1.1 | tr '\n' ' ')"
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done
