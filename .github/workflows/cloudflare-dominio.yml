@@ -17,6 +17,7 @@ jobs:
       TK2: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       ACCION: ${{ inputs.accion }}
       AVISOS_REMITENTE: ${{ secrets.AVISOS_REMITENTE }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
     steps:
       - name: Dominio
         run: |
@@ -147,6 +148,32 @@ jobs:
             if [ -n "$id" ]; then r=$(curl -sS -X PUT "${H[@]}" "$A/zones/$Z/dns_records/$id" --data "$cuerpo"); else r=$(curl -sS -X POST "${H[@]}" "$A/zones/$Z/dns_records" --data "$cuerpo"); fi
             echo "DMARC: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], content: .result.content}')"
             echo "$r" | jq -e .success >/dev/null || exit 1
+          elif [ "$ACCION" = correo-brevo ]; then
+            # Para poder ENVIAR correos como …@pillaojuegos.com (desde Gmail con «Enviar como» por el SMTP de Brevo, o los avisos)
+            # sin que el DMARC los rechace: se da de alta el dominio en Brevo, se ponen en Cloudflare sus registros (código y
+            # DKIM), se añade Brevo al SPF y se pide a Brevo que compruebe el dominio. Recibir sigue igual (Email Routing).
+            BK=$(printf %s "$BREVO_API_KEY" | tr -d "[:space:]"); BH=(-H "api-key: $BK" -H "Accept: application/json" -H "Content-Type: application/json"); D=pillaojuegos.com
+            echo "Alta en Brevo: $(curl -sS -X POST "${BH[@]}" https://api.brevo.com/v3/senders/domains --data "{\"name\":\"$D\"}" | jq -c '{message, code}')"
+            conf=$(curl -sS "${BH[@]}" "https://api.brevo.com/v3/senders/domains/$D"); echo "Registros que pide Brevo: $(echo "$conf" | jq -c '.dns_records // .')"
+            echo "$conf" | jq -c '.dns_records // {} | to_entries[] | select(.key != "dmarc_record") | .value' | while read -r reg; do
+              t=$(echo "$reg" | jq -r .type); h=$(echo "$reg" | jq -r .host_name); v=$(echo "$reg" | jq -r .value)
+              [ -z "$v" ] || [ "$v" = null ] && continue
+              if [ "$h" = "@" ] || [ -z "$h" ] || [ "$h" = null ]; then n=$D; else n="${h%.$D}.$D"; fi
+              t=$(echo "$t" | tr a-z A-Z)
+              ya=$(curl -sS "${H[@]}" "$A/zones/$Z/dns_records?type=$t&name=$n" | jq -r --arg v "$v" '[.result[] | select((.content|gsub("\"";"")) == ($v|gsub("\"";"")))] | length')
+              if [ "$ya" != 0 ]; then echo "  ya estaba: $t $n"; continue; fi
+              cuerpo=$(jq -cn --arg t "$t" --arg n "$n" --arg v "$v" '{type: $t, name: $n, content: $v, ttl: 3600, proxied: false}')
+              echo "  $t $n: $(curl -sS -X POST "${H[@]}" "$A/zones/$Z/dns_records" --data "$cuerpo" | jq -c '{success, errors: [.errors[]?.message]}')"
+            done
+            # SPF: se añade Brevo al que ya hay (el de Email Routing de Cloudflare)
+            spf=$(curl -sS "${H[@]}" "$A/zones/$Z/dns_records?type=TXT&name=$D" | jq -c '[.result[] | select(.content|test("v=spf1"))][0] // empty')
+            if [ -n "$spf" ] && ! echo "$spf" | jq -r .content | grep -q "spf.brevo.com"; then
+              nuevo=$(echo "$spf" | jq -r .content | tr -d '"' | sed 's/ \([~-]all\)/ include:spf.brevo.com \1/')
+              echo "SPF: $nuevo → $(curl -sS -X PATCH "${H[@]}" "$A/zones/$Z/dns_records/$(echo "$spf" | jq -r .id)" --data "$(jq -cn --arg c "$nuevo" '{content: $c}')" | jq -c '{success, errors: [.errors[]?.message]}')"
+            else echo "SPF: $(echo "$spf" | jq -r '.content // "no hay"')"; fi
+            sleep 60
+            echo "Comprobación de Brevo: $(curl -sS -X PUT "${BH[@]}" "https://api.brevo.com/v3/senders/domains/$D/authenticate" | jq -c .)"
+            echo "Estado: $(curl -sS "${BH[@]}" "https://api.brevo.com/v3/senders/domains/$D" | jq -c '{authenticated, verified, dns_records: (.dns_records // {} | map_values(.status))}')"
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done

@@ -53,7 +53,7 @@ a.b,button.b{display:inline-block;border:0;font:inherit;cursor:pointer;margin-to
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" } });
 }
 
-async function mandarEmail(env, para, asunto, html) {
+export async function mandarEmail(env, para, asunto, html) {
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY.trim(), "Content-Type": "application/json", Accept: "application/json" },
@@ -62,7 +62,7 @@ async function mandarEmail(env, para, asunto, html) {
   if (!r.ok) throw new Error(`Brevo respondió ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
 
-function correo(cuerpo, borrar, nombre = "Pillao") {
+export function correo(cuerpo, borrar, nombre = "Pillao") {
   return `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;color:#141a2e;line-height:1.5">
 <p style="font-size:22px;font-weight:800;margin:0 0 16px">${esc(nombre)}</p>${cuerpo}
 <p style="color:#5a6280;font-size:13px;margin-top:28px;border-top:1px solid #d9dce8;padding-top:12px">Recibes este correo porque pediste un aviso de precio en ${esc(nombre)}.

@@ -89,7 +89,7 @@ export async function rutasContador(req, env, ctx, url) {
   if (url.pathname === "/panel") {
     // Mensajes distintos para saber qué falla sin enseñar nada
     // Token solo por cabecera (no queda en historiales ni registros) y con límite de intentos fallidos por IP
-    const mal = await comprobarToken(req, env, url);
+    const mal = await comprobarToken(req, env, url, { ctx });
     if (mal) return mal;
     const dias = Math.min(400, Math.max(1, +url.searchParams.get("dias") || 14));
     const fechas = [...Array(dias).keys()].map((i) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(Date.now() - i * 86400000))).reverse();

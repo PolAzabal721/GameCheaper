@@ -256,6 +256,7 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
       <button class="redondo solo-movil" id="tema-m" aria-label="Modo claro u oscuro" title="Modo claro u oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
       <button class="redondo" id="recargar" aria-label="Actualizar" title="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
     </header>
+    <div class="bloqueos" id="bloqueos" hidden></div>
     <p class="resumen" id="resumen"></p>
     <section id="vista"></section>
   </main>
@@ -550,6 +551,7 @@ async function cargar() {
   $("#recargar").classList.remove("gira"); void $("#recargar").offsetWidth; $("#recargar").classList.add("gira");
   try {
     const r = await fetch(API + "?dias=400&s=" + web, { cache: "no-store", headers: { "X-Panel-Token": k } });
+    if (r.status === 423) { $("#error-entrar").textContent = "Tu IP está bloqueada por demasiados intentos con un token malo. Desbloquéala desde el correo que te ha llegado o entra desde otra red (datos del móvil) y pulsa «Desbloquear»."; $("#error-entrar").hidden = false; $("#entrar").hidden = false; $("#panel").hidden = true; return; }
     if (r.status === 401 || r.status === 403) { guardado("pillao-panel-token", null); $("#error-entrar").textContent = "Ese token no es el bueno."; $("#error-entrar").hidden = false; $("#entrar").hidden = false; $("#panel").hidden = true; return; }
     if (!r.ok) throw new Error("HTTP " + r.status);
     datos = await r.json(); $("#entrar").hidden = true; $("#panel").hidden = false; moverMarca(); pintar();
@@ -617,6 +619,47 @@ if (guardado("pillao-panel-token") && !matchMedia("(prefers-reduced-motion: redu
 } else $("#intro").remove();
 cargar(); cargarG();
 }
+</script>
+<style>
+.bloqueos{background:var(--card);border:1.5px solid var(--ko);border-radius:var(--r);padding:16px 18px;margin:0 0 16px;box-shadow:var(--sh)}
+.bloqueos h2{font-size:16px;margin-bottom:8px;color:var(--ko)}
+.bloqueos .fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.bloqueos .fila:first-of-type{border-top:0}
+.bloqueos .ip{font-family:"JetBrains Mono",monospace;font-weight:700}
+.bloqueos .mia{background:var(--marca);color:#12141b;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+.bloqueos .info{color:var(--ink2);flex:1;min-width:200px}
+.bloqueos button{background:var(--ink);color:var(--bg);border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px}
+</style>
+<script>
+// IPs bloqueadas por fallar el token del panel 10 veces (buscador/token.js): se ven aquí y se desbloquean con un clic
+(function () {
+  const API_B = "https://pillao-buscador.pillao-bb5842.workers.dev/bloqueos";
+  const caja = document.getElementById("bloqueos");
+  const tok = () => { try { return localStorage.getItem("pillao-panel-token"); } catch (e) { return null; } };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  async function mirar() {
+    const k = tok(); if (!k) return;
+    try {
+      const r = await fetch(API_B, { cache: "no-store", headers: { "X-Panel-Token": k } });
+      if (!r.ok) return;
+      const d = await r.json(), ips = d.ips || [];
+      if (!ips.length) { caja.hidden = true; caja.innerHTML = ""; return; }
+      caja.innerHTML = "<h2>" + ips.length + (ips.length === 1 ? " IP bloqueada" : " IPs bloqueadas") + " por intentar adivinar el token</h2>" + ips.map((x) =>
+        '<div class="fila"><span class="ip">' + esc(x.ip) + "</span>" + (x.ip === d.tuIp ? '<span class="mia">es tu IP</span>' : "") +
+        '<span class="info">' + esc([x.d ? new Date(x.d).toLocaleString("es-ES") : "", [x.ciudad, x.pais].filter(Boolean).join(", "), x.ruta].filter(Boolean).join(" · ")) + "</span>" +
+        '<button type="button" data-ip="' + esc(x.ip) + '">Desbloquear</button></div>').join("");
+      caja.hidden = false;
+    } catch (e) {}
+  }
+  caja.addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button[data-ip]"); if (!b) return;
+    b.disabled = true; b.textContent = "…";
+    try { await fetch(API_B + "/quitar", { method: "POST", headers: { "Content-Type": "application/json", "X-Panel-Token": tok() || "" }, body: JSON.stringify({ ip: b.dataset.ip }) }); } catch (e) {}
+    mirar();
+  });
+  mirar(); setInterval(mirar, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) mirar(); });
+})();
 </script>
 </body>
 </html>

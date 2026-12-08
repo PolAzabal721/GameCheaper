@@ -245,7 +245,7 @@ async function rutasDaisycon(req, env, url) {
 export async function rutasGanancias(req, env, ctx, url) {
   if (url.pathname.startsWith("/daisycon/")) return rutasDaisycon(req, env, url);
   if (!url.pathname.startsWith("/ganancias")) return null;
-  const mal = await comprobarToken(req, env, url, { respuesta: (texto, estado) => json({ error: estado === 403 ? "token" : texto }, estado) });
+  const mal = await comprobarToken(req, env, url, { ctx, respuesta: (texto, estado) => json({ error: estado === 403 ? "token" : texto }, estado) });
   if (mal) return mal;
   if (url.pathname === "/ganancias/apuntar" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
