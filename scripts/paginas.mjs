@@ -898,11 +898,12 @@ ${dto >= 20 ? `<span class="b-dto">hasta −${dto} %</span>` : ""}<span class="b
   // Cinta de portadas que se mueve sola en la cabecera: los chollos conocidos con más descuento
   const cinta = [...todos.values()].filter((x) => imagenDe(x.j) && !IMG_BLOQ.test(imagenDe(x.j)) && x.dto >= 40 && (x.j.pop || 99999) <= 3000 && !/\b(ea sports|fc \d|fifa|nba 2k|madden|nhl|wwe|ufc)\b/i.test(x.j.titulo))
     .sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999)).slice(0, 14);
-  const fila = (xs) => xs.map((x) => `<a class="ci" href="../juego/${x.j.id}/" tabindex="-1"><img src="${esc(imagenDe(x.j))}" alt="" loading="lazy"><em>−${x.dto} %</em></a>`).join("");
+  // Las portadas que se ven nada más entrar se piden ya (es lo más grande de la pantalla en móvil); las copias de la cinta, cuando hagan falta
+  const fila = (xs, ya) => xs.map((x, i) => `<a class="ci" href="../juego/${x.j.id}/" tabindex="-1"><img src="${esc(imagenDe(x.j))}" alt="" ${ya && i < 4 ? `fetchpriority="${i < 2 ? "high" : "auto"}"` : 'loading="lazy"'} decoding="async"><em>−${x.dto} %</em></a>`).join("");
   const seccion = (id, t, sub) => grupos[id].length ? `<section class="ch-sec" id="${id}"><h2>${t} <small>${sub}</small></h2><div class="banners">${grupos[id].join("\n")}</div></section>` : "";
   const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
 <section class="ch-hero">
-<div class="ch-cinta" aria-hidden="true"><div class="ch-fila">${fila(cinta.slice(0, 7))}${fila(cinta.slice(0, 7))}</div><div class="ch-fila al-reves">${fila(cinta.slice(7))}${fila(cinta.slice(7))}</div></div>
+<div class="ch-cinta" aria-hidden="true"><div class="ch-fila">${fila(cinta.slice(0, 7), true)}${fila(cinta.slice(0, 7))}</div><div class="ch-fila al-reves">${fila(cinta.slice(7), true)}${fila(cinta.slice(7))}</div></div>
 <div class="ch-tx"><p class="ch-vivo"><i></i>Se actualizan solos varias veces al día</p><h1>Chollos de hoy</h1>
 <p class="resumen">Las mejores ofertas de videojuegos de hoy, por precio, por tienda y por plataforma.</p>
 <div class="ch-datos"><span><b data-n="${todos.size}">${todos.size}</b>chollos hoy</span><span><b>−<span data-n="${maxDto}">${maxDto}</span> %</b>el mayor descuento</span><span><b data-n="${nTiendas}">${nTiendas}</b>tiendas</span></div></div></section>
@@ -1087,7 +1088,8 @@ async function main() {
       .replace('<title>Pillaojuegos · Pillao Juegos: comparador de precios de videojuegos</title>', `<title>Pillao Juegos · ${reg.nombre}</title>`)
       .replace('content="Pillao Juegos: comparador de precios de videojuegos. Compara juegos digitales, en disco y de segunda mano en más de 40 tiendas españolas y encuentra el más barato."', `content="Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${reg.moneda === "EUR" ? "en euros" : "en dólares"} y actualizados cada pocas horas."`)
       .replace('<meta property="og:url" content="https://pillaojuegos.com/">', `<meta property="og:url" content="https://pillaojuegos.com/${D}/">`)
-      .replace('<html lang="es">', `<html lang="${reg.lang}">`);
+      .replace('<html lang="es">', `<html lang="${reg.lang}">`)
+      .replace("<body>", '<body class="latam">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
     await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
   }

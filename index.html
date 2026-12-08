@@ -273,11 +273,15 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .lista:empty { min-height: 150vh; }
 /* Lo mismo con la fila de plataformas, que se rellena al llegar los precios: así la página no baja de golpe */
 .quick #plataformas:empty { min-height: 33px; width: 100%; }
+/* Fuera de España no hay disco ni segunda mano: la fila de plataformas cabe en la misma línea */
+@media (min-width: 701px) { .latam .quick #plataformas:empty { width: auto; flex: 0 1 640px; min-height: 39px; } }
 @media (max-width: 700px) { .quick #plataformas:empty { min-height: 54px; } }
 /* Y con la tira de chollos destacados: su hueco se guarda hasta que llega la lista */
 .layout section:has(> .lista:empty) > .destacados[hidden] { display: block !important; visibility: hidden; min-height: 244px; }
 @media (max-width: 700px) { .layout section:has(> .lista:empty) > .destacados[hidden] { min-height: 252px; } }
-@media (max-width: 700px) { .layout section:has(> .lista:empty) .res-head h1 { flex-basis: 100%; min-height: 53px; } }
+/* Cabecera de resultados estable: en móvil el título va siempre en su línea y «Ordenar» debajo; en escritorio, una sola línea */
+.res-head { flex-wrap: nowrap; } .res-head h1 { min-width: 0; } .res-head .orden { flex: none; }
+@media (max-width: 700px) { .res-head { flex-wrap: wrap; } .res-head h1 { flex-basis: 100%; min-height: 53px; } }
 .lista.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-items: start; }
 .lista.cuadricula > .juego, .lista.cuadricula > .mas-juegos, .lista.cuadricula > .busca-vivo, .lista.cuadricula > .vacio { grid-column: 1 / -1; }
 .lista.cuadricula > .mas-juegos { justify-self: center; }
@@ -817,9 +821,9 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 @keyframes regIn { from { opacity: 0; transform: translateY(-8px) } }
 @media (max-width: 700px) { .reg-aviso { left: 12px; right: 12px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; animation-name: regInM; } }
 @keyframes regInM { from { opacity: 0; transform: translateY(16px) } }
-body.latam #formato, body.latam #estado-f { display: none !important; }
+.latam #formato, .latam #estado-f { display: none !important; }
 /* En LATAM no hay packs, ni particulares, ni juegos en disco de importación */
-body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam label.switch:has(#imp) { display: none !important; }
+.latam [data-dest="packs"], .latam label.switch:has(#part), .latam label.switch:has(#imp) { display: none !important; }
 /* Tarjetas regalo: monedas de juegos, saldo o suscripciones */
 .tj-sub{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}.tj-sub::-webkit-scrollbar{display:none}
 .tj-sub button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
