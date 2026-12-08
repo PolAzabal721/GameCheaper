@@ -932,11 +932,11 @@ ${dto >= 20 ? `<span class="b-dto">hasta −${dto} %</span>` : ""}<span class="b
   const cinta = [...todos.values()].filter((x) => imagenDe(x.j) && !IMG_BLOQ.test(imagenDe(x.j)) && x.dto >= 40 && (x.j.pop || 99999) <= 3000 && !/\b(ea sports|fc \d|fifa|nba 2k|madden|nhl|wwe|ufc)\b/i.test(x.j.titulo))
     .sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999)).slice(0, 14);
   // Las portadas que se ven nada más entrar se piden ya (es lo más grande de la pantalla en móvil); las copias de la cinta, cuando hagan falta
-  const fila = (xs, ya) => xs.map((x, i) => `<a class="ci" href="../juego/${x.j.id}/" tabindex="-1"><img src="${esc(imagenDe(x.j))}" alt="" ${ya === 1 && i < 2 ? 'fetchpriority="high"' : ya ? "" : 'loading="lazy"'} decoding="async"><em>−${x.dto} %</em></a>`).join("");
+  const fila = (xs, ya) => xs.map((x, i) => `<a class="ci" href="../juego/${x.j.id}/" tabindex="-1"><img src="${esc(imagenDe(x.j))}" alt="" ${ya && i < 2 ? 'fetchpriority="high"' : ya && i < 4 ? "" : 'loading="lazy"'} decoding="async"><em>−${x.dto} %</em></a>`).join("");
   const seccion = (id, t, sub) => grupos[id].length ? `<section class="ch-sec" id="${id}"><h2>${t} <small>${sub}</small></h2><div class="banners">${grupos[id].join("\n")}</div></section>` : "";
   const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
 <section class="ch-hero">
-<div class="ch-cinta" aria-hidden="true"><div class="ch-fila">${fila(cinta.slice(0, 7), 1)}${fila(cinta.slice(0, 7), 2)}</div><div class="ch-fila al-reves">${fila(cinta.slice(7), 2)}${fila(cinta.slice(7))}</div></div>
+<div class="ch-cinta" aria-hidden="true"><div class="ch-fila">${fila(cinta.slice(0, 7), 1)}${fila(cinta.slice(0, 7))}</div><div class="ch-fila al-reves">${fila(cinta.slice(7))}${fila(cinta.slice(7))}</div></div>
 <div class="ch-tx"><p class="ch-vivo"><i></i>Se actualizan solos varias veces al día</p><h1>Chollos de hoy</h1>
 <p class="resumen">Las mejores ofertas de videojuegos de hoy, por precio, por tienda y por plataforma.</p>
 <div class="ch-datos"><span><b data-n="${todos.size}">${todos.size}</b>chollos hoy</span><span><b>−<span data-n="${maxDto}">${maxDto}</span> %</b>el mayor descuento</span><span><b data-n="${nTiendas}">${nTiendas}</b>tiendas</span></div></div></section>
