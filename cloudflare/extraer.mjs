@@ -12,7 +12,7 @@ const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "..");
 export const PIEZAS = [
   "TIPOS", "AFILIADAS", "CALIDADES", "STEAM_IMG", "ROMANOS", "APODOS", "SOR_TEMAS", "cacheSor", "GOTY", "TGA_CAT", "TGA", "BAFTA", "DICE", "PREMIO_ALIAS", "PREMIO_DE",
   "total", "porPrecio", "subtipo", "calidadDe", "norm", "ofertasFiltradas", "nActivos", "fila", "filaC",
-  "esProximo", "esReciente", "urlsDe", "arteSorpresa", "mapaTitulos", "juegoDeSorpresa", "urlsImagen",
+  "esProximo", "esReciente", "fotoMs", "urlsDe", "arteSorpresa", "mapaTitulos", "juegoDeSorpresa", "urlsImagen",
   "normBusq", "indiceBusq", "unaLetra", "notaPalabra", "QS_TXT", "notaBusq", "distancia", "pares", "dice", "VOCAB", "parecidos",
   "claseTj", "esServidor", "claseSw", "premiosDe", "premio", "puntosPremio", "claveTitulo", "COLA_T", "IDIOMAS_T", "EDICION_T", "claveUnir",
   // Preparación de los datos al cargarlos (la usa el constructor del índice, para que quede igual que en la web)

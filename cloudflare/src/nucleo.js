@@ -138,6 +138,10 @@ export function crearNucleo(entorno) {
     }
   function esProximo(j) { return !!(j.reserva || (j.lanzamiento && j.lanzamiento > HOY)); }
   function esReciente(j) { return !!(j.lanzamiento && j.lanzamiento <= HOY && j.lanzamiento >= HACE_30); }
+  function fotoMs(u, w) {
+      if (!/^https:\/\/store-images\.s-microsoft\.com\//.test(u)) return u;
+      try { var x = new URL(u); x.searchParams.set("w", w); x.searchParams.set("q", "75"); x.searchParams.set("format", "jpg"); return x.toString(); } catch (e) { return u; }
+    }
   function urlsDe(v, vertical) {
       if (v.slice(0, 3) === "sc:") {
         var ap = v.slice(3).split("/")[0];
