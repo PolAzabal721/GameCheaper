@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const d = JSON.parse(readFileSync(process.argv[2], "utf8")); const P = d.prefijos || [];
 const larga = (u) => typeof u === "string" && u[0] === "~" ? (P[parseInt(u[1], 36)] || "") + u.slice(2) : u;
 const STEAM = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/";
-const urls = []; for (const j of d.juegos) for (const v0 of [j.img, j.cov]) { if (!v0) continue; let v = larga(v0); if (v.startsWith("sc:")) v = STEAM + v.slice(3); else if (v.startsWith("s:")) v = STEAM + v.slice(2) + "/header.jpg"; urls.push(v); }
+const urls = []; for (const j of d.juegos) for (const v0 of [j.img, j.cov].flat()) { if (!v0 || typeof v0 !== "string") continue; let v = larga(v0); if (v.startsWith("sc:")) v = STEAM + v.slice(3); else if (v.startsWith("s:")) v = STEAM + v.slice(2) + "/header.jpg"; urls.push(v); }
 const porHost = {}; for (const u of urls) { try { const h = new URL(u).host; (porHost[h] ||= []).push(u); } catch {} }
 const hosts = Object.entries(porHost).sort((a, b) => b[1].length - a[1].length).slice(0, 16);
 const H = { "accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8", "user-agent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" };
