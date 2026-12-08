@@ -13,16 +13,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
       - run: |
-          mkdir -p capturas; npm i --no-save lighthouse@12.6.1 >/dev/null 2>&1
-          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-          node prototipos/cls.mjs | tee -a capturas/cls.txt || true
-          git checkout -q --orphan proto-seo-capturas && git rm -rfq --cached . && git add -f capturas && git -c user.name=bot -c user.email=b@b commit -qm cls && git push -qf origin proto-seo-capturas
           mkdir -p capturas
-          for u in "https://pillaojuegos.com/" "https://pillaojuegos.com/chollos/" "https://pillaojuegos.com/us/" "https://pillaojuegos.com/latam/" "https://pillaojuegos.com/de/"; do for m in movil escritorio; do
-            n=$(echo "$u" | sed 's#https://pillaojuegos.com/##; s#/#_#g'); n=${n:-portada}
-            extra=""; [ $m = escritorio ] && extra="--preset=desktop"
-            for r in 1; do npx lighthouse "$u" $extra --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=capturas/lh-$n-$m-$r.json || true; done
-          done; done
-          node -e 'const fs=require("fs");for(const f of fs.readdirSync("capturas").filter(f=>f.startsWith("lh-"))){try{const j=JSON.parse(fs.readFileSync("capturas/"+f));const c=j.categories;console.log(f,Object.entries(c).map(([k,v])=>k+"="+Math.round(v.score*100)).join(" "),"LCP="+j.audits["largest-contentful-paint"].displayValue,"TBT="+j.audits["total-blocking-time"].displayValue,"CLS="+j.audits["cumulative-layout-shift"].displayValue)}catch(e){console.log(f,"error")}}' | tee capturas/lighthouse.txt
+          bash prototipos/crudo.sh || true
           git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan proto-seo-capturas && git rm -rfq --cached . && git add -f capturas && git commit -qm "Lighthouse" && git push -qf origin proto-seo-capturas
+          git checkout -q --orphan proto-seo-capturas && git rm -rfq --cached . && git add -f capturas && git commit -qm "Capturas" && git push -qf origin proto-seo-capturas
