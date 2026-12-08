@@ -335,7 +335,7 @@ function plantilla({ titulo, descripcion, canonica, raiz, cuerpo, jsonld, imagen
 <link rel="canonical" href="${canonica}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(titulo)}">
 <meta property="og:description" content="${esc(descripcion)}"><meta property="og:url" content="${canonica}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Pillao">${og}
 <link rel="icon" href="${raiz}favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="${raiz}favicon.ico" sizes="any"><link rel="icon" href="${raiz}icono-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="${raiz}icono-180.png">
-<script>try{var t=localStorage.getItem("pillao-tema")||sessionStorage.getItem("pillao-tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="stylesheet" href="${raiz}fonts/fuentes.css"><link rel="stylesheet" href="${raiz}paginas.css">
+<script>try{var t=localStorage.getItem("pillao-tema")||sessionStorage.getItem("pillao-tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="preload" href="${raiz}fonts/dab710cf25a2.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${raiz}fonts/a97232426709.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${raiz}fonts/fuentes.css"><link rel="stylesheet" href="${raiz}paginas.css">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 <script src="/idiomas.js" defer></script><script src="/aviso-ficha.js" defer></script>
 </head><body><header><div class="wrap"><a class="logo" href="${inicio || raiz}">Pillao<span>${MONEDA === "EUR" ? "€" : MONEDA === "GBP" ? "£" : "$"}</span></a><a class="ir-app" href="${inicio || raiz}">Ir al comparador →</a></div></header>
@@ -413,7 +413,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
   const filas = todas40.slice(0, VISIBLES).map(fila).join("");
   const resto = todas40.slice(VISIBLES).map(fila).join("");
   // La imagen del juego en grande (las de Microsoft se piden a más resolución)
-  const imgPoster = (imagenDe(j) || "").replace(/(store-images\.s-microsoft\.com\/image\/[^?]+)\?w=\d+/, "$1?w=1280") || null;
+  const imgPoster = (imagenDe(j) || "").replace(/(store-images\.s-microsoft\.com\/image\/[^?]+)\?w=\d+/, "$1?w=1280&q=80&format=jpg") || null;
   const dtoPoster = j.pvp && j.pvp > total(mejor) ? Math.round((1 - total(mejor) / j.pvp) * 100) : 0;
   // Termómetro: dónde está el precio de ahora entre el mínimo histórico y el precio normal
   const tope = j.pvp || Math.max(0, ...ofs.filter((o) => o.estado !== "usado").map((o) => o.regular || 0));

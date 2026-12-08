@@ -476,6 +476,8 @@
       });
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
   };
+  // Portada: si ya eligió idioma antes de que llegara este archivo (se carga sin frenar la página), se aplica ahora
+  if (window.PILLAO_IDIOMA_PEND) window.PILLAO_IDIOMA(window.PILLAO_IDIOMA_PEND);
   // Páginas sueltas (fichas de juegos, chollos, aviso legal): se traducen solas; el comparador lo llama él mismo
   if (!document.getElementById("reg-btn")) {
     var empezar = function () { window.PILLAO_IDIOMA(window.PILLAO_IDIOMA_ELEGIDO(/^\/(latam|mx|ar|br|cl|co|pe|ve|py)\//.test(location.pathname))); };

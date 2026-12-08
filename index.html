@@ -69,6 +69,14 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.ico" sizes="any"><link rel="icon" href="icono-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icono-180.png">
+<!-- Las letras de la web se piden lo primero (así no cambia la letra a media carga) y se abre conexión con las tiendas de donde
+     vienen más fotos de juegos (las fotos llegan antes) -->
+<link rel="preload" href="fonts/dab710cf25a2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/a97232426709.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://shared.akamai.steamstatic.com">
+<link rel="preconnect" href="https://store-images.s-microsoft.com">
+<link rel="preconnect" href="https://www.nintendo.com">
+<link rel="preconnect" href="https://static.kinguin.net">
 <link rel="stylesheet" href="fonts/fuentes.css">
 <style>
 /* Lineal de tienda: barra de búsqueda fija, filtros rápidos en chips, cada juego es una balda con su etiqueta de precio amarilla */
@@ -269,6 +277,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 /* Y con la tira de chollos destacados: su hueco se guarda hasta que llega la lista */
 .layout section:has(> .lista:empty) > .destacados[hidden] { display: block !important; visibility: hidden; min-height: 244px; }
 @media (max-width: 700px) { .layout section:has(> .lista:empty) > .destacados[hidden] { min-height: 252px; } }
+@media (max-width: 700px) { .layout section:has(> .lista:empty) .res-head h1 { flex-basis: 100%; min-height: 53px; } }
 .lista.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-items: start; }
 .lista.cuadricula > .juego, .lista.cuadricula > .mas-juegos, .lista.cuadricula > .busca-vivo, .lista.cuadricula > .vacio { grid-column: 1 / -1; }
 .lista.cuadricula > .mas-juegos { justify-self: center; }
@@ -1013,7 +1022,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       </div>
       <div class="grupo">
         <h3>Precio máximo</h3>
-        <div class="rango"><output id="pmax-out" for="pmax">Sin límite</output><input type="range" id="pmax" min="5" max="100" step="1" value="100"><div class="ext"><span id="pmax-min">5 €</span><span id="pmax-top">100 €</span></div></div>
+        <div class="rango"><output id="pmax-out" for="pmax">Sin límite</output><input type="range" id="pmax" aria-label="Precio máximo" min="5" max="100" step="1" value="100"><div class="ext"><span id="pmax-min">5 €</span><span id="pmax-top">100 €</span></div></div>
       </div>
       <div class="grupo" id="grupo-datos" hidden>
         <h3>Tus datos</h3>
@@ -1130,7 +1139,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   <div class="modal-in" id="modal-in"></div>
 </div>
 
-<script src="idiomas.js"></script>
+<!-- El traductor ya no frena la primera pintada: llega después y traduce lo que haya (en español de España no hace nada) -->
+<script src="idiomas.js" defer></script>
 <script src="banners.js"></script>
 <script type="application/json" id="datos-incrustados"></script>
 <script>
@@ -1880,7 +1890,12 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       var id = v.slice(2), h = STEAM_IMG + id + "/header.jpg";
       return vertical ? [STEAM_IMG + id + "/library_600x900.jpg", h] : [h];
     }
-    return [v];
+    return [fotoMs(v, 460)];
+  }
+  // Fotos de la tienda de Microsoft: se piden ya en JPG al tamaño que se ve (algunas vienen en PNG enormes: 296 KB → 43 KB)
+  function fotoMs(u, w) {
+    if (!/^https:\/\/store-images\.s-microsoft\.com\//.test(u)) return u;
+    try { var x = new URL(u); x.searchParams.set("w", w); x.searchParams.set("q", "75"); x.searchParams.set("format", "jpg"); return x.toString(); } catch (e) { return u; }
   }
   // ---------- Claves sorpresa: imagen propia según su nombre (las de la tienda no cargan) ----------
   // «Juego X or Mystery»: la portada de ese juego si está en el catálogo (con la etiqueta «¿o sorpresa?»)
@@ -2883,7 +2898,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     var ofs = j.ofertas.filter(function (o) { return o.stock !== false && o.estado !== "usado"; }).sort(function (a, b) { return total(a) - total(b); });
     var vistas = {}, lista = [];
     ofs.forEach(function (o) { var k = o.tienda + "|" + o.plataforma + "|" + o.formato; if (!vistas[k] && lista.length < 4) { vistas[k] = 1; lista.push(o); } });
-    var img = (j.img || "").replace(/\?w=\d+/, "?w=1100");
+    var img = fotoMs(larga(j.img || ""), 1100);
     var falta = Math.max(0, sale - new Date()), d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60;
     var div = document.createElement("div"); div.className = "gta-fondo"; div.setAttribute("role", "dialog"); div.setAttribute("aria-modal", "true"); div.setAttribute("aria-labelledby", "gta-t");
     div.innerHTML = '<div class="gta"><div class="gta-arte">' + (img ? '<img src="' + esc(img) + '" alt="Portada de ' + esc(j.titulo) + '" width="1100" height="619" fetchpriority="high">' : "") +
@@ -2947,7 +2962,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     function marcarIdioma() { [].forEach.call(menu.querySelectorAll("[data-lang]"), function (b) { b.setAttribute("aria-checked", b.dataset.lang === lang); }); if ($("reg-auto")) $("reg-auto").textContent = manual ? "Idioma elegido por ti." : "Elegido según el idioma de tu " + (matchMedia("(max-width: 700px)").matches ? "teléfono" : "navegador") + ". Puedes cambiarlo cuando quieras."; }
     marcarIdioma();
     menu.addEventListener("click", function (e) { var b = e.target.closest("[data-lang]"); if (!b || b.getAttribute("aria-disabled") === "true") return; e.stopPropagation(); if (b.dataset.lang === lang) return; lang = b.dataset.lang; manual = true; try { localStorage.setItem("pillao-idioma", lang); } catch (x) {} location.reload(); });
-    if (window.PILLAO_IDIOMA) window.PILLAO_IDIOMA(lang);
+    if (window.PILLAO_IDIOMA) window.PILLAO_IDIOMA(lang); else window.PILLAO_IDIOMA_PEND = lang;   // idiomas.js aún no ha llegado: lo aplica él al llegar
     // País (solo en Latinoamérica): filtra las claves y pone los precios en su moneda
     if (REGION === "latam") {
       $("bloque-pais").hidden = false;

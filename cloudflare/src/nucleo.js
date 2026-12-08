@@ -147,7 +147,7 @@ export function crearNucleo(entorno) {
         var id = v.slice(2), h = STEAM_IMG + id + "/header.jpg";
         return vertical ? [STEAM_IMG + id + "/library_600x900.jpg", h] : [h];
       }
-      return [v];
+      return [fotoMs(v, 460)];
     }
   function arteSorpresa(titulo, vertical) {
       var k = (vertical ? "v|" : "h|") + titulo;
