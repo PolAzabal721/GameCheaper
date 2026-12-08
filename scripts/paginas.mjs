@@ -28,8 +28,11 @@ const STEAM_IMG = "https://shared.akamai.steamstatic.com/store_item_assets/steam
 function imagenDe(j) {
   const v = j.img || j.cov;
   if (!v) return null;
-  if (v.startsWith("sc:")) return STEAM_IMG + v.slice(3);
+  // Steam: la cabecera (460×215, ~70 KB) en vez de la cápsula grande (616×353, ~140 KB): se ven igual de nítidas a ese tamaño
+  if (v.startsWith("sc:")) return STEAM_IMG + (/\/capsule_616x353\.jpg/.test(v) ? v.slice(3).split("/")[0] + "/header.jpg" : v.slice(3));
   if (v.startsWith("s:")) return STEAM_IMG + v.slice(2) + "/header.jpg";
+  // Microsoft: pedida ya en JPG y al tamaño que se ve (algunas vienen en PNG enormes)
+  if (/^https:\/\/store-images\.s-microsoft\.com\//.test(v)) { try { const x = new URL(v); x.searchParams.set("w", "460"); x.searchParams.set("q", "75"); x.searchParams.set("format", "jpg"); return x.toString(); } catch { return v; } }
   return /^https:\/\//.test(v) ? v : null;
 }
 

@@ -1842,6 +1842,8 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   function urlsDe(v, vertical) {
     if (v.slice(0, 3) === "sc:") {
       var ap = v.slice(3).split("/")[0];
+      // En horizontal, la cabecera (460×215, la mitad de peso) y, si falla, la cápsula grande
+      if (!vertical && /\/capsule_616x353\.jpg/.test(v)) return [STEAM_IMG + ap + "/header.jpg", STEAM_IMG + v.slice(3)];
       return [STEAM_IMG + v.slice(3), STEAM_IMG + ap + (vertical ? "/library_600x900.jpg" : "/header.jpg"), STEAM_IMG + ap + "/header.jpg"];
     }
     if (v.slice(0, 2) === "s:") {
