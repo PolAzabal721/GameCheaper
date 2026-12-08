@@ -1,4 +1,18 @@
 PILLAO JUEGOS EN CLOUDFLARE — lo nuevo de esta sesión (8-dic-2026)
+
+RESUMEN PARA EL SIGUIENTE CLAUDE (cierre 8-dic-2026, ~02:40)
+- Rama de trabajo: cloudflare-nuevo (sale de cf-fase1 @ 1f4157c). Nada en main ni en cf-fase1.
+- Estado: comprobador 500 de 500 iguales; modo servidor probado en local (escritorio y móvil) sin errores;
+  arranque ligero con precios-srv.json y vuelta automática a lo de siempre si algo falla;
+  parecidos() 2,4 veces más rápido (y casi instantáneo al repetir palabras), mismo resultado exacto.
+- Lighthouse móvil en local (sin compresión): de siempre 8 → modo servidor 29; bloqueo 22,4 s → 0,4 s.
+- Siguiente: (a) juntar esta rama con cf-fase1 cuando Pol lo vea bien (cf-fase1 despliega la dirección de
+  prueba con cf-prueba.yml); (b) medir allí Lighthouse de verdad y capturas; (c) enseñárselo a Pol y
+  esperar «súbelo»; (d) imágenes grandes de la portada e idiomas.js (368 KB, solo hace falta fuera de España).
+- Rama vieja resumen-claude-8dic: borrarla (GitHub cortaba la conexión al intentarlo).
+- Herramientas nuevas: cloudflare/servidor_local.mjs (portada + API en local) y cloudflare/instrumentar.mjs
+  (portada preparada para el comprobador).
+
 ==================================================================
 Esta rama sale de cf-fase1 (commit 1f4157c) y solo lleva el trabajo nuevo de Cloudflare.
 Nada está en main. Pol tiene que ver y decir «súbelo» antes de integrar nada.
@@ -98,6 +112,8 @@ POR DÓNDE SEGUIR
    - parecidos() la primera vez sigue tardando ~1 s por búsqueda en el ordenador de pruebas: se podría
      acelerar la comparación con el vocabulario (distancia y pares) si hiciera falta.
    - Decidir con Pol lo de «se queda la lista anterior mientras responde» en el modo servidor.
+   - cf_subir.mjs reparte por tamaño (más de 20 MB a R2), así que precios-srv.json irá como archivo normal;
+     comprobarlo al desplegar.
    - Después, pasos 3-5 del plan: desplegar en la dirección de prueba, medir Lighthouse (antes 37), capturas,
      enseñárselo a Pol y esperar su «súbelo». Esta rama (cloudflare-nuevo) sale de cf-fase1: al acabar,
      juntarla con cf-fase1.
