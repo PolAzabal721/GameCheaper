@@ -56,6 +56,8 @@ jobs:
             for i in 1 2 3; do npx -y lighthouse@12 "$u" --only-categories=performance --form-factor=mobile --output=json --output-path=lh-$v-$i.json --quiet --chrome-flags="--headless=new --no-sandbox" || true; done
             node -e 'const fs=require("fs");const v=process.argv[1];const rs=[1,2,3].map(i=>"lh-"+v+"-"+i+".json").filter(fs.existsSync).map(f=>JSON.parse(fs.readFileSync(f)));const md=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];const au=k=>md(rs.map(r=>r.audits[k].numericValue));console.log(`LIGHTHOUSE ${v}: nota ${Math.round(md(rs.map(r=>r.categories.performance.score))*100)}/100 · FCP ${(au("first-contentful-paint")/1000).toFixed(1)} s · LCP ${(au("largest-contentful-paint")/1000).toFixed(1)} s · bloqueo ${Math.round(au("total-blocking-time"))} ms · CLS ${au("cumulative-layout-shift").toFixed(3)} · Speed Index ${(au("speed-index")/1000).toFixed(1)} s · peso ${(au("total-byte-weight")/1048576).toFixed(1)} MB`)' $v
           done
+          node cloudflare/cls_vivo.mjs https://pillao-web.pillao-bb5842.workers.dev/ prueba || true
+          node cloudflare/cls_vivo.mjs https://pillaojuegos.com/ real || true
           mkdir -p capturas; cp lh-real-1.json lh-prueba-1.json capturas/ 2>/dev/null || true; node scripts/cf_capturas.mjs https://pillaojuegos.com https://pillao-web.pillao-bb5842.workers.dev capturas | grep -v DeprecationWarning
           git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git checkout -q --orphan cf-capturas && git rm -rfq --cached . && git add capturas && git commit -qm "Capturas real contra prueba" && git push -qf origin cf-capturas
