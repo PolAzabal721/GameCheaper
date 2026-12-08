@@ -344,7 +344,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 </head><body><header><div class="wrap"><a class="logo" href="${inicio || raiz}">Pillao<span>${MONEDA === "EUR" ? "€" : MONEDA === "GBP" ? "£" : "$"}</span></a><a class="ir-app" href="${inicio || raiz}">Ir al comparador →</a></div></header>
 <main class="wrap">${cuerpo}</main>
 <footer><div class="wrap">Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.
-<nav><a href="${raiz}legal.html#aviso-legal">Aviso legal</a><a href="${raiz}legal.html#condiciones">Condiciones de uso</a><a href="${raiz}legal.html#privacidad">Privacidad</a><a href="${raiz}legal.html#cookies">Cookies</a></nav></div></footer>
+<nav><a href="${raiz}quienes-somos/">Quiénes somos</a><a href="${raiz}legal.html#aviso-legal">Aviso legal</a><a href="${raiz}legal.html#condiciones">Condiciones de uso</a><a href="${raiz}legal.html#privacidad">Privacidad</a><a href="${raiz}legal.html#cookies">Cookies</a></nav></div></footer>
 <script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;if(t.closest(".b-covs"))t.remove();else if(t.closest(".of")){var s=document.createElement("span");s.className="sin-img";t.replaceWith(s)}},true);</script>
 ${contador()}
 </body></html>
@@ -440,6 +440,29 @@ ${respuestaYPreguntas(j, conStock.length ? conStock : ofs, tiendaPorId, nTiendas
 ${(() => { const sg = !pre && SAGAS_OK.find((o) => o.saga.test(j.titulo)); return sg ? `<p class="saga-l"><a href="${R}${sg.ruta}/">Todos los juegos de ${esc(sg.corto)} y su precio →</a></p>` : ""; })()}
 ${relacionados.length ? `<h2>Otros juegos</h2><ul class="mas">${relacionados.map((r) => `<li><a href="../${r.id}/">${esc(r.titulo)}</a></li>`).join("")}</ul>` : ""}`;
   return plantilla({ titulo, descripcion, canonica, raiz: R, cuerpo, jsonld, imagen: imgPoster, inicio: INI });
+}
+
+// «Quiénes somos»: quién hace Pillao, cómo se comparan los precios y cómo se gana dinero (Google y los buscadores con IA valoran
+// saber quién está detrás de una web). Cada frase en su etiqueta para que idiomas.js la traduzca entera.
+function paginaQuienes(datos) {
+  const nT = new Set(datos.juegos.flatMap((j) => (j.ofertas || []).map((o) => o.tienda))).size, nP = datos.juegos.length, nO = datos.juegos.reduce((s, j) => s + (j.ofertas || []).length, 0);
+  const miles = (n) => n.toLocaleString("es-ES");
+  const cuerpo = `${volver("../")}
+<h1>Quiénes somos</h1>
+<p class="resumen">Pillao es un comparador independiente de precios de videojuegos: buscamos dónde está más barato cada juego, tarjeta regalo y programa, y te llevamos a la tienda.</p>
+<h2>Quién está detrás</h2>
+<p><span>Pillao lo fundó y lo dirige Pol Azabal, su CEO, junto al equipo de Pillao.</span> <span>Lo hacemos en España para que comprar juegos baratos sea fácil y sin trampas.</span></p>
+<h2>Cómo comparamos los precios</h2>
+<p><span>Leemos los catálogos oficiales de ${nT} tiendas varias veces al día.</span> <span>Ahora mismo comparamos ${miles(nP)} productos y ${miles(nO)} ofertas solo en España, y además tenemos precios de Europa, Estados Unidos y Latinoamérica.</span> <span>Cada ficha dice cuándo se actualizó.</span></p>
+<h2>Cómo ganamos dinero</h2>
+<p><span>Algunos enlaces son de afiliado: si compras, la tienda nos paga una pequeña comisión.</span> <span>A ti te cuesta lo mismo y nunca cambia el orden: siempre sale primero el precio más barato, pague o no la tienda.</span></p>
+<h2>Contacto</h2>
+<p><a href="https://t.me/pillaoChollos">Telegram</a> · <a href="https://www.tiktok.com/@pillao_juegos">TikTok</a></p>`;
+  const jsonld = [{ "@context": "https://schema.org", "@type": "AboutPage", url: SITIO + "quienes-somos/", name: "Quiénes somos | Pillao",
+    mainEntity: { "@type": "Organization", name: "Pillao", alternateName: "Pillaojuegos", url: SITIO, logo: SITIO + "icono-192.png",
+      founder: { "@type": "Person", name: "Pol Azabal", jobTitle: "CEO" }, sameAs: ["https://www.tiktok.com/@pillao_juegos", "https://t.me/pillaoChollos"] } }];
+  return plantilla({ titulo: "Quiénes somos | Pillao", descripcion: "Quién hace Pillao, cómo comparamos los precios de videojuegos de decenas de tiendas y cómo ganamos dinero sin que te cueste más.",
+    canonica: SITIO + "quienes-somos/", raiz: "../", cuerpo, jsonld });
 }
 
 // Respuesta directa y preguntas frecuentes de cada ficha (lo que citan Google y los buscadores con IA: ChatGPT, Perplexity…), con los
@@ -1101,6 +1124,7 @@ async function main() {
 
   // 3. Páginas de ofertas por búsqueda
   for (const o of OFERTAS) { await mkdir(join(SALIDA, o.ruta), { recursive: true }); await writeFile(join(SALIDA, o.ruta, "index.html"), paginaOfertas(datos, tiendaPorId, o)); }
+  await mkdir(join(SALIDA, "quienes-somos"), { recursive: true }); await writeFile(join(SALIDA, "quienes-somos", "index.html"), paginaQuienes(datos));
   await mkdir(join(SALIDA, "chollos"), { recursive: true }); await writeFile(join(SALIDA, "chollos", "index.html"), paginaChollos(datos)); await writeFile(join(SALIDA, "chollos", "feed.xml"), FEED_CHOLLOS);
 
   // 3b. Google: cada página dice cuáles son sus versiones para las otras regiones (hreflang), para que en cada país
@@ -1153,7 +1177,7 @@ async function main() {
   await mkdir(join(SALIDA, "juegos"), { recursive: true });
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas));
   const dia = datos.actualizado.slice(0, 10);
-  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
+  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
   // Google admite como mucho 50.000 direcciones por mapa: se parte en trozos y sitemap.xml es el índice de todos
   const TROZO = 40000, trozos = [];
   for (let k = 0; k < urls.length; k += TROZO) {
