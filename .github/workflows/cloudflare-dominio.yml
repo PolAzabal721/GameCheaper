@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+      CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       ACCION: ${{ inputs.accion }}
     steps:
       - name: Dominio
@@ -43,6 +44,11 @@ jobs:
               r=$(curl -sS -X PUT "${H[@]}" "$A/zones/$Z/bot_management" --data "$nuevo"); echo "  con «$v»: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"
               echo "$r" | jq -e .success >/dev/null && break
             done
+          elif [ "$ACCION" = estadisticas ]; then
+            # Web Analytics de Cloudflare: su script lo bloquea la política de seguridad de la web (solo deja errores); se quita la inyección automática
+            curl -sS "${H[@]}" "$A/accounts/$CUENTA/rum/site_info/list" | jq -c '[.result[]? | {site_tag, host: .ruleset.zone_name, auto_install}] // .errors'
+            for s in $(curl -sS "${H[@]}" "$A/accounts/$CUENTA/rum/site_info/list" | jq -r '.result[]? | select(.auto_install==true) | .site_tag'); do
+              curl -sS -X PUT "${H[@]}" "$A/accounts/$CUENTA/rum/site_info/$s" --data '{"auto_install":false}' | jq -c '{success, errors: [.errors[]?.message]}'; done
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done
