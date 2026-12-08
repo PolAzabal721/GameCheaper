@@ -1,7 +1,7 @@
 name: Publicar web
 
 # Construye la web con una página por juego (para que Google las encuentre) y la publica en Cloudflare (la que ve la gente) y en
-# GitHub Pages (respaldo).
+# GitHub Pages (respaldo, solo en la publicación diaria de las 4:17 UTC).
 # Requiere: Settings → Pages → Build and deployment → Source: «GitHub Actions».
 on:
   push:
@@ -11,6 +11,9 @@ on:
     workflows: ["Actualizar precios", "Actualizar precios de Francia", "Actualizar precios de Portugal, Italia, Bélgica y Reino Unido"]
     types: [completed]
   workflow_dispatch:
+  # Copia de respaldo en GitHub Pages: solo una vez al día (la web sale de Cloudflare en cada publicación)
+  schedule:
+    - cron: "17 4 * * *"
 
 permissions:
   contents: read
@@ -62,32 +65,35 @@ jobs:
         if: steps.cf.outcome == 'failure' || steps.cfsubir.outcome == 'failure'
         run: echo "::warning::Cloudflare NO se ha actualizado en esta publicación (sigue la versión anterior). Mira el paso «Cloudflare - preparar» o «subir»."
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: github.event_name == 'schedule'
         with:
           path: _site
       # El artefacto tarda unos segundos en estar disponible: se espera antes de publicar
       - name: Esperar a que el artefacto esté listo
+        if: github.event_name == 'schedule'
         run: sleep 45
       # La web pesa más de 400 MB y GitHub Pages tarda más de 10 min en copiarla: se le dan 40 min.
       # Si falla (límite de publicaciones por hora, artefacto aún no visible…), se reintenta hasta 2 veces más
       - id: despliegue
+        if: github.event_name == 'schedule'
         continue-on-error: true
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           timeout: 2400000
       - name: Esperar antes de reintentar
-        if: steps.despliegue.outcome == 'failure'
+        if: github.event_name == 'schedule' && (steps.despliegue.outcome == 'failure')
         run: sleep 180
       - id: despliegue2
-        if: steps.despliegue.outcome == 'failure'
+        if: github.event_name == 'schedule' && (steps.despliegue.outcome == 'failure')
         continue-on-error: true
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           timeout: 2400000
       - name: Esperar otra vez
-        if: steps.despliegue.outcome == 'failure' && steps.despliegue2.outcome == 'failure'
+        if: github.event_name == 'schedule' && (steps.despliegue.outcome == 'failure' && steps.despliegue2.outcome == 'failure')
         run: sleep 300
       - id: despliegue3
-        if: steps.despliegue.outcome == 'failure' && steps.despliegue2.outcome == 'failure'
+        if: github.event_name == 'schedule' && (steps.despliegue.outcome == 'failure' && steps.despliegue2.outcome == 'failure')
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           timeout: 2400000
