@@ -1,9 +1,13 @@
 #!/bin/bash
-npm i --no-save lighthouse@12.6.1 >/dev/null 2>&1; npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-export CHROME_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')
-for u in https://pillaojuegos.com/chollos/ https://pillaojuegos.com/; do n=$(echo $u | md5sum | cut -c1-6)
-  npx lighthouse "$u" --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=capturas/lh-$n.json >/dev/null 2>&1
-  node -e 'const j=require(process.argv[1]);const it=j.audits["network-requests"].details.items;console.log(process.argv[2],"perf",Math.round(j.categories.performance.score*100),"LCP",j.audits["largest-contentful-paint"].displayValue,"total KB",Math.round(it.reduce((a,b)=>a+(b.transferSize||0),0)/1024));it.sort((a,b)=>(b.transferSize||0)-(a.transferSize||0)).slice(0,15).forEach(i=>console.log("  ",Math.round((i.transferSize||0)/1024)+"KB",i.resourceType,i.url.slice(0,130)))' "$PWD/capturas/lh-$n.json" "$u"
-done | tee capturas/imgs.txt
-for u in "https://static.kinguin.net/cdn-cgi/image/w=300,q=80,format=auto/media/images/products/_esethomesecessential2.jpg" "https://static.kinguin.net/media/images/products/_esethomesecessential2.jpg" "https://images.weserv.nl/?url=static.kinguin.net/media/images/products/_esethomesecessential2.jpg&w=300&output=webp"; do
-  echo "$(curl -s -o /dev/null -w '%{http_code} %{size_download} %{content_type}' "$u") $u"; done | tee -a capturas/imgs.txt
+for u in "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/header.jpg" "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/capsule_467x181.jpg" "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/capsule_231x87.jpg" "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/capsule_sm_120.jpg" "https://store-images.s-microsoft.com/image/apps.8573.70508585950767585.c06e59bb-7d80-4022-a1ab-3b4e6b94f58d.9784170a-52bc-4728-9cd?w=320" "https://images.todoconsolas.com/specific_photos/400/285417-specific_photo1.jpg" "https://images.todoconsolas.com/specific_photos/300/285417-specific_photo1.jpg"; do
+  echo "$(curl -s -o /tmp/x -w '%{http_code} %{size_download} %{content_type}' "$u") $(python3 -c "
+import struct,sys
+d=open('/tmp/x','rb').read()
+i=2
+w=h='?'
+while i<len(d)-9 and d[:2]==b'\xff\xd8':
+  if d[i]!=0xFF: break
+  m=d[i+1]; L=struct.unpack('>H',d[i+2:i+4])[0]
+  if m in (0xC0,0xC2): h,w=struct.unpack('>HH',d[i+5:i+9]); break
+  i+=2+L
+print(w,'x',h)") $u"; done | tee capturas/imgs.txt
