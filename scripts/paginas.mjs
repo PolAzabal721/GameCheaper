@@ -103,6 +103,7 @@ const TIPO = { dlc: "DLC", edicion: "Edición especial", tarjeta: "Tarjeta regal
 // Se usa el mismo traductor que la web (idiomas.js): así las páginas de /de/, /fr/, /pt/, /it/, /be/, /nl/, /us/ y /latam/ ya salen en alemán, francés,
 // inglés y español de América en el HTML que lee Google, sin esperar a que el navegador las traduzca.
 let TRADUCIR = null;
+let FAQ_ES = [];   // preguntas frecuentes de la portada (para /ai/faq.json)
 async function cargarTraductor() {
   if (TRADUCIR) return TRADUCIR;
   const ctx = { window: {}, document: { getElementById: () => ({}), readyState: "complete", addEventListener() {} }, navigator: { userAgent: "", languages: [] }, location: { pathname: "/" }, localStorage: { getItem: () => null }, WeakMap, Set, Map, console };
@@ -155,6 +156,15 @@ async function* htmlsDe(dir) {
   }
 }
 
+// Preguntas frecuentes de la portada (las que se ven abajo del todo) también como datos para Google y las IA, en el idioma de la página
+function faqPortada(html) {
+  const sec = html.match(/<section class="faq-portada"[\s\S]*?<\/section>/); if (!sec) return { html, pares: [] };
+  const limpio = (t) => DESC(t.replace(/<[^>]+>/g, "")).trim();
+  const pares = [...sec[0].matchAll(/<summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p>/g)].map((m) => [limpio(m[1]), limpio(m[2])]);
+  if (!pares.length || html.includes('"@type":"FAQPage"')) return { html, pares };
+  const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: pares.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  return { html: html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`), pares };
+}
 // Portada (todas las regiones): hora del último precio en el pie, enlace al RSS de chollos de esa región y fecha para Google y las IA
 function geoPortada(html, pre, actualizado) {
   const d = new Date(actualizado || Date.now()), iso = d.toISOString(), feed = `${SITIO}${pre}chollos/feed.xml`;
@@ -1025,6 +1035,7 @@ async function main() {
       let html = await readFile(join(RAIZ, f), "utf8");
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
+      if (f === "index.html") { const r = faqPortada(html); html = r.html; FAQ_ES = r.pares; }
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
@@ -1196,6 +1207,7 @@ async function main() {
       // Todo el HTML ya en el idioma del país (también la portada del comparador): Google y los robots de IA no ejecutan JavaScript
       // y antes leían la portada de /de/, /us/… en español. Lo que pinta el JavaScript después lo sigue traduciendo idiomas.js en el navegador.
       html = traducirHtml(html, LANG_REG[r.id], tr);
+      if (html.includes('id="reg-btn"')) html = faqPortada(html).html;
       html = html
         .replace(/<html lang="[^"]*">/, `<html lang="${IDIOMA_REG[r.id]}">`).replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE_REG[r.id]}">`);
       await writeFile(f, html); nT++;
@@ -1243,6 +1255,7 @@ async function main() {
   // Para los buscadores con IA: permisos (/.well-known/ai.txt) y resumen de la web (/ai/summary.json)
   await mkdir(join(SALIDA, ".well-known"), { recursive: true }); await mkdir(join(SALIDA, "ai"), { recursive: true });
   await writeFile(join(SALIDA, ".well-known", "ai.txt"), `# Pillao Juegos: permisos para IA\nUser-Agent: *\nAllow: /\nDisallow: /panel.html\n# Resumen para IA: ${SITIO}llms.txt\n# Datos de la web: ${SITIO}ai/summary.json\n# Contacto: contacto@pillaojuegos.com\n`);
+  if (FAQ_ES.length) await writeFile(join(SALIDA, "ai", "faq.json"), JSON.stringify({ name: "Pillao Juegos", url: SITIO, faq: FAQ_ES.map(([question, answer]) => ({ question, answer })) }, null, 1) + "\n");
   await writeFile(join(SALIDA, "ai", "summary.json"), JSON.stringify({ name: "Pillao Juegos", url: SITIO, description: "Comparador independiente de precios de videojuegos: juegos digitales, claves, en disco y de segunda mano, DLC, tarjetas regalo y software en más de 40 tiendas, actualizado varias veces al día.", updated: new Date(datos.actualizado || Date.now()).toISOString(), regions: REGIONES.filter((r) => r.hay).map((r) => ({ id: r.id, url: SITIO + r.id + "/" })), languages: ["es", "es-419", "en", "pt", "de", "fr", "it", "nl"], llms: SITIO + "llms.txt", feed: SITIO + "chollos/feed.xml", sitemap: SITIO + "sitemap.xml", contact: "contacto@pillaojuegos.com", about: SITIO + "quienes-somos/" }, null, 2) + "\n");
   console.log(`Web lista en _site: ${n} páginas de juego, sitemap con ${urls.length} direcciones en ${trozos.length} trozos (${SITIO}).`);
 }
