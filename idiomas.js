@@ -430,6 +430,31 @@
     return t.split(" · ").map(function (p) { var v = trozo(p, k); return v == null ? p : v; }).join(" · ");
   }
   // Para generar las páginas de cada país ya traducidas (scripts/paginas.mjs las traduce al publicar)
+  // Fichas: respuesta directa y preguntas frecuentes (scripts/paginas.mjs, respuestaYPreguntas). Cada frase llega entera en su etiqueta
+  (function () {
+    var P = "([\\d.,]+\\s?€)";
+    var FORMAS = { en: { "digital": "digital", "en disco": "physical", "de segunda mano": "pre-owned" }, pt: { "digital": "digital", "en disco": "física", "de segunda mano": "usada" },
+      de: { "digital": "digital", "en disco": "auf Disc", "de segunda mano": "gebraucht" }, fr: { "digital": "numérique", "en disco": "physique", "de segunda mano": "d'occasion" },
+      it: { "digital": "digitale", "en disco": "fisico", "de segunda mano": "usato" }, nl: { "digital": "digitaal", "en disco": "fysiek", "de segunda mano": "tweedehands" } };
+    var F = {
+      en: ["Where is $1 cheapest?", "Right now, the cheapest price for $1 is $2 at $3 ($4, $5).", "We compared it across $1 deals from $2 stores.", "Its usual price is around $1.", "The lowest price we've seen is $1.", "On disc, from $1 at $2.", "How much does $1 cost on $2?", "From $1 at $2 ($3).", "What is the lowest price $1 has had?", "Create an alert with the bell and we'll email you if it drops.", "Is $1 available pre-owned?", "Yes, from $1 at $2.", "There are no pre-owned offers right now."],
+      pt: ["Onde está mais barato $1?", "Neste momento, o preço mais barato de $1 é $2 em $3 ($4, $5).", "Comparámos em $1 ofertas de $2 lojas.", "O preço normal ronda os $1.", "O mínimo histórico que vimos é $1.", "Em disco, desde $1 em $2.", "Quanto custa $1 em $2?", "Desde $1 em $2 ($3).", "Qual foi o preço mais baixo de $1?", "Crie um alerta com o sino e avisamos por e-mail se baixar.", "Há $1 em segunda mão?", "Sim, desde $1 em $2.", "Neste momento não há ofertas em segunda mão."],
+      de: ["Wo ist $1 am günstigsten?", "Aktuell ist der günstigste Preis für $1 $2 bei $3 ($4, $5).", "Wir haben $1 Angebote aus $2 Shops verglichen.", "Der übliche Preis liegt bei etwa $1.", "Der niedrigste Preis, den wir gesehen haben, ist $1.", "Auf Disc ab $1 bei $2.", "Wie viel kostet $1 für $2?", "Ab $1 bei $2 ($3).", "Was war der niedrigste Preis für $1?", "Erstelle mit der Glocke einen Preisalarm, dann schreiben wir dir, wenn er sinkt.", "Gibt es $1 gebraucht?", "Ja, ab $1 bei $2.", "Im Moment gibt es keine gebrauchten Angebote."],
+      fr: ["Où $1 est-il le moins cher ?", "En ce moment, le prix le plus bas de $1 est de $2 chez $3 ($4, $5).", "Nous l'avons comparé sur $1 offres de $2 boutiques.", "Son prix habituel tourne autour de $1.", "Le prix le plus bas que nous ayons vu est de $1.", "En version physique, à partir de $1 chez $2.", "Combien coûte $1 sur $2 ?", "À partir de $1 chez $2 ($3).", "Quel a été le prix le plus bas de $1 ?", "Crée une alerte avec la cloche et nous t'écrirons s'il baisse.", "Existe-t-il $1 d'occasion ?", "Oui, à partir de $1 chez $2.", "Il n'y a pas d'offres d'occasion pour le moment."],
+      it: ["Dove costa meno $1?", "In questo momento, il prezzo più basso di $1 è $2 su $3 ($4, $5).", "L'abbiamo confrontato su $1 offerte di $2 negozi.", "Il suo prezzo abituale si aggira sui $1.", "Il prezzo più basso che abbiamo visto è $1.", "In versione fisica, da $1 su $2.", "Quanto costa $1 su $2?", "Da $1 su $2 ($3).", "Qual è stato il prezzo più basso di $1?", "Crea un avviso con la campanella e ti scriviamo se scende.", "C'è $1 usato?", "Sì, da $1 su $2.", "Al momento non ci sono offerte di usato."],
+      nl: ["Waar is $1 het goedkoopst?", "Op dit moment is de laagste prijs voor $1 $2 bij $3 ($4, $5).", "We hebben $1 aanbiedingen van $2 winkels vergeleken.", "De normale prijs ligt rond $1.", "De laagste prijs die we hebben gezien is $1.", "Fysiek vanaf $1 bij $2.", "Hoeveel kost $1 op $2?", "Vanaf $1 bij $2 ($3).", "Wat was de laagste prijs van $1?", "Maak een prijsalarm met de bel en we mailen je als de prijs daalt.", "Is $1 tweedehands te koop?", "Ja, vanaf $1 bij $2.", "Er zijn op dit moment geen tweedehands aanbiedingen."] };
+    var ES = [/^¿Dónde está más barato (.+)\?$/, new RegExp("^Ahora mismo, el precio más barato de (.+) es " + P + " en (.+) \\(([^()]+), (digital|en disco|de segunda mano)\\)\\.$"),
+      /^Lo hemos comparado en (\d+) ofertas? de (\d+) tiendas?\.$/, new RegExp("^Su precio normal ronda los " + P + "\\.$"), new RegExp("^El mínimo histórico que hemos visto es " + P + "\\.$"),
+      new RegExp("^En disco, desde " + P + " en (.+)\\.$"), /^¿Cuánto cuesta (.+) en ([^?]+)\?$/, new RegExp("^Desde " + P + " en (.+) \\((digital|en disco|de segunda mano)\\)\\.$"),
+      /^¿Cuál ha sido el precio más bajo de (.+)\?$/, /^Crea un aviso con la campana y te escribimos si baja\.$/, /^¿Hay (.+) de segunda mano\?$/, new RegExp("^Sí, desde " + P + " en (.+)\\.$"), /^Ahora mismo no hay ofertas de segunda mano\.$/];
+    Object.keys(F).forEach(function (l) {
+      if (!REGLAS[l]) return;
+      ES.forEach(function (re, i) {
+        REGLAS[l].push([re, function () { var a = [].slice.call(arguments, 1, -2); var fo = FORMAS[l];
+          return F[l][i].replace(/\$(\d)/g, function (m, k) { var v = a[k - 1]; return fo[v] !== undefined ? fo[v] : v; }); }]);
+      });
+    });
+  })();
   window.PILLAO_TRADUCIR = traducir;
   var LANG = "es-ES", hechos = new WeakMap(), ATTR = ["placeholder", "aria-label", "title"];
   function nodoTexto(n) {

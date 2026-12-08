@@ -262,6 +262,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .mas-ch{margin-top:26px}.saltos.otras{gap:10px 12px;margin:0 0 36px}.saltos.otras a{padding:8px 16px}
 .saga-l{margin:18px 0 6px}.saga-l a{font-weight:600;color:var(--accent,inherit);text-underline-offset:3px}
 .faq{margin-bottom:8px}
+.respuesta{margin:18px 0 6px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.respuesta h2{margin:0 0 6px;font-size:18px}
+.respuesta p{margin:0;line-height:1.55}
 .banners{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
 .ch-hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(120% 140% at 0% 0%,#2a1d5c 0,#141a2e 45%,#0b0e1a 100%);color:#fff;padding:34px 26px 26px;margin:6px 0 14px;isolation:isolate}
 .ch-cinta{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;opacity:.38;transform:rotate(-8deg) scale(1.25);z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 35%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 35%,#000 100%)}
@@ -430,12 +433,34 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
 <section class="poster${imgPoster ? "" : " sin-img"}">${imgPoster ? `<img src="${esc(imgPoster)}" alt="Portada de ${esc(j.titulo)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="poster-in"><div class="poster-d">${j.tipo && TIPO[j.tipo] ? `<span class="tipo">${TIPO[j.tipo]}</span> ` : ""}<h1>${esc(j.titulo)}</h1>
 <div class="plats">${plats.map((p) => `<span class="plat">${esc(p)}</span>`).join("")}</div>
 <p class="resumen">Comparamos <b>${ofs.length} oferta${ofs.length === 1 ? "" : "s"}</b> de <b>${nTiendas} tienda${nTiendas === 1 ? "" : "s"}</b>` +
-    (minimo ? ` · Mínimo histórico <b>${eur(minimo)}</b>` : "") + (j.pvp && j.pvp > total(mejor) ? ` · Precio normal <b>${eur(j.pvp)}</b>` : "") + ` · Actualizado el ${fecha}</p></div>
+    (minimo ? ` · Mínimo histórico <b>${eur(minimo)}</b>` : "") + (j.pvp && j.pvp > total(mejor) ? ` · Precio normal <b>${eur(j.pvp)}</b>` : "") + ` · Actualizado el ${fecha}${pre ? "" : ", " + new Date(actualizado).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p></div>
 <div class="precio-fila"><div class="etiqueta"><small>Mejor precio</small><b>${eur(total(mejor))}</b><span>${esc(tm)} · ${esc(mejor.plataforma || "")}</span>${dtoPoster >= 5 ? `<i class="poster-dto">−${dtoPoster}%</i>` : ""}</div><a class="campana" rel="nofollow" href="${INI}?aviso=${encodeURIComponent(j.id)}" data-id="${esc(j.id)}" data-titulo="${esc(j.titulo)}" data-ahora="${total(mejor).toFixed(2)}"${minimo ? ` data-min="${(+minimo).toFixed(2)}"` : ""} data-moneda="${MONEDA}" data-api="${esc(BUSCADOR)}"${EN_REGION ? "" : ' data-hist="1"'} aria-label="Ver historial y crear aviso de precio" title="Ver historial y crear aviso de precio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></a></div>${termometro}</div></section>
 <div class="lista-of"><ul>${filas}</ul>${resto ? `<details><summary><span class="c">Ver las ${todas40.length} ofertas</span><span class="a">Ver menos</span></summary><ul>${resto}</ul></details>` : ""}</div>
+${respuestaYPreguntas(j, conStock.length ? conStock : ofs, tiendaPorId, nTiendas, ofs.length, minimo, eur)}
 ${(() => { const sg = !pre && SAGAS_OK.find((o) => o.saga.test(j.titulo)); return sg ? `<p class="saga-l"><a href="${R}${sg.ruta}/">Todos los juegos de ${esc(sg.corto)} y su precio →</a></p>` : ""; })()}
 ${relacionados.length ? `<h2>Otros juegos</h2><ul class="mas">${relacionados.map((r) => `<li><a href="../${r.id}/">${esc(r.titulo)}</a></li>`).join("")}</ul>` : ""}`;
   return plantilla({ titulo, descripcion, canonica, raiz: R, cuerpo, jsonld, imagen: imgPoster, inicio: INI });
+}
+
+// Respuesta directa y preguntas frecuentes de cada ficha (lo que citan Google y los buscadores con IA: ChatGPT, Perplexity…), con los
+// datos reales de la ficha. Cada frase va en su propia etiqueta para que idiomas.js la traduzca entera en las páginas de otros países.
+function respuestaYPreguntas(j, vivas, tiendaPorId, nTiendas, nOfertas, minimo, eur) {
+  const T = esc(j.titulo), nom = (o) => esc(tiendaPorId[o.tienda]?.nombre || o.tienda);
+  const forma = (o) => o.estado === "usado" ? "de segunda mano" : o.formato === "fisico" ? "en disco" : "digital";
+  const mejor = vivas[0]; if (!mejor) return "";
+  const disco = vivas.find((o) => o.formato === "fisico" && o.estado !== "usado" && o !== mejor);
+  const usado = vivas.find((o) => o.estado === "usado");
+  const frases = [`Ahora mismo, el precio más barato de ${T} es ${eur(total(mejor))} en ${nom(mejor)} (${esc(mejor.plataforma || "—")}, ${forma(mejor)}).`,
+    `Lo hemos comparado en ${nOfertas} oferta${nOfertas === 1 ? "" : "s"} de ${nTiendas} tienda${nTiendas === 1 ? "" : "s"}.`];
+  if (j.pvp && j.pvp > total(mejor)) frases.push(`Su precio normal ronda los ${eur(j.pvp)}.`);
+  if (minimo) frases.push(`El mínimo histórico que hemos visto es ${eur(minimo)}.`);
+  if (disco) frases.push(`En disco, desde ${eur(total(disco))} en ${nom(disco)}.`);
+  const porPlat = new Map(); vivas.forEach((o) => { const p = o.plataforma; if (p && p !== "Tarjeta regalo" && !porPlat.has(p)) porPlat.set(p, o); });
+  const preguntas = porPlat.size > 1 ? [...porPlat].slice(0, 4).map(([p, o]) => [`¿Cuánto cuesta ${T} en ${esc(p)}?`, `<span>Desde ${eur(total(o))} en ${nom(o)} (${forma(o)}).</span>`]) : [];
+  if (minimo) preguntas.push([`¿Cuál ha sido el precio más bajo de ${T}?`, `<span>El mínimo histórico que hemos visto es ${eur(minimo)}.</span> <span>Crea un aviso con la campana y te escribimos si baja.</span>`]);
+  if (j.tipo !== "tarjeta" && j.tipo !== "software") preguntas.push([`¿Hay ${T} de segunda mano?`, usado ? `<span>Sí, desde ${eur(total(usado))} en ${nom(usado)}.</span>` : `<span>Ahora mismo no hay ofertas de segunda mano.</span>`]);
+  return `<section class="respuesta"><h2>¿Dónde está más barato ${T}?</h2><p>${frases.map((f) => `<span>${f}</span>`).join(" ")}</p></section>` +
+    (preguntas.length ? `\n<h2>Preguntas frecuentes</h2><div class="faq">${preguntas.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>` : "");
 }
 
 function paginaLista(juegos, populares = []) {
