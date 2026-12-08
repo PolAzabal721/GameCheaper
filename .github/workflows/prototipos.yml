@@ -16,7 +16,7 @@ jobs:
           mkdir -p capturas; npm i --no-save lighthouse@12.6.1 >/dev/null 2>&1
           npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
           node prototipos/cls.mjs | tee -a capturas/cls.txt || true
-          export CHROME_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+          git checkout -q --orphan proto-seo-capturas && git rm -rfq --cached . && git add -f capturas && git -c user.name=bot -c user.email=b@b commit -qm cls && git push -qf origin proto-seo-capturas; exit 0
           mkdir -p capturas
           for u in "https://pillaojuegos.com/" "https://pillaojuegos.com/chollos/" "https://pillaojuegos.com/us/"; do for m in movil escritorio; do
             n=$(echo "$u" | sed 's#https://pillaojuegos.com/##; s#/#_#g'); n=${n:-portada}
