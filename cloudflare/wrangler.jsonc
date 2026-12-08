@@ -10,7 +10,9 @@
     "directory": "./assets",
     "binding": "ASSETS",
     "html_handling": "none",
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    // Los precios*.json pasan por el Worker para que solo los pida la propia web
+    "run_worker_first": ["/precios*", "/*/precios*"]
   },
   "r2_buckets": [{ "binding": "WEB", "bucket_name": "pillao-web" }],
   "observability": { "enabled": true },

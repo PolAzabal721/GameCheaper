@@ -395,6 +395,10 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
     offers: { "@type": "AggregateOffer", priceCurrency: MONEDA, lowPrice: Math.min(...(nuevos.length ? nuevos : [total(mejor)])).toFixed(2),
       highPrice: Math.max(...(nuevos.length ? nuevos : [total(mejor)])).toFixed(2), offerCount: ofs.length, offers: ofertasLD },
   }, {
+    // La fecha real de la última actualización de precios (Google y los buscadores con IA valoran saber que el dato es de hoy)
+    "@context": "https://schema.org", "@type": "WebPage", url: canonica, name: titulo, dateModified: new Date(actualizado).toISOString(),
+    isPartOf: { "@type": "WebSite", name: "Pillao Juegos", url: SITIO },
+  }, {
     "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Pillao", item: SITIO + pre },
       { "@type": "ListItem", position: 2, name: "Juegos", item: SITIO + "juegos/" },
@@ -797,6 +801,7 @@ const BANNERS = {};
 for (const k of ["juegos-por-menos-de-5-euros", "juegos-en-su-minimo-historico", ...ORDEN_AF]) if (TODOS_B[k]) BANNERS[k] = TODOS_B[k];
 for (const k of Object.keys(TODOS_B)) if (!BANNERS[k]) BANNERS[k] = TODOS_B[k];
 
+let FEED_CHOLLOS = "";
 function paginaChollos(datos) {
   const eur = (n) => MONEDA !== "EUR" ? FMT(n, "\u00a0") : n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€";
   const USADAS = new Set();
@@ -857,9 +862,19 @@ function marca(a){if(!a||!pill)return;as.forEach(function(x){x.classList.toggle(
 var secs=as.map(function(a){return document.querySelector(a.getAttribute("href"))});
 addEventListener("scroll",function(){var y=innerHeight*.35,act=null;secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<y)act=as[i]});if(act)marca(act);else if(pill)pill.style.opacity=0},{passive:true});
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.closest(".ci"))t.parentNode.remove()},true)})();</script>`;
+  // Feed RSS con los 50 chollos más conocidos con descuento (lo leen agregadores de ofertas, Google Discover y buscadores con IA)
+  { const nT = Object.fromEntries((datos.tiendas || []).map((x) => [x.id, x.nombre])), cuando = new Date(datos.actualizado || Date.now()).toUTCString();
+    const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const items = [...todos.values()].filter((x) => x.dto >= 20).sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999)).slice(0, 50).map((x) => {
+      const url = `${SITIO}${PRE}juego/${x.j.id}/`, tienda = nT[x.m && x.m.tienda] || "";
+      return `<item><title>${xml(`${x.j.titulo}: ${eur(x.p)} (−${x.dto} %)${tienda ? " en " + tienda : ""}`)}</title><link>${url}</link><guid isPermaLink="false">${xml(`${PRE}${x.j.id}-${x.p.toFixed(2)}`)}</guid><pubDate>${cuando}</pubDate>${imagenDe(x.j) ? `<enclosure url="${xml(imagenDe(x.j))}" type="image/jpeg" length="0"/>` : ""}<description>${xml(`${x.j.titulo} baja a ${eur(x.p)}${tienda ? " en " + tienda : ""}, un ${x.dto} % menos. Compara su precio en todas las tiendas en Pillao.`)}</description></item>`;
+    });
+    FEED_CHOLLOS = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${xml(PRE ? "Pillao: ofertas de videojuegos de hoy en " + NREG : "Pillao: chollos de videojuegos de hoy")}</title><link>${SITIO}${PRE}chollos/</link><atom:link href="${SITIO}${PRE}chollos/feed.xml" rel="self" type="application/rss+xml"/><description>Las mayores rebajas de videojuegos de hoy, comparando todas las tiendas.</description><language>${PRE ? "es-419" : "es-ES"}</language><lastBuildDate>${cuando}</lastBuildDate><ttl>180</ttl>${items.join("")}</channel></rss>\n`;
+  }
   return plantilla({ titulo: PRE ? `Ofertas de videojuegos hoy en ${NREG}: PC, PlayStation, Xbox y Switch | Pillao` : "Chollos de videojuegos hoy: PC, PlayStation, Xbox, Switch e Instant Gaming | Pillao",
     descripcion: PRE ? `Las mejores ofertas de videojuegos de hoy en ${NREG} para PC, PS5, PS4, Xbox y Nintendo Switch, ${NOMMON()} y comparando más de 30 tiendas.` : "Los mejores chollos de videojuegos de hoy para PC, PS5, PS4, Xbox y Nintendo Switch, y las ofertas de Instant Gaming, comparando más de 30 tiendas.",
-    canonica: `${SITIO}${PRE}chollos/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo) });
+    canonica: `${SITIO}${PRE}chollos/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo) })
+    .replace("</head>", `<link rel="alternate" type="application/rss+xml" title="Chollos de hoy" href="${SITIO}${PRE}chollos/feed.xml"></head>`);
 }
 
 // Totales tal como los cuenta la web (mismas reglas que validar() de index.html: skins solo de mercados, precios entre 0 y 400,
@@ -993,6 +1008,7 @@ async function main() {
     }
     await mkdir(join(SALIDA, D, "chollos"), { recursive: true });
     await writeFile(join(SALIDA, D, "chollos", "index.html"), paginaChollos(dl));
+    await writeFile(join(SALIDA, D, "chollos", "feed.xml"), FEED_CHOLLOS);
     PRE = ""; MONEDA = "EUR"; RUTAS_OK = null; EN_REGION = false;
     const tl = comprimir({ ...latam, buscador: undefined });
     const primL = primerosDe(tl.juegos);
@@ -1060,7 +1076,7 @@ async function main() {
 
   // 3. Páginas de ofertas por búsqueda
   for (const o of OFERTAS) { await mkdir(join(SALIDA, o.ruta), { recursive: true }); await writeFile(join(SALIDA, o.ruta, "index.html"), paginaOfertas(datos, tiendaPorId, o)); }
-  await mkdir(join(SALIDA, "chollos"), { recursive: true }); await writeFile(join(SALIDA, "chollos", "index.html"), paginaChollos(datos));
+  await mkdir(join(SALIDA, "chollos"), { recursive: true }); await writeFile(join(SALIDA, "chollos", "index.html"), paginaChollos(datos)); await writeFile(join(SALIDA, "chollos", "feed.xml"), FEED_CHOLLOS);
 
   // 3b. Google: cada página dice cuáles son sus versiones para las otras regiones (hreflang), para que en cada país
   // salga la buena (Venezuela → /latam/, EE. UU. → /us/, España → la raíz). x-default: la de España.

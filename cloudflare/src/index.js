@@ -111,7 +111,7 @@ async function api(req, env, ctx, m, url) {
     f = Object.assign(BASE, f); ["plats", "fuera", "revOff", "calOff"].forEach((k) => { if (!Array.isArray(f[k])) f[k] = []; });
     let vivo = [], ov = {}; try { vivo = JSON.parse(sp.get("vivo") || "[]"); ov = JSON.parse(sp.get("ov") || "{}"); } catch {}
     const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
-    const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, ov, desde: +sp.get("desde") || 0, cuantos: Math.min(1500, +sp.get("n") || 30), vivoCargando: sp.get("vc") === "1", hayVivoFilas: +sp.get("nv") > 0 });
+    const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, ov, desde: Math.min(1470, Math.max(0, +sp.get("desde") || 0)), cuantos: Math.max(1, Math.min(1500 - Math.min(1470, Math.max(0, +sp.get("desde") || 0)), +sp.get("n") || 30)), vivoCargando: sp.get("vc") === "1", hayVivoFilas: +sp.get("nv") > 0 });
     out.v = m.v;
     out.juegos = await juegosDe(env, ctx, x, I, [...new Set([...out.ids.map((i) => i[0]), ...out.dest])]);
     res = json(out);
@@ -121,6 +121,11 @@ async function api(req, env, ctx, m, url) {
   return res;
 }
 
+function desdeLaWeb(req, url) {
+  const s = req.headers.get("sec-fetch-site");
+  if (s) return s === "same-origin";
+  const r = req.headers.get("referer") || ""; return r.startsWith(url.origin + "/");
+}
 const cabeceras = (k, extra = {}) => ({ "content-type": tipo(k), "cache-control": "max-age=600", "x-pillao": "cf", ...extra });
 
 export default {
@@ -133,7 +138,13 @@ export default {
     const m = await manifiesto(env);
     if (!m) return new Response("La web se está publicando. Vuelve a intentarlo en un minuto.", { status: 503, headers: { "retry-after": "60" } });
     const cuerpo = (b) => req.method === "HEAD" ? null : b;
-    if (/^api\/(lista|juegos|info|unir)$/.test(ruta)) return api(req, env, ctx, m, url);
+    // El catálogo entero (precios*.json) y el buscador son solo para la propia web: el navegador manda «Sec-Fetch-Site: same-origin»
+    // (o, en navegadores viejos, la página de origen en Referer). Quien lo pida desde fuera recibe 403. Google y los demás buscadores
+    // no los necesitan: leen las páginas, que siguen abiertas
+    const esCatalogo = /(^|\/)precios(-resto|-srv)?\.json$/.test(ruta), esApi = /^api\/(lista|juegos|info|unir)$/.test(ruta);
+    if ((esCatalogo || esApi) && !desdeLaWeb(req, url)) return new Response("Solo para pillaojuegos.com", { status: 403, headers: { "cache-control": "no-store", "content-type": "text/plain; charset=utf-8" } });
+    if (esApi) return api(req, env, ctx, m, url);
+    if (esCatalogo && !(m.big && m.big[ruta])) return env.ASSETS.fetch(req);
 
     // Archivos grandes (ya comprimidos en R2)
     const grande = m.big && m.big[ruta];
