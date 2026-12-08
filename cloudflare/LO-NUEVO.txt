@@ -9,3 +9,21 @@ Punto de partida (resumen de Pol de las 01:50, cloudflare/PLAN-BUSQUEDA.md):
   la portada real da 0 y el motor da «parecidos».
 
 Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
+
+1) Los 9 distintos del comprobador (02:20)
+   Causa: la portada no enseña «parecidos» mientras la búsqueda en vivo está «cargando» (vivo.cargando).
+   En el comprobador se cambian los filtros de golpe y una búsqueda en vivo anterior se queda a medias
+   (su .catch/.then sale sin limpiar «cargando» porque la búsqueda ya cambió), así que la portada da 0
+   y el motor, que no lo sabía, daba «parecidos». En la web de verdad el cliente ya manda vc=1 a la API
+   y el motor hace lo mismo: no es un fallo del motor, es del comprobador.
+   Cambios:
+   - cloudflare/comprobar.mjs: pasa al motor el estado real de la búsqueda en vivo (vivoCargando y
+     hayVivoFilas). Necesita que el index.html instrumentado exponga __T.vivo() (devuelve «vivo»).
+   - index.html (fallo real encontrado de paso): la tabla de palabras de «parecidos» (VOCAB) se
+     guardaba según la lista de juegos, pero esa lista crece con push() al llegar el resto del catálogo,
+     así que si alguien buscaba mal escrito antes de que llegara el resto, se quedaba con las palabras de
+     solo los populares. Ahora se rehace también si cambia el número de juegos.
+   - cloudflare/src/nucleo.js regenerado con node cloudflare/extraer.mjs (incluye además el cambio
+     «_base» de la sorpresa que ya estaba en index.html y faltaba extraer).
+   Pendiente: volver a pasar el comprobador (500) con el index.html instrumentado; la instrumentación
+   (__T, __ULT, __DEST) no está en el repo: hay que añadir __T.vivo = function () { return vivo; }.

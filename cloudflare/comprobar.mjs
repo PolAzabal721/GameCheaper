@@ -46,10 +46,11 @@ for (let i = 0; i < +NUM; i++) {
   const c = combinacion(i);
   const real = await pg.evaluate((c) => {
     var T = window.__T, f = T.f(); for (var k in c.f) T.poner(k, c.f[k]); T.subs(c.TJ_SUB || "", c.SW_SUB || "");
-    window.__ULT = null; window.__DEST = null; T.pintar(); return { u: window.__ULT, d: window.__DEST, f: JSON.parse(JSON.stringify(T.f())) };
+    window.__ULT = null; window.__DEST = null; T.pintar(); return { u: window.__ULT, d: window.__DEST, f: JSON.parse(JSON.stringify(T.f())), vc: !!(T.vivo && T.vivo().cargando), nv: (T.vivo && T.vivo().juegos || []).length };
   }, c);
   c.f = real.f;   // la portada ajusta el orden según el tipo (ajustarOrden): se usa el mismo f
-  const nuevo = consultar(I, { f: c.f, TJ_SUB: c.TJ_SUB, SW_SUB: c.SW_SUB, todos: true });
+  // la portada no enseña «parecidos» mientras la búsqueda en vivo está cargando: el motor recibe lo mismo (en la web va en vc=1)
+  const nuevo = consultar(I, { f: c.f, TJ_SUB: c.TJ_SUB, SW_SUB: c.SW_SUB, todos: true, vivoCargando: real.vc, hayVivoFilas: real.nv > 0 });
   if (!real.u) { continue; }   // packs u otras vistas que no pasan por la lista
   const ri = real.u.ids, ni = nuevo.ids;
   const difOrden = ri.length !== ni.length || ri.some((x, k) => x[0] !== ni[k][0] || x[1] !== ni[k][1]);

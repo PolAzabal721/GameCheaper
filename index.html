@@ -2565,7 +2565,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   function parecidos(q, juegos) {
     var qs = normBusq(q).split(" ").filter(function (x) { return x.length >= 2; }); if (!qs.length) return [];
     // Las palabras distintas del catálogo (con sus pares de letras), calculadas una sola vez
-    if (VOCAB.de !== juegos) { VOCAB = { de: juegos, pal: {} }; juegos.forEach(function (j) { (j._idx || (j._idx = indiceBusq(j.titulo))).forEach(function (t) { if (!VOCAB.pal[t]) VOCAB.pal[t] = pares(t); }); }); }
+    if (VOCAB.de !== juegos || VOCAB.n !== juegos.length) { VOCAB = { de: juegos, n: juegos.length, pal: {} }; juegos.forEach(function (j) { (j._idx || (j._idx = indiceBusq(j.titulo))).forEach(function (t) { if (!VOCAB.pal[t]) VOCAB.pal[t] = pares(t); }); }); }
     var vocab = VOCAB.pal;
     var sims = qs.map(function (w) {
       var pw = pares(w), m = {};

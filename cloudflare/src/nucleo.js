@@ -167,6 +167,7 @@ export function crearNucleo(entorno) {
     }
   var mapaTitulos = null;
   function juegoDeSorpresa(j) {
+      if (j._base) return j._base;   // modo servidor: el Worker ya dice cuál es el juego de la sorpresa
       var m = String(j.titulo).match(/^(.+?)\s+or\s+mystery\b/i); if (!m || !datos) return null;
       if (!mapaTitulos || mapaTitulos._n !== datos.juegos.length) { mapaTitulos = { _n: datos.juegos.length }; datos.juegos.forEach(function (x) { if (!x.sorpresa) { var k = normBusq(x.titulo); if (!mapaTitulos[k]) mapaTitulos[k] = x; } }); }
       return mapaTitulos[normBusq(m[1])] || null;
@@ -241,7 +242,7 @@ export function crearNucleo(entorno) {
   function parecidos(q, juegos) {
       var qs = normBusq(q).split(" ").filter(function (x) { return x.length >= 2; }); if (!qs.length) return [];
       // Las palabras distintas del catálogo (con sus pares de letras), calculadas una sola vez
-      if (VOCAB.de !== juegos) { VOCAB = { de: juegos, pal: {} }; juegos.forEach(function (j) { (j._idx || (j._idx = indiceBusq(j.titulo))).forEach(function (t) { if (!VOCAB.pal[t]) VOCAB.pal[t] = pares(t); }); }); }
+      if (VOCAB.de !== juegos || VOCAB.n !== juegos.length) { VOCAB = { de: juegos, n: juegos.length, pal: {} }; juegos.forEach(function (j) { (j._idx || (j._idx = indiceBusq(j.titulo))).forEach(function (t) { if (!VOCAB.pal[t]) VOCAB.pal[t] = pares(t); }); }); }
       var vocab = VOCAB.pal;
       var sims = qs.map(function (w) {
         var pw = pares(w), m = {};
