@@ -1,94 +1,374 @@
 {
- "comprobado": "2026-12-06",
- "moneda": "USD",
- "_nota": "Para añadir una VPN: copia un bloque de «vpns» y rellénalo. «planes» son todos los que vende (meses y precio total). En «datos», v=null significa que la VPN no lo dice. «admitad» es el nombre del programa en config/admitad-enlaces.json: de ahí sale el enlace de afiliado.",
- "usos": [
-  { "k": "jugar", "nombre": "Jugar" },
-  { "k": "series", "nombre": "Series" },
-  { "k": "bloqueos", "nombre": "Saltar bloqueos" },
-  { "k": "disp", "nombre": "Muchos dispositivos" }
- ],
- "filas": [
-  { "k": "disp", "nombre": "Dispositivos a la vez", "mejor": "max" },
-  { "k": "servidores", "nombre": "Servidores", "mejor": "max" },
-  { "k": "juegos", "nombre": "Servidores para jugar", "mejor": "si" },
-  { "k": "streaming", "nombre": "Para series de otros países", "mejor": "si" },
-  { "k": "bloqueos", "nombre": "Contra bloqueos", "mejor": "si" },
-  { "k": "wireguard", "nombre": "WireGuard (más rápido)", "mejor": "si" },
-  { "k": "killswitch", "nombre": "Kill switch", "mejor": "si" },
-  { "k": "prueba", "nombre": "Prueba gratis", "mejor": "si" },
-  { "k": "devolucion", "nombre": "Devolución", "mejor": "max" }
- ],
- "vpns": [
-  {
-   "id": "turbovpn", "nombre": "Turbo VPN", "ini": "TV", "colores": ["#e7f6ee", "#0e7340"],
-   "admitad": "TurboVPN", "web": "https://turbovpn.com/",
-   "usos": ["jugar", "series", "disp"],
-   "planes": [
-    { "meses": 1, "total": 11.99 },
-    { "meses": 12, "total": 59.99, "confirmar": true },
-    { "meses": 27, "total": 89.99, "nombre": "Gold", "nota": "24 meses + 3 gratis" },
-    { "meses": 24, "total": 109.99, "nombre": "Platinum" }
-   ],
-   "datos": {
-    "disp": { "v": 20, "t": "10 (Gold) · 20 (Platinum)" },
-    "servidores": { "v": 21000, "t": "21.000+ en 111 ubicaciones" },
-    "juegos": { "v": true, "t": "Sí, para bajar el ping" },
-    "streaming": { "v": true, "t": "Servidores de streaming" },
-    "bloqueos": { "v": false },
-    "wireguard": { "v": false },
-    "killswitch": { "v": true },
-    "prueba": { "v": true, "t": "Versión gratis con anuncios" },
-    "devolucion": { "v": 30, "t": "30 días" }
-   },
-   "pros": ["10 dispositivos (Gold) o 20 (Platinum)", "21.000+ servidores en 111 ubicaciones", "Servidores para jugar y para series", "Kill switch y túnel dividido", "30 días de devolución"],
-   "contra": "No tiene WireGuard"
-  },
-  {
-   "id": "hideexpert", "nombre": "Hide Expert", "ini": "HE", "colores": ["#e4e8ff", "#2741d6"],
-   "admitad": "Hide Expert VPN", "web": "https://hide.expert/es",
-   "usos": ["bloqueos"],
-   "planes": [
-    { "meses": 1, "total": 7.99 },
-    { "meses": 6, "total": 29.99 },
-    { "meses": 12, "total": 47.99 }
-   ],
-   "datos": {
-    "disp": { "v": 5, "t": "5" },
-    "servidores": { "v": null },
-    "juegos": { "v": false },
-    "streaming": { "v": false, "t": "No lo anuncia" },
-    "bloqueos": { "v": true, "t": "VLESS Reality" },
-    "wireguard": { "v": true },
-    "killswitch": { "v": true, "t": "Sí (la IP sigue oculta si se corta)" },
-    "prueba": { "v": true },
-    "devolucion": { "v": 3, "t": "3 días" }
-   },
-   "pros": ["Sin registro: conectas con un clic", "VLESS Reality y WireGuard para saltar bloqueos", "5 dispositivos", "Prueba gratis"],
-   "contra": "Solo 3 días de devolución"
-  },
-  {
-   "id": "hidemyname", "nombre": "HideMy.name", "ini": "HM", "colores": ["#fdeedd", "#a85400"],
-   "admitad": "hidemy.name", "web": "https://hide.mn/es/vpn/", "afiliado": "https://codeaven.com/g/d6ig17yj38d007a92f8dcfba9fca8a/",
-   "usos": ["bloqueos"],
-   "planes": [
-    { "meses": 1, "total": 11 },
-    { "meses": 6, "total": 30 },
-    { "meses": 12, "total": 48 }
-   ],
-   "datos": {
-    "disp": { "v": 5, "t": "5" },
-    "servidores": { "v": 246, "t": "246 en 42 países" },
-    "juegos": { "v": false },
-    "streaming": { "v": false, "t": "No lo anuncia" },
-    "bloqueos": { "v": true, "t": "AmneziaWG" },
-    "wireguard": { "v": true },
-    "killswitch": { "v": null },
-    "prueba": { "v": true },
-    "devolucion": { "v": 30, "t": "30 días" }
-   },
-   "pros": ["246 servidores en 42 países", "WireGuard y AmneziaWG contra bloqueos", "5 dispositivos", "Prueba gratis y 30 días de devolución"],
-   "contra": "Mes a mes es de las más caras ($11)"
-  }
- ]
+  "comprobado": "2026-12-08",
+  "moneda": "USD",
+  "_nota": "Para añadir una VPN: copia un bloque de «vpns» y rellénalo. «planes» son todos los que vende (meses y precio total). En «datos», v=null significa que la VPN no lo dice. «admitad» es el nombre del programa en config/admitad-enlaces.json: de ahí sale el enlace de afiliado.",
+  "usos": [
+    {
+      "k": "jugar",
+      "nombre": "Jugar"
+    },
+    {
+      "k": "series",
+      "nombre": "Series"
+    },
+    {
+      "k": "bloqueos",
+      "nombre": "Saltar bloqueos"
+    },
+    {
+      "k": "disp",
+      "nombre": "Muchos dispositivos"
+    }
+  ],
+  "filas": [
+    {
+      "k": "disp",
+      "nombre": "Dispositivos a la vez",
+      "mejor": "max"
+    },
+    {
+      "k": "servidores",
+      "nombre": "Servidores",
+      "mejor": "max"
+    },
+    {
+      "k": "juegos",
+      "nombre": "Servidores para jugar",
+      "mejor": "si"
+    },
+    {
+      "k": "streaming",
+      "nombre": "Para series de otros países",
+      "mejor": "si"
+    },
+    {
+      "k": "bloqueos",
+      "nombre": "Contra bloqueos",
+      "mejor": "si"
+    },
+    {
+      "k": "wireguard",
+      "nombre": "WireGuard (más rápido)",
+      "mejor": "si"
+    },
+    {
+      "k": "killswitch",
+      "nombre": "Kill switch",
+      "mejor": "si"
+    },
+    {
+      "k": "prueba",
+      "nombre": "Prueba gratis",
+      "mejor": "si"
+    },
+    {
+      "k": "devolucion",
+      "nombre": "Devolución",
+      "mejor": "max"
+    }
+  ],
+  "vpns": [
+    {
+      "id": "turbovpn",
+      "nombre": "Turbo VPN",
+      "ini": "TV",
+      "colores": [
+        "#e7f6ee",
+        "#0e7340"
+      ],
+      "admitad": "TurboVPN",
+      "web": "https://turbovpn.com/",
+      "usos": [
+        "jugar",
+        "series",
+        "disp"
+      ],
+      "planes": [
+        {
+          "meses": 1,
+          "total": 11.99
+        },
+        {
+          "meses": 12,
+          "total": 59.99,
+          "confirmar": true
+        },
+        {
+          "meses": 27,
+          "total": 89.99,
+          "nombre": "Gold",
+          "nota": "24 meses + 3 gratis"
+        },
+        {
+          "meses": 24,
+          "total": 109.99,
+          "nombre": "Platinum"
+        }
+      ],
+      "datos": {
+        "disp": {
+          "v": 20,
+          "t": "10 (Gold) · 20 (Platinum)"
+        },
+        "servidores": {
+          "v": 21000,
+          "t": "21.000+ en 111 ubicaciones"
+        },
+        "juegos": {
+          "v": true,
+          "t": "Sí, para bajar el ping"
+        },
+        "streaming": {
+          "v": true,
+          "t": "Servidores de streaming"
+        },
+        "bloqueos": {
+          "v": false
+        },
+        "wireguard": {
+          "v": false
+        },
+        "killswitch": {
+          "v": true
+        },
+        "prueba": {
+          "v": true,
+          "t": "Versión gratis con anuncios"
+        },
+        "devolucion": {
+          "v": 30,
+          "t": "30 días"
+        }
+      },
+      "pros": [
+        "10 dispositivos (Gold) o 20 (Platinum)",
+        "21.000+ servidores en 111 ubicaciones",
+        "Servidores para jugar y para series",
+        "Kill switch y túnel dividido",
+        "30 días de devolución"
+      ],
+      "contra": "No tiene WireGuard"
+    },
+    {
+      "id": "hideexpert",
+      "nombre": "Hide Expert",
+      "ini": "HE",
+      "colores": [
+        "#e4e8ff",
+        "#2741d6"
+      ],
+      "admitad": "Hide Expert VPN",
+      "web": "https://hide.expert/es",
+      "usos": [
+        "bloqueos"
+      ],
+      "planes": [
+        {
+          "meses": 1,
+          "total": 7.99
+        },
+        {
+          "meses": 6,
+          "total": 29.99
+        },
+        {
+          "meses": 12,
+          "total": 47.99
+        }
+      ],
+      "datos": {
+        "disp": {
+          "v": 5,
+          "t": "5"
+        },
+        "servidores": {
+          "v": null
+        },
+        "juegos": {
+          "v": false
+        },
+        "streaming": {
+          "v": false,
+          "t": "No lo anuncia"
+        },
+        "bloqueos": {
+          "v": true,
+          "t": "VLESS Reality"
+        },
+        "wireguard": {
+          "v": true
+        },
+        "killswitch": {
+          "v": true,
+          "t": "Sí (la IP sigue oculta si se corta)"
+        },
+        "prueba": {
+          "v": true
+        },
+        "devolucion": {
+          "v": 3,
+          "t": "3 días"
+        }
+      },
+      "pros": [
+        "Sin registro: conectas con un clic",
+        "VLESS Reality y WireGuard para saltar bloqueos",
+        "5 dispositivos",
+        "Prueba gratis"
+      ],
+      "contra": "Solo 3 días de devolución"
+    },
+    {
+      "id": "hidemyname",
+      "nombre": "HideMy.name",
+      "ini": "HM",
+      "colores": [
+        "#fdeedd",
+        "#a85400"
+      ],
+      "admitad": "hidemy.name",
+      "web": "https://hide.mn/es/vpn/",
+      "afiliado": "https://codeaven.com/g/d6ig17yj38d007a92f8dcfba9fca8a/",
+      "usos": [
+        "bloqueos"
+      ],
+      "planes": [
+        {
+          "meses": 1,
+          "total": 11
+        },
+        {
+          "meses": 6,
+          "total": 30
+        },
+        {
+          "meses": 12,
+          "total": 48
+        }
+      ],
+      "datos": {
+        "disp": {
+          "v": 5,
+          "t": "5"
+        },
+        "servidores": {
+          "v": 246,
+          "t": "246 en 42 países"
+        },
+        "juegos": {
+          "v": false
+        },
+        "streaming": {
+          "v": false,
+          "t": "No lo anuncia"
+        },
+        "bloqueos": {
+          "v": true,
+          "t": "AmneziaWG"
+        },
+        "wireguard": {
+          "v": true
+        },
+        "killswitch": {
+          "v": null
+        },
+        "prueba": {
+          "v": true
+        },
+        "devolucion": {
+          "v": 30,
+          "t": "30 días"
+        }
+      },
+      "pros": [
+        "246 servidores en 42 países",
+        "WireGuard y AmneziaWG contra bloqueos",
+        "5 dispositivos",
+        "Prueba gratis y 30 días de devolución"
+      ],
+      "contra": "Mes a mes es de las más caras ($11)"
+    },
+    {
+      "id": "nordvpn",
+      "nombre": "NordVPN",
+      "ini": "NV",
+      "colores": [
+        "#e6efff",
+        "#2a5ccf"
+      ],
+      "daisycon": "NordVPN",
+      "web": "https://nordvpn.com/es/",
+      "usos": [
+        "series",
+        "bloqueos",
+        "disp"
+      ],
+      "planes": [
+        {
+          "meses": 1,
+          "total": 14.99,
+          "nombre": "Basic"
+        },
+        {
+          "meses": 15,
+          "total": 74.85,
+          "nombre": "Basic",
+          "nota": "1 año + 3 meses gratis",
+          "anual": true
+        },
+        {
+          "meses": 27,
+          "total": 80.73,
+          "nombre": "Basic",
+          "nota": "2 años + 3 meses gratis"
+        }
+      ],
+      "datos": {
+        "disp": {
+          "v": 10,
+          "t": "10"
+        },
+        "servidores": {
+          "v": null,
+          "t": "225+ ubicaciones en el mundo"
+        },
+        "juegos": {
+          "v": null,
+          "t": "Meshnet para jugar en red local"
+        },
+        "streaming": {
+          "v": true,
+          "t": "SmartPlay para series de otros países"
+        },
+        "bloqueos": {
+          "v": true,
+          "t": "Servidores ofuscados"
+        },
+        "wireguard": {
+          "v": true,
+          "t": "Sí (NordLynx)"
+        },
+        "killswitch": {
+          "v": true
+        },
+        "prueba": {
+          "v": false,
+          "t": "No (30 días de devolución)"
+        },
+        "devolucion": {
+          "v": 30,
+          "t": "30 días"
+        }
+      },
+      "pros": [
+        "10 dispositivos a la vez",
+        "NordLynx (WireGuard), de las más rápidas",
+        "SmartPlay para series y servidores ofuscados",
+        "Kill switch",
+        "30 días de devolución"
+      ],
+      "contra": "El precio sube al renovar",
+      "afiliado": "https://lt45.net/c/?si=13179&li=1625839&wi=448219&ws="
+    }
+  ]
 }

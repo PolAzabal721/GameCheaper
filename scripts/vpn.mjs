@@ -11,12 +11,12 @@ export const porMes = (p) => Math.round((p.total / p.meses) * 100) / 100;
 // El plan que toca según la duración elegida: «mes» (1 mes), «anio» (12 meses) o «largo» (el más barato por mes)
 export function planDe(v, dur) {
   if (dur === "mes") return v.planes.find((p) => p.meses === 1) || null;
-  if (dur === "anio") return v.planes.find((p) => p.meses === 12) || null;
+  if (dur === "anio") return v.planes.find((p) => p.meses === 12) || v.planes.find((p) => p.anual) || null;
   return [...v.planes].sort((a, b) => porMes(a) - porMes(b) || b.meses - a.meses)[0];
 }
 export function textoPlan(p) {
   if (!p) return "No lo vende";
-  const dur = p.meses === 1 ? "Mes a mes" : p.meses === 12 ? "1 año" : p.meses + " meses";
+  const dur = p.meses === 1 ? "Mes a mes" : p.meses === 12 || p.anual ? "1 año" : p.meses + " meses";
   return (p.nombre ? p.nombre + " · " : "") + dur + (p.meses > 1 ? " por " + dolar(p.total) : "") + (p.nota ? " (" + p.nota + ")" : "") + (p.confirmar ? " · a confirmar" : "");
 }
 
@@ -65,18 +65,22 @@ export function cuerpoVpn(vpn, enlaces, raiz = "../") {
 <div class="vp-acc"><a class="vp-ir" href="${esc(v.url)}" target="_blank" rel="sponsored noopener" data-t="vpn-${esc(v.id)}">Ver oferta</a>
 <button type="button" class="vp-abrir" aria-expanded="false" aria-controls="todo-${esc(v.id)}">Todo lo que trae${svg("mas")}</button></div></article>`;
 
-  const gana = (f) => {
-    const vals = vs.map((v) => ((v.datos || {})[f.k] || {}).v);
-    if (f.mejor === "si") return vals.map((x) => x === true);
-    const nums = vals.filter((x) => typeof x === "number"); const m = Math.max(...nums);
-    return vals.map((x) => nums.length > 1 && typeof x === "number" && x === m);
-  };
-  const filaPrecio = (dur, nombre) => { const ps = vs.map((v) => planDe(v, dur)); const m = Math.min(...ps.filter(Boolean).map(porMes));
-    return `<tr><th scope="row">${nombre}</th>${ps.map((p) => `<td${p && porMes(p) === m ? ' class="gana"' : ""}>${p ? `<b>${dolar(porMes(p))}</b><small>/mes</small>` : "No lo vende"}</td>`).join("")}</tr>`; };
-  const tabla = `<div class="vp-tabla" style="--n:${vs.length}"><table><thead><tr><th scope="col">Lo que te ofrece</th>${vs.map((v) => `<th scope="col" style="--c1:${esc(v.colores[0])};--c2:${esc(v.colores[1])}"><span class="vp-ini mini">${esc(v.ini)}</span>${esc(v.nombre)}</th>`).join("")}</tr></thead><tbody>
+  // Tabla: se comparan 3 VPN a la vez. El nombre de cada columna es un desplegable para cambiarla por otra.
+  // Van todas en el HTML (las que no se ven, ocultas); quién gana cada fila se recalcula entre las 3 que se ven.
+  const VIS = 3, inicio = largo.slice(0, VIS).map(({ v }) => v.id), oculta = (v) => (inicio.includes(v.id) ? "" : " hidden");
+  const orden = [...inicio.map((id) => vs.find((v) => v.id === id)), ...vs.filter((v) => !inicio.includes(v.id))];
+  const valor = (k, v) => { const d = (v.datos || {})[k] || {}; return d.v === true ? "si" : typeof d.v === "number" ? d.v : ""; };
+  const gana = (f) => { const vals = inicio.map((id) => ((vs.find((v) => v.id === id).datos || {})[f.k] || {}).v);
+    if (f.mejor === "si") return (v) => ((v.datos || {})[f.k] || {}).v === true && inicio.includes(v.id);
+    const nums = vals.filter((x) => typeof x === "number"), m = Math.max(...nums);
+    return (v) => { const x = ((v.datos || {})[f.k] || {}).v; return inicio.includes(v.id) && nums.length > 1 && typeof x === "number" && x === m; }; };
+  const filaPrecio = (dur, nombre) => { const ps = inicio.map((id) => planDe(vs.find((v) => v.id === id), dur)).filter(Boolean), m = Math.min(...ps.map(porMes));
+    return `<tr data-mejor="min"><th scope="row">${nombre}</th>${orden.map((v) => { const p = planDe(v, dur); return `<td data-col="${esc(v.id)}" data-v="${p ? porMes(p) : ""}"${p && porMes(p) === m && inicio.includes(v.id) ? ' class="gana"' : ""}${oculta(v)}>${p ? `<b>${dolar(porMes(p))}</b><small>/mes</small>` : "No lo vende"}</td>`; }).join("")}</tr>`; };
+  const opciones = (sel) => vs.map((v) => `<option value="${esc(v.id)}"${v.id === sel ? " selected" : ""}>${esc(v.nombre)}</option>`).join("");
+  const tabla = `<div class="vp-tabla" id="vp-tabla" style="--n:${Math.min(VIS, vs.length)}"><table><thead><tr><th scope="col">Lo que te ofrece</th>${orden.map((v, i) => `<th scope="col" data-col="${esc(v.id)}" style="--c1:${esc(v.colores[0])};--c2:${esc(v.colores[1])}"${oculta(v)}><label class="vp-elige"><span class="vp-ini mini">${esc(v.ini)}</span><select aria-label="Cambiar la VPN de esta columna">${opciones(v.id)}</select>${svg("mas", "ic vp-flecha")}</label></th>`).join("")}</tr></thead><tbody>
 ${filaPrecio("largo", "Más barata por mes")}${filaPrecio("anio", "Con el plan de 1 año")}${filaPrecio("mes", "Mes a mes")}
-${vpn.filas.map((f) => { const g = gana(f); return `<tr><th scope="row">${svg(f.k)}${esc(f.nombre)}</th>${vs.map((v, i) => `<td class="${[g[i] ? "gana" : "", marca(f.k, v)].join(" ").trim()}">${marca(f.k, v) === "no" ? svg("no", "ic m") : g[i] ? svg("ok", "ic m") : ""}${esc(celda(f.k, v))}</td>`).join("")}</tr>`; }).join("\n")}
-<tr class="vp-fin"><th scope="row"></th>${vs.map((v) => `<td><a class="vp-ir mini" href="${esc(v.url)}" target="_blank" rel="sponsored noopener" data-t="vpn-${esc(v.id)}">Ver oferta</a></td>`).join("")}</tr>
+${vpn.filas.map((f) => { const g = gana(f); return `<tr data-mejor="${f.mejor === "si" ? "si" : "max"}"><th scope="row">${svg(f.k)}${esc(f.nombre)}</th>${orden.map((v) => `<td data-col="${esc(v.id)}" data-v="${valor(f.k, v)}" data-m="${marca(f.k, v)}" class="${[g(v) ? "gana" : "", marca(f.k, v)].join(" ").trim()}"${oculta(v)}>${marca(f.k, v) === "no" ? svg("no", "ic m") : g(v) ? svg("ok", "ic m") : ""}<span>${esc(celda(f.k, v))}</span></td>`).join("")}</tr>`; }).join("\n")}
+<tr class="vp-fin"><th scope="row"></th>${orden.map((v) => `<td data-col="${esc(v.id)}"${oculta(v)}><a class="vp-ir mini" href="${esc(v.url)}" target="_blank" rel="sponsored noopener" data-t="vpn-${esc(v.id)}">Ver oferta</a></td>`).join("")}</tr>
 </tbody></table></div>`;
   const mejorPara = vpn.usos.map((u) => { const c = largo.filter(({ v }) => v.usos.includes(u.k)); return c.length ? { u, v: c[0].v } : null; }).filter(Boolean);
   const icoUso = { jugar: "juegos", series: "streaming", bloqueos: "bloqueos", disp: "disp" };
@@ -165,6 +169,7 @@ ${[0, 1, 2, 3, 4].map((k) => `<rect width="16" height="7" rx="3.5" x="-8" y="-3.
 .vp-tabla thead th{border-top:0;background:var(--surface-2);font-size:15px;white-space:nowrap}.vp-tabla thead th .vp-ini{background:var(--c2);color:var(--c1)}
 .vp-tabla tbody th{font-weight:600;color:var(--muted);position:sticky;left:0;background:var(--surface);min-width:150px}.vp-tabla tbody th .ic{width:16px;height:16px;vertical-align:-3px;margin-right:7px}
 .vp-tabla td .ic.m{width:15px;height:15px;vertical-align:-2px;margin-right:5px}.vp-tabla td.gana{color:var(--good);font-weight:700;background:color-mix(in srgb,var(--good) 8%,var(--surface))}.vp-tabla td.no{color:var(--muted)}
+.vp-elige{position:relative;display:flex;min-width:0;align-items:center;gap:8px;cursor:pointer;min-height:40px;padding:0 6px 0 0;border-radius:12px;transition:background-color .2s ease}.vp-elige:hover{background:color-mix(in srgb,var(--c2) 9%,transparent)}.vp-elige select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;font-weight:800;color:var(--ink);padding:8px 26px 8px 0;margin:0;cursor:pointer;max-width:100%;text-overflow:ellipsis}.vp-elige select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}.vp-elige .vp-flecha{position:absolute;right:6px;width:16px;height:16px;pointer-events:none;color:var(--muted)}.vp-tabla td[hidden],.vp-tabla th[hidden]{display:none!important}@keyframes vp-entra{from{opacity:0;transform:translateY(6px)}}.vp-tabla .vp-nueva{animation:vp-entra .22s cubic-bezier(.23,1,.32,1)}@media (prefers-reduced-motion:reduce){.vp-tabla .vp-nueva{animation:none}}
 .vp-tabla tbody tr{transition:background .2s}.vp-tabla tbody tr:hover td:not(.gana){background:var(--surface-2)}.vp-tabla small{font-weight:500;color:var(--muted)}.vp-fin th,.vp-fin td{border-top:0}
 .vp-nota{font-size:13px;color:var(--muted);margin:0 0 40px}
 .vp-mejor{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:40px}
@@ -175,7 +180,7 @@ ${[0, 1, 2, 3, 4].map((k) => `<rect width="16" height="7" rx="3.5" x="-8" y="-3.
 @media (max-width:640px){.vp-ctl{position:static}.vp-seg{min-width:0;width:100%}.vp-usos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.vp-usos button{flex:none}.vp-ctl{gap:8px}
 .vp-tunel .eti{font-size:26px}
 .vp-tabla{overflow:visible}.vp-tabla table,.vp-tabla thead,.vp-tabla tbody{display:block}.vp-tabla table{min-width:0;font-size:13.5px}.vp-tabla thead tr,.vp-tabla tbody tr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-.vp-tabla thead th:first-child{display:none!important}.vp-tabla thead th{white-space:normal;padding:12px 8px;font-size:13.5px;display:block!important}.vp-tabla thead th .vp-ini{display:flex;margin:0 0 5px}
+.vp-tabla thead th:first-child{display:none!important}.vp-elige{flex-direction:column;align-items:flex-start;gap:4px;padding:0}.vp-elige select{width:100%;font-size:14px;padding:4px 20px 4px 0;white-space:normal}.vp-elige .vp-flecha{right:0;bottom:8px}.vp-tabla thead th{white-space:normal;padding:12px 8px;font-size:13.5px;display:block!important}.vp-tabla thead th .vp-ini{display:flex;margin:0 0 5px}
 .vp-tabla tbody th{grid-column:1/-1;position:static;min-width:0;padding:11px 10px 3px;font-size:12.5px;display:block}.vp-tabla td{border-top:0;padding:3px 8px 11px;display:block!important}.vp-fin th{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.vp-rev{opacity:1;transform:none}}
 </style>
@@ -189,9 +194,9 @@ ${mejorPara.length ? `<section class="vp-rev"><h2 class="vp-sub">La mejor según
 if(QUIETO){var t=document.querySelector(".vp-tunel");if(t&&t.pauseAnimations)t.pauseAnimations()}
 var ir=document.querySelector(".ir-app");if(ir)ir.addEventListener("click",function(e){try{if(document.referrer&&new URL(document.referrer).host===location.host&&history.length>1){e.preventDefault();history.back()}}catch(x){}});
 function pm(p){return Math.round(p.total/p.meses*100)/100}
-function plan(v){if(dur==="mes")return v.planes.filter(function(p){return p.meses===1})[0]||null;if(dur==="anio")return v.planes.filter(function(p){return p.meses===12})[0]||null;return v.planes.slice().sort(function(a,b){return pm(a)-pm(b)||b.meses-a.meses})[0]}
+function plan(v){if(dur==="mes")return v.planes.filter(function(p){return p.meses===1})[0]||null;if(dur==="anio")return v.planes.filter(function(p){return p.meses===12||p.anual})[0]||null;return v.planes.slice().sort(function(a,b){return pm(a)-pm(b)||b.meses-a.meses})[0]}
 function usd(n){return "$"+n.toLocaleString("es-ES",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
-function txt(p){if(!p)return "No lo vende";var d=p.meses===1?"Mes a mes":p.meses===12?"1 año":p.meses+" meses";return (p.nombre?p.nombre+" · ":"")+d+(p.meses>1?" por "+usd(p.total):"")+(p.nota?" ("+p.nota+")":"")+(p.confirmar?" · a confirmar":"")}
+function txt(p){if(!p)return "No lo vende";var d=p.meses===1?"Mes a mes":p.meses===12||p.anual?"1 año":p.meses+" meses";return (p.nombre?p.nombre+" · ":"")+d+(p.meses>1?" por "+usd(p.total):"")+(p.nota?" ("+p.nota+")":"")+(p.confirmar?" · a confirmar":"")}
 function contar(el,a,b){if(QUIETO||a===b){el.textContent=usd(b);return}var t0=null;function paso(t){t0=t0||t;var k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3),v=a+(b-a)*e;el.textContent=usd(Math.round(v*100)/100);if(k<1)requestAnimationFrame(paso);else el.textContent=usd(b)}requestAnimationFrame(paso)}
 function pintar(){var lista=document.getElementById("vp-lista"),antes={};[].forEach.call(lista.children,function(el){antes[el.dataset.id]=el.getBoundingClientRect()});
 var xs=D.map(function(v){var p=plan(v);return{v:v,p:p,n:p?pm(p):1e9,e:!!uso&&v.usos.indexOf(uso)>=0}});
@@ -205,6 +210,14 @@ var bs=document.querySelectorAll("[data-dur]"),k=0;[].forEach.call(bs,function(b
 document.querySelector(".vp-seg i").style.transform="translateX("+(k*100)+"%)";
 [].forEach.call(document.querySelectorAll("[data-uso]"),function(b){b.setAttribute("aria-pressed",b.dataset.uso===uso)})}
 document.querySelector(".vp-ctl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.dur)dur=b.dataset.dur;else if(b.dataset.uso!==undefined)uso=b.dataset.uso;pintar()});
+(function(){var T=document.getElementById("vp-tabla");if(!T)return;var OK='<svg class="ic m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+function vis(){return [].map.call(T.querySelectorAll("thead th[data-col]:not([hidden])"),function(th){return th.dataset.col})}
+function recalcular(){var ids=vis();[].forEach.call(T.querySelectorAll("tbody tr[data-mejor]"),function(tr){var m=tr.dataset.mejor,cs=ids.map(function(id){return tr.querySelector('td[data-col="'+id+'"]')}),vs=cs.map(function(c){var v=c.dataset.v;return v===""?null:v==="si"?"si":+v}),nums=vs.filter(function(v){return typeof v==="number"}),best=m==="min"?Math.min.apply(null,nums):Math.max.apply(null,nums);
+[].forEach.call(tr.querySelectorAll("td[data-col]"),function(c){var i=ids.indexOf(c.dataset.col),g=i>=0&&(m==="si"?vs[i]==="si":nums.length>(m==="min"?0:1)&&vs[i]===best);c.classList.toggle("gana",g);if(m!=="min"&&c.dataset.m!=="no"){var ic=c.querySelector(".ic.m");if(g&&!ic)c.insertAdjacentHTML("afterbegin",OK);else if(!g&&ic)ic.remove()}})})}
+T.addEventListener("change",function(e){var s=e.target.closest("select");if(!s)return;var th=s.closest("th"),viejo=th.dataset.col,nuevo=s.value;if(viejo===nuevo)return;var ids=vis(),otra=ids.indexOf(nuevo)>=0;
+[].forEach.call(T.querySelectorAll("tr"),function(tr){var a=tr.querySelector('[data-col="'+viejo+'"]'),b=tr.querySelector('[data-col="'+nuevo+'"]');if(!a||!b)return;var marca=document.createComment("");a.replaceWith(marca);b.replaceWith(a);marca.replaceWith(b);
+if(!otra){a.hidden=true;b.hidden=false}b.classList.remove("vp-nueva");void b.offsetWidth;b.classList.add("vp-nueva");if(otra){a.classList.remove("vp-nueva");void a.offsetWidth;a.classList.add("vp-nueva")}});
+[].forEach.call(T.querySelectorAll("thead select"),function(x){x.value=x.closest("th").dataset.col});recalcular()});})();
 document.getElementById("vp-lista").addEventListener("click",function(e){var b=e.target.closest(".vp-abrir");if(!b)return;var p=document.getElementById(b.getAttribute("aria-controls")),abre=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",abre);p.hidden=!abre});
 if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -10% 0px"});[].forEach.call(document.querySelectorAll(".vp-rev"),function(s){io.observe(s)})}else[].forEach.call(document.querySelectorAll(".vp-rev"),function(s){s.classList.add("in")});
 var h=location.hash.slice(1);if(h){var t=document.getElementById(h),b=t&&t.querySelector(".vp-abrir");if(b){b.click();setTimeout(function(){t.scrollIntoView({behavior:QUIETO?"auto":"smooth",block:"center"})},200)}}})();</script>`;
