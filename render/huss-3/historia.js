@@ -1,6 +1,6 @@
 // La web de Leo · «El espíritu del HUSS» · Parte 3: Un céntimo
 window.HISTORIA = {
-  titulo: "El espíritu del HUSS · 3/3", continua: "FIN… ¿O NO?", siguiente: "EL VOLCÁN", musica: "m-misterio",
+  titulo: "El espíritu del HUSS · 3/3", continua: " ", siguiente: "¿FIN?", musica: "m-misterio",
   musicaFin: (T) => T.movil.t1 + .2,
   ESC: [
     { s: "reloj", subY: 1500, f: "Quedaban *tres minutos* para las tres.", sfx: [[0, "reloj", .8], [1.2, "latido", 1]] },
