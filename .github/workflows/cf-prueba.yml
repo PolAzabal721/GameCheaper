@@ -8,7 +8,7 @@ permissions:
 jobs:
   probar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       GH_TOKEN: ${{ github.token }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -17,9 +17,23 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
-      - name: Capturas real contra prueba
+      - name: La última web publicada (la misma que ve la gente ahora)
         run: |
-          npm i --no-save playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
-          node scripts/cf_capturas.mjs https://pillaojuegos.com https://pillao-web.pillao-bb5842.workers.dev capturas
-      - uses: actions/upload-artifact@v4
-        with: { name: capturas, path: capturas }
+          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación $id"
+          gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art && mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
+      - name: Copiar de index.html el núcleo de la portada para el Worker
+        run: node cloudflare/extraer.mjs
+      - name: Preparar la web en paquetes e índices de búsqueda
+        run: node --max-old-space-size=12288 scripts/cf_subir.mjs preparar _site cloudflare/assets _r2
+      - name: Subir a R2 solo lo que cambia
+        run: bash scripts/cf_r2.sh
+      - name: Desplegar el Worker en la dirección de prueba
+        working-directory: cloudflare
+        run: npx -y wrangler@4 deploy 2>&1 | tail -6
+      - name: Comprobar páginas y la API de búsqueda
+        run: |
+          sleep 10; B=https://pillao-web.pillao-bb5842.workers.dev
+          node scripts/cf_comparar.mjs _site $B 1500
+          for q in 'f=%7B%7D' 'f=%7B%22q%22%3A%22gta%22%7D' 'f=%7B%22orden%22%3A%22barato%22%2C%22plats%22%3A%5B%22PS5%22%5D%7D' 'f=%7B%22q%22%3A%22zelfa%20breth%22%7D'; do
+            for r in es latam-MX us; do t0=$(date +%s%3N); out=$(curl -s "$B/api/lista?r=$r&$q"); t1=$(date +%s%3N); echo "API $r $q: $((t1-t0)) ms · $(echo "$out" | jq -c '{n,nOf,parecidos,ids:(.ids[:3]|map(.[0])),dest:(.dest|length),juegos:(.juegos|length),error}')"; done; done
+          t0=$(date +%s%3N); curl -s "$B/api/lista?r=es&f=%7B%7D" > /dev/null; t1=$(date +%s%3N); echo "API es (segunda vez, en caché): $((t1-t0)) ms"

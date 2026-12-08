@@ -1,8 +1,9 @@
 // Pillao en Cloudflare: sirve la web que genera «Publicar web» (scripts/paginas.mjs), sin cambiar ni una letra del HTML.
 // - Los archivos fijos (css, js, logos, fuentes, json pequeños) son «assets» del Worker: los sirve Cloudflare directamente,
 //   gratis y sin pasar por este código.
-// - Las 200.000+ páginas HTML están en R2 agrupadas en 2.048 paquetes comprimidos (scripts/cf_subir.mjs). Cada página va
-//   siempre al paquete fnv1a(ruta) % N; manifest.json dice qué paquete (por contenido) toca en cada número.
+// - Las 200.000+ páginas HTML están en R2 en paquetes comprimidos por región (scripts/cf_subir.mjs). Cada página va siempre al
+//   paquete fnv1a(ruta) % N de su región; manifest.json dice qué paquete (por contenido) toca en cada número.
+// - /api/lista y /api/juegos: la búsqueda y los filtros de la portada (motor.js), para que el navegador no descargue el catálogo.
 // - Los archivos grandes (precios-resto.json…) están en R2 ya comprimidos y se sirven tal cual.
 // Se comporta como GitHub Pages: /ruta → 301 a /ruta/ si es una carpeta, 404.html con estado 404, y max-age=600.
 
@@ -11,7 +12,8 @@ const TIPOS = { html: "text/html; charset=utf-8", json: "application/json; chars
 const tipo = (k) => TIPOS[(k.match(/\.([a-z0-9]+)$/) || [])[1]] || "application/octet-stream";
 
 let MAN = null, MAN_T = 0;
-const PAQ = new Map();   // paquetes ya abiertos en esta instancia (los últimos 24)
+import { abrirIndice, consultarRapido } from "./motor.js";
+const PAQ = new Map();   // paquetes ya abiertos en esta instancia (los últimos 8; la memoria de un Worker es de 128 MB)
 
 async function manifiesto(env) {
   if (MAN && Date.now() - MAN_T < 20000) return MAN;
@@ -33,13 +35,75 @@ async function paquete(env, ctx, clave) {
   }
   const txt = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text();
   const p = JSON.parse(txt);
-  PAQ.set(clave, p); if (PAQ.size > 24) PAQ.delete(PAQ.keys().next().value);
+  PAQ.set(clave, p); if (PAQ.size > 8) PAQ.delete(PAQ.keys().next().value);
   return p;
 }
 
+const REGIONES = new Set(["de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam", "mx", "ar", "br", "cl", "co", "pe", "ve", "py"]);
+const grupoDe = (ruta) => { const g = ruta.split("/")[0]; return REGIONES.has(g) ? g : "es"; };
 async function pagina(env, ctx, m, ruta) {
-  const p = await paquete(env, ctx, m.packs[fnv(ruta) % m.n]);
+  const lista = m.packs[grupoDe(ruta)]; if (!lista) return undefined;
+  const p = await paquete(env, ctx, lista[fnv(ruta) % lista.length]);
   return p ? p[ruta] : undefined;
+}
+
+
+// ---------- API de la portada ----------
+const IDX = new Map();   // índices de búsqueda abiertos (uno a la vez: cada uno ocupa unos 40 MB)
+const JUE = new Map();   // trozos de juegos completos abiertos (los últimos 8)
+async function gzJSON(env, ctx, clave, comoBuffer) {
+  const cache = caches.default, ck = new Request("https://paquetes.pillao/" + clave);
+  let r = await cache.match(ck).catch(() => null);
+  if (!r) {
+    const o = await env.WEB.get(clave); if (!o) return null;
+    r = new Response(await o.arrayBuffer(), { headers: { "cache-control": "public, max-age=31536000, immutable" } });
+    ctx.waitUntil(cache.put(ck, r.clone()).catch(() => {}));
+  }
+  const d = new Response(r.body.pipeThrough(new DecompressionStream("gzip")));
+  return comoBuffer ? d.arrayBuffer() : d.json();
+}
+async function indice(env, ctx, clave) {
+  if (IDX.has(clave)) return IDX.get(clave);
+  IDX.clear();
+  const buf = await gzJSON(env, ctx, clave, true); if (!buf) return null;
+  const I = abrirIndice(buf); IDX.set(clave, I); return I;
+}
+async function juegosDe(env, ctx, x, ids) {
+  const porTrozo = {}; for (const id of ids) (porTrozo[fnv(id) % x.j.length] ||= []).push(id);
+  const out = {};
+  await Promise.all(Object.entries(porTrozo).map(async ([k, lista]) => {
+    const clave = x.j[k]; let tr = JUE.get(clave);
+    if (!tr) { tr = await gzJSON(env, ctx, clave); JUE.set(clave, tr); if (JUE.size > 8) JUE.delete(JUE.keys().next().value); }
+    for (const id of lista) if (tr && tr[id]) out[id] = tr[id];
+  }));
+  return out;
+}
+const VARIANTE = /^(es|de|fr|it|pt|be|nl|uk|us|latam|latam-(MX|AR|BR|CL|CO|PE|VE|PY))$/;
+async function api(req, env, ctx, m, url) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json; charset=utf-8", "cache-control": st === 200 ? "public, max-age=60" : "no-store", "access-control-allow-origin": "*" } });
+  const sp = url.searchParams, r = sp.get("r") || "es";
+  if (!VARIANTE.test(r) || !m.idx || !m.idx[r]) return json({ error: "Región no válida" }, 400);
+  const x = m.idx[r];
+  // Misma pregunta, misma respuesta mientras no cambien los precios: se guarda en la caché de Cloudflare con la versión
+  const cache = caches.default, ck = new Request("https://api.pillao/" + m.v + url.pathname + "?" + sp.toString());
+  const hit = await cache.match(ck).catch(() => null); if (hit) return hit;
+  let res;
+  if (url.pathname === "/api/juegos") {
+    const ids = (sp.get("ids") || "").split(",").filter(Boolean).slice(0, 60);
+    res = json({ v: m.v, juegos: await juegosDe(env, ctx, x, ids) });
+  } else {
+    let f; try { f = JSON.parse(sp.get("f") || "{}"); } catch { return json({ error: "Filtros no válidos" }, 400); }
+    const BASE = { q: "", formato: "todos", estado: "todos", plats: [], fuera: [], revOff: [], tipo: "todos", mkt: true, part: true, imp: true, stock: false, pmax: null, orden: "populares", calOff: [] };
+    f = Object.assign(BASE, f); ["plats", "fuera", "revOff", "calOff"].forEach((k) => { if (!Array.isArray(f[k])) f[k] = []; });
+    let vivo = []; try { vivo = JSON.parse(sp.get("vivo") || "[]"); } catch {}
+    const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
+    const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, desde: +sp.get("desde") || 0, cuantos: Math.min(60, +sp.get("n") || 30), vivoCargando: sp.get("vc") === "1" });
+    out.v = m.v;
+    out.juegos = await juegosDe(env, ctx, x, [...new Set([...out.ids.map((i) => i[0]), ...out.dest])]);
+    res = json(out);
+  }
+  ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
+  return res;
 }
 
 const cabeceras = (k, extra = {}) => ({ "content-type": tipo(k), "cache-control": "max-age=600", "x-pillao": "cf", ...extra });
@@ -52,6 +116,7 @@ export default {
     const m = await manifiesto(env);
     if (!m) return new Response("La web se está publicando. Vuelve a intentarlo en un minuto.", { status: 503, headers: { "retry-after": "60" } });
     const cuerpo = (b) => req.method === "HEAD" ? null : b;
+    if (ruta === "api/lista" || ruta === "api/juegos") return api(req, env, ctx, m, url);
 
     // Archivos grandes (ya comprimidos en R2)
     const grande = m.big && m.big[ruta];

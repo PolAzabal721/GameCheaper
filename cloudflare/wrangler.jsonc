@@ -14,5 +14,5 @@
   },
   "r2_buckets": [{ "binding": "WEB", "bucket_name": "pillao-web" }],
   "observability": { "enabled": true },
-  "limits": { "cpu_ms": 1000 }
+  "limits": { "cpu_ms": 5000 }
 }

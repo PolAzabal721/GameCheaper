@@ -13,7 +13,11 @@ import { join, relative, dirname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 
-const N = 2048, GRANDE = 20 * 1024 * 1024;
+const GRANDE = 20 * 1024 * 1024, POR_PAQUETE = 100;
+// Cada región tiene sus propios paquetes (así, cuando se actualiza Francia, solo cambian los paquetes de /fr/): grupo = primera carpeta si es
+// una región o país (de, fr, latam, mx…) y si no, «es». Paquete = grupo + fnv1a(ruta) % (número de paquetes de ese grupo)
+const REGIONES = new Set(["de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam", "mx", "ar", "br", "cl", "co", "pe", "ve", "py"]);
+export const grupoDe = (ruta) => { const g = ruta.split("/")[0]; return REGIONES.has(g) ? g : "es"; };
 const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
 const huella = (b) => createHash("sha1").update(b).digest("hex").slice(0, 20);
 async function* archivos(dir) {
@@ -22,33 +26,52 @@ async function* archivos(dir) {
 
 async function preparar(SITE, ASSETS, R2) {
   const t0 = Date.now();
-  const paquetes = Array.from({ length: N }, () => []);   // solo las rutas: cada paquete se lee y comprime de uno en uno (poca memoria)
+  const porGrupo = {};   // grupo → rutas (solo las rutas: cada paquete se lee y comprime de uno en uno, con poca memoria)
   const grandes = {}; let nHtml = 0, nFijos = 0;
   await rm(ASSETS, { recursive: true, force: true }); await rm(R2, { recursive: true, force: true });
   await mkdir(join(R2, "p"), { recursive: true }); await mkdir(join(R2, "f"), { recursive: true }); await mkdir(ASSETS, { recursive: true });
   for await (const f of archivos(SITE)) {
     const ruta = relative(SITE, f).split("\\").join("/");
     if (ruta === ".nojekyll") continue;
-    if (ruta.endsWith(".html")) { paquetes[fnv(ruta) % N].push(ruta); nHtml++; continue; }
+    if (ruta.endsWith(".html")) { (porGrupo[grupoDe(ruta)] ||= []).push(ruta); nHtml++; continue; }
     if ((await stat(f)).size > GRANDE) { grandes[ruta] = f; continue; }
     await mkdir(dirname(join(ASSETS, ruta)), { recursive: true }); await copyFile(f, join(ASSETS, ruta)); nFijos++;
   }
   // Misma caché en el navegador que daba GitHub Pages (10 minutos)
   await writeFile(join(ASSETS, "_headers"), "/*\n  Cache-Control: public, max-age=600\n");
-  const man = { v: new Date().toISOString(), n: N, packs: new Array(N), big: {} };
-  for (let k = 0; k < N; k++) {
-    const obj = {}; for (const ruta of paquetes[k].sort()) obj[ruta] = await readFile(join(SITE, ruta), "utf8");
-    const gz = gzipSync(JSON.stringify(obj), { level: 9 });
-    const clave = `p/${huella(gz)}.gz`; man.packs[k] = clave;
-    await writeFile(join(R2, clave), gz);
+  const man = { v: new Date().toISOString(), packs: {}, big: {} };
+  let nPaq = 0;
+  for (const [g, rutas] of Object.entries(porGrupo)) {
+    const n = Math.max(8, Math.ceil(rutas.length / POR_PAQUETE)), paquetes = Array.from({ length: n }, () => []);
+    for (const r of rutas) paquetes[fnv(r) % n].push(r);
+    man.packs[g] = [];
+    for (let k = 0; k < n; k++) {
+      const obj = {}; for (const ruta of paquetes[k].sort()) obj[ruta] = await readFile(join(SITE, ruta), "utf8");
+      const gz = gzipSync(JSON.stringify(obj), { level: 9 });
+      const clave = `p/${huella(gz)}.gz`; man.packs[g].push(clave);
+      await writeFile(join(R2, clave), gz);
+    }
+    nPaq += n;
   }
   for (const [ruta, f] of Object.entries(grandes)) {
     const gz = gzipSync(await readFile(f), { level: 6 });
     const clave = `f/${huella(gz)}.gz`; man.big[ruta] = clave;
     await writeFile(join(R2, clave), gz);
   }
+  // Índices de búsqueda (uno por región y por país de Latinoamérica) y los juegos completos en trozos, para la portada
+  const { construir, REGIONES: REGS, PAISES, TROZOS, fnv: fnvJ } = await import("../cloudflare/indice.mjs");
+  man.idx = {}; await mkdir(join(R2, "i"), { recursive: true }); await mkdir(join(R2, "g"), { recursive: true });
+  for (const r of REGS) for (const p of r === "latam" ? ["TODO", ...PAISES] : ["TODO"]) {
+    const x = await construir(SITE, r, p); if (!x) continue;
+    const nombre = p === "TODO" ? r : `${r}-${p}`;
+    const gz = gzipSync(x.binario, { level: 9 }), ki = `i/${huella(gz)}.bin.gz`; await writeFile(join(R2, ki), gz);
+    const tr = Array.from({ length: TROZOS }, () => ({})); for (const j of x.juegos) tr[fnvJ(j.id) % TROZOS][j.id] = j;
+    const kj = [];
+    for (let k = 0; k < TROZOS; k++) { const g = gzipSync(JSON.stringify(tr[k]), { level: 6 }), kk = `g/${huella(g)}.json.gz`; await writeFile(join(R2, kk), g); kj.push(kk); }
+    man.idx[nombre] = { i: ki, j: kj, n: x.juegos.length };
+  }
   await writeFile(join(R2, "manifest.json"), JSON.stringify(man));
-  console.log(`Web: ${nHtml} páginas en ${N} paquetes, ${nFijos} archivos fijos, ${Object.keys(grandes).length} archivos grandes · preparada en ${Math.round((Date.now() - t0) / 1000)} s (versión ${man.v})`);
+  console.log(`Web: ${nHtml} páginas en ${nPaq} paquetes (${Object.keys(porGrupo).length} grupos), ${nFijos} archivos fijos, ${Object.keys(grandes).length} archivos grandes · preparada en ${Math.round((Date.now() - t0) / 1000)} s (versión ${man.v})`);
 }
 
 async function limpiar(nuevo, viejo, lista) {
@@ -56,13 +79,13 @@ async function limpiar(nuevo, viejo, lista) {
   for (const f of [nuevo, viejo]) {
     if (!existsSync(f)) continue;
     const m = JSON.parse(await readFile(f, "utf8"));
-    (m.packs || []).forEach((k) => usadas.add(k)); Object.values(m.big || {}).forEach((k) => usadas.add(k));
+    Object.values(m.packs || {}).flat().forEach((k) => usadas.add(k)); Object.values(m.idx || {}).forEach((x) => { usadas.add(x.i); (x.j || []).forEach((k) => usadas.add(k)); }); Object.values(m.big || {}).forEach((k) => usadas.add(k));
   }
-  const hay = (await readFile(lista, "utf8")).split("\n").map((s) => s.trim()).filter((k) => /^(p|f)\//.test(k));
+  const hay = (await readFile(lista, "utf8")).split("\n").map((s) => s.trim()).filter((k) => /^(p|f|i|g)\//.test(k));
   const sobran = hay.filter((k) => !usadas.has(k));
   // Comprobación: todo lo que pide el manifiesto nuevo tiene que estar en R2
   const mn = JSON.parse(await readFile(nuevo, "utf8")), set = new Set(hay);
-  const faltan = [...mn.packs, ...Object.values(mn.big || {})].filter((k) => !set.has(k));
+  const faltan = [...Object.values(mn.packs).flat(), ...Object.values(mn.big || {}), ...Object.values(mn.idx || {}).flatMap((x) => [x.i, ...(x.j || [])])].filter((k) => !set.has(k));
   if (faltan.length) { console.error(`FALTAN EN R2 ${faltan.length} paquetes: ${faltan.slice(0, 5).join(", ")}`); process.exit(1); }
   // En tandas de 1.000 (lo máximo que acepta R2 por petición de borrado)
   for (let i = 0; i < sobran.length; i += 1000) await writeFile(`borrar-${i / 1000}.json`, JSON.stringify({ Objects: sobran.slice(i, i + 1000).map((Key) => ({ Key })), Quiet: true }));

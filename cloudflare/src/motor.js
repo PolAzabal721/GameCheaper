@@ -120,7 +120,128 @@ export function consultar(I, p) {
   const desde = p.desde || 0, cuantos = p.cuantos || 30;
   return {
     n: filas.length, nOf: filas.reduce(function (s, r) { return s + r.ofs.length; }, 0), parecidos: hayParecidos,
-    ids: filas.slice(desde, desde + cuantos).map(function (r) { return [r.j.id, r.nota]; }),
+    ids: (p.todos ? filas : filas.slice(desde, desde + cuantos)).map(function (r) { return [r.j.id, r.nota]; }),
     dest: dest.map(function (r) { return r.j.id; }),
+  };
+}
+
+// ---------- Versión rápida (la que usa el Worker) ----------
+// Hace las mismas cuentas que consultar() pero con números sobre el índice, sin crear un objeto por juego ni por oferta.
+// Su equivalencia con consultar() (y por tanto con la portada) la comprueba cloudflare/comprobar.mjs con miles de combinaciones.
+const AFIL = { nuuvem: 1, instantgaming: 1, yuplay: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, toysrus: 1, gamivo: 1, kinguin: 1, gamersgate: 1, loaded: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, voidu: 1, "itad-playsum": 1, driffle: 1, aussui: 1, ubisoft: 1, gamebillet: 1 };
+export function consultarRapido(I, p) {
+  const f = p.f, C = I.C, cab = I.cab, ahora = new Date();
+  const HOY = ahora.toISOString().slice(0, 10), HACE_30 = new Date(ahora - 30 * 86400000).toISOString().slice(0, 10);
+  const N = crearNucleo({ f, tiendaPorId: I.tiendaPorId, datos: null, REGION: cab.region, PAIS: cab.pais, HOY, HACE_30, TJ_SUB: p.TJ_SUB, SW_SUB: p.SW_SUB });
+  const TJ_SUB = p.TJ_SUB || "", SW_SUB = p.SW_SUB || "";
+  const qTxt = (f.q || "").trim(), q = N.norm(qTxt), palabras = q.split(/\s+/).filter(Boolean);
+  // Máscaras de esta consulta
+  const nT = cab.tiendas.length, tOk = new Uint8Array(nT), afil = new Uint8Array(nT);
+  for (let t = 0; t < nT; t++) {
+    const id = cab.tiendas[t], tt = cab.tipoTienda[t];
+    tOk[t] = f.fuera.indexOf(id) < 0 && !(tt === "revendedor" && f.revOff.indexOf(id) >= 0) && !(!f.mkt && tt === "marketplace") && !(!f.part && tt === "particulares") ? 1 : 0;
+    afil[t] = AFIL[id] || 0;
+  }
+  const pOk = new Uint8Array(cab.plats.length); cab.plats.forEach((pl, i) => { pOk[i] = f.plats.indexOf(pl) >= 0 ? 1 : 0; });
+  const iTarjeta = cab.plats.indexOf("Tarjeta regalo");
+  const calOk = cab.cals.map((c) => !c || f.calOff.indexOf(c) < 0);
+  const wantFmt = f.formato === "todos" ? -1 : f.formato === "fisico" ? 1 : 0, wantEst = f.estado === "todos" ? -1 : f.estado === "usado" ? 2 : 0;
+  const tipoIdx = cab.tipos;
+  const porFechaTipo = f.orden === "recientes" || f.orden === "proximos" || f.orden === "premiados" || f.orden === "skins" || f.orden === "sorpresa" ? f.orden : null;
+  const vistos = {}; (p.vivo || []).forEach((t) => { vistos[N.norm(t)] = 1; });
+  const hayVivo = (p.vivo || []).length > 0;
+  const rows = [];   // [n, nota, mejor, nOfs, dto]
+  let nOfTotal = 0;
+  for (let n = 0; n < I.nJ; n++) {
+    const tipo = tipoIdx[C.tipo[n]], tipoJ = (tipo === "edicion" ? "juego" : tipo) || "juego";
+    // esDelTipo
+    if (f.orden === "skins") { if (tipo !== "skins") continue; }
+    else {
+      let jl = null;
+      if (f.tipo === "tarjeta" && TJ_SUB && tipoJ === "tarjeta") { jl = { titulo: I.texto("titulo", n), marca: I.texto("marca", n) || undefined }; if (N.claseTj(jl) !== TJ_SUB) continue; }
+      if (f.tipo === "software" && SW_SUB && tipoJ === "software") { jl = { titulo: I.texto("titulo", n), tipo, _srv: !!(C.flags[n] & 16) }; if (N.claseSw(jl) !== SW_SUB) continue; }
+      if (!(!f.tipo || f.tipo === "todos" || f.tipo === "edicion" || tipoJ === f.tipo)) continue;
+    }
+    let nota = 1;
+    if (palabras.length) { const j = { titulo: I.texto("titulo", n), _idx: I.texto("idx", n).split(" "), _nb: I.texto("nb", n) }; nota = N.notaBusq(qTxt, j); if (!nota) continue; }
+    if (porFechaTipo) {
+      const fl = C.flags[n], lz = I.texto("lanz", n);
+      if (porFechaTipo === "recientes") { if (!(lz && lz <= HOY && lz >= HACE_30)) continue; }
+      else if (porFechaTipo === "proximos") { if (!((fl & 1) || (lz && lz > HOY))) continue; }
+      else if (porFechaTipo === "premiados") { if (C.prem[n] < 0) continue; }
+      else if (porFechaTipo === "skins") { if (tipo !== "skins") continue; }
+      else if (porFechaTipo === "sorpresa") { if (!(fl & 2)) continue; }
+    }
+    if (hayVivo && vistos[N.norm(I.texto("titulo", n))]) continue;
+    // fila(): ofertas que pasan los filtros, la mejor (porPrecio, estable) y el descuento
+    const a = C.of[n], b = C.of[n + 1];
+    let cnt = 0, mejor = -1, mejorSt = 0, mejorC = 0, mejorAf = 0, maxTot = 0;
+    for (let k = a; k < b; k++) {
+      const tot = C.oprecio[k] + C.oenvio[k]; if (tot > maxTot) maxTot = tot;
+      const fl = C.ofl[k];
+      if (wantFmt >= 0 && (fl & 1) !== wantFmt) continue;
+      if (wantEst >= 0 && (fl & 2) !== wantEst) continue;
+      if (f.plats.length) {
+        const op = C.op[k];
+        if (op === iTarjeta && iTarjeta >= 0) { let ok = false; for (let i = C.pl[n]; i < C.pl[n + 1]; i++) if (pOk[C.plv[i]]) { ok = true; break; } if (!ok) continue; }
+        else if (op < 0 || !pOk[op]) continue;
+      }
+      const t = C.ot[k];
+      if (!tOk[t]) continue;
+      if (!calOk[C.ocal[k]]) continue;
+      if (!f.imp && (fl & 8)) continue;
+      const st = fl & 4 ? 1 : 0;
+      if (f.stock && !st) continue;
+      if (f.pmax != null && tot > f.pmax) continue;
+      cnt++;
+      const c = Math.round(tot * 100), af = afil[t];
+      // porPrecio: primero con stock, luego más barato (en céntimos), luego afiliada; empate: la que iba antes
+      if (mejor < 0 || st > mejorSt || (st === mejorSt && (c < mejorC || (c === mejorC && af > mejorAf)))) { mejor = k; mejorSt = st; mejorC = c; mejorAf = af; }
+    }
+    if (!cnt) continue;
+    const totM = C.oprecio[mejor] + C.oenvio[mejor];
+    let ref = (C.flags[n] & 32) ? 0 : C.pvp[n]; if (!ref) ref = maxTot;
+    if (ref > totM * 4) ref = 0;
+    const dto = ref > 0 ? Math.max(0, Math.round((1 - totM / ref) * 100)) : 0;
+    nOfTotal += cnt;
+    rows.push({ n, nota, mejor, cnt, dto, tot: totM, pop: C.pop[n] >= 0 ? C.pop[n] : undefined, tipo });
+  }
+  // Sin resultados buscando: lo más parecido (raro): se hace con la versión completa
+  if (!rows.length && palabras.length && !porFechaTipo && !p.vivoCargando) return consultar(I, p);
+  const TIPO_ORDEN = { juego: 0, edicion: 1, dlc: 2, tarjeta: 3 };
+  const P = (r) => r.pop || 99999;
+  const fijoN = !palabras.length && f.orden === "populares" && ahora < new Date("2027-01-01T00:00:00+01:00") ? "grand-theft-auto-vi" : "";
+  // El juego fijado (GTA VI): se busca su posición una sola vez por instancia
+  if (fijoN && I._fijo === undefined) { I._fijo = -1; for (let n = 0; n < I.nJ; n++) if (I.texto("id", n) === fijoN) { I._fijo = n; break; } }
+  const esFijo = (r) => r.n === I._fijo;
+  const lanz = (r) => r._l === undefined ? (r._l = I.texto("lanz", r.n)) : r._l;
+  const pts = (r) => C.prem[r.n] < 0 ? 0 : C.prem[r.n];
+  rows.sort(function (a, b) {
+    if (fijoN) { const fa = esFijo(a), fb = esFijo(b); if (fa !== fb) return fa ? -1 : 1; }
+    if (palabras.length && f.orden === "populares") return (b.nota || 0) - (a.nota || 0) || (TIPO_ORDEN[a.tipo] || 0) - (TIPO_ORDEN[b.tipo] || 0) || P(a) - P(b);
+    if (f.orden === "recientes") return (lanz(b) || "").localeCompare(lanz(a) || "") || P(a) - P(b);
+    if (f.orden === "proximos") return (lanz(a) || "9999").localeCompare(lanz(b) || "9999") || P(a) - P(b);
+    if (f.orden === "descuento") return b.dto - a.dto;
+    if (f.orden === "premiados") return pts(b) - pts(a) || (TIPO_ORDEN[a.tipo] || 0) - (TIPO_ORDEN[b.tipo] || 0) || P(a) - P(b);
+    if (f.orden === "barato") return a.tot - b.tot;
+    return P(a) - P(b);
+  });
+  let dest = [];
+  if (!qTxt && f.orden === "populares" && rows.length) {
+    const usado = f.estado === "usado", tipoF = f.tipo === "dlc" || f.tipo === "tarjeta" || f.tipo === "software" ? f.tipo : "juego";
+    const popMax = tipoF === "juego" && !usado ? 600 : 4000, dtoMin = tipoF === "tarjeta" ? 3 : tipoF === "juego" && !usado ? 50 : 25;
+    dest = rows.filter(function (r) {
+      const tt = cab.tipoTienda[C.ot[r.mejor]], tipoJ = (r.tipo === "edicion" ? "juego" : r.tipo) || "juego", mUsado = !!(C.ofl[r.mejor] & 2);
+      if (tt === "marketplace" || (tt === "particulares" && !usado)) return false;
+      if (mUsado !== usado && f.estado !== "todos") return false;
+      if (f.estado === "todos" && mUsado) return false;
+      return tipoJ === tipoF && (tipoF === "software" || P(r) <= popMax) && r.dto >= dtoMin && ((C.flags[r.n] & 8) || (tipoF === "tarjeta" && I.texto("marca", r.n)));
+    }).sort(function (a, b) { return b.dto - a.dto; }).slice(0, 10);
+  }
+  const desde = p.desde || 0, cuantos = p.cuantos || 30;
+  return {
+    n: rows.length, nOf: nOfTotal, parecidos: false,
+    ids: (p.todos ? rows : rows.slice(desde, desde + cuantos)).map((r) => [I.texto("id", r.n), r.nota]),
+    dest: dest.map((r) => I.texto("id", r.n)),
   };
 }

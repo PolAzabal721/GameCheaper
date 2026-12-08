@@ -13,6 +13,8 @@ E="--endpoint-url https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"; B=pi
 antes=$(date +%s)
 aws $E s3 sync _r2/p s3://$B/p --size-only --no-progress --only-show-errors
 aws $E s3 sync _r2/f s3://$B/f --size-only --no-progress --only-show-errors
+aws $E s3 sync _r2/i s3://$B/i --size-only --no-progress --only-show-errors
+aws $E s3 sync _r2/g s3://$B/g --size-only --no-progress --only-show-errors
 echo "Subido en $(( $(date +%s) - antes )) s"
 rm -f manifest-prev.json; aws $E s3 cp s3://$B/manifest.json manifest-prev.json --only-show-errors 2>/dev/null || true
 [ -s manifest-prev.json ] && aws $E s3 cp manifest-prev.json s3://$B/manifest-prev.json --content-type application/json --only-show-errors

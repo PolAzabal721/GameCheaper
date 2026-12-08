@@ -10,10 +10,10 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { crearNucleo } from "./src/nucleo.js";
 
-export const TROZOS = 512;
+export const TROZOS = 128;
 export const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
-const PAISES = ["MX", "AR", "BR", "CL", "CO", "PE", "VE", "PY"];
-const REGIONES = ["es", "de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam"];
+export const PAISES = ["MX", "AR", "BR", "CL", "CO", "PE", "VE", "PY"];
+export const REGIONES = ["es", "de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam"];
 
 async function leer(f) { return JSON.parse(await readFile(f, "utf8")); }
 
@@ -46,13 +46,14 @@ export async function construir(SITE, region, pais) {
   const nJ = d.juegos.length, nOf = d.juegos.reduce((s, j) => s + j.ofertas.length, 0), nPl = d.juegos.reduce((s, j) => s + j.plataformas.length, 0);
   // Columnas numéricas (typed arrays) y textos juntos con su posición (sin un objeto por juego: así cabe en 128 MB)
   const C = {
-    tipo: new Uint8Array(nJ), pop: new Int32Array(nJ), pvp: new Float64Array(nJ), flags: new Uint8Array(nJ), of: new Uint32Array(nJ + 1), pl: new Uint32Array(nJ + 1), plv: new Uint8Array(nPl),
+    tipo: new Uint8Array(nJ), pop: new Float64Array(nJ), prem: new Float64Array(nJ), pvp: new Float64Array(nJ), flags: new Uint8Array(nJ), of: new Uint32Array(nJ + 1), pl: new Uint32Array(nJ + 1), plv: new Uint8Array(nPl),
     ot: new Uint16Array(nOf), op: new Int16Array(nOf), ofl: new Uint8Array(nOf), ocal: new Uint8Array(nOf), oprecio: new Float64Array(nOf), oenvio: new Float64Array(nOf), oregular: new Float64Array(nOf),
   };
   const T = { id: [], titulo: [], lanz: [], marca: [], idx: [], nb: [] };
   let k = 0, kp = 0;
   d.juegos.forEach((j, n) => {
     T.id.push(j.id); T.titulo.push(j.titulo); T.lanz.push(j.lanzamiento || ""); T.marca.push(j.marca || ""); T.idx.push(N.indiceBusq(j.titulo).join(" ")); T.nb.push(N.normBusq(j.titulo));
+    C.prem[n] = N.premio(j) ? N.puntosPremio(j) : -1;   // premios (para «Premiados»): -1 = ninguno
     C.tipo[n] = dTi.get(j.tipo); C.pop[n] = j.pop == null ? -1 : j.pop; C.pvp[n] = j.pvp || 0;
     // reserva, sorpresa, valor, tiene foto (para los destacados), servidor de juegos, y si pop/pvp vienen vacíos
     C.flags[n] = (j.reserva ? 1 : 0) | (j.sorpresa ? 2 : 0) | (j.valor ? 4 : 0) | ((N.urlsImagen(j, false) || []).length ? 8 : 0) | (N.claseSw(j) === "srv" ? 16 : 0) | (j.pvp == null ? 32 : 0);
