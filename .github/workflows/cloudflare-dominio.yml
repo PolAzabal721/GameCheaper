@@ -46,7 +46,8 @@ jobs:
             done
           elif [ "$ACCION" = estadisticas ]; then
             # Web Analytics de Cloudflare: su script lo bloquea la política de seguridad de la web (solo deja errores); se quita la inyección automática
-            curl -sS "${H[@]}" "$A/accounts/$CUENTA/rum/site_info/list" | jq -c '[.result[]? | {site_tag, host: .ruleset.zone_name, auto_install}] // .errors'
+            echo "Sitios de Web Analytics: $(curl -sS "${H[@]}" "$A/accounts/$CUENTA/rum/site_info/list" | jq -c '{success, errors: [.errors[]?.message], sitios: [.result[]? | {site_tag, host: .ruleset.zone_name, auto_install}]}')"
+            echo "Ajuste de la zona: $(curl -sS "${H[@]}" "$A/zones/$Z/settings/rum" | jq -c '.result // .errors')"
             for s in $(curl -sS "${H[@]}" "$A/accounts/$CUENTA/rum/site_info/list" | jq -r '.result[]? | select(.auto_install==true) | .site_tag'); do
               curl -sS -X PUT "${H[@]}" "$A/accounts/$CUENTA/rum/site_info/$s" --data '{"auto_install":false}' | jq -c '{success, errors: [.errors[]?.message]}'; done
           elif [ "$ACCION" = quitar ]; then
