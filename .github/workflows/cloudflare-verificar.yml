@@ -24,13 +24,16 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
-      - name: La última web publicada
+      # La copia para GitHub Pages solo se hace en la publicación programada (una vez al día, 4:17 UTC): se coge esa.
+      # Si no está (aún no ha salido o ha caducado), se salta la comparación página a página y se sigue con lo demás.
+      - name: La última copia de GitHub Pages
         run: |
-          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación $id"
-          gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art && mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
+          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -e schedule -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación programada $id"
+          if [ -n "$id" ] && gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art; then mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
+          else echo "::warning::No hay copia de GitHub Pages para comparar: se salta la comparación página a página"; fi
       - name: Páginas iguales byte a byte y búsqueda
         run: |
-          node scripts/cf_comparar.mjs _site $B 250 || true
+          if [ -d _site ]; then node scripts/cf_comparar.mjs _site $B 250 || true; fi
           for q in 'f=%7B%7D' 'f=%7B%22q%22%3A%22gta%22%7D' 'f=%7B%22q%22%3A%22zelfa%20breth%22%7D'; do for r in es de latam-MX us; do t0=$(date +%s%3N); out=$(curl -s -H "Sec-Fetch-Site: same-origin" "$B/api/lista?r=$r&$q"); t1=$(date +%s%3N); echo "API $r $q: $((t1-t0)) ms · $(echo "$out" | jq -c '{n,nOf,ids:(.ids[:3]|map(.[0])),error}')"; done; done
           for u in / /de/ /latam/ /us/ /fr/ /juego/grand-theft-auto-vi/ /chollos/ /sitemap.xml /robots.txt /precios.json /precios-resto.json /ads.txt; do echo "$u → $(curl -s -o /dev/null -w '%{http_code} %{size_download}B %{time_total}s' $B$u)"; done
           echo "MX: $(dig +short MX pillaojuegos.com) · webmail: $(dig +short webmail.pillaojuegos.com | head -1)"

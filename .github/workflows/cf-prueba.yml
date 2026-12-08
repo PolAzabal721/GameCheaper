@@ -23,7 +23,7 @@ jobs:
         with: { node-version: 22 }
       - name: La última web publicada (la misma que ve la gente ahora)
         run: |
-          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación $id"
+          id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -e schedule -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación $id"
           gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art && mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
       - name: Prototipo - la portada en modo servidor (mismo cambio que index.html de esta rama, aplicado a las portadas generadas)
         run: |
