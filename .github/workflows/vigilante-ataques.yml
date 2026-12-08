@@ -1,0 +1,57 @@
+name: Vigilante de ataques
+# Cada 15 minutos mira cuántas peticiones ha recibido el Worker de pillaojuegos.com. Solo si es algo desmesurado (más de 20 veces lo
+# normal de los últimos 7 días Y más de 150.000 peticiones en 15 minutos, unas 40 veces el tráfico de ahora) activa el modo
+# «Bajo ataque» de Cloudflare (pide comprobación a todos) y avisa (esta ejecución sale en rojo y GitHub manda un correo).
+# Cuando vuelve a lo normal (menos de 3 veces lo habitual), lo quita solo. Un día con mucho tráfico de verdad no llega ni de lejos.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vigilante-ataques
+  cancel-in-progress: false
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+      TC: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Mirar el tráfico
+        run: |
+          TK=$(printf %s "$TK" | tr -d "[:space:]"); TC=$(printf %s "$TC" | tr -d "[:space:]"); CUENTA=$(printf %s "$CUENTA" | tr -d "[:space:]")
+          A="https://api.cloudflare.com/client/v4"
+          peticiones() {   # $1 desde, $2 hasta (ISO): peticiones al Worker pillao-web
+            q=$(jq -cn --arg c "$CUENTA" --arg d "$1" --arg h "$2" '{query: "query($c: String!, $d: Time!, $h: Time!) { viewer { accounts(filter: {accountTag: $c}) { workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"pillao-web\", datetime_geq: $d, datetime_leq: $h}) { sum { requests } } } } }", variables: {c: $c, d: $d, h: $h}}')
+            for t in "$TC" "$TK"; do r=$(curl -sS -X POST "$A/graphql" -H "Authorization: Bearer $t" -H "Content-Type: application/json" --data "$q")
+              n=$(echo "$r" | jq '[.data.viewer.accounts[0].workersInvocationsAdaptive[]?.sum.requests] | add // empty'); [ -n "$n" ] && { echo "$n"; return; }; done
+            echo "ERROR"; echo "$r" | jq -c '.errors' >&2
+          }
+          ahora=$(date -u +%Y-%m-%dT%H:%M:%SZ); hace15=$(date -u -d '-15 min' +%Y-%m-%dT%H:%M:%SZ)
+          n15=$(peticiones "$hace15" "$ahora")
+          # Lo normal: media de cada 15 minutos en los últimos 7 días (la API da como mucho un día por consulta)
+          tot=0; for d in 1 2 3 4 5 6 7; do x=$(peticiones "$(date -u -d "-$d day" +%Y-%m-%dT%H:%M:%SZ)" "$(date -u -d "-$((d-1)) day" +%Y-%m-%dT%H:%M:%SZ)"); [ "$x" = ERROR ] && x=0; tot=$((tot + x)); done
+          normal=$(( tot / (7 * 96) )); [ "$normal" -lt 500 ] && normal=500
+          [ "$n15" = ERROR ] && { echo "No puedo leer las estadísticas de Cloudflare (permiso de análisis del token)"; exit 1; }
+          echo "Últimos 15 minutos: $n15 peticiones · lo normal: $normal cada 15 minutos"
+          H=(-H "Authorization: Bearer $TK" -H "Content-Type: application/json")
+          Z=$(curl -sS "${H[@]}" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id')
+          nivel=$(curl -sS "${H[@]}" "$A/zones/$Z/settings/security_level" | jq -r '.result.value')
+          echo "Nivel de seguridad ahora: $nivel"
+          if [ "$n15" -gt 150000 ] && [ "$n15" -gt $((normal * 20)) ]; then
+            if [ "$nivel" != under_attack ]; then
+              curl -sS -X PATCH "${H[@]}" "$A/zones/$Z/settings/security_level" --data '{"value":"under_attack"}' | jq -c '{success, valor: .result.value}'
+              echo "::error::Tráfico desmesurado ($n15 peticiones en 15 minutos, lo normal son $normal): modo «Bajo ataque» ACTIVADO. Se quitará solo cuando vuelva a lo normal."
+              exit 1
+            fi
+            echo "Sigue el ataque: el modo «Bajo ataque» sigue puesto"
+          elif [ "$nivel" = under_attack ] && [ "$n15" -lt $((normal * 3)) ]; then
+            curl -sS -X PATCH "${H[@]}" "$A/zones/$Z/settings/security_level" --data '{"value":"medium"}' | jq -c '{success, valor: .result.value}'
+            echo "El tráfico ha vuelto a lo normal: modo «Bajo ataque» quitado"
+          else
+            echo "Todo normal"
+          fi

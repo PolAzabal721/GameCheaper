@@ -29,6 +29,8 @@ jobs:
             echo "robots.txt servido: $(curl -sS https://pillaojuegos.com/robots.txt | head -c 600 | tr '\n' ' ')"
             echo "Script de estadísticas de Cloudflare en la portada: $(curl -s -A 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36' "https://pillaojuegos.com/?x=$RANDOM" | grep -c cloudflareinsights) veces"
             echo "Límite de peticiones: $(curl -sS "${H[@]}" "$A/zones/$Z/rulesets/phases/http_ratelimit/entrypoint" | jq -c '[.result.rules[]? | {expression, rl: .ratelimit}] // .errors')"
+            echo "Reglas propias: $(curl -sS "${H[@]}" "$A/zones/$Z/rulesets/phases/http_request_firewall_custom/entrypoint" | jq -c '[.result.rules[]? | {description, action}] // .errors')"
+            echo "Nivel de seguridad: $(curl -sS "${H[@]}" "$A/zones/$Z/settings/security_level" | jq -r '.result.value // .errors[0].message')"
             echo "Certificado: $(curl -sS "${H[@]}" "$A/zones/$Z/ssl/universal/settings" | jq -c '.result // .errors')"
           }
           proxy() { for id in $(curl -sS "${H[@]}" "$A/zones/$Z/dns_records?per_page=100" | jq -r '.result[] | select((.type=="A" or .type=="CNAME") and (.name=="pillaojuegos.com" or .name=="www.pillaojuegos.com")) | .id'); do
@@ -68,6 +70,13 @@ jobs:
             T2=$(printf %s "$TK2" | tr -d "[:space:]"); H2=(-H "Authorization: Bearer $T2")
             echo "Zero Trust con el token de cuenta: $(curl -sS "${H2[@]}" "$A/accounts/$CUENTA/access/organizations" | jq -c '{success, errors: [.errors[]?.message], dominio: .result.auth_domain}')"
             echo "Correo con el token de cuenta: $(curl -sS "${H2[@]}" "$A/accounts/$CUENTA/email/routing/addresses" | jq -c '{success, errors: [.errors[]?.message]}')"
+          elif [ "$ACCION" = servidores ]; then
+            # El buscador y los archivos del catálogo piden la comprobación de Cloudflare a quien llega desde servidores en la nube
+            # (Amazon, Google Cloud, OVH, Hetzner…): la gente navega desde casa o el móvil, los bots que copian o atacan casi siempre desde ahí.
+            # Microsoft (Azure) no entra: desde ahí van las comprobaciones de GitHub. Google, Bing y las IA verificadas pasan siempre
+            e='(starts_with(http.request.uri.path, "/api/") or http.request.uri.path contains "/precios") and ip.src.asnum in {16509 14618 15169 396982 14061 16276 24940 63949 20473 45102 37963 132203 31898 51167 12876} and not cf.client.bot'
+            cuerpo=$(jq -cn --arg e "$e" '{rules: [{description: "Pillao: comprobación a servidores en la nube (buscador y catálogo)", expression: $e, action: "managed_challenge"}]}')
+            curl -sS -X PUT "${H[@]}" "$A/zones/$Z/rulesets/phases/http_request_firewall_custom/entrypoint" --data "$cuerpo" | jq -c '{success, errors: [.errors[]?.message]}'
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done
