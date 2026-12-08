@@ -50,3 +50,21 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
      que responde. Decidir con Pol si se deja así.
    - index.html ya vaciaba VOCAB al unir el resto (unirResto); mi cambio de VOCAB del punto 1 es una
      segunda protección, no hacía falta para el caso normal.
+
+3) Búsquedas mal escritas más rápidas (02:55)
+   index.html, parecidos(): el parecido del título entero se calculaba creando un objeto de pares de letras
+   por cada juego (162.835 por búsqueda); ahora cuenta los pares con números y sin crear objetos.
+   Mismo resultado exacto: comprobado con 20 búsquedas mal escritas (Zelda, Metro, GTA, COD, Minecraft,
+   Pokémon, FIFA, Spider-Man, RE4, Witcher, Hollow Knight, BG3, RDR, GoW, Mario Kart, Netflix, NordVPN…):
+   20 de 20 iguales (nota y juego, en el mismo orden). Tiempo: 53 s → 22 s en total (unas 2,4 veces más rápido).
+   Sirve para la portada de siempre y para el Worker (nucleo.js regenerado con extraer.mjs).
+
+POR DÓNDE SEGUIR
+   - Volver a pasar el comprobador de 500 combinaciones (hace falta el index.html instrumentado con __T,
+     __ULT, __DEST y ahora también __T.vivo; no está en el repo, estaba en el otro chat).
+   - Aún más rápido parecidos(): la otra mitad del tiempo es comparar cada palabra buscada con todo el
+     vocabulario (distancia y pares); se puede guardar por palabra.
+   - Decidir con Pol lo de «se queda la lista anterior mientras responde» en el modo servidor.
+   - Después, pasos 3-5 del plan: desplegar en la dirección de prueba, medir Lighthouse (antes 37), capturas,
+     enseñárselo a Pol y esperar su «súbelo». Esta rama (cloudflare-nuevo) sale de cf-fase1: al acabar,
+     juntarla con cf-fase1.

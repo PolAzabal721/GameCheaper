@@ -2577,12 +2577,20 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       }
       return m;
     });
-    var junto = pares(qs.join("")), largo = qs.join("").length;
+    // Parecido del título entero (pares de letras, como dice()), pero sin crear un objeto por juego: mismo resultado, mucho más rápido
+    var jq = qs.join(""), largo = jq.length, qm = {}, qn = 0, usado = {}, tocados = [];
+    (function () { var s = " " + jq + " "; for (var i = 0; i < s.length - 1; i++) { var c = s.charCodeAt(i) * 256 + s.charCodeAt(i + 1); qm[c] = (qm[c] || 0) + 1; qn++; } })();
+    function enteroDe(t) {
+      var s = " " + t.replace(/ /g, "").slice(0, largo + 6) + " ", c = 0, k;
+      for (var i = 0; i < s.length - 1; i++) { k = s.charCodeAt(i) * 256 + s.charCodeAt(i + 1); var a = qm[k]; if (a) { var u = usado[k] || 0; if (u < a) { c++; usado[k] = u + 1; if (!u) tocados.push(k); } } }
+      for (i = 0; i < tocados.length; i++) usado[tocados[i]] = 0; tocados.length = 0;
+      return 2 * c / (qn + s.length - 1);
+    }
     var res = [];
     juegos.forEach(function (j) {
       var suma = 0;
       for (var i = 0; i < qs.length; i++) { var mejor = 0; j._idx.forEach(function (t) { var s = sims[i][t]; if (s > mejor) mejor = s; }); suma += mejor; }
-      var t = j._nb || (j._nb = normBusq(j.titulo)), entero = dice(junto, pares(t.replace(/ /g, "").slice(0, largo + 6)));
+      var t = j._nb || (j._nb = normBusq(j.titulo)), entero = enteroDe(t);
       var nota = Math.max(suma / qs.length, entero);
       if (nota >= 0.75) res.push([nota, j]);
     });
