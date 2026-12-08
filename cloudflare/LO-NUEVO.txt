@@ -10,7 +10,7 @@ Punto de partida (resumen de Pol de las 01:50, cloudflare/PLAN-BUSQUEDA.md):
 
 Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
 
-1) Los 9 distintos del comprobador (02:20)
+1) Los 9 distintos del comprobador (sobre las 02:05)
    Causa: la portada no enseña «parecidos» mientras la búsqueda en vivo está «cargando» (vivo.cargando).
    En el comprobador se cambian los filtros de golpe y una búsqueda en vivo anterior se queda a medias
    (su .catch/.then sale sin limpiar «cargando» porque la búsqueda ya cambió), así que la portada da 0
@@ -28,7 +28,7 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
    Pendiente: volver a pasar el comprobador (500) con el index.html instrumentado; la instrumentación
    (__T, __ULT, __DEST) no está en el repo: hay que añadir __T.vivo = function () { return vivo; }.
 
-2) Prueba del modo servidor en local (02:30)
+2) Prueba del modo servidor en local (sobre las 02:10)
    Nuevo: cloudflare/servidor_local.mjs. Sirve la portada y responde /api/* con el mismo motor que el
    Worker (solo España). Uso: preparar una carpeta tipo _site con precios.json + precios-resto.json y
    node --max-old-space-size=6000 cloudflare/servidor_local.mjs <carpeta> 8130 ; abrir http://127.0.0.1:8130/?api=1
@@ -51,7 +51,7 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
    - index.html ya vaciaba VOCAB al unir el resto (unirResto); mi cambio de VOCAB del punto 1 es una
      segunda protección, no hacía falta para el caso normal.
 
-3) Búsquedas mal escritas más rápidas (02:55)
+3) Búsquedas mal escritas más rápidas (sobre las 02:15)
    index.html, parecidos(): el parecido del título entero se calculaba creando un objeto de pares de letras
    por cada juego (162.835 por búsqueda); ahora cuenta los pares con números y sin crear objetos.
    Mismo resultado exacto: comprobado con 20 búsquedas mal escritas (Zelda, Metro, GTA, COD, Minecraft,
@@ -59,11 +59,16 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
    20 de 20 iguales (nota y juego, en el mismo orden). Tiempo: 53 s → 22 s en total (unas 2,4 veces más rápido).
    Sirve para la portada de siempre y para el Worker (nucleo.js regenerado con extraer.mjs).
 
+4) parecidos(): lo que se parece cada palabra se guarda (sobre las 02:20)
+   Mientras no cambie el catálogo, el resultado de comparar una palabra con todo el vocabulario se guarda
+   (máximo 400 palabras): al ir escribiendo o repetir búsquedas no se vuelve a calcular. Mismo resultado:
+   40 de 40 iguales (las 20 búsquedas dos veces). Tiempo total: 88 s → 28 s (la segunda vez casi gratis).
+
 POR DÓNDE SEGUIR
    - Volver a pasar el comprobador de 500 combinaciones (hace falta el index.html instrumentado con __T,
      __ULT, __DEST y ahora también __T.vivo; no está en el repo, estaba en el otro chat).
-   - Aún más rápido parecidos(): la otra mitad del tiempo es comparar cada palabra buscada con todo el
-     vocabulario (distancia y pares); se puede guardar por palabra.
+   - parecidos() la primera vez sigue tardando ~1 s por búsqueda en el ordenador de pruebas: se podría
+     acelerar la comparación con el vocabulario (distancia y pares) si hiciera falta.
    - Decidir con Pol lo de «se queda la lista anterior mientras responde» en el modo servidor.
    - Después, pasos 3-5 del plan: desplegar en la dirección de prueba, medir Lighthouse (antes 37), capturas,
      enseñárselo a Pol y esperar su «súbelo». Esta rama (cloudflare-nuevo) sale de cf-fase1: al acabar,

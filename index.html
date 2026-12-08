@@ -2567,8 +2567,12 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
     // Las palabras distintas del catálogo (con sus pares de letras), calculadas una sola vez
     if (VOCAB.de !== juegos || VOCAB.n !== juegos.length) { VOCAB = { de: juegos, n: juegos.length, pal: {} }; juegos.forEach(function (j) { (j._idx || (j._idx = indiceBusq(j.titulo))).forEach(function (t) { if (!VOCAB.pal[t]) VOCAB.pal[t] = pares(t); }); }); }
     var vocab = VOCAB.pal;
+    // Lo que se parece cada palabra se guarda (mientras no cambie el catálogo): al escribir se repiten las mismas palabras
+    if (!VOCAB.sim) { VOCAB.sim = {}; VOCAB.nSim = 0; }
     var sims = qs.map(function (w) {
-      var pw = pares(w), m = {};
+      if (VOCAB.sim[" " + w]) return VOCAB.sim[" " + w];
+      if (VOCAB.nSim > 400) { VOCAB.sim = {}; VOCAB.nSim = 0; }
+      var pw = pares(w), m = {}; VOCAB.sim[" " + w] = m; VOCAB.nSim++;
       for (var t in vocab) {
         if (Math.abs(t.length - w.length) > 4) continue;
         var d = dice(pw, vocab[t]); if (d < 0.25 && t[0] !== w[0]) continue;
