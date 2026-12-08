@@ -72,6 +72,8 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
      node cloudflare/indice.mjs <carpeta _site> /tmp/idx es
      node --max-old-space-size=6000 cloudflare/comprobar.mjs /tmp/web /tmp/idx/es.bin.gz 500
 
+   RESULTADO (02:27): COINCIDEN 500 de 500 combinaciones (antes 491 de 500), con los cambios de esta rama.
+
 POR DÓNDE SEGUIR
    - parecidos() la primera vez sigue tardando ~1 s por búsqueda en el ordenador de pruebas: se podría
      acelerar la comparación con el vocabulario (distancia y pares) si hiciera falta.
