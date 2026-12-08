@@ -98,6 +98,21 @@ jobs:
             if [ -n "$app" ]; then r=$(curl -sS -X PUT "${HA[@]}" "$A/accounts/$CUENTA/access/apps/$app" --data "$cuerpo"); else r=$(curl -sS -X POST "${HA[@]}" "$A/accounts/$CUENTA/access/apps" --data "$cuerpo"); fi
             echo "Aplicación del panel: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message], dominio: .result.domain, sesion: .result.session_duration}')"
             sleep 20; echo "Panel sin iniciar sesión: $(curl -s -o /dev/null -w '%{http_code} → %{redirect_url}' https://pillaojuegos.com/panel.html | cut -c1-80)"
+          elif [ "$ACCION" = correo-regla ]; then
+            # Solo la regla contacto@ → correo del dueño (para cuando ya ha confirmado la dirección; no toca los registros DNS)
+            T2=$(printf %s "$TK2" | tr -d "[:space:]"); YO=""
+            for tk in "$TK" "$T2"; do HB=(-H "Authorization: Bearer $tk")
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/user" | jq -r '.result.email // empty')
+              [ -n "$YO" ] || YO=$(curl -sS "${HB[@]}" "$A/accounts/$CUENTA/alerting/v3/policies" | jq -r '[.result[]?.mechanisms.email[]?.id][0] // empty')
+            done; [ -n "$YO" ] || { echo "No puedo leer el correo de la cuenta"; exit 1; }; echo "::add-mask::$YO"
+            ya=$(curl -sS "${H[@]}" "$A/zones/$Z/email/routing/rules" | jq -r '[.result[]? | select(.matchers[]?.value=="contacto@pillaojuegos.com")] | length')
+            if [ "$ya" = 0 ]; then for tk in "$TK" "$T2"; do HC=(-H "Authorization: Bearer $tk" -H "Content-Type: application/json")
+              r=$(curl -sS -X POST "${HC[@]}" "$A/zones/$Z/email/routing/rules" --data "$(jq -cn --arg e "$YO" '{name: "contacto", enabled: true, matchers: [{type: "literal", field: "to", value: "contacto@pillaojuegos.com"}], actions: [{type: "forward", value: [$e]}]}')")
+              echo "Regla contacto@: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"; echo "$r" | jq -e .success >/dev/null && break; done
+            else echo "La regla contacto@ ya existe"; fi
+            echo "Reglas: $(curl -sS "${H[@]}" "$A/zones/$Z/email/routing/rules" | jq -c '[.result[]? | {nombre: .name, activa: .enabled}]')"
+            echo "Estado: $(curl -sS "${H[@]}" "$A/zones/$Z/email/routing" | jq -c '{activo: .result.enabled, estado: .result.status}')"
+            echo "MX: $(dig +short MX pillaojuegos.com @1.1.1.1 | tr '\n' ' ')"
           elif [ "$ACCION" = correo ]; then
             # contacto@pillaojuegos.com → correo del dueño, con el reenvío gratis de Cloudflare. El correo de Arsys no está contratado:
             # se quitan sus registros MX/SPF y Cloudflare pone los suyos
