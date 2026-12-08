@@ -1501,7 +1501,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   // ---------- Modo servidor (web en Cloudflare) ----------
   // La búsqueda y los filtros los calcula el Worker (/api/lista) con el mismo código que esta página, y el navegador no descarga el
   // catálogo entero (21 MB). Si algo falla, se vuelve al modo de siempre: el catálogo entero en el navegador.
-  var MODO_SRV = false, SRV = { info: null, cache: {}, pend: {}, ult: null, extra: [] };
+  var MODO_SRV = false, SRV = { info: null, cache: {}, pend: {}, ult: null, extra: [], ini: false };
   var API_SRV = (/(^|\.)pillaojuegos\.com$|\.workers\.dev$/.test(location.hostname) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]api=1/.test(location.search))) && window.fetch ? "/api/" : "";
   var SRV_LIGERO = !!API_SRV;   // con el Worker se empieza por precios-srv.json (100 productos) en vez de precios.json
   function varianteSrv() { return REGION === "latam" ? (PAIS === "TODO" ? "latam" : "latam-" + PAIS) : REGION; }
@@ -1522,7 +1522,8 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       var ids = Object.keys(avisos || {}).concat(avisoUrl ? [avisoUrl] : [], x.info.skins || [], SRV.extra).filter(function (id, i, a) { return id && a.indexOf(id) === i && !buscarJuego(id); });
       return (ids.length ? apiSrv("juegos", { ids: ids.slice(0, 60).join(",") }) : Promise.resolve({ juegos: {} })).then(function (g) {
         juntarSrv(g.juegos);
-        MODO_SRV = true; restoPendiente = false; aplicarAvisoDeLaUrl();
+        // Al pasar al Worker, lo que ya se ve se queda hasta que llega su respuesta (sin el aviso «Buscando…» de por medio)
+        MODO_SRV = true; SRV.ini = true; restoPendiente = false; aplicarAvisoDeLaUrl();
         suave = true; try { pintarControles(); pintar(); } finally { suave = false; }
       });
     }).catch(function () { if (SRV_LIGERO) return salirSrv(); MODO_SRV = false; SRV.info = null; cargarResto(resto); });
@@ -1530,7 +1531,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
   function pedirSrv(clave, prm) {
     if (SRV.pend[clave]) return; SRV.pend[clave] = 1;
     apiSrv("lista", prm).then(function (d) {
-      delete SRV.pend[clave]; juntarSrv(d.juegos);
+      delete SRV.pend[clave]; SRV.ini = false; juntarSrv(d.juegos);
       SRV.cache[clave] = d; SRV.ult = clave; pintar();
     }).catch(function () { delete SRV.pend[clave]; salirSrv(); });
   }
@@ -3077,6 +3078,7 @@ body.latam [data-dest="packs"], body.latam label.switch:has(#part), body.latam l
       var claveS = varianteSrv() + "|" + JSON.stringify(prmS), sr = SRV.cache[claveS];
       if (!sr) {
         pedirSrv(claveS, prmS);
+        if (SRV.ini && lista.children.length) return;
         // Como la portada de siempre: mientras llega la respuesta se avisa de que se está buscando (decidido por Pol)
         $("titulo-res").innerHTML = "…"; poner(lista, '<div class="vacio"><b>Buscando en todo el catálogo…</b>Un momento.</div>');
         return;
