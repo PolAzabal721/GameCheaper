@@ -364,7 +364,7 @@ function plantilla({ titulo, descripcion, canonica, raiz, cuerpo, jsonld, imagen
 <link rel="icon" href="${raiz}favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="${raiz}favicon.ico" sizes="any"><link rel="icon" href="${raiz}icono-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="${raiz}icono-180.png">
 <script>try{var t=localStorage.getItem("pillao-tema")||sessionStorage.getItem("pillao-tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="preload" href="${raiz}fonts/dab710cf25a2.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${raiz}fonts/a97232426709.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${raiz}fonts/fuentes.css"><link rel="stylesheet" href="${raiz}paginas.css">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
-<script src="/idiomas.js" defer></script><script src="/aviso-ficha.js" defer></script>
+<script>(function(){var l=null;try{l=localStorage.getItem("pillao-idioma")}catch(e){}var n=(navigator.languages&&navigator.languages[0])||navigator.language||"es-ES";if(l==="es-ES"||(!l&&/^es(-ES)?$/i.test(n)&&!/^\\/(latam|mx|ar|br|cl|co|pe|ve|py|us|de|fr|pt|it|be|nl|uk)\\//.test(location.pathname)))return;var s=document.createElement("script");s.src="/idiomas.js";document.head.appendChild(s)})()</script><script src="/aviso-ficha.js" defer></script>
 </head><body><header><div class="wrap"><a class="logo" href="${inicio || raiz}">Pillao<span>${MONEDA === "EUR" ? "€" : MONEDA === "GBP" ? "£" : "$"}</span></a><a class="ir-app" href="${inicio || raiz}">Ir al comparador →</a></div></header>
 <main class="wrap">${cuerpo}</main>
 <footer><div class="wrap">Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.
@@ -1027,7 +1027,10 @@ async function main() {
       if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
-    else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") await cp(join(RAIZ, f), join(SALIDA, f));
+    else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
+      if (esb && f.endsWith(".js")) { try { await writeFile(join(SALIDA, f), esb.transformSync(await readFile(join(RAIZ, f), "utf8"), { loader: "js", minify: true, target: "es2018", legalComments: "none" }).code); continue; } catch (e) { console.log("Sin minificar", f, e.message.split("\n")[0]); } }
+      await cp(join(RAIZ, f), join(SALIDA, f));
+    }
   }
   for (const d of ["fonts", "data/historial", "logos"]) if (existsSync(join(RAIZ, d))) await cp(join(RAIZ, d), join(SALIDA, d), { recursive: true });
   // El catálogo en dos partes: los juegos más populares (y las tiendas y packs) llegan primero y se ven al momento;
