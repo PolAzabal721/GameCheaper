@@ -230,7 +230,7 @@ async function rutasDaisycon(req, env, url) {
 export async function rutasGanancias(req, env, ctx, url) {
   if (url.pathname.startsWith("/daisycon/")) return rutasDaisycon(req, env, url);
   if (!url.pathname.startsWith("/ganancias")) return null;
-  if (!env.PANEL_TOKEN || (url.searchParams.get("k") || "").trim() !== String(env.PANEL_TOKEN).trim()) return json({ error: "token" }, 403);
+  if (!env.PANEL_TOKEN || (req.headers.get("x-panel-token") || url.searchParams.get("k") || "").trim() !== String(env.PANEL_TOKEN).trim()) return json({ error: "token" }, 403);
   if (url.pathname === "/ganancias/apuntar" && req.method === "POST") {
     const b = await req.json().catch(() => ({}));
     const tienda = String(b.tienda || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30), fecha = String(b.fecha || "");

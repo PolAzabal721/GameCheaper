@@ -549,7 +549,7 @@ async function cargar() {
   if (!k) { $("#entrar").hidden = false; $("#panel").hidden = true; return; }
   $("#recargar").classList.remove("gira"); void $("#recargar").offsetWidth; $("#recargar").classList.add("gira");
   try {
-    const r = await fetch(API + "?dias=400&s=" + web + "&k=" + encodeURIComponent(k), { cache: "no-store" });
+    const r = await fetch(API + "?dias=400&s=" + web, { cache: "no-store", headers: { "X-Panel-Token": k } });
     if (r.status === 401 || r.status === 403) { guardado("pillao-panel-token", null); $("#error-entrar").textContent = "Ese token no es el bueno."; $("#error-entrar").hidden = false; $("#entrar").hidden = false; $("#panel").hidden = true; return; }
     if (!r.ok) throw new Error("HTTP " + r.status);
     datos = await r.json(); $("#entrar").hidden = true; $("#panel").hidden = false; moverMarca(); pintar();
@@ -557,7 +557,7 @@ async function cargar() {
 }
 async function cargarG(fresco) {
   const k = guardado("pillao-panel-token"); if (!k) return; cargandoG = true;
-  try { const r = await fetch(API_G + "?desde=" + INICIO + "&k=" + encodeURIComponent(k) + (fresco ? "&fresco=1" : ""), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); gan = await r.json(); }
+  try { const r = await fetch(API_G + "?desde=" + INICIO + (fresco ? "&fresco=1" : ""), { cache: "no-store", headers: { "X-Panel-Token": k } }); if (!r.ok) throw new Error("HTTP " + r.status); gan = await r.json(); }
   catch (e) { gan = null; } cargandoG = false; if (datos) pintar(vistaAct === "ganancias");
 }
 
@@ -595,7 +595,7 @@ $("#vista").addEventListener("click", (e) => {
 $("#vista").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".fila[role=button]")) { e.preventDefault(); e.target.click(); } });
 $("#vista").addEventListener("submit", async (e) => {
   if (e.target.id !== "g-form") return; e.preventDefault(); $("#g-err").hidden = true;
-  try { const r = await fetch(API_G + "/apuntar?k=" + encodeURIComponent(guardado("pillao-panel-token")), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tienda: $("#g-t").value, fecha: $("#g-f").value, eur: $("#g-e").value.trim() }) });
+  try { const r = await fetch(API_G + "/apuntar", { method: "POST", headers: { "Content-Type": "application/json", "X-Panel-Token": guardado("pillao-panel-token") || "" }, body: JSON.stringify({ tienda: $("#g-t").value, fecha: $("#g-f").value, eur: $("#g-e").value.trim() }) });
     const d = await r.json(); if (!r.ok) throw new Error(d.error || "HTTP " + r.status); await cargarG(); }
   catch (x) { $("#g-err").textContent = "No se ha guardado: " + x.message; $("#g-err").hidden = false; }
 });

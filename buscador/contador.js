@@ -88,8 +88,8 @@ export async function rutasContador(req, env, ctx, url) {
   if (url.pathname === "/panel") {
     // Mensajes distintos para saber qué falla sin enseñar nada
     if (!env.PANEL_TOKEN) return new Response("Falta el secreto PANEL_TOKEN en el Worker.", { status: 503 });
-    const dado = url.searchParams.get("k");
-    if (!dado) return new Response("Añade ?k=tu-token al final de la dirección.", { status: 401, headers: { "Access-Control-Allow-Origin": "*" } });
+    const dado = req.headers.get("x-panel-token") || url.searchParams.get("k");   // mejor por cabecera: no queda en historiales ni registros
+    if (!dado) return new Response("Falta el token del panel.", { status: 401, headers: { "Access-Control-Allow-Origin": "*" } });
     if (dado.trim() !== String(env.PANEL_TOKEN).trim()) return new Response("Ese token no es el bueno.", { status: 403, headers: { "Access-Control-Allow-Origin": "*" } });
     const dias = Math.min(400, Math.max(1, +url.searchParams.get("dias") || 14));
     const fechas = [...Array(dias).keys()].map((i) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(Date.now() - i * 86400000))).reverse();

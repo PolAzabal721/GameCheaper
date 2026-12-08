@@ -14,7 +14,7 @@ import { rutasGanancias } from "./ganancias.js";
 
 const CACHE_SEG = 3 * 3600;      // una misma búsqueda se reutiliza 3 horas
 const MAX_JUEGOS = 8;
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Panel-Token" };
 
 const limpiar = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
   .replace(/[™®©]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
