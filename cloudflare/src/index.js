@@ -86,6 +86,8 @@ async function juegosDe(env, ctx, x, I, ids) {
 const VARIANTE = /^(es|de|fr|it|pt|be|nl|uk|us|latam|latam-(MX|AR|BR|CL|CO|PE|VE|PY))$/;
 async function api(req, env, ctx, m, url) {
   const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json; charset=utf-8", "cache-control": st === 200 ? "public, max-age=60" : "no-store", "access-control-allow-origin": "*" } });
+  // Preguntas desmesuradas (para gastar CPU a propósito): fuera
+  if (url.search.length > 6000) return new Response(JSON.stringify({ error: "Pregunta demasiado larga" }), { status: 414, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
   const sp = url.searchParams, r = sp.get("r") || "es";
   if (!VARIANTE.test(r) || !m.idx || !m.idx[r]) return json({ error: "Región no válida" }, 400);
   const x = m.idx[r];
@@ -110,6 +112,8 @@ async function api(req, env, ctx, m, url) {
     const BASE = { q: "", formato: "todos", estado: "todos", plats: [], fuera: [], revOff: [], tipo: "todos", mkt: true, part: true, imp: true, stock: false, pmax: null, orden: "populares", calOff: [] };
     f = Object.assign(BASE, f); ["plats", "fuera", "revOff", "calOff"].forEach((k) => { if (!Array.isArray(f[k])) f[k] = []; });
     let vivo = [], ov = {}; try { vivo = JSON.parse(sp.get("vivo") || "[]"); ov = JSON.parse(sp.get("ov") || "{}"); } catch {}
+    if (!Array.isArray(vivo)) vivo = []; vivo = vivo.slice(0, 60).map(String); if (!ov || typeof ov !== "object" || Array.isArray(ov)) ov = {};
+    if (typeof f.q !== "string") f.q = ""; f.q = f.q.slice(0, 120);
     const I = await indice(env, ctx, x.i); if (!I) return json({ error: "Índice no disponible" }, 503);
     const out = consultarRapido(I, { f, TJ_SUB: sp.get("tj") || "", SW_SUB: sp.get("sw") || "", vivo, ov, desde: Math.min(1470, Math.max(0, +sp.get("desde") || 0)), cuantos: Math.max(1, Math.min(1500 - Math.min(1470, Math.max(0, +sp.get("desde") || 0)), +sp.get("n") || 30)), vivoCargando: sp.get("vc") === "1", hayVivoFilas: +sp.get("nv") > 0 });
     out.v = m.v;
@@ -126,7 +130,10 @@ function desdeLaWeb(req, url) {
   if (s) return s === "same-origin";
   const r = req.headers.get("referer") || ""; return r.startsWith(url.origin + "/");
 }
-const cabeceras = (k, extra = {}) => ({ "content-type": tipo(k), "cache-control": "max-age=600", "x-pillao": "cf", ...extra });
+// Cabeceras de seguridad de siempre (no cambian nada de lo que se ve): sin adivinar tipos, sin meter la web en marcos de otras webs,
+// HTTPS obligatorio en el navegador y la dirección de origen recortada al salir a otras webs
+const SEGURIDAD = { "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000", "referrer-policy": "strict-origin-when-cross-origin" };
+const cabeceras = (k, extra = {}) => ({ "content-type": tipo(k), "cache-control": "max-age=600", "x-pillao": "cf", ...SEGURIDAD, ...extra });
 
 export default {
   async fetch(req, env, ctx) {

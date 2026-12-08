@@ -39,7 +39,7 @@ async function preparar(SITE, ASSETS, R2) {
   }
   // Misma caché en el navegador que daba GitHub Pages (10 minutos)
   // Las letras llevan su huella en el nombre (si cambian, cambia el nombre): se guardan un año en el navegador
-  await writeFile(join(ASSETS, "_headers"), "/*\n  Cache-Control: public, max-age=600\n/fonts/*.woff2\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n");
+  await writeFile(join(ASSETS, "_headers"), "/*\n  Cache-Control: public, max-age=600\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Strict-Transport-Security: max-age=31536000\n  Referrer-Policy: strict-origin-when-cross-origin\n/fonts/*.woff2\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n");
   const man = { v: new Date().toISOString(), packs: {}, big: {} };
   let nPaq = 0;
   for (const [g, rutas] of Object.entries(porGrupo)) {
