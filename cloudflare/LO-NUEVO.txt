@@ -74,6 +74,15 @@ Qué se hace en esta rama: se irá apuntando debajo, paso a paso.
 
    RESULTADO (02:27): COINCIDEN 500 de 500 combinaciones (antes 491 de 500), con los cambios de esta rama.
 
+6) Nota de Google (Lighthouse, móvil) en local (sobre las 02:40)
+   Medido con Lighthouse 12 contra el servidor local (sin comprimir y sin la caché de Cloudflare, así que
+   la nota real será mejor en los dos casos; sirve para comparar):
+     portada de siempre:  8/100 · carga 6,3 s · bloqueo 22,4 s · peso 196 MB
+     modo servidor:      26/100 · carga 5,4 s · bloqueo 0,6 s · peso 10 MB
+   El bloqueo del móvil desaparece (22 s → 0,6 s). Lo que queda pesando es precios.json de la primera
+   parte (4,9 MB sin comprimir, con 1.359 productos): en modo servidor no hace falta y se puede quitar o
+   reducir para subir mucho la nota. Siguiente paso recomendado.
+
 POR DÓNDE SEGUIR
    - parecidos() la primera vez sigue tardando ~1 s por búsqueda en el ordenador de pruebas: se podría
      acelerar la comparación con el vocabulario (distancia y pares) si hiciera falta.
