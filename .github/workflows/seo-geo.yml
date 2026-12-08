@@ -1,0 +1,41 @@
+name: Auditoría SEO y GEO
+# Revisa pillaojuegos.com para Google y para los buscadores con IA (ChatGPT, Perplexity, Claude, Gemini) con dos herramientas
+# libres: geo-optimizer-skill (Auriti Labs) y seo-geo-optimizer (alinaqi). Solo lee la web; deja los informes en la rama seo-informes.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Dirección a revisar"
+        default: https://pillaojuegos.com
+permissions:
+  contents: write
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      U: ${{ inputs.url || 'https://pillaojuegos.com' }}
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "3.12" }
+      - name: Herramientas
+        run: |
+          pip install -q "geo-optimizer-skill>=4.31" 2>&1 | tail -2; geo --version
+          git clone -q --depth 1 https://github.com/alinaqi/seo-geo-optimizer.git sgo && pip install -q -r sgo/requirements.txt 2>&1 | tail -2
+      - name: GEO (Auriti Labs)
+        continue-on-error: true
+        run: |
+          mkdir -p informes
+          geo audit --url "$U" --format json --output informes/geo-audit.json || true
+          geo audit --url "$U" --format text 2>&1 | tee informes/geo-audit.txt | tail -80
+          geo access --url "$U" 2>&1 | tee informes/geo-access.txt | tail -40
+          geo llms --base-url "$U" 2>&1 | tee informes/geo-llms.txt | tail -20
+      - name: SEO + GEO (alinaqi)
+        continue-on-error: true
+        run: |
+          cd sgo && python scripts/audit_all.py "$U" --paths / /juego/grand-theft-auto-vi/ /chollos/ /de/ /latam/ --outdir ../informes/sgo 2>&1 | tail -60
+      - name: Guardar informes
+        run: |
+          git init -q r && cd r && git checkout -q -b seo-informes && cp -r ../informes . && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898299+github-actions[bot]@users.noreply.github.com" commit -qm "Informe SEO y GEO"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" seo-informes
