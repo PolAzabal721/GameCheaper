@@ -14,6 +14,7 @@ jobs:
     env:
       TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
       CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TK2: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       ACCION: ${{ inputs.accion }}
     steps:
       - name: Dominio
@@ -60,6 +61,13 @@ jobs:
               r=$(curl -sS -X PUT "${H[@]}" "$A/zones/$Z/rulesets/phases/http_ratelimit/entrypoint" --data "$cuerpo"); echo "  con «$e»: $(echo "$r" | jq -c '{success, errors: [.errors[]?.message]}')"
               echo "$r" | jq -e .success >/dev/null && break
             done
+          elif [ "$ACCION" = permisos ]; then
+            echo "Zero Trust (Access), con el token del dominio: $(curl -sS "${H[@]}" "$A/accounts/$CUENTA/access/organizations" | jq -c '{success, errors: [.errors[]?.message], dominio: .result.auth_domain}')"
+            echo "Enrutamiento de correo: $(curl -sS "${H[@]}" "$A/zones/$Z/email/routing" | jq -c '{success, errors: [.errors[]?.message], activo: .result.enabled, estado: .result.status}')"
+            echo "Direcciones de destino: $(curl -sS "${H[@]}" "$A/accounts/$CUENTA/email/routing/addresses" | jq -c '{success, errors: [.errors[]?.message], n: (.result|length)}')"
+            T2=$(printf %s "$TK2" | tr -d "[:space:]"); H2=(-H "Authorization: Bearer $T2")
+            echo "Zero Trust con el token de cuenta: $(curl -sS "${H2[@]}" "$A/accounts/$CUENTA/access/organizations" | jq -c '{success, errors: [.errors[]?.message], dominio: .result.auth_domain}')"
+            echo "Correo con el token de cuenta: $(curl -sS "${H2[@]}" "$A/accounts/$CUENTA/email/routing/addresses" | jq -c '{success, errors: [.errors[]?.message]}')"
           elif [ "$ACCION" = quitar ]; then
             proxy false
             for id in $(curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[].id'); do curl -sS -X DELETE "${H[@]}" "$A/zones/$Z/workers/routes/$id" | jq -r '"  ruta borrada: \(.success)"'; done
