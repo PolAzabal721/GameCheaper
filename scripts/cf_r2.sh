@@ -5,9 +5,10 @@
 # Necesita CLOUDFLARE_API_TOKEN (token de cuenta con permiso de R2) y CLOUDFLARE_ACCOUNT_ID.
 set -eo pipefail
 command -v aws >/dev/null || pip install -q awscli
-ID=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | jq -r .result.id)
+echo "Espacios sobrantes en el token: $(( ${#CLOUDFLARE_API_TOKEN} - $(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]" | wc -c) ))"
+ID=$(TK=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]"); curl -sS -H "Authorization: Bearer $TK" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | jq -r .result.id)
 [ -n "$ID" ] && [ "$ID" != "null" ] || { echo "No se pudo leer el id del token"; exit 1; }
-export AWS_ACCESS_KEY_ID="$ID" AWS_SECRET_ACCESS_KEY="$(printf %s "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -d' ' -f1)" AWS_DEFAULT_REGION=auto AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+export AWS_ACCESS_KEY_ID="$ID" AWS_SECRET_ACCESS_KEY="$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]" | sha256sum | cut -d' ' -f1)" AWS_DEFAULT_REGION=auto AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
 E="--endpoint-url https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"; B=pillao-web
 antes=$(date +%s)
 aws $E s3 sync _r2/p s3://$B/p --size-only --no-progress --only-show-errors
