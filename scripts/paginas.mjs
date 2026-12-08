@@ -345,7 +345,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <main class="wrap">${cuerpo}</main>
 <footer><div class="wrap">Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.
 <nav><a href="${raiz}quienes-somos/">Quiénes somos</a><a href="${raiz}legal.html#aviso-legal">Aviso legal</a><a href="${raiz}legal.html#condiciones">Condiciones de uso</a><a href="${raiz}legal.html#privacidad">Privacidad</a><a href="${raiz}legal.html#cookies">Cookies</a></nav></div></footer>
-<script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;if(t.closest(".b-covs"))t.remove();else if(t.closest(".of")){var s=document.createElement("span");s.className="sin-img";t.replaceWith(s)}},true);</script>
+<script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;if(t.closest(".b-covs"))t.remove();else if(t.closest(".of")){var s=document.createElement("span");s.className="sin-img";t.replaceWith(s)}},true);document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.volver");if(a&&document.referrer.indexOf(location.host)>-1&&history.length>1){e.preventDefault();history.back()}});</script>
 ${contador()}
 </body></html>
 `, BUSCADOR);
@@ -513,7 +513,7 @@ function esExpansion(titulo, titulos) {
   return false;
 }
 
-const volver = (destino) => `<a class="volver" href="${destino}" onclick="if(document.referrer.indexOf(location.host)>-1&&history.length>1){history.back();return false}">← Volver</a>`;
+const volver = (destino) => `<a class="volver" href="${destino}">← Volver</a>`;
 
 function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, software }) {
   const total = (o) => o.precio + (o.envio || 0);
