@@ -55,9 +55,10 @@ async function rango(env, ctx, clave, off, len) {
 }
 async function cabecera(env, ctx, clave) {
   if (CAB.has(clave)) return CAB.get(clave);
-  let b = await rango(env, ctx, clave, 0, 16384); if (!b || b.byteLength < 4) return null;
-  const L = new DataView(b).getUint32(0);
-  if (b.byteLength < 4 + L) { b = await rango(env, ctx, clave, 0, 4 + L); if (!b) return null; }
+  // Nunca se pide más de lo que mide el paquete: primero los 4 bytes del largo y luego la cabecera exacta
+  const l4 = await rango(env, ctx, clave, 0, 4); if (!l4 || l4.byteLength < 4) return null;
+  const L = new DataView(l4).getUint32(0);
+  const b = await rango(env, ctx, clave, 0, 4 + L); if (!b || b.byteLength < 4 + L) return null;
   const c = { L, idx: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))) };
   CAB.set(clave, c); if (CAB.size > 3000) CAB.delete(CAB.keys().next().value);
   return c;
