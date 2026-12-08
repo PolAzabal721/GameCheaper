@@ -23,6 +23,8 @@ jobs:
             echo "Registros DNS:"; curl -sS "${H[@]}" "$A/zones/$Z/dns_records?per_page=100" | jq -r '.result[] | select(.type=="A" or .type=="CNAME" or .type=="AAAA") | "  \(.type) \(.name) → \(.content) · proxy \(.proxied)"'
             echo "Rutas del Worker:"; curl -sS "${H[@]}" "$A/zones/$Z/workers/routes" | jq -r '.result[] | "  \(.pattern) → \(.script)"'
             for s in ssl always_use_https min_tls_version brotli http3 early_hints 0rtt; do echo "  ajuste $s: $(curl -sS "${H[@]}" "$A/zones/$Z/settings/$s" | jq -r '.result.value // .errors[0].message')"; done
+            echo "Bots (IA y otros): $(curl -sS "${H[@]}" "$A/zones/$Z/bot_management" | jq -c '.result // .errors')"
+            echo "robots.txt servido: $(curl -sS https://pillaojuegos.com/robots.txt | head -c 600 | tr '\n' ' ')"
             echo "Certificado: $(curl -sS "${H[@]}" "$A/zones/$Z/ssl/universal/settings" | jq -c '.result // .errors')"
           }
           proxy() { for id in $(curl -sS "${H[@]}" "$A/zones/$Z/dns_records?per_page=100" | jq -r '.result[] | select((.type=="A" or .type=="CNAME") and (.name=="pillaojuegos.com" or .name=="www.pillaojuegos.com")) | .id'); do
