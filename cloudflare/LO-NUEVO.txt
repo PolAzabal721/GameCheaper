@@ -1,5 +1,22 @@
 PILLAO JUEGOS EN CLOUDFLARE — lo nuevo de esta sesión (8-dic-2026)
 
+DECISIONES DE POL (8-dic 02:52) Y TAREAS PARA EL SIGUIENTE CLAUDE
+1) HECHO: juntado con cf-fase1 (02:55, commit 29416cd); se despliega solo en la dirección de prueba
+   https://pillao-web.pillao-bb5842.workers.dev con el flujo «Cloudflare (prueba de la fase 1)».
+   PENDIENTE: cuando acabe el flujo, abrir la prueba con ?api=1 (o directamente: en *.workers.dev el modo
+   servidor va solo), comprobar búsqueda, filtros, «Ver más», destacados, skins, avisos, búsqueda en vivo,
+   regiones y LATAM; medir Lighthouse móvil (antes 37 en la web real) y pasar capturas a Pol.
+2) HECHO (opción B de Pol): en modo servidor, mientras llega la respuesta se enseña «Buscando en todo el
+   catálogo…», como hace la portada de siempre (antes se quedaba la lista anterior).
+3) PENDIENTE (Pol: «comprimir siempre todas las imágenes»): las imágenes grandes de la portada (p. ej. la de
+   Pokopia, 634 KB, que además se baja dos veces) deben servirse en copia pequeña desde la propia web, como
+   ya se hace con otras (regla de Pol: comprimir siempre las imágenes en todas las webs). Ver de dónde salen
+   (urlsImagen / destacados / banners.js) y por qué se pide dos veces.
+4) PENDIENTE (Pol: sí, si en España no cambia nada): no descargar idiomas.js (368 KB) cuando la región es
+   España con español de España; cargarlo solo cuando haga falta traducir (LATAM, Brasil, inglés, alemán).
+   Comprobar antes que en España nada usa sus funciones (si las usa, dejar una versión mínima).
+5) Subir a la web real: SOLO cuando Pol diga «súbelo».
+
 RESUMEN PARA EL SIGUIENTE CLAUDE (cierre 8-dic-2026, ~02:40)
 - Rama de trabajo: cloudflare-nuevo (sale de cf-fase1 @ 1f4157c). Nada en main ni en cf-fase1.
 - Estado: comprobador 500 de 500 iguales; modo servidor probado en local (escritorio y móvil) sin errores;
