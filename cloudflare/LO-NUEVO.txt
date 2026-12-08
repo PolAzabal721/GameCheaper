@@ -14,7 +14,9 @@ DECISIONES DE POL (8-dic 02:52) Y TAREAS PARA EL SIGUIENTE CLAUDE
    (urlsImagen / destacados / banners.js) y por qué se pide dos veces.
 4) PENDIENTE (Pol: sí, si en España no cambia nada): no descargar idiomas.js (368 KB) cuando la región es
    España con español de España; cargarlo solo cuando haga falta traducir (LATAM, Brasil, inglés, alemán).
-   Comprobar antes que en España nada usa sus funciones (si las usa, dejar una versión mínima).
+   Ojo: la portada llama a window.PILLAO_IDIOMA y window.PILLAO_IDIOMA_ELEGIDO (definidas en idiomas.js) para
+   el selector de idioma y para detectar LATAM. Plan: dejar en index.html una versión mínima de esas dos funciones
+   (la de ELEGIDO es corta: lee navigator.language) y que PILLAO_IDIOMA cargue idiomas.js solo si l !== "es-ES".
 5) Subir a la web real: SOLO cuando Pol diga «súbelo».
 
 RESUMEN PARA EL SIGUIENTE CLAUDE (cierre 8-dic-2026, ~02:40)
