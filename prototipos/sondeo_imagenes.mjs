@@ -17,11 +17,13 @@ const CAND = (u) => {
   if (/media\.rawg\.io\/media\//.test(u)) c.push(["rawg 420", u.replace("/media/", "/media/resize/420/-/")]);
   if (/t_[a-z_0-9]+/.test(u)) c.push(["igdb t_screenshot_med", u.replace(/t_[a-z_0-9]+/, "t_screenshot_med")]);
   if (/upload\//.test(u)) c.push(["cloudinary w460", u.replace("upload/", "upload/w_460,f_auto,q_auto/")]);
+  if (/s-microsoft/.test(u)) { const b = u.replace(/[?&]w=\d+/, ""); const s = b.includes("?") ? "&" : "?"; c.push(["ms w460 jpg", b + s + "w=460&format=jpg"], ["ms w460 jpg q70", b + s + "w=460&q=70&format=jpg"], ["ms w460 webp", b + s + "w=460&format=webp"]); }
+  if (/\.png($|\?)/.test(u)) c.push(["png→jpg", u.replace(/\.png/, ".jpg")]);
   return c;
 };
 for (const [h, l] of hosts) {
   console.log(`\n== ${h}: ${l.length} fotos`);
-  for (const u of l.slice(0, 3)) {
+  for (const u of l.filter((x) => /\.png|s-microsoft/.test(x)).slice(0, 4)) {
     console.log(`  original ${await peso(u)} · ${u.slice(0, 140)}`);
     for (const [n, c] of CAND(u)) console.log(`     ${n}: ${await peso(c)}`);
   }
