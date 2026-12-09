@@ -22,10 +22,14 @@ Cuando Pol consiga una VPN nueva (Admitad, CJ, Daisycon…), se hace TODO esto, 
    - `pros` (4-5) y `contra` (1).
    - Enlace de afiliado: `afiliado` con el enlace que manda la red (Admitad: el `…/g/…` del correo; CJ: el «Evergreen Link»), y si es de Admitad también `admitad` con el nombre del programa.
    - Precios: de la web oficial o de una fuente que los lea de su página de pago, con la fecha.
+   - `precios_url`: la página de precios oficial. El workflow «Revisar precios de VPN» la abre cada lunes, comprueba los precios y avisa por email si cambian.
 2. **Banner animado hecho a mano** en `banners.js` → objeto `HECHOS`, con la clave igual que el `id`. Mismo estilo que los demás: `abre()` + `fondo()` con su color oscuro, un dibujo SVG propio animado con las clases `vb-*` (solo transform y opacidad) y `textos(nombre, frase corta)`. El dibujo, a la derecha (x ≥ 300) y por encima de y = 110 para no tapar el nombre.
 3. **Comprobar** que se ve bien: página /vpn/ (tarjeta, tabla, filtro de su uso) y el banner, en ordenador y en móvil. Enseñar capturas a Pol.
 4. Las páginas /vpn/ de todos los países, la pestaña VPN de cada portada, el apartado VPN de Software, el hreflang, el sitemap y el SEO salen solos de `data/vpn.json` al publicar. Lo que hay que añadir a mano: la traducción de sus textos nuevos (pros, contra, datos, frase del banner) en `idiomas.js`, en los 6 idiomas.
 5. Rama + PR. Fusionar a main solo si Pol lo dice.
+
+## Afiliados directos (VPN, antivirus de marca…)
+Los que mandan a pagar a la web de la marca (no las tiendas de licencias) llevan `precios_url` y entran en la revisión semanal automática (scripts/revisar_vpn.mjs). Si algún día hay un antivirus directo, se añade igual.
 
 ## Publicar vídeos en TikTok
 Buffer (plan gratis, canal pillao_juegos, 8:30 / 12:30 / 20:30, máximo 10 programados a la vez). Ver la hoja «buffer-tiktok-pillao-para-otro-claude».

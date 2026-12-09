@@ -1,7 +1,7 @@
 {
   "comprobado": "2026-12-08",
   "moneda": "USD",
-  "_nota": "Para añadir una VPN: copia un bloque de «vpns» y rellénalo. «planes» son todos los que vende (meses y precio total). En «datos», v=null significa que la VPN no lo dice. «admitad» es el nombre del programa en config/admitad-enlaces.json: de ahí sale el enlace de afiliado.",
+  "_nota": "Para añadir una VPN: copia un bloque de «vpns» y rellénalo. «planes» son todos los que vende (meses y precio total). En «datos», v=null significa que la VPN no lo dice. «admitad» es el nombre del programa en config/admitad-enlaces.json: de ahí sale el enlace de afiliado. «precios_url» es la página de precios oficial: la revisa sola cada semana scripts/revisar_vpn.mjs (workflow «Revisar precios de VPN»).",
   "usos": [
     {
       "k": "jugar",
@@ -147,7 +147,8 @@
         "Kill switch y túnel dividido",
         "30 días de devolución"
       ],
-      "contra": "No tiene WireGuard"
+      "contra": "No tiene WireGuard",
+      "precios_url": "https://turbovpn.com/pricing"
     },
     {
       "id": "hideexpert",
@@ -216,7 +217,8 @@
         "5 dispositivos",
         "Prueba gratis"
       ],
-      "contra": "Solo 3 días de devolución"
+      "contra": "Solo 3 días de devolución",
+      "precios_url": "https://hide.expert/es"
     },
     {
       "id": "hidemyname",
@@ -286,7 +288,8 @@
         "5 dispositivos",
         "Prueba gratis y 30 días de devolución"
       ],
-      "contra": "Mes a mes es de las más caras ($11)"
+      "contra": "Mes a mes es de las más caras ($11)",
+      "precios_url": "https://hide.mn/es/vpn/"
     },
     {
       "id": "nordvpn",
@@ -368,7 +371,8 @@
         "30 días de devolución"
       ],
       "contra": "El precio sube al renovar",
-      "afiliado": "https://lt45.net/c/?si=13179&li=1625839&wi=448219&ws="
+      "afiliado": "https://lt45.net/c/?si=13179&li=1625839&wi=448219&ws=",
+      "precios_url": "https://nordvpn.com/pricing/"
     },
     {
       "id": "gearup",
@@ -438,7 +442,8 @@
         "Funciona en PC, móvil y consolas",
         "3 días de prueba gratis"
       ],
-      "contra": "No sirve para series ni para saltar bloqueos"
+      "contra": "No sirve para series ni para saltar bloqueos",
+      "precios_url": "https://www.gearupbooster.com/pay/subscription/"
     },
     {
       "id": "purevpn",
@@ -519,7 +524,8 @@
         "Para series de otros países",
         "31 días de devolución"
       ],
-      "contra": "Mes a mes es cara (12,95 $) y sube al renovar"
+      "contra": "Mes a mes es cara (12,95 $) y sube al renovar",
+      "precios_url": "https://www.purevpn.com/order"
     }
   ]
 }
