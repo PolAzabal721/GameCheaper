@@ -280,7 +280,9 @@ async function main() {
     tienda(o.tienda, { driffle: "Driffle", aussui: "Aussui" }[o.tienda] || "Instant Gaming", o.tienda === "instantgaming" ? "revendedor" : "marketplace");
     // Driffle: su web en el idioma del país (el enlace de España abre driffle.com/es/)
     const url = o.tienda === "driffle" && o.url ? o.url.replace(/([?&]dl=)es%2F/, "$1" + "fr" + "%2F") : o.url;
-    ofertar(j, { ...o, url, condicion: (o.condicion || "").replace(/Worldwide/i, "Global") });
+    // Instant Gaming: también en el idioma del país (/de/, /fr/…: la ficha es la misma, con su número)
+    const url2 = o.tienda === "instantgaming" && url ? url.replace("instant-gaming.com/es/", "instant-gaming.com/" + ("fr") + "/") : url;
+    ofertar(j, { ...o, url: url2, condicion: (o.condicion || "").replace(/Worldwide/i, "Global") });
     suma(o.tienda);
   }
 

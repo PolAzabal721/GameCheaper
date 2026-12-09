@@ -404,7 +404,7 @@ async function main() {
         const j = juego(x.e.titulo, x.e.tipo); if (!j) continue;
         tienda("instantgaming", "Instant Gaming", "revendedor");
         ofertar(j, { tienda: "instantgaming", plataforma: x.o.plataforma, formato: "digital", estado: "nuevo", stock: /schema\.org\/InStock/.test(h), precio: +m[1],
-          condicion: (x.o.condicion || "Clave · Worldwide").replace(/Worldwide|Global/i, "Global"), url: x.o.url });
+          condicion: (x.o.condicion || "Clave · Worldwide").replace(/Worldwide|Global/i, "Global"), url: String(x.o.url || "").replace("instant-gaming.com/es/", "instant-gaming.com/en/") || undefined });   // su web en inglés
         n++;
       } catch {}
       await esperar(700);
