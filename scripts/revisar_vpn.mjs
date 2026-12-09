@@ -19,7 +19,8 @@ const nav = await chromium.launch();
 const ctx = await nav.newContext({ locale: "en-US", timezoneId: "America/New_York", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", viewport: { width: 1366, height: 900 } });
 const resultado = { fecha: hoy, vpns: [] };
 for (const v of vpn.vpns) {
-  const url = v.precios_url || v.web, r = { id: v.id, nombre: v.nombre, url, planes: [], cantidades: [] };
+  const urls = [].concat(v.precios_url || v.web), r = { id: v.id, nombre: v.nombre, url: urls[0], planes: [], cantidades: [] };
+  for (const url of urls) { if (r.cantidades.length) break; r.url = url; delete r.muestra; delete r.estadoHttp; delete r.error;
   try {
     const p = await ctx.newPage();
     await p.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -40,12 +41,13 @@ for (const v of vpn.vpns) {
     r.cantidades = [...cant].sort((a, b) => a - b);
     await p.close();
   } catch (e) { r.error = String(e.message || e).slice(0, 200); }
+  }
   for (const pl of v.planes) {
     const mes = Math.round((pl.total / pl.meses) * 100) / 100;
     const ok = r.cantidades.some((c) => cerca(c, pl.total) || cerca(c, mes));
     r.planes.push({ meses: pl.meses, nombre: pl.nombre || "", total: pl.total, ok });
   }
-  r.estado = r.error || !r.cantidades.length ? "sin leer" : r.planes.every((x) => x.ok) ? "ok" : "cambiado";
+  r.estado = r.estadoHttp === 403 || /Just a moment|security verification/i.test(r.muestra || "") ? "web con protección anti-robots: revisar a mano" : r.error || !r.cantidades.length ? "sin leer" : r.planes.every((x) => x.ok) ? "ok" : "cambiado";
   if (r.estado === "ok") v.revisado = hoy;
   resultado.vpns.push(r);
   console.log(`${v.nombre}: ${r.estado}${r.error ? " (" + r.error + ")" : ""} · «${r.titulo || ""}»${r.estadoHttp ? " http " + r.estadoHttp : ""}${r.muestra ? " · texto: " + r.muestra : ""} · planes ${r.planes.map((x) => x.total + (x.ok ? "✓" : "✗")).join(" ")} · en su web: ${r.cantidades.slice(0, 25).join(", ")}`);
@@ -61,7 +63,7 @@ await writeFile(SALIDA, JSON.stringify(resultado, null, 2) + "\n");
 const mal = resultado.vpns.filter((r) => r.estado !== "ok");
 if (mal.length && process.env.BREVO_API_KEY && process.env.AVISOS_REMITENTE) {
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  const filas = mal.map((r) => `<li><b>${esc(r.nombre)}</b> — ${r.estado === "sin leer" ? "no he podido leer su página de precios" : "algún precio ya no aparece en su web"}<br>` +
+  const filas = mal.map((r) => `<li><b>${esc(r.nombre)}</b> — ${r.estado === "sin leer" ? "no he podido leer su página de precios" : r.estado === "cambiado" ? "algún precio ya no aparece en su web" : "su web bloquea las revisiones automáticas: mira sus precios a mano"}<br>` +
     `Lo que tenemos: ${r.planes.map((x) => `${x.meses} ${x.meses === 1 ? "mes" : "meses"}${x.nombre ? " " + esc(x.nombre) : ""}: $${x.total} ${x.ok ? "✔" : "✘"}`).join(" · ")}<br>` +
     `Cantidades en su web: ${r.cantidades.slice(0, 30).map((c) => "$" + c).join(", ") || "ninguna"}<br><a href="${esc(r.url)}">${esc(r.url)}</a></li>`).join("");
   const res = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": process.env.BREVO_API_KEY.trim(), "content-type": "application/json", accept: "application/json" },
