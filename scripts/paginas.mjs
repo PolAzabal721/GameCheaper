@@ -1204,10 +1204,12 @@ async function main() {
     // El mismo comparador en cada país (/de/vpn/, /us/vpn/, /mx/vpn/…): se traduce más abajo con el resto de páginas del país
     const cR = cuerpoVpn(vpn, enl, "../../");
     for (const r of REGIONES) if (r.hay) {
+      MONEDA = r.moneda || "USD";   // el símbolo del logo (€, £ o $) de ese país
       await mkdir(join(SALIDA, r.id, "vpn"), { recursive: true });
-      await writeFile(join(SALIDA, r.id, "vpn", "index.html"), plantilla({ titulo: `Comparador de VPN en ${r.nombre}: compara precios y paga lo justo | Pillao`, descripcion: `Compara VPN por precio real al mes (desde ${cR.desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: `${SITIO}${r.id}/vpn/`, raiz: "../../", cuerpo: cR.cuerpo, jsonld: cR.jsonld }));
+      await writeFile(join(SALIDA, r.id, "vpn", "index.html"), plantilla({ titulo: `Comparador de VPN en ${r.nombre}: compara precios y paga lo justo | Pillao`, descripcion: `Compara VPN por precio real al mes (desde ${cR.desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: `${SITIO}${r.id}/vpn/`, raiz: "../../", cuerpo: cR.cuerpo, jsonld: cR.jsonld , inicio: `/${r.id}/` }));
     }
   }
+  MONEDA = "EUR";
   // Antivirus: data/antivirus-web.json (lo lee la portada) y el comparador en /antivirus/ (sale de data/antivirus.json, de scripts/antivirus_feed.py)
   if (existsSync(join(RAIZ, "data", "antivirus.json"))) {
     const { cuerpoAntivirus } = await import("./antivirus.mjs");
@@ -1220,11 +1222,13 @@ async function main() {
       await writeFile(join(SALIDA, "antivirus", "index.html"), plantilla({ titulo: "Comparador de antivirus: compara precios y paga lo justo | Pillao", descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: SITIO + "antivirus/", raiz: "../", cuerpo, jsonld }));
       const cA = cuerpoAntivirus(av, "../../");
       for (const r of REGIONES) if (r.hay) {
+        MONEDA = r.moneda || "USD";
         await mkdir(join(SALIDA, r.id, "antivirus"), { recursive: true });
-        await writeFile(join(SALIDA, r.id, "antivirus", "index.html"), plantilla({ titulo: `Comparador de antivirus en ${r.nombre}: compara precios y paga lo justo | Pillao`, descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${cA.desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: `${SITIO}${r.id}/antivirus/`, raiz: "../../", cuerpo: cA.cuerpo, jsonld: cA.jsonld }));
+        await writeFile(join(SALIDA, r.id, "antivirus", "index.html"), plantilla({ titulo: `Comparador de antivirus en ${r.nombre}: compara precios y paga lo justo | Pillao`, descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${cA.desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: `${SITIO}${r.id}/antivirus/`, raiz: "../../", cuerpo: cA.cuerpo, jsonld: cA.jsonld , inicio: `/${r.id}/` }));
       }
     }
   }
+  MONEDA = "EUR";
   // Con dominio propio la web está en la raíz: aquí sí vale un robots.txt que indique el sitemap
   await writeFile(join(SALIDA, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /panel.html\n\nSitemap: ${SITIO}sitemap.xml\n`);
   await writeFile(join(SALIDA, "paginas.css"), estilos());
