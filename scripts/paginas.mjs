@@ -168,6 +168,26 @@ function faqPortada(html) {
   const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: pares.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
   return { html: html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`), pares };
 }
+// Datos estructurados (JSON-LD) en el idioma del país: la descripción que Google puede enseñar, el nombre de la página,
+// las migas y las preguntas. Los nombres de juegos, tiendas y productos no se tocan.
+function ldTraducido(html, lang, tr) {
+  if (!lang || /^es/.test(lang) && lang !== "es-419") return html;
+  const TIPOS_NOMBRE = new Set(["WebPage", "CollectionPage", "ItemList", "ListItem", "Question", "FAQPage", "Article"]);
+  const andar = (x, tipo) => {
+    if (Array.isArray(x)) return x.map((y) => andar(y, tipo));
+    if (!x || typeof x !== "object") return x;
+    const t = x["@type"] || tipo, o = {};
+    for (const [k, v] of Object.entries(x)) {
+      if (typeof v === "string" && (k === "description" || k === "text" || (k === "name" && TIPOS_NOMBRE.has(t) && !(t === "ListItem" && /^https?:/.test(x.item || "") && /\/juego\//.test(x.item || ""))))) o[k] = tr(v, lang);
+      else o[k] = andar(v, t);
+    }
+    return o;
+  };
+  return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (m, j) => {
+    try { return `<script type="application/ld+json">${JSON.stringify(andar(JSON.parse(j))).replace(/</g, "\\u003c")}</script>`; } catch { return m; }
+  });
+}
+
 // Comparadores de VPN y antivirus en cada país: las preguntas para Google (FAQPage) salen ya traducidas de la página,
 // y en inglés los precios van con punto decimal y el euro delante ($2.16, €4.50)
 function faqComparador(html, lang, tr) {
@@ -1255,6 +1275,7 @@ async function main() {
       html = traducirHtml(html, LANG_REG[r.id], tr);
       if (html.includes('id="reg-btn"')) html = faqPortada(html).html;
       if (/[\/\\](vpn|antivirus)[\/\\]index\.html$/.test(f)) html = faqComparador(html, LANG_REG[r.id], tr);
+      html = ldTraducido(html, LANG_REG[r.id], tr);
       html = html
         .replace(/<html lang="[^"]*">/, `<html lang="${IDIOMA_REG[r.id]}">`).replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE_REG[r.id]}">`);
       await writeFile(f, html); nT++;
