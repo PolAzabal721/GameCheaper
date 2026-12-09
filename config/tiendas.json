@@ -135,7 +135,7 @@
   "formatos": [
    "fisico"
   ],
-  "busqueda": "https://www.mediamarkt.es/es/search.html?query={q}"
+  "busqueda": "https://clk.tradedoubler.com/click?p=270504&a=3508009&url=https%3A%2F%2Fwww.mediamarkt.es%2Fes%2Fsearch.html%3Fquery%3D{q}"
  },
  {
   "id": "fnac",
@@ -179,7 +179,7 @@
   "formatos": [
    "fisico"
   ],
-  "busqueda": "https://www.xtralife.com/buscar/{q}"
+  "busqueda": "https://clk.tradedoubler.com/click?p=360200&a=3508009&url=https%3A%2F%2Fwww.xtralife.com%2Fbuscar%2F{q}"
  },
  {
   "id": "pcbox",
@@ -259,7 +259,7 @@
   "formatos": [
    "fisico"
   ],
-  "busqueda": "https://www.ebay.es/sch/i.html?_nkw={q}&LH_ItemCondition=3000"
+  "busqueda": "https://www.ebay.es/sch/i.html?_nkw={q}&LH_ItemCondition=3000&mkevt=1&mkcid=1&mkrid=1185-53479-19255-0&campid=5339264499&toolid=10049"
  },
  {
   "id": "driffle",
@@ -268,7 +268,7 @@
   "formatos": [
    "digital"
   ],
-  "busqueda": "https://driffle.com/search?q={q}"
+  "busqueda": "https://glp8.net/c/?si=19866&li=1850074&wi=448219&dl=es%2Fsearch%3Fq%3D{q}&ws="
  },
  {
   "id": "k4g",
@@ -277,7 +277,7 @@
   "formatos": [
    "digital"
   ],
-  "busqueda": "https://k4g.com/store/games?q={q}"
+  "busqueda": "https://www.awin1.com/cread.php?awinmid=131686&awinaffid=3149016&ued=https%3A%2F%2Fk4g.com%2Fstore%2Fgames%3Fq%3D{q}"
  },
  {
   "id": "difmark",
@@ -286,7 +286,7 @@
   "formatos": [
    "digital"
   ],
-  "busqueda": "https://difmark.com/en/search?query={q}"
+  "busqueda": "https://glp8.net/c/?si=20242&li=2012859&wi=448219&dl=en%2Fsearch%3Fquery%3D{q}&ws="
  },
  {
   "id": "ggpick",
