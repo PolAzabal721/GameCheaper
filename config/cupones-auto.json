@@ -43,33 +43,6 @@
   "nombre": "7% for the basket up to 75EUR"
  },
  {
-  "t": "godlike",
-  "c": "affiliate40",
-  "pct": null,
-  "hasta": null,
-  "para": [
-   "software"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "Discount on the first order from 12 GB RAM"
- },
- {
-  "t": "godlike",
-  "c": "affiliate30",
-  "pct": null,
-  "hasta": null,
-  "para": [
-   "juego",
-   "edicion",
-   "dlc",
-   "software",
-   "tarjeta",
-   "skins"
-  ],
-  "txt": "En toda la tienda",
-  "nombre": "Discount on the first order"
- },
- {
   "t": "ggpick",
   "c": "XMAS",
   "pct": 15,
@@ -108,10 +81,10 @@
   "nombre": "Code gives 5% discount on all in-game items"
  },
  {
-  "t": "gamivo",
-  "c": "TOP-UP-SMART",
-  "pct": 40,
-  "hasta": "2028-01-01",
+  "t": "miravia",
+  "c": "07GF02",
+  "pct": 11,
+  "hasta": "2026-12-13",
   "para": [
    "juego",
    "edicion",
@@ -121,7 +94,66 @@
    "skins"
   ],
   "txt": "En toda la tienda",
-  "nombre": "Gamivo.com_Do 40% zniżki na przedmioty w grze dla nowych użytkowników SMART Do 40% zniżki na przedmioty w grze dla nowyc"
+  "nombre": "Christmas Gifts Super Plus Coupons: Get €7 off orders over €59 — 07GF02"
+ },
+ {
+  "t": "miravia",
+  "c": "05GF02",
+  "pct": 14,
+  "hasta": "2026-12-13",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Christmas Gifts Super Plus Coupons: Get €5 off orders over €35 — 05GF02"
+ },
+ {
+  "t": "miravia",
+  "c": "03GF02",
+  "pct": 10,
+  "hasta": "2026-12-13",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Christmas Gifts Super Plus Coupons: Get €3 off orders over €29 — 03GF02"
+ },
+ {
+  "t": "miravia",
+  "c": "13GF04",
+  "pct": 7,
+  "hasta": "2026-12-13",
+  "para": [
+   "juego",
+   "edicion",
+   "dlc",
+   "software",
+   "tarjeta",
+   "skins"
+  ],
+  "txt": "En toda la tienda",
+  "nombre": "Christmas Gifts MegaPromo Coupon: Get €3 off orders over €40 — 03GF01"
+ },
+ {
+  "t": "gamivo",
+  "c": "TOP-UP-SMART",
+  "pct": null,
+  "hasta": "2028-01-01",
+  "para": [
+   "skins"
+  ],
+  "txt": "Descuento con código",
+  "nombre": "Gamivo.com_Bis zu 40 % Rabatt auf In-Game-Gegenstände für neue SMART-Nutzer Bis zu 40 % Rabatt auf In-Game-Gegenstände f"
  },
  {
   "t": "gamivo",
