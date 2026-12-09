@@ -11,6 +11,12 @@ Cuando entra algo nuevo (una tienda, una VPN, un antivirus, una sección, una p�
 - en la portada de cada país, enlaces a la versión de ese país (no a la de España).
 Hay que comprobarlo construyendo la web (`node --max-old-space-size=12288 scripts/paginas.mjs`, con `*_FICHAS` bajos para ir rápido) y mirando /de/, /us/, /mx/….
 
+## Cloudflare: cuidado con las solicitudes del Worker (lo paga Pol)
+Todo lo que se sirva desde pillaojuegos.com pasa por el Worker y cuenta como solicitud (plan limitado). Antes de servir algo nuevo desde la web
+(fotos, archivos, una API), piensa cuántas solicitudes va a generar. Las fotos NUNCA por el Worker: van a img.pillaojuegos.com (R2 público,
+almacenamiento «pillao-fotos», con caché de Cloudflare). Para revisar, construir la web en local (`scripts/paginas.mjs`), no lanzar peticiones a la web real.
+Después de un cambio así, mira en Cloudflare (o pregunta a Pol) que las solicitudes no se disparen.
+
 ## Añadir una VPN (o booster de juegos) al comparador
 
 Cuando Pol consiga una VPN nueva (Admitad, CJ, Daisycon…), se hace TODO esto, igual que con las demás:

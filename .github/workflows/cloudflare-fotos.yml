@@ -1,0 +1,41 @@
+name: Cloudflare - dominio de fotos (img.pillaojuegos.com)
+# Crea el almacenamiento R2 «pillao-fotos», lo publica en img.pillaojuegos.com (sin pasar por el Worker: no gasta solicitudes)
+# y copia allí las fotos comprimidas que ya había en «pillao-web/img/». Se lanza a mano una vez.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear el almacenamiento y su dominio
+        run: |
+          export CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]")
+          npx -y wrangler@4.86.0 r2 bucket create pillao-fotos 2>&1 | tail -3 || true
+          ZONA=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?name=pillaojuegos.com" | jq -r '.result[0].id // empty')
+          echo "Zona: ${ZONA:-(el token no puede leer la zona)}"
+          if [ -n "$ZONA" ]; then
+            npx -y wrangler@4.86.0 r2 bucket domain add pillao-fotos --domain img.pillaojuegos.com --zone-id "$ZONA" --force 2>&1 | tail -5 || true
+          fi
+          npx -y wrangler@4.86.0 r2 bucket domain list pillao-fotos 2>&1 | tail -8 || true
+      - name: Copiar las fotos que ya estaban comprimidas
+        run: |
+          command -v aws >/dev/null || pip install -q awscli
+          TK=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]")
+          ID=$(curl -sS -H "Authorization: Bearer $TK" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | jq -r .result.id)
+          export AWS_ACCESS_KEY_ID="$ID" AWS_SECRET_ACCESS_KEY="$(printf %s "$TK" | sha256sum | cut -d' ' -f1)" AWS_DEFAULT_REGION=auto AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+          E="--endpoint-url https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+          mkdir -p f && aws $E s3 sync s3://pillao-web/img f --no-progress --only-show-errors
+          echo "Fotos: $(ls f | wc -l)"
+          aws $E s3 sync f s3://pillao-fotos --size-only --no-progress --only-show-errors --content-type image/webp --cache-control "public, max-age=31536000, immutable"
+          echo "Copiadas"
+      - name: Probar
+        run: |
+          f=$(ls f 2>/dev/null | head -1); [ -n "$f" ] || exit 0
+          sleep 20; curl -sI "https://img.pillaojuegos.com/$f" | grep -iE "^HTTP|content-type|cache-control|cf-cache-status" || true
