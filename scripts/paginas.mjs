@@ -163,6 +163,24 @@ function traducirHtml(html, lang, tr, fuera) {
   }
   return out + texto(html.slice(ult));
 }
+// Feed RSS de chollos de un país en su idioma (el texto se escribe en español y aquí se pasa al del país)
+const FEED_TXT = {
+  en: ["Pillao: today's video game deals ($C)", "Today's biggest video game discounts, comparing every store.", " at ", "$T drops to $P$S, $D% off. Compare its price across every store on Pillao."],
+  pt: ["Pillao: ofertas de videogames de hoje ($C)", "Os maiores descontos de videogames de hoje, comparando todas as lojas.", " em ", "$T cai para $P$S, $D % a menos. Compare o preço em todas as lojas no Pillao."],
+  de: ["Pillao: Videospiel-Angebote von heute ($C)", "Die größten Videospiel-Rabatte von heute im Vergleich aller Shops.", " bei ", "$T fällt auf $P$S, $D % günstiger. Vergleiche den Preis in allen Shops auf Pillao."],
+  fr: ["Pillao : bons plans jeux vidéo du jour ($C)", "Les plus grosses remises jeux vidéo du jour, en comparant toutes les boutiques.", " chez ", "$T passe à $P$S, soit $D % de moins. Compare son prix dans toutes les boutiques sur Pillao."],
+  it: ["Pillao: offerte di videogiochi di oggi ($C)", "I maggiori sconti sui videogiochi di oggi, confrontando tutti i negozi.", " su ", "$T scende a $P$S, il $D % in meno. Confronta il prezzo in tutti i negozi su Pillao."],
+  nl: ["Pillao: gamedeals van vandaag ($C)", "De grootste gamekortingen van vandaag, met alle winkels vergeleken.", " bij ", "$T zakt naar $P$S, $D % minder. Vergelijk de prijs in alle winkels op Pillao."] };
+function feedTraducido(x, lang, idioma, pais) {
+  x = x.replace(/<language>[^<]*<\/language>/, `<language>${idioma}</language>`);
+  const T = FEED_TXT[String(lang).slice(0, 2)]; if (!T) return x;
+  const R = (s) => s.replace(/\$/g, "$$$$");   // un «$» del precio (US$) no es un hueco del reemplazo
+  return x.replace(/<channel><title>[^<]*<\/title>/, `<channel><title>${T[0].replace("$C", R(pais))}</title>`)
+    .replace(/<description>Las mayores rebajas de videojuegos de hoy, comparando todas las tiendas\.<\/description>/, `<description>${T[1]}</description>`)
+    .replace(/<item><title>(.*?): ([^<]+?) \(−(\d+) %\)(?: en ([^<]+))?<\/title>/g, (m, t, pr, dto, s) => `<item><title>${t}: ${pr} (−${dto} %)${s ? T[2] + s : ""}</title>`)
+    .replace(/<description>(.*?) baja a ([^<]+?)(?: en ([^<]+?))?, un (\d+) % menos\. Compara su precio en todas las tiendas en Pillao\.<\/description>/g,
+      (m, t, pr, s, dto) => `<description>${T[3].replace("$T", R(t)).replace("$P", R(pr)).replace("$S", R(s ? T[2] + s : "")).replace("$D", dto)}</description>`);
+}
 async function* htmlsDe(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const r = join(dir, e.name);
@@ -1309,6 +1327,9 @@ async function main() {
         .replace(/<html lang="[^"]*">/, `<html lang="${IDIOMA_REG[r.id]}">`).replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE_REG[r.id]}">`);
       await writeFile(f, html); nT++;
     }
+    // El feed RSS de chollos del país, también en su idioma
+    const fx = join(dir, "chollos", "feed.xml");
+    if (existsSync(fx)) await writeFile(fx, feedTraducido(await readFile(fx, "utf8"), LANG_REG[r.id], IDIOMA_REG[r.id], tr(r.nombre, LANG_REG[r.id])));
     console.log(`Idioma: ${nT} páginas de /${r.id}/ en ${IDIOMA_REG[r.id]}`);
   }
 
