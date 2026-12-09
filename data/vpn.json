@@ -443,7 +443,8 @@
         "3 días de prueba gratis"
       ],
       "contra": "No sirve para series ni para saltar bloqueos",
-      "precios_url": "https://www.gearupbooster.com/pay/subscription/"
+      "precios_url": "https://www.gearupbooster.com/pay/subscription/",
+      "revisado": "2026-12-09"
     },
     {
       "id": "purevpn",
@@ -525,7 +526,8 @@
         "31 días de devolución"
       ],
       "contra": "Mes a mes es cara (12,95 $) y sube al renovar",
-      "precios_url": "https://www.purevpn.com/order"
+      "precios_url": "https://www.purevpn.com/order",
+      "revisado": "2026-12-09"
     }
   ]
 }
