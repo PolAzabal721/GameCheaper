@@ -1116,7 +1116,10 @@ async function main() {
     // Fotos comprimidas (scripts/fotos.mjs): la de la tienda se cambia por la nuestra en WebP (/img/<huella>.webp), mucho más ligera
     let mapaF = {}; try { mapaF = JSON.parse(readFileSync(join(RAIZ, ".fotos", "mapa.json"), "utf8")); } catch {}
     let nF = 0;
-    const comp = (v) => { const h = v && mapaF[v]; return h && /^[0-9a-f]{16}$/.test(h) ? (nF++, SITIO + "img/" + h + ".webp") : v; };
+    // Solo si hay un dominio de fotos que NO pase por el Worker (FOTOS_BASE, p. ej. https://img.pillaojuegos.com/ = R2 público):
+    // servirlas por el Worker gasta una solicitud por foto y se come el plan de Cloudflare
+    const BASE_F = process.env.FOTOS_BASE || "";
+    const comp = (v) => { const h = BASE_F && v && mapaF[v]; return h && /^[0-9a-f]{16}$/.test(h) ? (nF++, BASE_F + h + ".webp") : v; };
     for (const d of todos) for (const j of d.juegos || []) { if (j.img) j.img = comp(j.img); if (j.cov) j.cov = comp(j.cov); }
     if (Object.keys(mapaF).length) console.log(`Fotos: ${nF} fotos de tiendas cambiadas por las comprimidas`);
   }
@@ -1190,7 +1193,15 @@ async function main() {
     // Las más buscadas y, además, todas las tarjetas regalo del país (PSN, Steam, Xbox…: la gente las busca por su país y
     // antes ninguna llegaba a tener ficha propia fuera de España, porque no tienen puesto de popularidad)
     const validas = [...latam.juegos].filter((j) => /^[a-z0-9-]{1,80}$/.test(j.id) && j.ofertas.length).sort((a, b) => (a.pop || 99999) - (b.pop || 99999));
-    const conFicha = validas.slice(0, LATAM_FICHAS).concat(validas.slice(LATAM_FICHAS).filter((j) => j.tipo === "tarjeta").slice(0, reg.pais ? 200 : 3000));
+    // Solo las tarjetas que valen en ese país: fuera las de otra moneda («Steam Wallet ARS 1000» en EE. UU.) o de otro país
+    const MON_OK = { uk: ["GBP", "£"], us: ["USD", "\\$"], latam: ["USD", "\\$"] }[D] || (reg.pais ? [reg.pais.cod, "USD", "\\$"] : ["EUR", "€"]);
+    const MONEDAS_T = /\b(EUR|USD|GBP|ARS|BRL|MXN|CLP|COP|PEN|PYG|VES|TRY|INR|PLN|CAD|AUD|JPY|KRW|SAR|AED|CHF|SEK|NOK|DKK|CZK|HUF|RON|ZAR|NZD|SGD|HKD|IDR|THB|PHP|MYR|TWD|CNY|UAH|RUB|KZT)\b|€|£|\$/g;
+    const PAIS_T = /\b(argentina|turkey|t[uü]rkiye|india|brazil|brasil|mexico|méxico|chile|colombia|peru|perú|japan|korea|saudi|ksa|uae|emirates|kuwait|qatar|oman|bahrain|egypt|south africa|australia|new zealand|canada|poland|hungary|czech|romania|sweden|norway|denmark|switzerland|ukraine|russia|kazakhstan|indonesia|thailand|philippines|malaysia|singapore|hong kong|taiwan|china|vietnam|nigeria|morocco|mena|latam|usa|united states|uk|united kingdom|germany|france|italy|spain|portugal|netherlands|belgium|austria|ireland)\b/gi;
+    const PAIS_REG = { uk: /united kingdom|^uk$/i, us: /usa|united states/i, de: /germany|austria/i, fr: /france/i, it: /italy/i, es: /spain/i, pt: /portugal/i, nl: /netherlands/i, be: /belgium|france|netherlands/i }[D];
+    const vale = (j) => { const t = j.titulo || "";
+      const mons = (t.match(MONEDAS_T) || []); if (mons.some((m) => !MON_OK.some((x) => new RegExp("^" + x + "$").test(m)))) return false;
+      const ps = (t.match(PAIS_T) || []); return ps.every((x) => (PAIS_REG && PAIS_REG.test(x)) || (reg.pais && new RegExp(reg.pais.nombre, "i").test(x)) || (D === "latam" && /latam/i.test(x))); };
+    const conFicha = validas.slice(0, LATAM_FICHAS).concat(validas.slice(LATAM_FICHAS).filter((j) => j.tipo === "tarjeta" && vale(j)).slice(0, reg.pais ? 200 : 3000));
     const tiendaL = Object.fromEntries((latam.tiendas || []).map((t) => [t.id, t]));
     MONEDA = reg.moneda || "USD"; EN_REGION = true;
     for (let i = 0; i < conFicha.length; i++) {

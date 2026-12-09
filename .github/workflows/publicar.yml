@@ -49,6 +49,7 @@ jobs:
           key: fotos1-${{ github.run_id }}
           restore-keys: fotos1-
       - name: Comprimir las fotos nuevas
+        if: vars.FOTOS_BASE != ''   # parado hasta tener un dominio de fotos que no pase por el Worker
         continue-on-error: true
         timeout-minutes: 9
         run: |
