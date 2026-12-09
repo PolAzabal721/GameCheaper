@@ -2271,7 +2271,8 @@ async function main() {
     let fallos = 0, nGame = 0;
     for (const x of listaGame) {
       try { nGame += await game(x.j, x.fichas); }
-      catch (e) { if (++fallos <= 3) avisos.push(`game: ${e.message}`); if (fallos >= 8) { avisos.push("game: demasiados fallos, paro"); caidas.add("game"); break; } }
+      catch (e) { if (/HTTP 404/.test(e.message)) continue;   // ficha que GAME ya ha quitado (sigue en su mapa): no es un fallo
+        if (++fallos <= 3) avisos.push(`game: ${e.message}`); if (fallos >= 8) { avisos.push("game: demasiados fallos, paro"); caidas.add("game"); break; } }
     }
     cuenta.game = nGame;
   }
