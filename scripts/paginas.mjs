@@ -1296,8 +1296,10 @@ async function main() {
     "## Secciones principales", "", `- [Comparador](${SITIO}): buscador con todos los juegos y filtros por plataforma, tienda y precio`,
     `- [Todos los juegos](${SITIO}juegos/): lista alfabética con enlace a cada ficha`, `- [Chollos de hoy](${SITIO}chollos/): las mayores rebajas del día`, "",
     ...(existsSync(join(SALIDA, "vpn", "index.html")) || existsSync(join(SALIDA, "antivirus", "index.html")) ? ["## Comparadores de software", "",
-      ...(existsSync(join(SALIDA, "vpn", "index.html")) ? [`- [Comparador de VPN](${SITIO}vpn/): precio real al mes, dispositivos, servidores para jugar y para saltar bloqueos de cada VPN (también en cada país: ${SITIO}de/vpn/, ${SITIO}us/vpn/, ${SITIO}latam/vpn/…)`] : []),
-      ...(existsSync(join(SALIDA, "antivirus", "index.html")) ? [`- [Comparador de antivirus](${SITIO}antivirus/): planes por dispositivos y años, con el precio de cada tienda y lo que trae (también en cada país: ${SITIO}de/antivirus/, ${SITIO}us/antivirus/…)`] : []), ""] : []),
+      ...(existsSync(join(SALIDA, "vpn", "index.html")) ? [`- [Comparador de VPN](${SITIO}vpn/): precio real al mes, dispositivos, servidores para jugar y para saltar bloqueos de cada VPN (también en cada país: ${SITIO}de/vpn/, ${SITIO}us/vpn/, ${SITIO}latam/vpn/…)`,
+        ...(() => { try { return JSON.parse(readFileSync(join(RAIZ, "data", "vpn.json"), "utf8")).vpns.map((v) => `  - [${v.nombre}](${SITIO}vpn/#${v.id}): ${(v.pros || []).slice(0, 2).join("; ")}`); } catch { return []; } })()] : []),
+      ...(existsSync(join(SALIDA, "antivirus", "index.html")) ? [`- [Comparador de antivirus](${SITIO}antivirus/): planes por dispositivos y años, con el precio de cada tienda y lo que trae (también en cada país: ${SITIO}de/antivirus/, ${SITIO}us/antivirus/…)`,
+        ...(() => { try { const av = JSON.parse(readFileSync(join(RAIZ, "data", "antivirus.json"), "utf8")); return [`  - Marcas: ${[...new Set(av.planes.map((p) => p.marca))].join(", ")} (${av.planes.length} planes)`]; } catch { return []; } })()] : []), ""] : []),
     "## Ofertas", "", ...OFERTAS.map((o) => `- [${o.h1}](${SITIO}${o.ruta}/): ${o.intro || ""}`), "",
     "## Juegos más populares", "", ...populares.slice(0, 50).map((j) => `- [${j.titulo}](${SITIO}juego/${j.id}/)`), "",
     "## Optional", "", `- [Mapa del sitio](${SITIO}sitemap.xml)`, `- [Aviso legal y privacidad](${SITIO}legal.html)`, ""];
