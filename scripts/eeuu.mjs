@@ -553,7 +553,7 @@ async function main() {
   const lista = [...juegos.values()].filter((j) => j.ofertas.length).sort((a, b) => a.pop - b.pop)
     .map((j) => ({ ...j, plataformas: [...j.plataformas], minimo: Math.min(...j.ofertas.map((o) => o.precio)) }));
   const salida = { region: "us", moneda: "USD", cambio, actualizado: new Date().toISOString(), tiendas, juegos: lista };
-  await ubisoftNuestra(salida.juegos);
+  await ubisoftNuestra(salida.juegos, salida.tiendas);
   guardarPartes("precios-us.json", salida);
   console.log(`EE. UU.: ${lista.length} productos, ${lista.reduce((n, j) => n + j.ofertas.length, 0)} ofertas · ${JSON.stringify(cuenta)} · 1 € = ${cambio.toFixed(3)} US$`);
 }

@@ -406,7 +406,7 @@ async function main() {
       // Lo que la web ya supone por defecto no se guarda (digital, nuevo y en stock): el archivo no puede pasar de 100 MB
       ofertas: j.ofertas.map(({ formato, estado, stock, ...o }) => ({ ...o, ...(formato && formato !== "digital" ? { formato } : {}), ...(estado && estado !== "nuevo" ? { estado } : {}), ...(stock === false ? { stock } : {}) })) }));
   const salida = { region: "fr", moneda: "EUR", actualizado: new Date().toISOString(), tiendas, juegos: lista };
-  await ubisoftNuestra(salida.juegos);
+  await ubisoftNuestra(salida.juegos, salida.tiendas);
   guardarPartes("precios-fr.json", salida);
   console.log(`Francia: ${lista.length} productos, ${lista.reduce((n, j) => n + j.ofertas.length, 0)} ofertas · ${JSON.stringify(cuenta)}`);
 }

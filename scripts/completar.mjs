@@ -50,7 +50,10 @@ export function partir(salida) {
 export const MAX_PARTES = 6;
 // Una sola «Ubisoft Store» con nuestro enlace de Daisycon en todas las regiones: la que llega por IsThereAnyDeal se pasa a «ubisoft»,
 // siguiendo su enlace hasta la ficha del juego en store.ubisoft.com (guardado en data/ubisoft-enlaces.json para no repetirlo)
-export async function ubisoftNuestra(juegos) {
+export async function ubisoftNuestra(juegos, tiendas) {
+  // La tienda también tiene que estar en la lista de tiendas del país (si no, las fichas la enseñan como «ubisoft» y fuera de su grupo)
+  if (Array.isArray(tiendas) && (juegos || []).some((j) => j.ofertas && j.ofertas.some((o) => o.tienda === "itad-ubisoftstore" || o.tienda === "ubisoft")) && !tiendas.some((t) => t.id === "ubisoft"))
+    tiendas.push({ id: "ubisoft", nombre: "Ubisoft Store", tipo: "oficial", formatos: ["digital"] });
   const ruta = join(RAIZ, "data", "ubisoft-enlaces.json");
   let cache = {}; try { cache = JSON.parse(readFileSync(ruta, "utf8")); } catch {}
   const aUbi = (u) => "https://lt45.net/c/?si=14538&li=1633178&wi=448219&dl=" + encodeURIComponent("c/1418078/1945243/12050?u=" + encodeURIComponent(u) + "&intsrc=CATF_15704") + "&ws=";
