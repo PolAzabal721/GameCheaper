@@ -113,13 +113,14 @@ for (const [t, lista] of Object.entries(porTienda)) {
     if (t === "instantgaming" && !/igr=gamer-681806/.test(u)) sinAfiliado++;
     const s = await responde(u);
     // 403 y 429: la tienda frena a los programas, no es que el enlace esté roto (en el navegador funciona)
-    if (s === 403 || s === 429) bloqueado++;
+    // 0: la conexión se corta o la tienda no contesta a programas (G2A, por ejemplo): tampoco quiere decir que el enlace esté roto
+    if (s === 403 || s === 429 || s === 0) bloqueado++;
     else if (s >= 400 || s === 0) { mal++; if (ejemplos.length < 3) ejemplos.push(`${j.titulo} → ${s}`); }
     await esperar(250);
   }
   const probadas = Math.min(MUESTRA, 6, lista.length);
   informe.enlaces[t] = { ofertas: lista.length, probadas, fallan: mal, bloqueados: bloqueado, ejemplos };
-  if (probadas >= 3 && mal === probadas) graves.push(`${t}: fallan todos los enlaces probados (${ejemplos[0] || ""})`);
+  if (probadas >= 3 && mal === probadas && mal > 0) graves.push(`${t}: fallan todos los enlaces probados (${ejemplos[0] || ""})`);
 }
 informe.afiliados = { instantGamingSinCodigo: sinAfiliado };
 if (sinAfiliado) graves.push(`afiliados: ${sinAfiliado} enlaces de Instant Gaming sin tu código`);

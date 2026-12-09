@@ -3,6 +3,10 @@
 # GLOBAL, LATAM y MEXICO. El nombre trae plataforma, tienda de la clave y región: «Juego (PC) - Steam Key - GLOBAL».
 # Fuera: cuentas, «gifts», cajas sorpresa «Try to Get…», cripto, apuestas, monederos y tarjetas que no son de videojuegos.
 import csv, json, re, sys, html
+import re as _re
+# El feed trae las fichas de G2A en alemán (g2a.com/de/…): sin el idioma, G2A abre cada ficha en el del visitante
+def sin_idioma(u):
+    return _re.sub(r"(g2a\.com(?:%2F|/))(?:de|en|pl|fr|es|it)(%2F|/)", r"\1", u, count=1, flags=_re.I)
 origen, destino = sys.argv[1], sys.argv[2]
 MODO = sys.argv[3] if len(sys.argv) > 3 else ""
 LATAM = MODO == "latam"
@@ -35,6 +39,6 @@ for x in csv.DictReader(open(origen, encoding="utf-8", errors="replace"), delimi
     else: plat = "PC"
     drm = re.sub(r"\s*(Key|Code|Gift)\s*$", "", llave, flags=re.I).strip()
     t = "tarjeta" if tarjeta else ("dlc" if re.search(r"\b(dlc|add-on|season pass|expansion|soundtrack)\b", nombre, re.I) else "")
-    filas.append({"n": nombre, "t": t, "pl": plat, "p": pr, "r": op, "u": x["url"], "d": drm, "reg": region, "img": x.get("picture", "")})
+    filas.append({"n": nombre, "t": t, "pl": plat, "p": pr, "r": op, "u": sin_idioma(x["url"]), "d": drm, "reg": region, "img": x.get("picture", "")})
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
 print(f"G2A: {len(filas)} productos válidos ({MODO or 'España'})")
