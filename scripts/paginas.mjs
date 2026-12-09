@@ -6,7 +6,7 @@
 
 import { completar } from "./completar.mjs";
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
@@ -269,11 +269,23 @@ function minificar(html) {
 // Las letras (fonts/fuentes.css, ~6 KB) van dentro de la página: un archivo menos que esperar antes de pintar
 let ESTILOS = null;
 const FUENTES = (() => { try { return readFileSync(join(RAIZ, "fonts", "fuentes.css"), "utf8").replace(/\/\*[^*]*\*\//g, ""); } catch { return null; } })();
+const APPS = new Set();   // archivos app-*.js ya escritos
 function proteger(html, buscador) {
   if (FUENTES) html = html.replace(/<link rel="stylesheet" href="([^"]*)fonts\/fuentes\.css">/, (m, pre) => `<style>${FUENTES.replace(/url\(([a-z0-9]+\.woff2)\)/g, (x, f) => `url(${pre}fonts/${f})`)}</style>`);
   // Igual con los estilos de las páginas sueltas (paginas.css): las fichas suelen ser la primera página que se abre desde Google
   html = html.replace(/<link rel="stylesheet" href="[^"]*paginas\.css">/, () => `<style>${ESTILOS || (ESTILOS = estilos())}</style>`);
   html = minificar(html);
+  // El código grande de la portada (~230 KB) va a un archivo aparte con su huella en el nombre (/app-<huella>.js): el navegador
+  // lo guarda un año y no lo vuelve a bajar en cada visita ni al pasar de un país a otro (el HTML solo se guarda 10 minutos)
+  { const k = html.indexOf("REFRESCO_MS");
+    const ini = k < 0 ? -1 : html.lastIndexOf("<script>", k), fin = ini < 0 ? -1 : html.indexOf("</script>", k);
+    if (ini >= 0 && fin > ini && html.indexOf("</script>", ini) === fin) {
+      const code = html.slice(ini + 8, fin);
+      const nombre = "app-" + createHash("sha256").update(code, "utf8").digest("hex").slice(0, 12) + ".js";
+      if (!APPS.has(nombre)) { mkdirSync(SALIDA, { recursive: true }); writeFileSync(join(SALIDA, nombre), code); APPS.add(nombre); }
+      html = html.slice(0, ini) + `<script src="/${nombre}"></script>` + html.slice(fin + 9);
+    }
+  }
   const huellas = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
   const fijos = "https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com";
