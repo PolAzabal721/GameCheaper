@@ -256,7 +256,7 @@ function geoPortada(html, pre, actualizado) {
 
 // Minificar el JavaScript y el CSS que van dentro de las páginas (la portada lleva ~230 KB de JavaScript): menos que descargar y que leer en el móvil.
 // Si esbuild no está instalado o algo falla, la página sale tal cual. Mismo código → mismo resultado (se guarda para no repetirlo en cada página).
-let esb = null; try { esb = await import("esbuild"); } catch {}
+let esb = null; try { esb = await import("esbuild"); console.log("Minificador: esbuild", esb.version); } catch (e) { console.log("::warning::Sin minificador (esbuild no se ha podido cargar):", e.message.split("\n")[0]); }
 const MINI = new Map();
 function minificar(html) {
   if (!esb) return html;
@@ -270,22 +270,32 @@ function minificar(html) {
 let ESTILOS = null;
 const FUENTES = (() => { try { return readFileSync(join(RAIZ, "fonts", "fuentes.css"), "utf8").replace(/\/\*[^*]*\*\//g, ""); } catch { return null; } })();
 const APPS = new Set();   // archivos app-*.js ya escritos
+// idiomas.js y banners.js llevan «?v=<huella de su contenido>»: el navegador los guarda un año (cf_subir.mjs) y, si cambian, cambia la dirección
+const verDe = (f) => { try { return createHash("sha256").update(readFileSync(join(RAIZ, f))).digest("hex").slice(0, 10); } catch { return ""; } };
+const V_IDI = verDe("idiomas.js"), V_BAN = verDe("banners.js");
+const conVer = (t) => t.replace(/(["'])(\/?)idiomas\.js\1/g, (m, q, b) => `${q}${b}idiomas.js${V_IDI ? "?v=" + V_IDI : ""}${q}`);
 function proteger(html, buscador) {
   if (FUENTES) html = html.replace(/<link rel="stylesheet" href="([^"]*)fonts\/fuentes\.css">/, (m, pre) => `<style>${FUENTES.replace(/url\(([a-z0-9]+\.woff2)\)/g, (x, f) => `url(${pre}fonts/${f})`)}</style>`);
   // Igual con los estilos de las páginas sueltas (paginas.css): las fichas suelen ser la primera página que se abre desde Google
   html = html.replace(/<link rel="stylesheet" href="[^"]*paginas\.css">/, () => `<style>${ESTILOS || (ESTILOS = estilos())}</style>`);
-  html = minificar(html);
   // El código grande de la portada (~230 KB) va a un archivo aparte con su huella en el nombre (/app-<huella>.js): el navegador
   // lo guarda un año y no lo vuelve a bajar en cada visita ni al pasar de un país a otro (el HTML solo se guarda 10 minutos)
   { const k = html.indexOf("REFRESCO_MS");
     const ini = k < 0 ? -1 : html.lastIndexOf("<script>", k), fin = ini < 0 ? -1 : html.indexOf("</script>", k);
     if (ini >= 0 && fin > ini && html.indexOf("</script>", ini) === fin) {
-      const code = html.slice(ini + 8, fin);
+      const code = conVer(html.slice(ini + 8, fin));
       const nombre = "app-" + createHash("sha256").update(code, "utf8").digest("hex").slice(0, 12) + ".js";
-      if (!APPS.has(nombre)) { mkdirSync(SALIDA, { recursive: true }); writeFileSync(join(SALIDA, nombre), code); APPS.add(nombre); }
-      html = html.slice(0, ini) + `<script src="/${nombre}"></script>` + html.slice(fin + 9);
+      if (!APPS.has(nombre)) {
+        // Se minifica aquí, ya fuera de la página (antes de sacarlo, el minificador le cambiaba los nombres y no se encontraba REFRESCO_MS)
+        let min = code; if (esb) { try { min = esb.transformSync(code, { loader: "js", minify: true, target: "es2018", legalComments: "none" }).code; } catch (e) { console.log("Sin minificar la portada:", e.message.split("\n")[0]); } }
+        mkdirSync(SALIDA, { recursive: true }); writeFileSync(join(SALIDA, nombre), min); APPS.add(nombre);
+      }
+      // «defer»: la portada y los banners se ejecutan al terminar de leer la página, en el mismo orden, sin frenar la primera pintada
+      html = html.slice(0, ini) + `<script src="/${nombre}" defer></script>` + html.slice(fin + 9);
+      html = html.replace(/<script src="(\/?)banners\.js"><\/script>/, (m, b) => `<script src="${b}banners.js${V_BAN ? "?v=" + V_BAN : ""}" defer></script>`);
     }
   }
+  html = conVer(minificar(html));
   const huellas = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)]
     .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
   const fijos = "https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com";
@@ -1182,6 +1192,9 @@ async function main() {
   const ligeros = (js, ids) => new Set(js.filter((j) => ids.has(j.id)).sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, 100).map((j) => j.id));
   const lig = ligeros(todo.juegos, primeros);
   await writeFile(join(SALIDA, "precios-srv.json"), JSON.stringify({ ...todo, totales, juegos: todo.juegos.filter((j) => lig.has(j.id)), resto: "precios-resto.json" }) + "\n");
+  // Aviso de precios nuevos: un archivo diminuto (fecha de la última actualización) que Cloudflare sirve gratis, sin pasar por el Worker.
+  // La portada lo mira y solo pide los precios (al Worker) cuando esta fecha cambia
+  await writeFile(join(SALIDA, "ultima-act.txt"), String(todo.actualizado || ""));
   await writeFile(join(SALIDA, "precios-resto.json"), JSON.stringify({ prefijos: todo.prefijos, juegos: todo.juegos.filter((j) => !primeros.has(j.id)) }) + "\n");
   await writeFile(join(SALIDA, ".nojekyll"), "");
   for (const reg of REGIONES) if (reg.hay) {
@@ -1235,6 +1248,7 @@ async function main() {
     await writeFile(join(SALIDA, D, "precios.json"), JSON.stringify({ ...tl, totales: totL, juegos: tl.juegos.filter((j) => primL.has(j.id)), resto: D + "/precios-resto.json" }) + "\n");
     const ligL = ligeros(tl.juegos, primL);
     await writeFile(join(SALIDA, D, "precios-srv.json"), JSON.stringify({ ...tl, totales: totL, juegos: tl.juegos.filter((j) => ligL.has(j.id)), resto: D + "/precios-resto.json" }) + "\n");
+    await writeFile(join(SALIDA, D, "ultima-act.txt"), String(tl.actualizado || ""));
     await writeFile(join(SALIDA, D, "precios-resto.json"), JSON.stringify({ prefijos: tl.prefijos, juegos: tl.juegos.filter((j) => !primL.has(j.id)) }) + "\n");
     }
     // La página es la misma que la de Europa: base en la raíz (logos, fuentes, legal…), región LATAM y su dirección propia

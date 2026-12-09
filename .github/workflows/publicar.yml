@@ -40,7 +40,7 @@ jobs:
         with:
           node-version: 22
       - name: Instalar el minificador
-        run: npm i --no-save --no-audit --no-fund esbuild@0.24.2 >/dev/null 2>&1 || echo "Sin esbuild, las páginas salen sin minificar"
+        run: npm i --no-save --no-audit --no-fund esbuild@0.24.2 2>&1 | tail -3; ls node_modules/esbuild/package.json || echo "::warning::Sin esbuild, las páginas salen sin minificar"
       # Fotos comprimidas: las nuevas de las tiendas se bajan una vez, se pasan a WebP pequeño y van a R2 (pillaojuegos.com/img/…)
       - name: Mapa de fotos comprimidas (caché)
         uses: actions/cache/restore@v4
@@ -53,7 +53,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 9
         run: |
-          npm i --no-save --no-audit --no-fund sharp@0.33.5 >/dev/null 2>&1 || echo "Sin sharp: las fotos se quedan como están"
+          # esbuild otra vez en la misma orden: «npm i --no-save» de un paquete solo borra los demás que no estén en un package.json
+          npm i --no-save --no-audit --no-fund esbuild@0.24.2 sharp@0.33.5 >/dev/null 2>&1 || echo "Sin sharp: las fotos se quedan como están"
           FOTOS_MIN=6 node --max-old-space-size=8192 scripts/fotos.mjs
       - name: Construir
         run: node --max-old-space-size=12288 scripts/paginas.mjs

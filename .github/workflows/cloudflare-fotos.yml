@@ -3,6 +3,11 @@ name: Cloudflare - dominio de fotos (img.pillaojuegos.com)
 # y copia allí las fotos comprimidas que ya había en «pillao-web/img/». Se lanza a mano una vez.
 on:
   workflow_dispatch:
+    inputs:
+      solo_probar:
+        description: "Solo probar que img.pillaojuegos.com sirve las fotos y que Cloudflare las guarda en caché"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -15,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Crear el almacenamiento y su dominio
+        if: ${{ !inputs.solo_probar }}
         run: |
           export CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]")
           npx -y wrangler@4.86.0 r2 bucket create pillao-fotos 2>&1 | tail -3 || true
@@ -25,6 +31,7 @@ jobs:
           fi
           npx -y wrangler@4.86.0 r2 bucket domain list pillao-fotos 2>&1 | tail -8 || true
       - name: Copiar las fotos que ya estaban comprimidas
+        if: ${{ !inputs.solo_probar }}
         run: |
           command -v aws >/dev/null || pip install -q awscli
           TK=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]")
@@ -37,5 +44,12 @@ jobs:
           echo "Copiadas"
       - name: Probar
         run: |
-          f=$(ls f 2>/dev/null | head -1); [ -n "$f" ] || exit 0
-          sleep 20; curl -sI "https://img.pillaojuegos.com/$f" | grep -iE "^HTTP|content-type|cache-control|cf-cache-status" || true
+          command -v aws >/dev/null || pip install -q awscli
+          TK=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d "[:space:]")
+          ID=$(curl -sS -H "Authorization: Bearer $TK" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | jq -r .result.id)
+          export AWS_ACCESS_KEY_ID="$ID" AWS_SECRET_ACCESS_KEY="$(printf %s "$TK" | sha256sum | cut -d' ' -f1)" AWS_DEFAULT_REGION=auto AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+          E="--endpoint-url https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+          echo "Fotos en pillao-fotos: $(aws $E s3 ls s3://pillao-fotos | wc -l)"
+          f=$(aws $E s3 ls s3://pillao-fotos | head -1 | awk '{print $4}'); [ -n "$f" ] || exit 0
+          # Tres descargas normales (GET): a partir de la segunda, «cf-cache-status: HIT» = la sirve la caché de Cloudflare (no se lee de R2)
+          for i in 1 2 3; do echo "— Descarga $i"; curl -s -o /dev/null -D - "https://img.pillaojuegos.com/$f" | grep -iE "^HTTP|content-type|cache-control|cf-cache-status|age:" || true; sleep 3; done

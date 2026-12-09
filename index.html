@@ -78,8 +78,6 @@
 <link rel="preload" href="fonts/89ae7db39135.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://shared.akamai.steamstatic.com">
 <link rel="preconnect" href="https://store-images.s-microsoft.com">
-<link rel="preconnect" href="https://www.nintendo.com">
-<link rel="preconnect" href="https://static.kinguin.net">
 <link rel="stylesheet" href="fonts/fuentes.css">
 <style>
 /* Lineal de tienda: barra de búsqueda fija, filtros rápidos en chips, cada juego es una balda con su etiqueta de precio amarilla */
@@ -1104,7 +1102,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 <script>
 (function () {
   "use strict";
-  var REFRESCO_MS = 15 * 60 * 1000;         // vuelve a mirar si hay precios nuevos cada 15 minutos (se actualizan cada pocas horas)
+  var REFRESCO_MS = 5 * 60 * 1000;          // cada 5 minutos mira el aviso de precios nuevos (ultima-act.txt: 30 bytes, gratis, sin Worker)
   var VISIBLES = 5;                          // tiendas visibles antes de "ver todas"
   var TIPOS = { oficial: "Oficial", revendedor: "Revendedor", marketplace: "Marketplace", tienda: "Tienda", segundamano: "2ª mano", particulares: "Particulares" };
   var ORDEN_TIPOS = ["oficial", "revendedor", "marketplace", "tienda", "segundamano", "particulares"];
@@ -3507,7 +3505,16 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   window.addEventListener("pageshow", function (e) { if (e.persisted) qEntrada = ""; limpiarBuscador(); });
   [0, 300, 1000].forEach(function (ms) { setTimeout(limpiarBuscador, ms); });
   leerServidor(false);
-  setInterval(function () { if (!document.hidden) leerServidor(false); }, REFRESCO_MS);   // con la pestaña escondida no hace falta
+  // Precios nuevos: solo se piden cuando el aviso (la fecha de la última subida) cambia. Mirar el aviso no pasa por el Worker
+  function hayNuevos() {
+    if (document.hidden || !datos || origen !== "servidor") return;
+    fetch(DATOS_REGION + "ultima-act.txt", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) { t = (t || "").trim(); if (t && datos.actualizado && t !== datos.actualizado) leerServidor(false); else pintarEstado(); })
+      .catch(function () {});
+  }
+  setInterval(hayNuevos, REFRESCO_MS);   // con la pestaña escondida no se mira
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) hayNuevos(); });
   setInterval(pintarEstado, 60 * 1000);
 
   $("pie-tiendas").addEventListener("click", abrirTiendas);

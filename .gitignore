@@ -9,3 +9,4 @@ borrar-*.json
 lh-*.json
 capturas/
 .fotos/
+node_modules/
