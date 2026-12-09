@@ -1409,7 +1409,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     });
     var conocidas = {};
     d.tiendas.forEach(function (t) { if (t && t.id) { t.tipo = TIPOS[t.tipo] ? t.tipo : "tienda"; t.nombre = t.nombre || t.id; conocidas[t.id] = t; } });
-    d.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { if (!conocidas[o.tienda]) { conocidas[o.tienda] = o.tienda === "ubisoft" ? { id: "ubisoft", nombre: "Ubisoft Store", tipo: "oficial" } : /^itad-/.test(o.tienda) ? { id: o.tienda, nombre: o.tienda === "itad-dlgamer" ? "DLGamer" : o.tienda.slice(5), tipo: "revendedor" } : { id: o.tienda, nombre: o.tienda, tipo: "tienda" }; d.tiendas.push(conocidas[o.tienda]); } }); });
+    d.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { if (!conocidas[o.tienda]) { conocidas[o.tienda] = o.tienda === "ubisoft" ? { id: "ubisoft", nombre: "Ubisoft Store", tipo: "oficial" } : o.tienda === "itad-gog" ? { id: "itad-gog", nombre: "GOG", tipo: "oficial" } : /^itad-/.test(o.tienda) ? { id: o.tienda, nombre: o.tienda === "itad-dlgamer" ? "DLGamer" : o.tienda.slice(5), tipo: "revendedor" } : { id: o.tienda, nombre: o.tienda, tipo: "tienda" }; d.tiendas.push(conocidas[o.tienda]); } }); });
     d._avisos = avisos;
     return d;
   }
