@@ -48,7 +48,18 @@
     hidemyname: function (v) { return abre(v.id, "hmn") + fondo(v.id, "#b35d06") +
       '<defs><clipPath id="vb-ipc"><rect x="26" y="40" width="300" height="56" rx="10"/></clipPath></defs><rect x="26" y="40" width="300" height="56" rx="10" fill="#000" fill-opacity=".22"/>' +
       '<g clip-path="url(#vb-ipc)"><text class="vb-ip" x="44" y="79">185.76.203.41</text><rect class="vb-tapa" x="26" y="40" width="300" height="56" fill="#fff"/><text class="vb-ip vb-ip2" x="44" y="79">•••.••.•••.••</text></g>' +
-      '<g transform="translate(392 68)"><g class="vb-ojo"><path d="M-40 0C-26-22 26-22 40 0 26 22-26 22-40 0z" fill="#fff"/><circle r="11" fill="#7a3c00"/></g></g>' + textos(v.nombre, "Oculta tu IP · 42 países") + '</svg>'; }
+      '<g transform="translate(392 68)"><g class="vb-ojo"><path d="M-40 0C-26-22 26-22 40 0 26 22-26 22-40 0z" fill="#fff"/><circle r="11" fill="#7a3c00"/></g></g>' + textos(v.nombre, "Oculta tu IP · 42 países") + '</svg>'; },
+    gearup: function (v) { return abre(v.id, "gear") + fondo(v.id, "#c2410c") +
+      '<g transform="translate(300 18)"><rect width="138" height="72" rx="14" fill="#000" fill-opacity=".2"/>' +
+      '<text class="vb-ip" x="16" y="32" style="font-size:22px">180 ms</text><text class="vb-ip vb-ip2" x="16" y="32" style="font-size:22px;fill:#bbf7d0">28 ms</text>' +
+      '<path d="M12 58 L40 58 L50 46 L60 64 L72 40 L84 58 L126 58" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linejoin="round"/></g>' +
+      '<defs><clipPath id="vb-gc"><rect width="138" height="8" rx="4"/></clipPath></defs><g transform="translate(300 100)"><rect width="138" height="8" rx="4" fill="#fff" fill-opacity=".18"/><g clip-path="url(#vb-gc)"><g class="vb-paq"><rect width="26" height="8" rx="4" fill="#fff"/></g></g></g>' +
+      textos(v.nombre, "Baja el ping · 3.000+ juegos") + '</svg>'; },
+    purevpn: function (v) { return abre(v.id, "pure") + fondo(v.id, "#5b2bd6") +
+      '<g transform="translate(372 84)" fill="none" stroke="#fff" stroke-width="2"><circle class="vb-anillo" r="44" stroke-opacity=".5"/><circle class="vb-anillo vb-anillo2" r="44" stroke-opacity=".5"/></g>' +
+      '<g transform="translate(372 84)"><g class="vb-flota"><path d="M0-40 32-28v24C32 18 18 34 0 42-18 34-32 18-32-4v-24z" fill="#fff"/>' +
+      '<g transform="translate(0 2)"><g class="vb-cierra"><path d="M-9 -4v-7a9 9 0 0 1 18 0v7" fill="none" stroke="#5b2bd6" stroke-width="5" stroke-linecap="round"/></g><rect x="-14" y="-4" width="28" height="22" rx="5" fill="#5b2bd6"/></g></g></g>' +
+      textos(v.nombre, "10 dispositivos · series y bloqueos") + '</svg>'; }
   };
 
   // Automáticos: un dibujo según el tipo (VPN o antivirus), con variante elegida por el nombre para que no salgan todos iguales

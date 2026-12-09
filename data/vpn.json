@@ -439,6 +439,87 @@
         "3 días de prueba gratis"
       ],
       "contra": "No sirve para series ni para saltar bloqueos"
+    },
+    {
+      "id": "purevpn",
+      "nombre": "PureVPN",
+      "ini": "PV",
+      "colores": [
+        "#efe9ff",
+        "#5b2bd6"
+      ],
+      "admitad": "PureVPN Many Geos",
+      "web": "https://www.purevpn.com/",
+      "afiliado": "https://plrvq.com/g/ayvzzawv40d007a92f8ddd63dd688c/",
+      "usos": [
+        "series",
+        "bloqueos",
+        "disp"
+      ],
+      "planes": [
+        {
+          "meses": 1,
+          "total": 12.95,
+          "nombre": "Standard"
+        },
+        {
+          "meses": 16,
+          "total": 40.8,
+          "nombre": "Standard",
+          "nota": "1 año + 4 meses gratis",
+          "anual": true
+        },
+        {
+          "meses": 27,
+          "total": 58.2,
+          "nombre": "Standard",
+          "nota": "2 años + 3 meses gratis"
+        }
+      ],
+      "datos": {
+        "disp": {
+          "v": 10,
+          "t": "10"
+        },
+        "servidores": {
+          "v": 6000,
+          "t": "6.000+ en más de 65 países"
+        },
+        "juegos": {
+          "v": null,
+          "t": "Reenvío de puertos (extra de pago)"
+        },
+        "streaming": {
+          "v": true,
+          "t": "Sí: Netflix, Disney+ y más"
+        },
+        "bloqueos": {
+          "v": true,
+          "t": "Servidores ofuscados"
+        },
+        "wireguard": {
+          "v": true
+        },
+        "killswitch": {
+          "v": true
+        },
+        "prueba": {
+          "v": false,
+          "t": "No (31 días de devolución)"
+        },
+        "devolucion": {
+          "v": 31,
+          "t": "31 días"
+        }
+      },
+      "pros": [
+        "10 dispositivos a la vez",
+        "De las más baratas en plan largo",
+        "WireGuard y servidores ofuscados",
+        "Para series de otros países",
+        "31 días de devolución"
+      ],
+      "contra": "Mes a mes es cara (12,95 $) y sube al renovar"
     }
   ]
 }
