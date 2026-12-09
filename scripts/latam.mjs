@@ -63,6 +63,7 @@ const PAISES = [
   { c: "PE", n: "Perú", ps: "es-pe", xb: "es-PE", eshop: true },
   { c: "PY", n: "Paraguay", ps: "es-py", xb: "es-PY", eshop: false },
 ];
+const MONEDA_PAIS = { MX: ["MXN", "USD"], BR: ["BRL", "USD"], CL: ["CLP", "USD"], CO: ["COP", "USD"], PE: ["PEN", "USD"], PY: ["PYG", "USD"] };
 const cifra = (n, cur) => n.toLocaleString("es-MX", { maximumFractionDigits: n >= 100 ? 0 : 2 }) + " " + cur;
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const CABECERAS = { "User-Agent": "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)", "Accept-Language": "es-MX,es;q=0.9" };
@@ -343,6 +344,8 @@ async function main() {
                 precio = x.price.amount; regular = x.regular?.amount > precio ? x.regular.amount : undefined;
                 condicion = oficial ? "Precio de Argentina y Latam en dólares" : undefined;
               } else {
+                // Solo la moneda de ese país (o dólares): IsThereAnyDeal a veces da a Paraguay los precios de Argentina en pesos argentinos
+                if (MONEDA_PAIS[pais.c] && !MONEDA_PAIS[pais.c].includes(x.price.currency)) continue;
                 const l = local(pais, x.price.currency, x.price.amount); if (!l) continue;
                 precio = l.precio; condicion = l.cond;
                 if (x.regular?.amount > x.price.amount) regular = local(pais, x.regular.currency || x.price.currency, x.regular.amount)?.precio;
