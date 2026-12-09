@@ -1020,7 +1020,7 @@ ${dto >= 20 ? `<span class="b-dto">hasta −${dto} %</span>` : ""}<span class="b
   const cinta = [...todos.values()].filter((x) => imagenDe(x.j) && !IMG_BLOQ.test(imagenDe(x.j)) && x.dto >= 40 && (x.j.pop || 99999) <= 3000 && !/\b(ea sports|fc \d|fifa|nba 2k|madden|nhl|wwe|ufc)\b/i.test(x.j.titulo))
     .sort((a, c) => (a.j.pop || 99999) - (c.j.pop || 99999)).slice(0, 14);
   // Las portadas que se ven nada más entrar se piden ya (es lo más grande de la pantalla en móvil); las copias de la cinta, cuando hagan falta
-  const fila = (xs, ya) => xs.map((x, i) => `<a class="ci" href="../juego/${x.j.id}/" tabindex="-1"><img src="${esc(imagenDe(x.j))}" alt="" ${ya && i < 2 ? 'fetchpriority="high"' : ya && i < 4 ? "" : 'loading="lazy"'} decoding="async"><em>−${x.dto} %</em></a>`).join("");
+  const fila = (xs, ya) => xs.map((x, i) => `<a class="ci" href="../juego/${x.j.id}/" tabindex="-1"><img src="${esc(imagenDe(x.j))}" alt="" width="460" height="215" ${ya && i < 2 ? 'fetchpriority="high"' : ya && i < 4 ? "" : 'loading="lazy"'} decoding="async"><em>−${x.dto} %</em></a>`).join("");
   const seccion = (id, t, sub) => grupos[id].length ? `<section class="ch-sec" id="${id}"><h2>${t} <small>${sub}</small></h2><div class="banners">${grupos[id].join("\n")}</div></section>` : "";
   const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
 <section class="ch-hero">
