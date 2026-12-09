@@ -114,7 +114,7 @@ async function main() {
     if (tipo === "juego" || tipo === "dlc") nombre = nombre.replace(/\s*\+\s*pre-?order bonus( dlc)?\b/gi, " ").replace(/\s*[-(]?\s*\bpre-?order\b\s*\)?/gi, " ");
     nombre = tipo === "juego" || tipo === "dlc" ? nombre.replace(/\s*\/\s*/g, " ").replace(KIN_RUIDO, " ").replace(/\s+-\s*$/, "").replace(/\s+/g, " ").trim() : nombre.replace(/\s+/g, " ").trim();
     const j = juego(nombre, tipo); if (!j) continue;
-    if (!j.img && f.i) j.img = f.i;
+    if (!j.img && f.i && tipo !== "tarjeta") j.img = f.i;
     const region = (f.r || "").replace(f.p || "", "").replace(/\s+/g, " ").trim();
     tienda("kinguin", "Kinguin", "revendedor");
     ofertar(j, { tienda: "kinguin", plataforma, formato: "digital", estado: "nuevo", stock: true, precio: f.pr, regular: f.op > f.pr ? f.op : undefined,
@@ -124,7 +124,7 @@ async function main() {
   // K4G por Awin (enlaces de afiliado): claves, regalos de Steam, DLC y tarjetas de las regiones que valen aquí. Sin cuentas.
   for (const o of k4gFilas(await leer(CFG.id === "uk" ? "feeds/k4g-gbp.json" : "feeds/k4g-eur.json", []), CFG.id === "uk" ? { Global: "Global", Europe: "Europa", "United Kingdom": "Reino Unido" } : { Global: "Global", Europe: "Europa", [CFG.cjs]: CFG.nombre })) {
     const j = juego(o.nombre, o.tipo); if (!j) continue;
-    if (!j.img && o.img) j.img = o.img;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("k4g", "K4G", "marketplace");
     ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url, ...(CFG.id === "uk" ? 1 : 0 ? { _loc: 1 } : {}) }); if (o.sorpresa) j.sorpresa = 1;
     suma("k4g");
@@ -132,7 +132,7 @@ async function main() {
   // Difmark (Daisycon): mismo formato que K4G (scripts/difmark_feed.py); claves y regalos de Steam, sin cuentas
   for (const o of k4gFilas(await leer("feeds/difmark-eur.json", []), CFG.id === "uk" ? { Global: "Global", Europe: "Europa", "United Kingdom": "Reino Unido" } : { Global: "Global", Europe: "Europa", [CFG.cjs]: CFG.nombre })) {
     const j = juego(o.nombre, o.tipo); if (!j) continue;
-    if (!j.img && o.img) j.img = o.img;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("difmark", "Difmark", "marketplace");
     ofertar(j, { tienda: "difmark", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url }); if (o.sorpresa) j.sorpresa = 1;
     suma("difmark");
@@ -140,7 +140,7 @@ async function main() {
   // G2A: su catálogo de Alemania (en euros): GLOBAL, EUROPE, EU y GERMANY
   for (const f of await leer("feeds/g2a-de.json", [])) {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("g2a", "G2A", "marketplace");
     ofertar(j, { tienda: "g2a", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: `Clave ${f.d || f.pl} · ` + (f.reg === "GLOBAL" ? "Global" : /GERMANY|DACH/.test(f.reg) ? "Alemania" : "Europa"), url: f.u });
@@ -152,7 +152,7 @@ async function main() {
     if (f.t !== "tarjeta" && f.t !== "software") nombre = nombre.replace(/\s*\+\s*pre-?order bonus( dlc)?\b/gi, " ").replace(/\s*[-(]?\s*\bpre-?order\b\s*\)?/gi, " ").replace(/\s*\/\s*/g, " ").replace(KIN_RUIDO, " ").replace(/\s+-\s*$/, "");
     nombre = nombre.replace(/\s+/g, " ").trim(); if (nombre.length < 2) continue;
     const j = juego(nombre, f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("cjs", "CJS CD Keys", "revendedor");
     ofertar(j, { tienda: "cjs", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + (f.reg === "Global" ? "Global" : f.reg === "Europe" ? "Europa" : f.reg === CFG.cjs ? CFG.nombre : "Alemania") + (/pre-?order bonus/i.test(f.n) ? " · Con DLC de reserva" : ""), url: String(f.u).replace("//www.cjs-cdkeys.com", "//www.cjs-cdkeys.net") });
@@ -162,7 +162,7 @@ async function main() {
   for (const f of await leer("feeds/ggpick.json", [])) {
     if (f.t === "tarjeta" && !/^(GLOBAL|EUR|DE|EU)$/.test(f.reg)) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("ggpick", "GGPick", "revendedor");
     ofertar(j, { tienda: "ggpick", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: Math.round(f.p / tasas.EUR * 100) / 100,
       condicion: f.t === "tarjeta" ? f.d + (f.reg === "DE" ? " · Alemania" : "") : `Clave ${f.d} · Global`, url: f.u });
@@ -171,7 +171,7 @@ async function main() {
   // Loaded (catálogo en euros)
   for (const f of await leerFR("feeds/loaded-fr.json", "feeds/loaded-de.json")) {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("loaded", "Loaded", "revendedor");
     ofertar(j, { tienda: "loaded", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + (/worldwide|global/i.test(f.reg) || !f.reg ? "Global" : zonaDE(f.reg)), url: f.u });
@@ -200,7 +200,7 @@ async function main() {
   for (const f of await leer("feeds/gamivo.json", [])) {
     if (!["global", "eu", CFG.id].includes(f.reg)) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("gamivo", "Gamivo", "marketplace");
     ofertar(j, { tienda: "gamivo", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + (f.reg === CFG.id ? CFG.nombre : f.reg === "eu" ? "Europa" : f.reg === "de" || f.reg === "fr" ? "Alemania" : "Global"), url: f.u });

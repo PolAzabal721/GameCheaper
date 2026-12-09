@@ -1096,8 +1096,8 @@ async function main() {
       .replace(/[^a-z0-9]+/g, " ").trim();
     const todos = [datos, ...REGIONES.filter((r) => r.datos).map((r) => r.datos)], fotos = new Map();
     for (const d of todos) for (const j of d.juegos || []) if ((j.img || j.cov) && j.tipo !== "tarjeta") { const k = j.tipo + "|" + clave(j.titulo); if (k.length > 6 && !fotos.has(k)) fotos.set(k, [j.img, j.cov]); }
-    let puestas = 0;
-    for (const d of todos) for (const j of d.juegos || []) if (!j.img && !j.cov) { const f = fotos.get(j.tipo + "|" + clave(j.titulo)); if (f) { j.img = f[0]; j.cov = f[1]; puestas++; } }
+    let puestas = 0;   // las tarjetas regalo no: llevan nuestra foto personalizada
+    for (const d of todos) for (const j of d.juegos || []) if (!j.img && !j.cov && j.tipo !== "tarjeta") { const f = fotos.get(j.tipo + "|" + clave(j.titulo)); if (f) { j.img = f[0]; j.cov = f[1]; puestas++; } }
     console.log(`Fotos: ${puestas} juegos sin foto la cogen del mismo juego en otro país`);
   }
   // Cada país de Latinoamérica: los juegos más populares de /latam/, con precios en su moneda y solo las ofertas que valen en ese país
@@ -1318,7 +1318,8 @@ async function main() {
     for (const r of REGIONES) {
       if (!r.hay || !existsSync(join(SALIDA, r.id))) continue;
       await writeFile(join(SALIDA, r.id, "404.html"), p404.replace(/href="\.\/"/g, `href="${r.id}/"`).replace('action="./"', `action="${r.id}/"`)
-        .replace(/href="chollos\/"/g, `href="${r.id}/chollos/"`).replace('location.href="chollos/"', `location.href="${r.id}/chollos/"`).replace('<html lang="es"', `<html lang="${IDIOMA_REG[r.id] || "es"}"`));
+        .replace(/href="chollos\/"/g, `href="${r.id}/chollos/"`).replace('location.href="chollos/"', `location.href="${r.id}/chollos/"`).replace('<html lang="es"', `<html lang="${IDIOMA_REG[r.id] || "es"}"`)
+        .replace("Pillao <b>Juegos</b>", "Pillao <b>Juegos&#8203;</b>"));   // la marca no se traduce («Pillao Games» no)
     }
   }
   // 3c. Cada país en su idioma: todas las páginas de /de/, /fr/, /pt/, /it/, /be/, /nl/, /us/ y /latam/ traducidas en el HTML (lo que lee Google)

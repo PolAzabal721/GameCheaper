@@ -125,7 +125,7 @@ async function main() {
     if (tipo === "juego" || tipo === "dlc") nombre = nombre.replace(/\s*\+\s*pre-?order bonus( dlc)?\b/gi, " ").replace(/\s*[-(]?\s*\bpre-?order\b\s*\)?/gi, " ");
     nombre = tipo === "juego" || tipo === "dlc" ? nombre.replace(/\s*\/\s*/g, " ").replace(KIN_RUIDO, " ").replace(/\s+-\s*$/, "").replace(/\s+/g, " ").trim() : nombre.replace(/\s+/g, " ").trim();
     const j = juego(nombre, tipo); if (!j) continue;
-    if (!j.img && f.i) j.img = f.i;
+    if (!j.img && f.i && tipo !== "tarjeta") j.img = f.i;
     const region = (f.r || "").replace(f.p || "", "").replace(/\s+/g, " ").trim();
     tienda("kinguin", "Kinguin", "revendedor");
     ofertar(j, { tienda: "kinguin", plataforma, formato: "digital", estado: "nuevo", stock: true, precio: usd(f.pr), regular: f.op > f.pr ? usd(f.op) : undefined,
@@ -135,7 +135,7 @@ async function main() {
   // K4G por Awin (enlaces de afiliado): claves, regalos de Steam, DLC y tarjetas de las regiones que valen aquí. Sin cuentas.
   for (const o of k4gFilas(await leer("feeds/k4g-usd.json", []), { Global: "Global", Americas: "América", LATAM: "Latam", "Latin America": "Latam", Argentina: "Solo Argentina", Mexico: "Solo México", Brazil: "Solo Brasil", Chile: "Solo Chile", Colombia: "Solo Colombia", Peru: "Solo Perú" })) {
     const j = juego(o.nombre, o.tipo); if (!j) continue;
-    if (!j.img && o.img) j.img = o.img;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("k4g", "K4G", "marketplace");
     ofertar(j, { tienda: "k4g", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url }); if (o.sorpresa) j.sorpresa = 1;
     cuenta.k4g = (cuenta.k4g || 0) + 1;
@@ -143,7 +143,7 @@ async function main() {
   // Difmark (Daisycon): mismo formato que K4G (scripts/difmark_feed.py); claves y regalos de Steam, sin cuentas
   for (const o of k4gFilas(await leer("feeds/difmark-usd.json", []), { Global: "Global", Americas: "América", LATAM: "Latam", "Latin America": "Latam", Argentina: "Solo Argentina", Mexico: "Solo México", Brazil: "Solo Brasil", Chile: "Solo Chile", Colombia: "Solo Colombia", Peru: "Solo Perú" })) {
     const j = juego(o.nombre, o.tipo); if (!j) continue;
-    if (!j.img && o.img) j.img = o.img;
+    if (!j.img && o.img && o.tipo !== "tarjeta") j.img = o.img;
     tienda("difmark", "Difmark", "marketplace");
     ofertar(j, { tienda: "difmark", plataforma: o.plataforma, formato: "digital", estado: "nuevo", stock: true, precio: o.precio, regular: o.regular, condicion: o.condicion, url: o.url }); if (o.sorpresa) j.sorpresa = 1;
     cuenta.difmark = (cuenta.difmark || 0) + 1;
@@ -152,7 +152,7 @@ async function main() {
   // G2A: su catálogo de México (en pesos, pasado a dólares); claves GLOBAL, LATAM y de México («Solo México»)
   for (const f of await leer("feeds/g2a-latam.json", [])) {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("g2a", "G2A", "marketplace");
     const pr = Math.round(f.p * tasas.MXN * 100) / 100, re = f.r > f.p ? Math.round(f.r * tasas.MXN * 100) / 100 : undefined;
     ofertar(j, { tienda: "g2a", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: pr, regular: re,
@@ -168,7 +168,7 @@ async function main() {
     if (f.t !== "tarjeta" && f.t !== "software") nombre = nombre.replace(/\s*\+\s*pre-?order bonus( dlc)?\b/gi, " ").replace(/\s*[-(]?\s*\bpre-?order\b\s*\)?/gi, " ").replace(/\s*\/\s*/g, " ").replace(KIN_RUIDO, " ").replace(/\s+-\s*$/, "");
     nombre = nombre.replace(/\s+/g, " ").trim(); if (nombre.length < 2) continue;
     const j = juego(nombre, f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("cjs", "CJS CD Keys", "revendedor");
     const zona = PAIS_CJS[f.reg] ? "Solo " + PAIS_CJS[f.reg] : f.reg === "Latin America" ? "Latam" : "Global";
     ofertar(j, { tienda: "cjs", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: usd(f.p),
@@ -179,7 +179,7 @@ async function main() {
   for (const f of await leer("feeds/ggpick.json", [])) {
     if (f.t === "tarjeta" && !/^(GLOBAL|USD|MXN|ARS|BRL|CLP|COP|PEN|LATAM)$/.test(f.reg)) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("ggpick", "GGPick", "revendedor");
     const solo = { MXN: "México", ARS: "Argentina", BRL: "Brasil", CLP: "Chile", COP: "Colombia", PEN: "Perú" }[f.reg];
     ofertar(j, { tienda: "ggpick", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p,
@@ -190,7 +190,7 @@ async function main() {
   // Loaded en dólares
   for (const f of await leer("feeds/loaded-latam.json", [])) {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("loaded", "Loaded", "revendedor");
     ofertar(j, { tienda: "loaded", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + (/worldwide/i.test(f.reg) ? "Global" : "Latam"), url: f.u });
@@ -211,7 +211,7 @@ async function main() {
   for (const f of await leer("feeds/gamivo-usd.json", [])) {
     if (!["global", "latam"].includes(f.reg)) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("gamivo", "Gamivo", "marketplace");
     ofertar(j, { tienda: "gamivo", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + (f.reg === "latam" ? "Latam" : "Global"), url: f.u });
@@ -306,7 +306,7 @@ async function main() {
   for (const f of await leer("feeds/nuuvem.json", [])) {
     if (!(f.p > 0) || !tasas.BRL) continue;
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
-    if (!j.img && f.img) j.img = f.img;
+    if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("nuuvem", "Nuuvem", "revendedor");
     const conv = (n) => Math.round(n * tasas.BRL * 100) / 100;
     ofertar(j, { tienda: "nuuvem", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: conv(f.p), regular: f.r > f.p ? conv(f.r) : undefined,

@@ -762,7 +762,7 @@ async function productoIG(j, p) {
     j = juego(f.nombre, { pop: 99999, tipo: DLC_RE.test(limpiar(f.nombre)) ? "dlc" : tipoDe(f.nombre) });
     if (!j) return { j, n: 0 };
   }
-  if (f.img) ponerImagen(j, "instantgaming", f.img, f.img);   // su foto, si no hay otra mejor
+  if (f.img && j.tipo !== "tarjeta") ponerImagen(j, "instantgaming", f.img, f.img);   // su foto, si no hay otra mejor
   let n = 0;
   for (const plat of p.plats.length ? p.plats : ["PC"]) {
     const antes = j.ofertas.length;
@@ -1466,7 +1466,7 @@ async function kinguinFeed(juegos, avisos) {
     let j = (f.s && tipo !== "tarjeta" && porSteam.get(f.s)) || porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || (DLC_RE.test(limpiar(nombre)) ? "dlc" : tipoDe(nombre)) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
     if (j.tipo === "otros") j.tipo = tipo || "juego";
-    if (f.i) ponerImagen(j, "kinguin", f.i);
+    if (f.i && tipo !== "tarjeta") ponerImagen(j, "kinguin", f.i);
     const region = (f.r || "").replace(f.p || "", "").replace(/\s+/g, " ").trim();
     // La reserva con el DLC de regalo es otra oferta del mismo juego: se enseñan las dos
     const bonus = /pre-?order bonus/i.test(f.n) ? "Con DLC de reserva" : undefined;
@@ -1521,7 +1521,7 @@ async function gamivoFeed(juegos) {
     const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
-    if (f.img) ponerImagen(j, "gamivo", f.img);
+    if (f.img && f.t !== "tarjeta") ponerImagen(j, "gamivo", f.img);
     const region = f.reg === "es" ? "España" : f.reg === "eu" ? "Europa" : "Global";
     ofertar(j, { tienda: "gamivo", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.pl === "PC" ? f.d || undefined : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + region, url: f.u, fuente: "gamivo" });
@@ -1707,7 +1707,7 @@ async function loadedFeed(juegos) {
     const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
-    if (f.img) ponerImagen(j, "loaded", f.img);
+    if (f.img && f.t !== "tarjeta") ponerImagen(j, "loaded", f.img);
     const region = /worldwide/i.test(f.reg) ? "Global" : /spain/i.test(f.reg) ? "España" : "Europa";
     ofertar(j, { tienda: "loaded", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.pl === "PC" ? f.d || undefined : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.pl === "PC" ? f.d || "PC" : f.d || f.pl}`) + " · " + region, url: f.u, fuente: "loaded" });
@@ -1730,7 +1730,7 @@ async function g2aFeed(juegos) {
     const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
     let j = porLlave.get(llave(nombre));
     if (!j) { if (f.t === "tarjeta") continue; j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
-    if (f.img) ponerImagen(j, "g2a", f.img);
+    if (f.img && f.t !== "tarjeta") ponerImagen(j, "g2a", f.img);
     ofertar(j, { tienda: "g2a", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.pl === "PC" ? f.d || undefined : undefined,
       condicion: `Clave ${f.d || f.pl} · ${f.reg === "GLOBAL" ? "Global" : "Europa"}`, url: f.u, fuente: "g2a" });
     j.revisado.add("g2a"); visitar("g2a", j); n++;
@@ -1754,7 +1754,7 @@ async function cjsFeed(juegos) {
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || (DLC_RE.test(limpiar(nombre)) ? "dlc" : tipoDe(nombre)) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
     if (j.tipo === "otros") j.tipo = tipo || "juego";
-    if (f.img) ponerImagen(j, "cjs", f.img);
+    if (f.img && tipo !== "tarjeta") ponerImagen(j, "cjs", f.img);
     const bonus = /pre-?order bonus/i.test(f.n) ? "Con DLC de reserva" : undefined;
     const reg = f.reg === "Spain" ? "válida en España" : f.reg === "Europe" ? "Europa" : "Global";
     ofertar(j, { tienda: "cjs", plataforma: f.pl, precio: f.p, stock: true, ed: bonus, drm: f.pl === "PC" ? f.d || undefined : undefined,
@@ -1799,7 +1799,7 @@ async function ggpickFeed(juegos) {
     if (!nombre || ES_CUENTA.test(nombre)) continue;
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: f.t || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); }
-    if (f.img) ponerImagen(j, "ggpick", f.img);
+    if (f.img && f.t !== "tarjeta") ponerImagen(j, "ggpick", f.img);
     ofertar(j, { tienda: "ggpick", plataforma: f.pl, precio: Math.round(f.p * usd * 100) / 100, stock: true,
       condicion: f.t === "tarjeta" ? f.d : `Clave ${f.d} · Global`, url: f.u, fuente: "ggpick" });
     j.revisado.add("ggpick"); visitar("ggpick", j); n++;
@@ -1885,7 +1885,7 @@ async function feedsTD(juegos, avisos) {
       if (!p.nombre || NO_PRODUCTO.test(limpiar(p.nombre))) continue;
       let j = porLlave.get(llave(p.nombre));
       if (!j) { j = juego(p.nombre, { pop: 99999 }); if (!j) continue; porLlave.set(llave(p.nombre), j); nuevos++; }
-      if (p.img) ponerImagen(j, F.id, p.img, p.img);   // foto de la tienda (solo si no hay otra mejor: Steam, Xbox o eShop)
+      if (p.img && j.tipo !== "tarjeta") ponerImagen(j, F.id, p.img, p.img);   // foto de la tienda (solo si no hay otra mejor: Steam, Xbox o eShop)
       ofertar(j, { tienda: F.id, plataforma: p.plat, formato: p.formato || "fisico", estado: "nuevo", precio: p.precio, regular: p.normal > p.precio ? p.normal : undefined,
         envio: p.envio || undefined, stock: p.stock, url: enlaceTD(p.url), fuente: F.id, ...(p.imp ? { imp: 1, condicion: "Importación" } : p.cond ? { condicion: p.cond } : {}) });
       j.revisado.add(F.id); visitar(F.id, j); n++;
