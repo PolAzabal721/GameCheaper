@@ -1104,7 +1104,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 <script>
 (function () {
   "use strict";
-  var REFRESCO_MS = 5 * 60 * 1000;          // vuelve a leer precios.json cada 5 minutos
+  var REFRESCO_MS = 15 * 60 * 1000;         // vuelve a mirar si hay precios nuevos cada 15 minutos (se actualizan cada pocas horas)
   var VISIBLES = 5;                          // tiendas visibles antes de "ver todas"
   var TIPOS = { oficial: "Oficial", revendedor: "Revendedor", marketplace: "Marketplace", tienda: "Tienda", segundamano: "2ª mano", particulares: "Particulares" };
   var ORDEN_TIPOS = ["oficial", "revendedor", "marketplace", "tienda", "segundamano", "particulares"];
@@ -1550,6 +1550,9 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
       .then(function (r) { if (!r.ok) { if (SRV_LIGERO) { SRV_LIGERO = false; leerServidor(manual); return null; } throw new Error("HTTP " + r.status); } return r.json(); })
       .then(function (d) {
         if (!d) return;
+        // Si los precios no han cambiado desde la última vez, no se vuelve a pintar nada (antes se repintaba la lista cada 5 minutos:
+        // la página «saltaba» delante de quien la estaba mirando y se volvía a preguntar al Worker sin necesidad)
+        if (!manual && datos && d.actualizado && d.actualizado === datos.actualizado) { pintarEstado(); return; }
         // Primera vez: lo popular al momento y el resto por detrás
         if (!datos || origen !== "servidor" || !d.resto) { restoPendiente = !!d.resto; usarDatos(d, "servidor"); if (API_SRV && d.resto) iniciarSrv(d.resto); else cargarResto(d.resto); return; }
         // Modo servidor: precios nuevos → se vuelve a preguntar al Worker (lo que se ve no cambia hasta que llega la respuesta)
@@ -3504,7 +3507,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   window.addEventListener("pageshow", function (e) { if (e.persisted) qEntrada = ""; limpiarBuscador(); });
   [0, 300, 1000].forEach(function (ms) { setTimeout(limpiarBuscador, ms); });
   leerServidor(false);
-  setInterval(function () { leerServidor(false); }, REFRESCO_MS);
+  setInterval(function () { if (!document.hidden) leerServidor(false); }, REFRESCO_MS);   // con la pestaña escondida no hace falta
   setInterval(pintarEstado, 60 * 1000);
 
   $("pie-tiendas").addEventListener("click", abrirTiendas);
