@@ -31,6 +31,14 @@ jobs:
           id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -e schedule -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación programada $id"
           if [ -n "$id" ] && gh run download $id -R $GITHUB_REPOSITORY -n github-pages -D art; then mkdir _site && tar xf art/artifact.tar -C _site && rm -rf art
           else echo "::warning::No hay copia de GitHub Pages para comparar: se salta la comparación página a página"; fi
+      # Los precios que ve la gente: la fecha de precios-srv.json de cada país (lo que dice «Precios de …» en la portada) tiene que ser la del repo
+      - name: Fecha de los precios en vivo
+        run: |
+          for d in "" de/ fr/ latam/ us/ uk/; do
+            vivo=$(curl -s -H "Sec-Fetch-Site: same-origin" -H "Referer: $B/" "$B/${d}precios-srv.json" | head -c 400 | grep -o '"actualizado":"[^"]*"' | head -1)
+            f=precios${d:+-${d%/}}.json; repo=$(head -c 400 $f 2>/dev/null | grep -o '"actualizado": *"[^"]*"' | head -1)
+            echo "/${d}: en vivo ${vivo:-(sin fecha)} · en el repo ${repo:-?}"
+          done
       - name: Páginas iguales byte a byte y búsqueda
         run: |
           if [ -d _site ]; then node scripts/cf_comparar.mjs _site $B 250 || true; fi
