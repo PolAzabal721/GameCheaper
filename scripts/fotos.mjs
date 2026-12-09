@@ -35,7 +35,8 @@ const archivos = (await readdir(RAIZ)).filter((f) => /^precios(-[a-z]+)?(-\d+)?\
 for (const f of archivos) {
   let d; try { d = JSON.parse(await readFile(join(RAIZ, f), "utf8")); } catch { continue; }
   for (const j of d.juegos || []) for (const v of [j.img, j.cov]) {
-    if (!v || pend.has(v)) continue;
+    if (!v) continue;
+    if (pend.has(v)) { pend.set(v, Math.min(pend.get(v), j.pop || 99999)); continue; }   // la más buscada en cualquier país manda
     const m = mapa[v];
     if (m && hechas.has(m)) continue;                                   // ya está
     if (m && m.startsWith("x") && Date.now() - +m.slice(1) < REINTENTO) continue;   // falló hace poco
