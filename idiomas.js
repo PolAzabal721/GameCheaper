@@ -604,6 +604,20 @@
   Object.assign(FR, {"PC, PlayStation, Xbox y Nintendo": "PC, PlayStation, Xbox et Nintendo", "Más por precio": "Plus par prix", "Por saga": "Par saga", "Juegos populares": "Jeux populaires"});
   Object.assign(IT, {"PC, PlayStation, Xbox y Nintendo": "PC, PlayStation, Xbox e Nintendo", "Más por precio": "Altro per prezzo", "Por saga": "Per saga", "Juegos populares": "Giochi popolari"});
   Object.assign(NL, {"PC, PlayStation, Xbox y Nintendo": "Pc, PlayStation, Xbox en Nintendo", "Más por precio": "Meer op prijs", "Por saga": "Per reeks", "Juegos populares": "Populaire games"});
+  // Títulos de /vpn/ y /antivirus/ de cada país (llevan el país, para que no se repitan entre países del mismo idioma)
+  (function () {
+    var T = { en: ["VPN comparison in $1: compare prices and pay a fair price | Pillao", "Antivirus comparison in $1: compare prices and pay a fair price | Pillao"],
+      pt: ["Comparador de VPN em $1: compare preços e pague o justo | Pillao", "Comparador de antivírus em $1: compare preços e pague o justo | Pillao"],
+      de: ["VPN-Vergleich für $1: Preise vergleichen und fair zahlen | Pillao", "Antivirus-Vergleich für $1: Preise vergleichen und fair zahlen | Pillao"],
+      fr: ["Comparateur de VPN en $1 : comparez les prix et payez le juste prix | Pillao", "Comparateur d'antivirus en $1 : comparez les prix et payez le juste prix | Pillao"],
+      it: ["Comparatore di VPN in $1: confronta i prezzi e paga il giusto | Pillao", "Comparatore di antivirus in $1: confronta i prezzi e paga il giusto | Pillao"],
+      nl: ["VPN-vergelijker voor $1: vergelijk prijzen en betaal een eerlijke prijs | Pillao", "Antivirusvergelijker voor $1: vergelijk prijzen en betaal een eerlijke prijs | Pillao"] };
+    Object.keys(T).forEach(function (l) { if (!REGLAS[l]) return;
+      var pais = function (p) { var x = traducir(p, l); return l === "en" ? x.replace(/^(United|Netherlands)/, "the $1") : l === "pt" ? x : x; };
+      var pt = function (t) { return l === "pt" ? t.replace(/ em (Brasil|Reino Unido|México|Peru|Chile|Paraguai)/, function (m, c) { return " no " + c; }).replace(/ em (Estados Unidos|Países Baixos)/, " nos $1").replace(/ em (América Latina|Alemanha|França|Itália|Bélgica|Argentina|Colômbia|Venezuela)/, " na $1") : t; };
+      REGLAS[l].push([/^Comparador de VPN en (.+): compara precios y paga lo justo \| Pillao$/, function (m, p) { return pt(T[l][0].replace("$1", pais(p))); }],
+        [/^Comparador de antivirus en (.+): compara precios y paga lo justo \| Pillao$/, function (m, p) { return pt(T[l][1].replace("$1", pais(p))); }]); });
+  })();
   window.PILLAO_TRADUCIR = traducir;
   var LANG = "es-ES", hechos = new WeakMap(), ATTR = ["placeholder", "aria-label", "title"];
   function nodoTexto(n) {

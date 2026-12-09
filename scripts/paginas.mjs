@@ -1169,7 +1169,7 @@ async function main() {
     const cR = cuerpoVpn(vpn, enl, "../../");
     for (const r of REGIONES) if (r.hay) {
       await mkdir(join(SALIDA, r.id, "vpn"), { recursive: true });
-      await writeFile(join(SALIDA, r.id, "vpn", "index.html"), plantilla({ titulo: "Comparador de VPN: compara precios y paga lo justo | Pillao", descripcion: `Compara VPN por precio real al mes (desde ${cR.desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: `${SITIO}${r.id}/vpn/`, raiz: "../../", cuerpo: cR.cuerpo, jsonld: cR.jsonld }));
+      await writeFile(join(SALIDA, r.id, "vpn", "index.html"), plantilla({ titulo: `Comparador de VPN en ${r.nombre}: compara precios y paga lo justo | Pillao`, descripcion: `Compara VPN por precio real al mes (desde ${cR.desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: `${SITIO}${r.id}/vpn/`, raiz: "../../", cuerpo: cR.cuerpo, jsonld: cR.jsonld }));
     }
   }
   // Antivirus: data/antivirus-web.json (lo lee la portada) y el comparador en /antivirus/ (sale de data/antivirus.json, de scripts/antivirus_feed.py)
@@ -1185,7 +1185,7 @@ async function main() {
       const cA = cuerpoAntivirus(av, "../../");
       for (const r of REGIONES) if (r.hay) {
         await mkdir(join(SALIDA, r.id, "antivirus"), { recursive: true });
-        await writeFile(join(SALIDA, r.id, "antivirus", "index.html"), plantilla({ titulo: "Comparador de antivirus: compara precios y paga lo justo | Pillao", descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${cA.desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: `${SITIO}${r.id}/antivirus/`, raiz: "../../", cuerpo: cA.cuerpo, jsonld: cA.jsonld }));
+        await writeFile(join(SALIDA, r.id, "antivirus", "index.html"), plantilla({ titulo: `Comparador de antivirus en ${r.nombre}: compara precios y paga lo justo | Pillao`, descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${cA.desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: `${SITIO}${r.id}/antivirus/`, raiz: "../../", cuerpo: cA.cuerpo, jsonld: cA.jsonld }));
       }
     }
   }
