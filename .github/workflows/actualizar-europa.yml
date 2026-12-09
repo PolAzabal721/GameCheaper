@@ -198,6 +198,8 @@ jobs:
           key: respaldo1-europa-ninguna
           restore-keys: respaldo1-europa-
       - name: Usar el catálogo anterior de las tiendas que fallen
+        env:
+          PAIS: ${{ matrix.pais }}
         run: python3 scripts/respaldo_feeds.py feeds .respaldo
       - name: Guardar el respaldo de catálogos
         if: always()

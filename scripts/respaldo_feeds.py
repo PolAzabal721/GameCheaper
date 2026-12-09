@@ -11,6 +11,7 @@ DIAS = 3
 CLAVES = ("id", "sku", "ean", "gtin", "u", "url", "l", "link", "productUrl", "n", "nombre", "name", "title")
 os.makedirs(feeds, exist_ok=True); os.makedirs(resp, exist_ok=True)
 hoy = time.time()
+PAIS = os.environ.get("PAIS", "").lower()   # el país de este trabajo (Europa: it, de, uk, pt, be, nl)
 
 def leer(p):
     try:
@@ -41,6 +42,9 @@ for n in nombres:
     nuevo, viejo = leer(os.path.join(feeds, n)), leer(os.path.join(resp, n))
     visto = leer(os.path.join(resp, n[:-5] + ".visto.json")) or {}
     if vacio(nuevo):
+        # El respaldo es común a todos los países: el catálogo de otro país (p. ej. mrkeyshop-pt.json en el trabajo de Italia) no ha fallado, no toca aquí
+        suf = n[:-5].rsplit("-", 1)[-1]
+        if PAIS and len(suf) == 2 and suf.isalpha() and suf != PAIS and nuevo is None: continue
         if not vacio(viejo):
             shutil.copy(os.path.join(resp, n), os.path.join(feeds, n))
             print(f"{n}: el catálogo nuevo ha fallado, uso el anterior")
