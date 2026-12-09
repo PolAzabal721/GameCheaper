@@ -1373,7 +1373,7 @@ async function main() {
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas, populares));
   // 6. llms.txt: resumen de la web para ChatGPT, Claude, Perplexity y otras IAs
   const llms = ["# Pillao Juegos", "",
-    `> Comparador de precios de videojuegos para España. Compara ${hechas.length.toLocaleString("es-ES")} juegos, DLC y tarjetas regalo en más de 40 tiendas ` +
+    `> Comparador de precios de videojuegos para España, Europa (Alemania, Francia, Italia, Portugal, Bélgica, Países Bajos, Reino Unido), Estados Unidos y Latinoamérica. Compara ${hechas.length.toLocaleString("es-ES")} juegos, DLC y tarjetas regalo en más de 40 tiendas ` +
     "(digitales, en disco y de segunda mano) para PC, PlayStation, Xbox y Nintendo Switch. Se actualiza varias veces al día y guarda el precio mínimo histórico. No vende nada: enlaza a la tienda más barata.", "",
     "Datos útiles:", "- El precio válido es siempre el de la tienda; algunos enlaces son de afiliado (la tienda puede pagar una comisión sin coste para el comprador).",
     "- Hay versiones por país: /de/, /fr/, /it/, /pt/, /be/, /nl/, /uk/, /us/, /latam/ y /mx/, /ar/, /br/, /cl/, /co/, /pe/, /ve/, /py/ (cada una en su idioma).", "",
