@@ -2535,8 +2535,16 @@ async function main() {
   const appDe = (j) => (String(j._img || "").startsWith("s:") ? String(j._img).slice(2)
     : (j.ofertas.map((o) => String(o.url || "").match(/store\.steampowered\.com\/app\/(\d+)/)).find(Boolean) || [])[1]);
   const viejas = [...juegos.values()].filter((j) => (!j._img || String(j._img).startsWith("s:")) && appDe(j)).sort((a, b) => a.pop - b.pop);
+  // Los ya consultados hace menos de 14 días se saltan: si no, cada pasada preguntaba por los mismos 600 (los que Steam
+  // no devuelve con carpeta nueva) y los demás no llegaban nunca (data/steam-fotos.json: número del juego → día consultado)
+  const RUTA_SF = join(RAIZ, "data", "steam-fotos.json"); let consultadas = {}; try { consultadas = JSON.parse(await readFile(RUTA_SF, "utf8")); } catch {}
+  const hace14 = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+  for (const [a, d] of Object.entries(consultadas)) if (d < hace14) delete consultadas[a];
   const porApp = new Map();
-  for (const j of viejas.slice(0, FOTOS_STEAM_MAX)) { const a = appDe(j); if (a && !porApp.has(a)) porApp.set(a, []); if (a) porApp.get(a).push(j); }
+  for (const j of viejas) { if (porApp.size >= FOTOS_STEAM_MAX) break; const a = appDe(j); if (!a || consultadas[a]) continue; if (!porApp.has(a)) porApp.set(a, []); porApp.get(a).push(j); }
+  for (const j of viejas) { const a = appDe(j); if (a && porApp.has(a) && !porApp.get(a).includes(j)) porApp.get(a).push(j); }
+  for (const a of porApp.keys()) consultadas[a] = HOY;
+  await writeFile(RUTA_SF, JSON.stringify(consultadas) + "\n").catch(() => {});
   if (porApp.size) {
     const nuevas = await fotosSteam([...porApp.keys()]);
     let arregladas = 0;
