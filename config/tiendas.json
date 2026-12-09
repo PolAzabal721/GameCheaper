@@ -85,6 +85,15 @@
   ]
  },
  {
+  "id": "dreamgame",
+  "nombre": "DreamGame",
+  "tipo": "revendedor",
+  "formatos": [
+   "digital"
+  ],
+  "busqueda": "https://jf79.net/c/?si=16938&li=1732182&wi=448219&dl=es%2Fsearch%3Fq%3D{q}&ws="
+ },
+ {
   "id": "voidu",
   "nombre": "Voidu",
   "tipo": "revendedor",

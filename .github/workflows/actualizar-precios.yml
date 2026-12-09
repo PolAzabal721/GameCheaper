@@ -330,6 +330,24 @@ jobs:
           curl -sSL --max-time 300 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/voidu-raw.json "$F"
           python3 scripts/voidu_feed.py feeds/voidu-raw.json feeds/voidu.json
           rm -f feeds/voidu-raw.json
+      - name: Catálogo de DreamGame (Daisycon, como mucho una descarga al día)
+        id: cache-dreamgame
+        uses: actions/cache@v4
+        with:
+          path: feeds/dreamgame.json
+          key: dreamgame1-${{ steps.hoy.outputs.d }}
+      - name: Descargar el catálogo de DreamGame (feed CSV de Daisycon, en euros)
+        if: steps.cache-dreamgame.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          FEED: ${{ secrets.DAISYCON_DREAMGAME_FEED }}
+        run: |
+          [ -n "$FEED" ] || exit 0
+          mkdir -p feeds
+          F="$(printf '%s' "$FEED" | tr -d '[:space:]')"
+          curl -sSL --retry 2 --max-time 300 -o feeds/dreamgame.csv "$F"
+          python3 scripts/dreamgame_feed.py feeds/dreamgame.csv feeds/dreamgame.json
+          rm -f feeds/dreamgame.csv
       - name: Catálogo de Nuuvem (Rakuten, como mucho una descarga al día)
         id: cache-nuuvem
         uses: actions/cache@v4

@@ -146,7 +146,7 @@ export function idsDeClaves(I, claves) {
 // ---------- Versión rápida (la que usa el Worker) ----------
 // Hace las mismas cuentas que consultar() pero con números sobre el índice, sin crear un objeto por juego ni por oferta.
 // Su equivalencia con consultar() (y por tanto con la portada) la comprueba cloudflare/comprobar.mjs con miles de combinaciones.
-const AFIL = { nuuvem: 1, instantgaming: 1, yuplay: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, toysrus: 1, gamivo: 1, kinguin: 1, gamersgate: 1, loaded: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, voidu: 1, "itad-playsum": 1, driffle: 1, aussui: 1, ubisoft: 1, gamebillet: 1 };
+const AFIL = { nuuvem: 1, instantgaming: 1, yuplay: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, toysrus: 1, gamivo: 1, kinguin: 1, gamersgate: 1, loaded: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, voidu: 1, "itad-playsum": 1, driffle: 1, aussui: 1, ubisoft: 1, gamebillet: 1, dreamgame: 1 };
 export function consultarRapido(I, p) {
   const f = p.f, C = I.C, cab = I.cab, ahora = new Date();
   const HOY = ahora.toISOString().slice(0, 10), HACE_30 = new Date(ahora - 30 * 86400000).toISOString().slice(0, 10);

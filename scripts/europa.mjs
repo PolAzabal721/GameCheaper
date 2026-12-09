@@ -302,11 +302,12 @@ async function main() {
   }
   // De España: Instant Gaming y Driffle con claves globales o europeas (mismo precio en euros en toda la UE)
   for (const e of es.juegos) for (const o of e.ofertas) {
-    if (!["instantgaming", "driffle", "aussui"].includes(o.tienda) || !/worldwide|global|europ/i.test(o.condicion || "")) continue;
+    if (!["instantgaming", "driffle", "aussui", "dreamgame"].includes(o.tienda) || !/worldwide|global|europ/i.test(o.condicion || "")) continue;
     const j = juego(e.titulo, e.tipo); if (!j) continue;
-    tienda(o.tienda, { driffle: "Driffle", aussui: "Aussui" }[o.tienda] || "Instant Gaming", o.tienda === "instantgaming" ? "revendedor" : "marketplace");
+    tienda(o.tienda, { driffle: "Driffle", aussui: "Aussui", dreamgame: "DreamGame" }[o.tienda] || "Instant Gaming", o.tienda === "instantgaming" || o.tienda === "dreamgame" ? "revendedor" : "marketplace");
     // Driffle: su web en el idioma del país (el enlace de España abre driffle.com/es/)
-    const url = o.tienda === "driffle" && o.url ? o.url.replace(/([?&]dl=)es%2F/, "$1") : o.url;
+    // DreamGame: su web en el idioma del país
+    const url = o.tienda === "dreamgame" && o.url ? o.url.replace(/([?&]dl=)es%2F/, "$1en%2F") : o.tienda === "driffle" && o.url ? o.url.replace(/([?&]dl=)es%2F/, "$1") : o.url;
     // Instant Gaming: también en el idioma del país (/de/, /fr/…: la ficha es la misma, con su número)
     const url2 = o.tienda === "instantgaming" && url ? url.replace("instant-gaming.com/es/", "instant-gaming.com/" + (({ it: "it", pt: "pt", nl: "nl", be: "fr", uk: "en" })[CFG.id] || "en") + "/") : url;
     ofertar(j, { ...o, url: url2, condicion: (o.condicion || "").replace(/Worldwide/i, "Global") });

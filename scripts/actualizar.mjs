@@ -1672,6 +1672,31 @@ async function licenciasFeed(juegos) {
   console.log(`La Tienda de las Licencias: ${n} licencias de software`);
   return n;
 }
+// ---------- DreamGame (Daisycon, feed CSV propio, en euros; con nuestro enlace) ----------
+let DG_DIRECTO = false;
+async function dreamgameFeed(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "dreamgame.json"), "utf8")); } catch { return 0; }
+  if (!filas.length) return 0;
+  const porLlave = new Map();
+  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0, nuevos = 0;
+  for (const f of filas) {
+    const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim();
+    if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
+    const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
+    let j = porLlave.get(llave(nombre));
+    if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
+    if (f.img && j.tipo !== "tarjeta") ponerImagen(j, "dreamgame", f.img);
+    // Su web en español (el feed trae la de Países Bajos: «dl=nl/…»)
+    const url = String(f.u).replace(/([?&]dl=)nl%2F/, "$1es%2F");
+    ofertar(j, { tienda: "dreamgame", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.pl === "PC" ? f.d || undefined : undefined,
+      condicion: `Clave ${f.d || f.pl} · Europa`, url, fuente: "dreamgame" });
+    j.revisado.add("dreamgame"); visitar("dreamgame", j); n++;
+  }
+  DG_DIRECTO = n > 0;   // con el feed propio sobra DreamGame a través de ITAD (sin afiliación)
+  console.log(`DreamGame: ${n} precios de su catálogo (${nuevos} productos nuevos en el catálogo)`);
+  return n;
+}
 async function voiduFeed(juegos) {
   let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "voidu.json"), "utf8")); } catch { return 0; }
   if (!filas.length) return 0;
@@ -2413,6 +2438,7 @@ async function main() {
   try { cuenta.softzone = await softzoneFeed(juegos); } catch (e) { avisos.push("softzone: " + e.message); }
   try { cuenta.gog = await gogFeed(juegos); } catch (e) { avisos.push("gog: " + e.message); }
   try { cuenta.voidu = await voiduFeed(juegos); } catch (e) { avisos.push("voidu: " + e.message); caidas.add("voidu"); }
+  try { cuenta.dreamgame = await dreamgameFeed(juegos); } catch (e) { avisos.push("dreamgame: " + e.message); caidas.add("dreamgame"); }
   try { cuenta.gamebillet = await gamebilletFeed(juegos); } catch (e) { avisos.push("gamebillet: " + e.message); caidas.add("gamebillet"); }
   try { cuenta.g2a = await g2aFeed(juegos); } catch (e) { avisos.push("g2a: " + e.message); caidas.add("g2a"); }
   try { cuenta.ggpick = await ggpickFeed(juegos); } catch (e) { avisos.push("ggpick: " + e.message); caidas.add("ggpick"); }
@@ -2602,6 +2628,7 @@ async function main() {
   // «otros» era un tipo provisional de Kinguin (skins, servidores, claves sorpresa, «Other»): ya no se usa
   if (GG_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamersgate");
   if (VOIDU_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-voidu");
+  if (DG_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-dreamgame");
   if (GB_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamebillet");
   if (GSP_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamesporium");
   // Repaso final:
@@ -2647,7 +2674,7 @@ async function main() {
   // igual (como revendedor de claves digitales), para que la web no la tome por una tienda física sin nombre
   // Ofertas conservadas de vueltas anteriores: Yuplay con el enlace de CJ (antes iba con su código propio) y fuera la GamersGate de ITAD (duplicada)
   for (const j of lista) {
-    j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamersgate" && !(VOIDU_DIRECTO && o.tienda === "itad-voidu") && !(GB_DIRECTO && o.tienda === "itad-gamebillet") && !(GSP_DIRECTO && o.tienda === "itad-gamesporium"));
+    j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamersgate" && !(VOIDU_DIRECTO && o.tienda === "itad-voidu") && !(DG_DIRECTO && o.tienda === "itad-dreamgame") && !(GB_DIRECTO && o.tienda === "itad-gamebillet") && !(GSP_DIRECTO && o.tienda === "itad-gamesporium"));
     for (const o of j.ofertas) if (o.tienda === "yuplay" && /^https:\/\/www\.yuplay\.com\//.test(o.url || "")) o.url = enlaceYuplay(o.url.replace(YUPLAY, ""));
   }
   // Accesorios que se cuelan en las tiendas físicas (GAME, MediaMarkt…): auriculares, discos SSD, fundas, cables… Fuera: aquí solo hay juegos

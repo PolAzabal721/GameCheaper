@@ -4,7 +4,7 @@ export function crearNucleo(entorno) {
   var f = entorno.f, tiendaPorId = entorno.tiendaPorId, datos = entorno.datos, REGION = entorno.REGION, PAIS = entorno.PAIS;
   var HOY = entorno.HOY, HACE_30 = entorno.HACE_30, FIRMA_VER = 0, TJ_SUB = entorno.TJ_SUB || "", SW_SUB = entorno.SW_SUB || "";
   var TIPOS = { oficial: "Oficial", revendedor: "Revendedor", marketplace: "Marketplace", tienda: "Tienda", segundamano: "2ª mano", particulares: "Particulares" };
-  var AFILIADAS = { nuuvem: 1, instantgaming: 1, yuplay: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, toysrus: 1, gamivo: 1, kinguin: 1, gamersgate: 1, loaded: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, voidu: 1, "itad-playsum": 1, driffle: 1, aussui: 1, ubisoft: 1, gamebillet: 1 };
+  var AFILIADAS = { nuuvem: 1, instantgaming: 1, yuplay: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, toysrus: 1, gamivo: 1, kinguin: 1, gamersgate: 1, loaded: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, voidu: 1, "itad-playsum": 1, driffle: 1, aussui: 1, ubisoft: 1, gamebillet: 1, dreamgame: 1 };
   var CALIDADES = ["Como nuevo", "Muy bueno", "Bueno", "Aceptable", "Usado"];
   var STEAM_IMG = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/";
   var ROMANOS = { i: "1", ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9", x: "10", xi: "11", xii: "12", xiii: "13", xiv: "14", xv: "15", xvi: "16" };
