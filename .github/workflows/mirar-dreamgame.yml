@@ -31,9 +31,10 @@ jobs:
                   print(k, collections.Counter(str(x.get(k)) for x in pi).most_common(12))
           else:
               rows = list(csv.DictReader(io.StringIO(raw), delimiter=csv.Sniffer().sniff(raw[:5000]).delimiter))
-              print("CSV con", len(rows), "filas · columnas:", list(rows[0].keys()))
+              print("CSV con", len(rows), "filas · columnas:", list(rows[0].keys())[40:])
+              print("Títulos:", [r["title"] for r in rows[:25]])
               for r in rows[:3]: print({k: (v[:120] if isinstance(v, str) else v) for k, v in r.items()})
               for k in rows[0].keys():
-                  if k.lower() in ("currency", "category", "category_path", "platform", "region", "condition", "brand", "delivery_time"):
+                  if k.lower() in ("currency", "description_short", "keywords", "in_stock", "delivery_description", "size", "model", "color_primary", "gender_target") or k.lower().startswith(("image", "product", "google_categ")):
                       print(k, collections.Counter(r[k] for r in rows).most_common(12))
           E
