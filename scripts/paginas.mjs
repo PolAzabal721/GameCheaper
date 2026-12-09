@@ -168,6 +168,30 @@ function faqPortada(html) {
   const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: pares.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
   return { html: html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script></head>`), pares };
 }
+// Comparadores de VPN y antivirus en cada país: las preguntas para Google (FAQPage) salen ya traducidas de la página,
+// y en inglés los precios van con punto decimal y el euro delante ($2.16, €4.50)
+function faqComparador(html, lang, tr) {
+  // Los rótulos del dibujo de la cabecera (dentro del SVG, que el traductor general se salta)
+  if (tr) html = html.replace(/(<svg class="vp-tunel"[^>]*aria-label=")([^"]*)(")/, (m, a, t, z) => a + ESCA(tr(DESC(t), lang)) + z)
+    .replace(/(<text class="eti"[^>]*>)([^<]+)(<\/text>)/g, (m, a, t, z) => a + ESC(tr(DESC(t), lang)) + z);
+  const sec = html.match(/<section class="vp-faq[\s\S]*?<\/section>/);
+  if (sec) {
+    const limpio = (t) => DESC(t.replace(/<[^>]+>/g, "")).trim();
+    const pares = [...sec[0].matchAll(/<summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p>/g)].map((m) => [limpio(m[1]), limpio(m[2])]);
+    const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: pares.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+    if (pares.length) html = html.replace(/<script type="application\/ld\+json">[^<]*"FAQPage"[\s\S]*?<\/script>/, () => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`);
+  }
+  if (lang === "en") {
+    let out = "", ult = 0, dentro = false;
+    for (const m of html.matchAll(/<\/?script\b[^>]*>/gi)) {
+      const trozo = html.slice(ult, m.index);
+      out += dentro ? trozo : trozo.replace(/\$(\d+),(\d{2})\b/g, "$$$1.$2").replace(/(\d+),(\d{2})\s?€/g, "€$1.$2");
+      out += m[0]; dentro = !/^<\//.test(m[0]); ult = m.index + m[0].length;
+    }
+    const resto = html.slice(ult); html = out + (dentro ? resto : resto.replace(/\$(\d+),(\d{2})\b/g, "$$$1.$2").replace(/(\d+),(\d{2})\s?€/g, "€$1.$2"));
+  }
+  return html;
+}
 // Portada (todas las regiones): hora del último precio en el pie, enlace al RSS de chollos de esa región y fecha para Google y las IA
 function geoPortada(html, pre, actualizado) {
   const d = new Date(actualizado || Date.now()), iso = d.toISOString(), feed = `${SITIO}${pre}chollos/feed.xml`;
@@ -1141,6 +1165,12 @@ async function main() {
     const { cuerpo, jsonld, desde } = cuerpoVpn(vpn, enl, "../");
     await mkdir(join(SALIDA, "vpn"), { recursive: true });
     await writeFile(join(SALIDA, "vpn", "index.html"), plantilla({ titulo: "Comparador de VPN: compara precios y paga lo justo | Pillao", descripcion: `Compara VPN por precio real al mes (desde ${desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: SITIO + "vpn/", raiz: "../", cuerpo, jsonld }));
+    // El mismo comparador en cada país (/de/vpn/, /us/vpn/, /mx/vpn/…): se traduce más abajo con el resto de páginas del país
+    const cR = cuerpoVpn(vpn, enl, "../../");
+    for (const r of REGIONES) if (r.hay) {
+      await mkdir(join(SALIDA, r.id, "vpn"), { recursive: true });
+      await writeFile(join(SALIDA, r.id, "vpn", "index.html"), plantilla({ titulo: "Comparador de VPN: compara precios y paga lo justo | Pillao", descripcion: `Compara VPN por precio real al mes (desde ${cR.desde}), dispositivos, servidores para jugar y para saltar bloqueos. Comprobadas cada semana.`, canonica: `${SITIO}${r.id}/vpn/`, raiz: "../../", cuerpo: cR.cuerpo, jsonld: cR.jsonld }));
+    }
   }
   // Antivirus: data/antivirus-web.json (lo lee la portada) y el comparador en /antivirus/ (sale de data/antivirus.json, de scripts/antivirus_feed.py)
   if (existsSync(join(RAIZ, "data", "antivirus.json"))) {
@@ -1152,6 +1182,11 @@ async function main() {
       const { cuerpo, jsonld, desde } = cuerpoAntivirus(av, "../");
       await mkdir(join(SALIDA, "antivirus"), { recursive: true });
       await writeFile(join(SALIDA, "antivirus", "index.html"), plantilla({ titulo: "Comparador de antivirus: compara precios y paga lo justo | Pillao", descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: SITIO + "antivirus/", raiz: "../", cuerpo, jsonld }));
+      const cA = cuerpoAntivirus(av, "../../");
+      for (const r of REGIONES) if (r.hay) {
+        await mkdir(join(SALIDA, r.id, "antivirus"), { recursive: true });
+        await writeFile(join(SALIDA, r.id, "antivirus", "index.html"), plantilla({ titulo: "Comparador de antivirus: compara precios y paga lo justo | Pillao", descripcion: `Compara ${av.planes.length} planes de antivirus por dispositivos y años (desde ${cA.desde} al año): Panda, Norton, Bitdefender, ESET, Kaspersky, McAfee y más, con lo que trae cada uno.`, canonica: `${SITIO}${r.id}/antivirus/`, raiz: "../../", cuerpo: cA.cuerpo, jsonld: cA.jsonld }));
+      }
     }
   }
   // Con dominio propio la web está en la raíz: aquí sí vale un robots.txt que indique el sitemap
@@ -1187,6 +1222,7 @@ async function main() {
   const apuntar = (ruta, reg) => { if (!conPagina.has(ruta)) conPagina.set(ruta, new Set()); conPagina.get(ruta).add(reg); };
   apuntar("", ""); apuntar("chollos/", ""); for (const o of OFERTAS) apuntar(o.ruta + "/", "");
   for (const j of hechas) apuntar(`juego/${j.id}/`, "");
+  for (const x of ["vpn/", "antivirus/"]) if (existsSync(join(SALIDA, x, "index.html"))) { apuntar(x, ""); for (const r of REGIONES) if (r.hay && existsSync(join(SALIDA, r.id, x, "index.html"))) apuntar(x, r.id); }
   for (const r of REGIONES) if (r.hay) { apuntar("", r.id); for (const id of r.fichasL) apuntar(`juego/${id}/`, r.id); if (r.chollosL.length) apuntar("chollos/", r.id); for (const x of r.chollosL) apuntar(x + "/", r.id); }
   let nAlt = 0;
   for (const [ruta, regs] of conPagina) {
@@ -1218,6 +1254,7 @@ async function main() {
       // y antes leían la portada de /de/, /us/… en español. Lo que pinta el JavaScript después lo sigue traduciendo idiomas.js en el navegador.
       html = traducirHtml(html, LANG_REG[r.id], tr);
       if (html.includes('id="reg-btn"')) html = faqPortada(html).html;
+      if (/[\/\\](vpn|antivirus)[\/\\]index\.html$/.test(f)) html = faqComparador(html, LANG_REG[r.id], tr);
       html = html
         .replace(/<html lang="[^"]*">/, `<html lang="${IDIOMA_REG[r.id]}">`).replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE_REG[r.id]}">`);
       await writeFile(f, html); nT++;
@@ -1229,7 +1266,7 @@ async function main() {
   await mkdir(join(SALIDA, "juegos"), { recursive: true });
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas));
   const dia = datos.actualizado.slice(0, 10);
-  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
+  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...REGIONES.filter((r) => r.hay).flatMap((r) => ["vpn/", "antivirus/"].filter((x) => existsSync(join(SALIDA, r.id, x, "index.html"))).map((x) => SITIO + r.id + "/" + x)), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
   // Google admite como mucho 50.000 direcciones por mapa: se parte en trozos y sitemap.xml es el índice de todos
   const TROZO = 40000, trozos = [];
   for (let k = 0; k < urls.length; k += TROZO) {

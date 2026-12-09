@@ -2,6 +2,15 @@
 
 Pol habla en español de España. Quiere pasos claros y concretos; no inventes menús ni pasos. Aquí no se paga nada: busca siempre la opción gratis.
 
+## Regla de oro: todo en todos los países
+Cuando entra algo nuevo (una tienda, una VPN, un antivirus, una sección, una página), se revisa si se puede poner en TODOS los países que tenemos
+(España, /de/ /fr/ /pt/ /it/ /be/ /nl/ /uk/ /us/ /latam/ y /mx/ /ar/ /br/ /cl/ /co/ /pe/ /ve/ /py/). Si se puede, se pone en todos, con:
+- su página en cada país (scripts/paginas.mjs, bucle de REGIONES), con canonical propio;
+- textos traducidos en `idiomas.js` (EN, PT, DE, FR, IT, NL; el español de América y el portugués de Portugal salen solos), también los que pinta el JavaScript;
+- hreflang entre países y entrada en el sitemap;
+- en la portada de cada país, enlaces a la versión de ese país (no a la de España).
+Hay que comprobarlo construyendo la web (`node --max-old-space-size=12288 scripts/paginas.mjs`, con `*_FICHAS` bajos para ir rápido) y mirando /de/, /us/, /mx/….
+
 ## Añadir una VPN (o booster de juegos) al comparador
 
 Cuando Pol consiga una VPN nueva (Admitad, CJ, Daisycon…), se hace TODO esto, igual que con las demás:
@@ -15,7 +24,7 @@ Cuando Pol consiga una VPN nueva (Admitad, CJ, Daisycon…), se hace TODO esto, 
    - Precios: de la web oficial o de una fuente que los lea de su página de pago, con la fecha.
 2. **Banner animado hecho a mano** en `banners.js` → objeto `HECHOS`, con la clave igual que el `id`. Mismo estilo que los demás: `abre()` + `fondo()` con su color oscuro, un dibujo SVG propio animado con las clases `vb-*` (solo transform y opacidad) y `textos(nombre, frase corta)`. El dibujo, a la derecha (x ≥ 300) y por encima de y = 110 para no tapar el nombre.
 3. **Comprobar** que se ve bien: página /vpn/ (tarjeta, tabla, filtro de su uso) y el banner, en ordenador y en móvil. Enseñar capturas a Pol.
-4. La portada (pestaña VPN), el apartado VPN de Software, /vpn/, el sitemap y el SEO salen solos de `data/vpn.json` al publicar (scripts/paginas.mjs y scripts/vpn.mjs). El comparador de VPN de momento solo está en español: no hay traducción por países para ninguna VPN.
+4. Las páginas /vpn/ de todos los países, la pestaña VPN de cada portada, el apartado VPN de Software, el hreflang, el sitemap y el SEO salen solos de `data/vpn.json` al publicar. Lo que hay que añadir a mano: la traducción de sus textos nuevos (pros, contra, datos, frase del banner) en `idiomas.js`, en los 6 idiomas.
 5. Rama + PR. Fusionar a main solo si Pol lo dice.
 
 ## Publicar vídeos en TikTok
