@@ -1277,6 +1277,15 @@ async function main() {
   }
   console.log(`Google: ${nAlt} páginas con sus versiones de cada región (hreflang)`);
 
+  // 3b2. Página de «no existe» (404) de cada país: en su idioma y con los enlaces a su portada y sus chollos (la sirve el Worker)
+  if (existsSync(join(RAIZ, "404.html"))) {
+    const p404 = await readFile(join(RAIZ, "404.html"), "utf8");
+    for (const r of REGIONES) {
+      if (!r.hay || !existsSync(join(SALIDA, r.id))) continue;
+      await writeFile(join(SALIDA, r.id, "404.html"), p404.replace(/href="\.\/"/g, `href="${r.id}/"`).replace('action="./"', `action="${r.id}/"`)
+        .replace(/href="chollos\/"/g, `href="${r.id}/chollos/"`).replace('location.href="chollos/"', `location.href="${r.id}/chollos/"`).replace('<html lang="es"', `<html lang="${IDIOMA_REG[r.id] || "es"}"`));
+    }
+  }
   // 3c. Cada país en su idioma: todas las páginas de /de/, /fr/, /pt/, /it/, /be/, /nl/, /us/ y /latam/ traducidas en el HTML (lo que lee Google)
   const tr = await cargarTraductor();
   const LANG_REG = { de: "de", fr: "fr", pt: "pt-PT", it: "it", be: "fr", nl: "nl", uk: "en", us: "en", latam: "es-419", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.id === "br" ? "pt" : "es-419"])) };

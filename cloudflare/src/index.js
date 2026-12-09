@@ -205,7 +205,9 @@ export default {
       }
     }
     if (html !== undefined) return guardar(new Response(cuerpo(html), { headers: cabeceras(clave) }));
-    const no = await pagina(env, ctx, m, "404.html");
+    // La página de «no existe» en el idioma del país (/de/…, /us/…) si la hay; si no, la de España
+    const pre = ruta.split("/")[0];
+    const no = (REGIONES.has(pre) ? await pagina(env, ctx, m, pre + "/404.html") : undefined) ?? await pagina(env, ctx, m, "404.html");
     return guardar(new Response(cuerpo(no || "No encontrado"), { status: 404, headers: cabeceras("404.html") }));
   },
 };
