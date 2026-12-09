@@ -1,0 +1,30 @@
+name: Revisar precios de VPN
+# Cada lunes abre la página de precios oficial de cada VPN y comprueba que nuestros precios siguen bien.
+# Si cuadran, actualiza la fecha de «comprobadas»; si no, manda un email a Pillao con lo que ha cambiado.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: revisar-vpn, cancel-in-progress: false }
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+      AVISOS_REMITENTE: ${{ secrets.AVISOS_REMITENTE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node scripts/revisar_vpn.mjs
+      - name: Guardar
+        run: |
+          git config user.name "pillao-bot"; git config user.email "pillao-bot@users.noreply.github.com"
+          git add data/vpn.json data/vpn-revision.json
+          git diff --cached --quiet && exit 0
+          git commit -m "VPN: revisión semanal de precios"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q && break; sleep 5; done
