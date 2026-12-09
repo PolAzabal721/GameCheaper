@@ -1,6 +1,6 @@
 // Ganancias de afiliados para el panel privado (/panel.html, pestaña «Ganancias»).
 //   GET  /ganancias?desde=AAAA-MM-DD   → comisiones de cada red (se piden en el momento; caché de 30 min) y lo apuntado a mano
-//   POST /ganancias/apuntar                   → {tienda, fecha, eur}: guarda (o borra con eur vacío) una cifra apuntada a mano
+//   POST /ganancias/apuntar                   → {tienda, fecha, eur}: suma una venta apuntada a mano (o borra el día con eur vacío)
 // Nada de esto se guarda en el repositorio (es público): las redes se consultan en directo con sus claves, que son secretos del Worker,
 // y lo apuntado a mano vive en el KV («g:tienda:fecha», unas pocas escrituras al mes).
 import { comprobarToken } from "./token.js";
@@ -253,7 +253,13 @@ export async function rutasGanancias(req, env, ctx, url) {
     if (!tienda || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return json({ error: "Falta la tienda o la fecha" }, 400);
     const clave = `g:${tienda}:${fecha}`;
     if (b.eur === "" || b.eur == null) await env.PILLAO.delete(clave);
-    else { const eur = Math.round(+String(b.eur).replace(",", ".") * 100) / 100; if (!(eur >= 0)) return json({ error: "Importe no válido" }, 400); await env.PILLAO.put(clave, "", { metadata: { tienda, f: fecha, eur } }); }
+    else {
+      // Cada cifra apuntada es una venta: se suma a lo que ya hubiera ese día en esa tienda (0,22 € + 1,50 € = 1,72 € y 2 ventas)
+      const eur = Math.round(+String(b.eur).replace(",", ".") * 100) / 100; if (!(eur >= 0)) return json({ error: "Importe no válido" }, 400);
+      const ya = (await env.PILLAO.getWithMetadata(clave).catch(() => null))?.metadata || {};
+      const total = Math.round(((+ya.eur || 0) + eur) * 100) / 100, n = (+ya.n || 0) + 1;
+      await env.PILLAO.put(clave, "", { metadata: { tienda, f: fecha, eur: total, n, ...(ya.conf === false ? { conf: false } : {}) } });
+    }
     return json({ ok: true });
   }
   const hasta = dia(new Date()), desde = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("desde") || "") ? url.searchParams.get("desde") : dia(new Date(Date.now() - 90 * 86400000));
