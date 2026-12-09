@@ -72,7 +72,7 @@ const OFICIALES_PC = /^(steam|gog|epic|microsoft|ea app|ea store|origin|ubisoft|
 // Driffle con nuestro código de afiliado (Daisycon, el mismo que en España): el enlace limpio de driffle.com no nos da comisión
 const aDriffle = (u) => { const m = /^https?:\/\/(?:www\.)?driffle\.com\/(?:(?:es|en|fr|de)\/)?(.+)$/.exec(u || ""); if (!m) return u;
   const ruta = /[?&]currency=/.test(m[1]) ? m[1] : m[1] + (m[1].includes("?") ? "&" : "?") + "currency=USD";
-  return "https://glp8.net/c/?si=19866&li=1850074&wi=448219&dl=" + encodeURIComponent(ruta) + "&ws="; };
+  return "https://glp8.net/c/?si=19866&li=1850074&wi=448219&dl=" + encodeURIComponent("es/" + ruta) + "&ws="; };   // en español
 async function main() {
   const es = completar(await leer("precios.json", { juegos: [] }));
   const porLlaveES = new Map(); for (const j of es.juegos) { const k = llave(j.titulo); if (!porLlaveES.has(k)) porLlaveES.set(k, j); }
