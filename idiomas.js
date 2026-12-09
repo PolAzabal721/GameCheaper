@@ -617,6 +617,11 @@
       [/^([\d.,]+\s?€)\/año · ([\d.,]+\s?€) por dispositivo$/, function (l, a) { return eur(l, a[1]) + T["anioBarra"][l] + " · " + eur(l, a[2]) + " " + T.porDisp[l]; }],
       [/^(\d+) % menos que el plan más caro de la lista$/, function (l, a) { return n(l, "menos", a[1]); }],
       [/^Ver oferta en (.+)$/, function (l, a) { return n(l, "verEn", a[1]); }],
+      [/^Precios de (.+), actualizados el (\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de (\d{4})\.$/, function (l, a) {
+        // La fecha, escrita como se escribe en cada idioma («December 9, 2026», «9. Dezember 2026»…)
+        var mes = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"].indexOf(a[3]), f = a[2] + "-" + (mes + 1) + "-" + a[4];
+        try { f = new Date(Date.UTC(+a[4], mes, +a[2], 12)).toLocaleDateString({ en: "en-US", pt: "pt-BR", de: "de-DE", fr: "fr-FR", it: "it-IT", nl: "nl-NL" }[l] || l, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch (e) {}
+        return T.precios[l].replace("$1", a[1].replace(/ y /g, " " + Y[l] + " ")).replace("$2", f); }],
       [/^Precios de (.+), actualizados el (\d{4}-\d\d-\d\d)\.$/, function (l, a) { return T.precios[l].replace("$1", a[1].replace(/ y /g, " " + Y[l] + " ")).replace("$2", a[2]); }],
       [/^Compara las (\d+) VPN: precio, dispositivos y para qué sirve cada una$/, function (l, a) { return n(l, "compVpn", a[1]); }],
       [/^Compara los (\d+) planes: dispositivos, años y lo que trae cada uno$/, function (l, a) { return n(l, "compAv", a[1]); }]

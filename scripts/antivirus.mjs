@@ -3,6 +3,8 @@
 // y al cambiar dispositivos o años las tarjetas se recolocan y los precios cuentan hasta el nuevo valor (como en /vpn/).
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const eur = (n) => new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + " €";
+// «2026-12-09» → «9 de diciembre de 2026» (la traducción la pasa a la forma de cada idioma)
+const fechaLarga = (d) => { const x = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || "")); return x ? `${+x[3]} de ${["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][+x[2] - 1]} de ${x[1]}` : String(d || ""); };
 export const TRAE = { antivirus: "Antivirus", firewall: "Cortafuegos", ransom: "Anti-ransomware", vpn: "VPN", pass: "Gestor de contraseñas", parental: "Control parental", identidad: "Protección de identidad" };
 
 export function cuerpoAntivirus(av, raiz = "../") {
@@ -76,7 +78,7 @@ body{overflow-x:clip}main.wrap{gap:0}main [hidden]{display:none!important}
 </div>
 <p class="av-cuenta" id="av-cuenta" aria-live="polite"></p>
 <ul class="av-lista" id="av-lista"></ul>
-<p class="av-nota">Precios de ${Object.values(av.tiendas).map(esc).join(" y ")}, actualizados el ${esc(av.actualizado)}. Lo que trae cada plan sale de la ficha de la tienda. Pillao no vende licencias: el precio válido es siempre el de cada tienda.</p>
+<p class="av-nota">Precios de ${Object.values(av.tiendas).map(esc).join(" y ")}, actualizados el ${esc(fechaLarga(av.actualizado))}. Lo que trae cada plan sale de la ficha de la tienda. Pillao no vende licencias: el precio válido es siempre el de cada tienda.</p>
 <script src="${raiz}banners.js"></script>
 <script>
 var AV=${datos};
