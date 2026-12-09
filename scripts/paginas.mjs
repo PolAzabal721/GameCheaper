@@ -93,7 +93,7 @@ const FMT = (n, sep) => { const pg = PAG_POR_COD[MONEDA]; const dec = pg && n >=
 let MONEDA = "EUR", PRE = "", RUTAS_OK = null, NREG = "Latinoamérica", EN_REGION = false;   // NREG: nombre de la región en dólares que se está generando   // PRE: "" o "latam/" (páginas de Latinoamérica)
 // Textos de las páginas de chollos en Latinoamérica: sin España y con los precios en dólares
 const LAT_TXT = (t) => !EN_REGION ? t : String(t).replace(/>5€</g, MONEDA !== "EUR" ? ">5" + SIM() + "<" : ">5€<").replace(/(\d+) €/g, MONEDA !== "EUR" ? SIM() + " $1" : "$1 €").replace(/ válidas en España/g, "").replace(/ que se (pueden )?activan? en España/g, " que valen en " + NREG)
-  .replace(/ (y otras )?tiendas españolas/g, " y otras tiendas").replace(/la eShop española/g, "la eShop").replace(/ de España o de Europa/g, " de tu región").replace(/ para España, Europa o de cualquier región/g, " para " + NREG + " o de cualquier región")
+  .replace(/ más de (\d+) tiendas españolas/g, " más de $1 tiendas").replace(/ (y otras )?tiendas españolas/g, " y otras tiendas").replace(/la eShop española/g, "la eShop").replace(/ de España o de Europa/g, " de tu región").replace(/ para España, Europa o de cualquier región/g, " para " + NREG + " o de cualquier región")
   .replace(/ de España, Europa o de cualquier región/g, " de " + NREG + " o de cualquier región").replace(/ en España/g, " en " + NREG).replace(/ en euros/g, MONEDA !== "EUR" ? " " + NOMMON() : " en euros");
 const eur = (n) => MONEDA !== "EUR" ? FMT(n, " ") : new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(n);
 const total = (o) => o.precio + (o.envio || 0);
@@ -840,7 +840,7 @@ for (const [sl, nom, plats, href] of GRUPOS_PL) for (const max of [10, 20, 30]) 
   ruta: `juegos-${sl}-por-menos-de-${max}-euros`, corto: `${nom} < ${max} €`, h1: `Juegos de ${nom} por menos de ${max} €`, plataformas: plats, maxPrecio: max, franja: true,
   titulo: `Juegos de ${nom} por menos de ${max} € hoy | Pillao`,
   intro: `Juegos conocidos de ${nom} rebajados por debajo de ${max} € hoy, comparando todas las tiendas que venden en España.`,
-  desc: `Juegos de ${nom} por menos de ${max} euros hoy, con al menos un 20 % de descuento, comparando más de 40 tiendas españolas. Actualizado varias veces al día.`,
+  desc: `Juegos de ${nom} por menos de ${max} € hoy, con al menos un 20 % de descuento, comparando más de 40 tiendas españolas. Actualizado varias veces al día.`,
   cta: { href, texto: `Ver todos los juegos de ${nom} en el comparador` },
   preguntas: [[`¿Qué juegos de ${nom} hay por menos de ${max} €?`, `Los de esta página: juegos conocidos de ${nom} que hoy cuestan menos de ${max} € en alguna tienda y tienen al menos un 20 % de descuento. Cambian varias veces al día.`], P_MINIMO, P_CADA] });
 const SAGAS = [["Assassin's Creed", /^assassin'?s creed/i], ["Call of Duty", /^call of duty/i], ["Far Cry", /^far cry/i], ["Grand Theft Auto", /^(grand theft auto|gta)\b/i], ["Resident Evil", /^resident evil/i],
@@ -1162,14 +1162,19 @@ async function main() {
     await writeFile(join(SALIDA, D, "precios-resto.json"), JSON.stringify({ prefijos: tl.prefijos, juegos: tl.juegos.filter((j) => !primL.has(j.id)) }) + "\n");
     }
     // La página es la misma que la de Europa: base en la raíz (logos, fuentes, legal…), región LATAM y su dirección propia
+    // La moneda en la que se ven los precios: euros, libras, la del país (pesos, reales…) o dólares (Latinoamérica y EE. UU.)
+    const monedaTxt = reg.moneda === "EUR" ? "en euros" : reg.moneda === "GBP" ? "en libras" : reg.pais?.iso === "BR" ? "en reales" : reg.pais ? "en " + reg.pais.mon : "en dólares";
     const html = (await readFile(join(RAIZ, "index.html"), "utf8"))
       .replace("<head>", '<head>\n<base href="/">')
       .replace("</head>", `<script>window.PILLAO_REGION="${reg.pais ? "latam" : D}"${reg.pais ? `;window.PILLAO_PAIS="${reg.pais.iso}"` : ""}</script>\n` + marcas)
       .replace('<link rel="canonical" href="https://pillaojuegos.com/">', `<link rel="canonical" href="https://pillaojuegos.com/${D}/">`)
-      .replace('<title>Pillaojuegos · Pillao Juegos: comparador de precios de videojuegos</title>', `<title>Pillao Juegos · ${reg.nombre}</title>`)
-      .replace('content="Pillao Juegos: comparador de precios de videojuegos. Compara juegos digitales, en disco y de segunda mano en más de 40 tiendas españolas y encuentra el más barato."', `content="Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${reg.moneda === "EUR" ? "en euros" : "en dólares"} y actualizados cada pocas horas."`)
+      .replace('<title>Pillaojuegos · Pillao Juegos: comparador de precios de videojuegos</title>', `<title>Pillao Juegos: comparador de precios de videojuegos en ${reg.nombre}</title>`)
+      .replace('content="Pillao Juegos: comparador de precios de videojuegos. Compara juegos digitales, en disco y de segunda mano en más de 40 tiendas españolas y encuentra el más barato."', `content="Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${monedaTxt} y actualizados cada pocas horas."`)
       .replace('<meta property="og:url" content="https://pillaojuegos.com/">', `<meta property="og:url" content="https://pillaojuegos.com/${D}/">`)
       .replace('<html lang="es">', `<html lang="${reg.lang}">`)
+      // Para redes (og/twitter): el mismo título y descripción del país, que luego se traducen
+      .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"/g, `$1Pillao Juegos: comparador de precios de videojuegos en ${reg.nombre}"`)
+      .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*"/g, `$1Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${monedaTxt} y actualizados cada pocas horas."`)
       .replace("<body>", '<body class="latam">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
     await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
