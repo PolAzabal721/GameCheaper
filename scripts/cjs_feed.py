@@ -27,7 +27,7 @@ def limpia(n):
     n = re.sub(r"\b(?:PSN )?Digital Download (?:Key|Code)\b|\bDownload Key\b|\bCD Key\b|\b(?:Steam|GOG|Epic Games|Ubisoft Connect|EA App|Origin|Battle\.net|Rockstar|Microsoft Store|PSN|Xbox Live) (?:Key|Code)\b|\bKey\b|\bCode\b|\bfor Windows 10\b|\bDigital Copy\b", " ", n, flags=re.I)
     n = re.sub(r"\b(?:EU|EUROPE|GLOBAL|UNITED KINGDOM|XBOX One / Xbox Series X\|S|Xbox One / Series X\|S|Xbox Series X\|S|PS4 & PS5|PS5|PS4)\b", " ", n)
     n = re.sub(r"\(\s*(?:without\s*)?\)|\s-\s*$|\s*-\s*(?=\s|$)", " ", n)
-    n = re.sub(r"\(\s*\)", " ", re.sub(r"\s+\)", ")", re.sub(r"\(\s+", "(", n)))   # «( Import)» → «(Import)»; «( )» fuera
+    n = re.sub(r"\s+\)", ")", re.sub(r"\(\s+", "(", re.sub(r"\(\s+\)", " ", n)))   # «( Import)» → «(Import)»; «( )» fuera
     return re.sub(r"\s+", " ", n).strip(" -:")
 # Cambio libra → euro del día (si falla, uno aproximado)
 import urllib.request
