@@ -20,6 +20,13 @@ export function completar(d, parte2) {
     try { const p = parte2 !== undefined ? parte2 : JSON.parse(readFileSync(join(RAIZ, d.parte2), "utf8")); if (p && Array.isArray(p.juegos)) d.juegos = (d.juegos || []).concat(p.juegos); } catch {}
     d._juntado = true;
   }
+  // Tiendas que tenemos directas (con nuestra comisión) y que IsThereAnyDeal también trae (sin comisión): si en un juego están las dos, fuera la de ITAD
+  const DIRECTAS = ["nuuvem", "dreamgame", "voidu", "gamebillet", "gamersgate", "gamesporium", "ubisoft"];
+  for (const j of (d && d.juegos) || []) {
+    if (!j.ofertas || !j.ofertas.some((o) => o.tienda && o.tienda.startsWith("itad-"))) continue;
+    const ts = new Set(j.ofertas.map((o) => o.tienda));
+    if (DIRECTAS.some((t) => ts.has(t) && ts.has("itad-" + t))) j.ofertas = j.ofertas.filter((o) => !(o.tienda.startsWith("itad-") && ts.has(o.tienda.slice(5)) && DIRECTAS.includes(o.tienda.slice(5))));
+  }
   for (const j of (d && d.juegos) || []) for (const o of j.ofertas || []) {
     if (o.formato === undefined) o.formato = "digital";
     if (o.estado === undefined) o.estado = "nuevo";
