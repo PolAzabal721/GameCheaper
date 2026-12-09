@@ -105,6 +105,8 @@ const TIPO = { dlc: "DLC", edicion: "Edición especial", tarjeta: "Tarjeta regal
 // ---------- Páginas de cada país en su idioma (para Google) ----------
 // Se usa el mismo traductor que la web (idiomas.js): así las páginas de /de/, /fr/, /pt/, /it/, /be/, /nl/, /us/ y /latam/ ya salen en alemán, francés,
 // inglés y español de América en el HTML que lee Google, sin esperar a que el navegador las traduzca.
+// CJS CD Keys: su .com está caído (dic. 2026) y piden enlazar a .net; así sale bien aunque los precios guardados aún lleven .com
+const cjsNet = (t) => t.replaceAll("//www.cjs-cdkeys.com/", "//www.cjs-cdkeys.net/");
 let TRADUCIR = null;
 let FAQ_ES = [];   // preguntas frecuentes de la portada (para /ai/faq.json)
 async function cargarTraductor() {
@@ -1035,7 +1037,7 @@ function totalesWeb(juegos, pais) {
 const PAISES_LATAM = { MX: "México", AR: "Argentina", BR: "Brasil", CL: "Chile", CO: "Colombia", PE: "Perú", VE: "Venezuela", PY: "Paraguay" };
 
 async function main() {
-  const datos = completar(JSON.parse(await readFile(join(RAIZ, "precios.json"), "utf8")));
+  const datos = completar(JSON.parse(cjsNet(await readFile(join(RAIZ, "precios.json"), "utf8"))));
   // Sagas con menos de 4 juegos: no merece la pena una página (Google las ve vacías)
   for (let i = OFERTAS.length - 1; i >= 0; i--) if (OFERTAS[i].saga && chollosDe(datos, OFERTAS[i]).filas.length < 4) OFERTAS.splice(i, 1);
   SAGAS_OK = OFERTAS.filter((o) => o.saga);
@@ -1057,7 +1059,7 @@ async function main() {
     { id: "uk", archivo: "precios-uk.json", nombre: "Reino Unido", lang: "en-GB", marca: "PILLAO_UK", fichas: +(process.env.UK_FICHAS || 4000), moneda: "GBP" },
     ...PAISES_PAG.map((p) => ({ id: p.id, pais: p, archivo: "precios-latam.json", nombre: p.nombre, lang: p.lang, marca: "PILLAO_LATAM", fichas: +(process.env.PAIS_FICHAS || 500), moneda: p.cod })),
   ];
-  for (const r of REGIONES) { if (r.pais) continue; try { r.datos = completar(JSON.parse(await readFile(join(RAIZ, r.archivo), "utf8"))); } catch {} r.hay = !!(r.datos && r.datos.juegos && r.datos.juegos.length); r.fichasL = []; r.chollosL = []; }
+  for (const r of REGIONES) { if (r.pais) continue; try { r.datos = completar(JSON.parse(cjsNet(await readFile(join(RAIZ, r.archivo), "utf8")))); } catch {} r.hay = !!(r.datos && r.datos.juegos && r.datos.juegos.length); r.fichasL = []; r.chollosL = []; }
   // Cada país de Latinoamérica: los juegos más populares de /latam/, con precios en su moneda y solo las ofertas que valen en ese país
   const baseL = REGIONES.find((r) => r.id === "latam");
   for (const r of REGIONES) if (r.pais) {
