@@ -149,7 +149,7 @@ async function main() {
     if (!j.img && f.img && f.t !== "tarjeta") j.img = f.img;
     tienda("cjs", "CJS CD Keys", "revendedor");
     ofertar(j, { tienda: "cjs", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: usd(f.p),
-      condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + zonaUS(f.reg === "Global" ? "" : f.reg) + (/pre-?order bonus/i.test(f.n) ? " · Con DLC de reserva" : ""), url: f.u });
+      condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + zonaUS(f.reg === "Global" ? "" : f.reg) + (/pre-?order bonus/i.test(f.n) ? " · Con DLC de reserva" : ""), url: String(f.u).replace("//www.cjs-cdkeys.com", "//www.cjs-cdkeys.net") });
     suma("cjs");
   }
   // GGPick: ya en dólares; claves globales y tarjetas globales o en dólares

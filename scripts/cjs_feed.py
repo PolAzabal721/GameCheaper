@@ -72,6 +72,8 @@ for ev, el in ET.iterparse(origen):
     d = re.sub(r"\s*\(DRM-free\)|\s*/\s*Origin|Xbox Live / ", "", drm).strip() or plat
     fila = {"n": nombre, "t": t, "pl": pl, "d": d, "p": pr, "u": link, "img": img, "pre": st == "preorder",
             "s": 1 if re.search(r"\brandom\b", n, re.I) else 0}
+    fila["u"] = fila["u"].replace("//www.cjs-cdkeys.com", "//www.cjs-cdkeys.net").replace("//cjs-cdkeys.com", "//www.cjs-cdkeys.net")  # .com caído (dic. 2026): CJS pide usar .net
+    fila["img"] = (fila["img"] or "").replace("//www.cjs-cdkeys.com", "//www.cjs-cdkeys.net")
     if not fila["u"]: continue
     if reg in ("Global", "Europe", "Spain"): es.append({**fila, "reg": reg})
     if reg in ("Global", "Latin America") or reg in PAISES_LA: la.append({**fila, "reg": PAISES_LA.get(reg, reg)})
