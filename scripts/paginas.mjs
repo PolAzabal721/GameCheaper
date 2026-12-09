@@ -497,7 +497,8 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
   const descripcion = `Compara el precio de ${j.titulo} en ${nTiendas} tienda${nTiendas === 1 ? "" : "s"}. Ahora desde ${eur(total(mejor))} en ${tm}` +
     (minimo ? `; mínimo histórico ${eur(minimo)}` : "") + (pre ? `. Claves digitales que valen en ${NREG}, ${NOMMON()} y actualizadas cada pocas horas.` : ". Precios digitales, en disco y de segunda mano actualizados cada pocas horas.");
   const canonica = `${SITIO}${pre}juego/${j.id}/`;
-  const nuevos = conStock.filter((o) => o.estado !== "usado").map(total);
+  // Precio mínimo y máximo para Google: de las mismas ofertas en stock que se listan (también las de segunda mano: si no, «lowPrice» quedaba por encima de alguna oferta)
+  const conLD = conStock.map(total);
   // Caducidad del precio: Google pide hasta cuándo vale; se actualiza varias veces al día, damos dos días de margen
   const valeHasta = new Date(Date.parse(actualizado) + 2 * 86400000).toISOString().slice(0, 10);
   const ofertasLD = ofs.slice(0, 20).map((o) => {
@@ -513,8 +514,8 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
     "@context": "https://schema.org", "@type": "Product", name: j.titulo, url: canonica, description: descripcion,
     ...(imagenDe(j) ? { image: [imagenDe(j)] } : {}),
     ...(j.tipo === "tarjeta" && j.marca ? { brand: { "@type": "Brand", name: j.marca } } : {}),
-    offers: { "@type": "AggregateOffer", priceCurrency: MONEDA, lowPrice: Math.min(...(nuevos.length ? nuevos : [total(mejor)])).toFixed(2),
-      highPrice: Math.max(...(nuevos.length ? nuevos : [total(mejor)])).toFixed(2), offerCount: ofs.length, offers: ofertasLD },
+    offers: { "@type": "AggregateOffer", priceCurrency: MONEDA, lowPrice: Math.min(...(conLD.length ? conLD : [total(mejor)])).toFixed(2),
+      highPrice: Math.max(...(conLD.length ? conLD : [total(mejor)])).toFixed(2), offerCount: ofs.length, offers: ofertasLD },
   }, {
     // La fecha real de la última actualización de precios (Google y los buscadores con IA valoran saber que el dato es de hoy)
     "@context": "https://schema.org", "@type": "WebPage", url: canonica, name: titulo, dateModified: new Date(actualizado).toISOString(),
