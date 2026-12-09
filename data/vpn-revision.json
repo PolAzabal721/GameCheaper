@@ -87,32 +87,39 @@
     {
       "id": "hidemyname",
       "nombre": "HideMy.name",
-      "url": "https://hide.mn/en/vpn/price/",
+      "url": "https://hide.mn/en/vpn/",
       "planes": [
         {
           "meses": 1,
           "nombre": "",
           "total": 11,
-          "ok": false
+          "ok": true
         },
         {
           "meses": 6,
           "nombre": "",
           "total": 30,
-          "ok": false
+          "ok": true
         },
         {
           "meses": 12,
           "nombre": "",
           "total": 48,
-          "ok": false
+          "ok": true
         }
       ],
-      "cantidades": [],
-      "titulo": "404 - Page Not Found",
-      "estadoHttp": 404,
-      "muestra": "404 – Page not found Check your URL or return to main page Return to main page",
-      "estado": "sin leer"
+      "cantidades": [
+        1,
+        4,
+        5,
+        6,
+        8,
+        11,
+        30,
+        48
+      ],
+      "titulo": "What is a VPN, how does it work, and why is it useful? Our service at a glance — hidemy.name",
+      "estado": "ok"
     },
     {
       "id": "nordvpn",
@@ -141,8 +148,8 @@
       "cantidades": [],
       "titulo": "Just a moment...",
       "estadoHttp": 403,
-      "muestra": "nordvpn.com Performing security verification This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot. Ray ID: a6734fa1dd924674 Performance and Security by Cloudflare Privacy",
-      "estado": "sin leer"
+      "muestra": "nordvpn.com Performing security verification This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot. Ray ID: a673575e4d2561c8 Performance and Security by Cloudflare Privacy",
+      "estado": "web con protección anti-robots: revisar a mano"
     },
     {
       "id": "gearup",
