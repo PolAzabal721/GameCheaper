@@ -305,7 +305,9 @@ async function main() {
     if (!["instantgaming", "driffle", "aussui"].includes(o.tienda) || !/worldwide|global|europ/i.test(o.condicion || "")) continue;
     const j = juego(e.titulo, e.tipo); if (!j) continue;
     tienda(o.tienda, { driffle: "Driffle", aussui: "Aussui" }[o.tienda] || "Instant Gaming", o.tienda === "instantgaming" ? "revendedor" : "marketplace");
-    ofertar(j, { ...o, condicion: (o.condicion || "").replace(/Worldwide/i, "Global") });
+    // Driffle: su web en el idioma del país (el enlace de España abre driffle.com/es/)
+    const url = o.tienda === "driffle" && o.url ? o.url.replace(/([?&]dl=)es%2F/, "$1") : o.url;
+    ofertar(j, { ...o, url, condicion: (o.condicion || "").replace(/Worldwide/i, "Global") });
     suma(o.tienda);
   }
 
