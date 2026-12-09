@@ -750,7 +750,8 @@ async function fichaIG(url) {
   const [, nombre, region] = nombreCompleto.match(/^(.*?)(?:\s+-\s+([^-]+))?$/) || [, nombreCompleto, ""];
   return { nombre: nombre.trim(), region: (region || "").trim(), precio: Number(m[1]),
     stock: /schema\.org\/InStock/.test((html.match(/itemprop="availability"\s+content="([^"]+)"/) || [])[1] || ""),
-    img: ((html.match(/<meta\s+property="og:image"\s+content="(https:\/\/[^"]+)"/) || [])[1]) || undefined };
+    // Su foto solo si es de tamaño pequeño (portada 616×353 o menos); las de 1920 px pesan demasiado para la web
+    img: (((html.match(/<meta\s+property="og:image"\s+content="(https:\/\/[^"]+)"/) || [])[1]) || "").match(/\/(?:616x353|460x215|380x218|300x\d+)\//) ? html.match(/<meta\s+property="og:image"\s+content="(https:\/\/[^"]+)"/)[1] : undefined };
 }
 const regionValeIG = (r) => !r || /(españa|espana|europe|europa|worldwide|global|\beu\b|emea)/i.test(r);
 // Precio de un producto de Instant Gaming en una ficha del catálogo (o en una nueva si no la teníamos)
