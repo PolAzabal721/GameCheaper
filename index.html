@@ -1696,7 +1696,8 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     if (MODO_SRV && SRV.info) max = SRV.info.max;
     else datos.juegos.forEach(function (j) { j.ofertas.forEach(function (o) { if (total(o) > max) max = total(o); }); });
     max = Math.ceil(max / 5) * 5;
-    var r = $("pmax"); r.max = max; $("pmax-top").textContent = DOLAR ? "US$ " + max : LIBRA ? "£" + max : max + " €"; if (DOLAR) $("pmax-min").textContent = "US$ 5"; if (LIBRA) $("pmax-min").textContent = "£5";
+    var r = $("pmax"); r.max = max; var redondo = function (v) { return eur.format(v).replace(/[.,]00(?!\d)/, ""); };   // en la moneda del país (pesos, reales…), sin ",00"
+    $("pmax-top").textContent = redondo(max); $("pmax-min").textContent = redondo(5);
     if (f.pmax != null && f.pmax >= max) f.pmax = null;
     r.value = f.pmax == null ? max : f.pmax;
     $("pmax-out").textContent = f.pmax == null ? "Sin límite" : "Hasta " + eur.format(f.pmax);
@@ -2278,7 +2279,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     var X = function (d) { return izq + (aFecha(d).getTime() - t0) / (t1 - t0) * w; };
     var Y = function (v) { return arr + (1 - (v - lo) / (hi - lo)) * h; };
     var out = "";
-    for (var y = lo; y <= hi + 1e-9; y += paso) out += '<line class="rejilla" x1="' + izq + '" x2="' + (izq + w) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '"/><text class="eje" x="' + (izq - 6) + '" y="' + (Y(y) + 4).toFixed(1) + '" text-anchor="end">' + (paso < 1 ? y.toFixed(2).replace(".", ",") : Math.round(y)) + (LIBRA ? " £" : " €") + "</text>";
+    for (var y = lo; y <= hi + 1e-9; y += paso) out += '<line class="rejilla" x1="' + izq + '" x2="' + (izq + w) + '" y1="' + Y(y).toFixed(1) + '" y2="' + Y(y).toFixed(1) + '"/><text class="eje" x="' + (izq - 6) + '" y="' + (Y(y) + 4).toFixed(1) + '" text-anchor="end">' + (paso < 1 ? eur.format(y) : eur.format(Math.round(y)).replace(/[.,]00(?!\d)/, "")) + "</text>";   // en la moneda del país
     var largo = (t1 - t0) > 200 * 86400000, vistas = {};
     var nTicks = Math.max(1, Math.min(3, Math.floor((t1 - t0) / 86400000)));
     for (var k = 0; k <= nTicks; k++) {
