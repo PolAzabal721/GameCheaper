@@ -245,7 +245,9 @@ function faqComparador(html, lang, tr) {
 function geoPortada(html, pre, actualizado) {
   const d = new Date(actualizado || Date.now()), iso = d.toISOString(), feed = `${SITIO}${pre}chollos/feed.xml`;
   const txt = d.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
-  const web = { "@context": "https://schema.org", "@type": "WebPage", url: SITIO + pre, dateModified: iso, isPartOf: { "@type": "WebSite", url: SITIO } };
+  // Nombre, descripción e idioma de la portada (en cada país, los suyos; ldTraducido los pasa luego a su idioma)
+  const nom = (html.match(/<title>([^<]*)<\/title>/) || [])[1], des = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1], len = (html.match(/<html lang="([^"]*)"/) || [])[1];
+  const web = { "@context": "https://schema.org", "@type": "WebPage", url: SITIO + pre, ...(nom ? { name: DESC(nom) } : {}), ...(des ? { description: DESC(des) } : {}), ...(len ? { inLanguage: len === "es" ? "es-ES" : len } : {}), dateModified: iso, isPartOf: { "@type": "WebSite", url: SITIO } };
   return html
     .replace('<time id="pie-act" datetime="">–</time>', `<time id="pie-act" datetime="${iso}">${txt}</time>`)
     .replace('<a href="chollos/feed.xml" id="pie-rss">', `<a href="${feed}" id="pie-rss">`)
@@ -277,7 +279,7 @@ function proteger(html, buscador) {
   const fijos = "https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com";
   const deLaPagina = [...new Set([...html.matchAll(/<img[^>]+src="(https:\/\/[^"/]+)/g)].map((m) => m[1]))].filter((o) => !fijos.includes(o)).join(" ");
   const csp = [
-    "default-src 'self'", `script-src 'self' ${huellas.join(" ")}`.trim(), "style-src 'self' 'unsafe-inline'", `img-src 'self' data:${buscador ? " " + new URL(buscador).origin : ""} https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com https://fs-prod-cdn.nintendo-europe.com https://www.nintendo.com https://assets.nintendo.eu https://store-images.s-microsoft.com https://image.api.playstation.com https://media.game.es https://assets.isthereanydeal.com https://static.kinguin.net https://cdn.loaded.com https://sttc.gamersgate.com https://cdn.k4g.com https://www.yuplay.com https://i.gyazo.com https://cdn-cf.gamivo.com https://www.cjs-cdkeys.com https://www.cjs-cdkeys.net https://images.g2a.com https://images.todoconsolas.com https://static.voidu.com https://wl-static.voidu.com https://cdn.shopify.com https://ggpick.ams3.cdn.digitaloceanspaces.com https://static.driffle.com https://cdn.aussui.com https://store.ubisoft.com https://www.gamivo.com https://cdn.genbadigital.io https://genba.azureedge.net https://latiendadelaslicencias.com https://mrkeyshop.com https://www.keysworld.com https://keysworld.com${deLaPagina ? " " + deLaPagina : ""}`,
+    "default-src 'self'", `script-src 'self' ${huellas.join(" ")}`.trim(), "style-src 'self' 'unsafe-inline'", `img-src 'self' data: https:${buscador ? " " + new URL(buscador).origin : ""} https://shared.akamai.steamstatic.com https://cdn.akamai.steamstatic.com https://fs-prod-cdn.nintendo-europe.com https://www.nintendo.com https://assets.nintendo.eu https://store-images.s-microsoft.com https://image.api.playstation.com https://media.game.es https://assets.isthereanydeal.com https://static.kinguin.net https://cdn.loaded.com https://sttc.gamersgate.com https://cdn.k4g.com https://www.yuplay.com https://i.gyazo.com https://cdn-cf.gamivo.com https://www.cjs-cdkeys.com https://www.cjs-cdkeys.net https://images.g2a.com https://images.todoconsolas.com https://static.voidu.com https://wl-static.voidu.com https://cdn.shopify.com https://ggpick.ams3.cdn.digitaloceanspaces.com https://static.driffle.com https://cdn.aussui.com https://store.ubisoft.com https://www.gamivo.com https://cdn.genbadigital.io https://genba.azureedge.net https://latiendadelaslicencias.com https://mrkeyshop.com https://www.keysworld.com https://keysworld.com${deLaPagina ? " " + deLaPagina : ""}`,
     "font-src 'self'", `connect-src 'self'${buscador ? " " + new URL(buscador).origin : ""}`, "object-src 'none'", "base-uri 'self'",
     "form-action 'self'", "upgrade-insecure-requests",
   ].join("; ");
@@ -897,7 +899,7 @@ const AFILIADAS_PAG = [
   ["mrkeyshop", "Mr Key Shop", "Licencias de software", "#0f766e", "#134e4a", "mrkeyshop.com", ["PC"]],
   ["g2a", "G2A", "Mercado de claves", "#f05f00", "#1b1b1b", "g2a.com", TODAS_PLATS],
   ["gamivo", "Gamivo", "Mercado de claves", "#1f2937", "#7c3aed", "gamivo.com", TODAS_PLATS],
-  ["cjs", "CJS CD Keys", "Claves de PC y consolas", "#0369a1", "#0c4a6e", "cjs-cdkeys.net", TODAS_PLATS],
+  ["cjs", "CJS CD Keys", "Claves de PC y consolas", "#0369a1", "#0c4a6e", "cjs-cdkeys.com", TODAS_PLATS],
   ["itad-gog", "GOG", "Juegos de PC sin DRM", "#7c3aed", "#2e1065", "gog.com", ["PC"]],
   ["gamebillet", "GameBillet", "Claves oficiales de PC", "#ea580c", "#7c2d12", "gamebillet.com", ["PC"]],
   ["driffle", "Driffle", "Mercado de claves", "#7c3aed", "#312e81", "driffle.com", TODAS_PLATS],
@@ -1087,6 +1089,17 @@ async function main() {
     ...PAISES_PAG.map((p) => ({ id: p.id, pais: p, archivo: "precios-latam.json", nombre: p.nombre, lang: p.lang, marca: "PILLAO_LATAM", fichas: +(process.env.PAIS_FICHAS || 500), moneda: p.cod })),
   ];
   for (const r of REGIONES) { if (r.pais) continue; try { r.datos = completar(JSON.parse(cjsNet(await readFile(join(RAIZ, r.archivo), "utf8")))); } catch {} r.hay = !!(r.datos && r.datos.juegos && r.datos.juegos.length); r.fichasL = []; r.chollosL = []; }
+  // Fotos: si un juego no tiene, se busca la misma (mismo nombre, sin plataforma ni región) en el resto de países o en España
+  {
+    const clave = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[™®©]/g, "")
+      .replace(/\b(nintendo switch 2 edition|nintendo switch|switch 2|ps5|ps4|playstation [45]|xbox (one|series x\|s|series)|pc|steam|global|europe|eu|united states|usa|us|uk|latam|edicion estandar|standard edition|cd key|key|digital code|clave)\b/g, " ")
+      .replace(/[^a-z0-9]+/g, " ").trim();
+    const todos = [datos, ...REGIONES.filter((r) => r.datos).map((r) => r.datos)], fotos = new Map();
+    for (const d of todos) for (const j of d.juegos || []) if ((j.img || j.cov) && j.tipo !== "tarjeta") { const k = j.tipo + "|" + clave(j.titulo); if (k.length > 6 && !fotos.has(k)) fotos.set(k, [j.img, j.cov]); }
+    let puestas = 0;
+    for (const d of todos) for (const j of d.juegos || []) if (!j.img && !j.cov) { const f = fotos.get(j.tipo + "|" + clave(j.titulo)); if (f) { j.img = f[0]; j.cov = f[1]; puestas++; } }
+    console.log(`Fotos: ${puestas} juegos sin foto la cogen del mismo juego en otro país`);
+  }
   // Cada país de Latinoamérica: los juegos más populares de /latam/, con precios en su moneda y solo las ofertas que valen en ese país
   const baseL = REGIONES.find((r) => r.id === "latam");
   for (const r of REGIONES) if (r.pais) {

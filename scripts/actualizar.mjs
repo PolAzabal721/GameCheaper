@@ -748,7 +748,8 @@ async function fichaIG(url) {
   const nombreCompleto = html2txt((html.match(/itemprop="name"\s+content="([^"]+)"/) || [])[1] || "");
   const [, nombre, region] = nombreCompleto.match(/^(.*?)(?:\s+-\s+([^-]+))?$/) || [, nombreCompleto, ""];
   return { nombre: nombre.trim(), region: (region || "").trim(), precio: Number(m[1]),
-    stock: /schema\.org\/InStock/.test((html.match(/itemprop="availability"\s+content="([^"]+)"/) || [])[1] || "") };
+    stock: /schema\.org\/InStock/.test((html.match(/itemprop="availability"\s+content="([^"]+)"/) || [])[1] || ""),
+    img: ((html.match(/<meta\s+property="og:image"\s+content="(https:\/\/[^"]+)"/) || [])[1]) || undefined };
 }
 const regionValeIG = (r) => !r || /(españa|espana|europe|europa|worldwide|global|\beu\b|emea)/i.test(r);
 // Precio de un producto de Instant Gaming en una ficha del catálogo (o en una nueva si no la teníamos)
@@ -761,6 +762,7 @@ async function productoIG(j, p) {
     j = juego(f.nombre, { pop: 99999, tipo: DLC_RE.test(limpiar(f.nombre)) ? "dlc" : tipoDe(f.nombre) });
     if (!j) return { j, n: 0 };
   }
+  if (f.img) ponerImagen(j, "instantgaming", f.img, f.img);   // su foto, si no hay otra mejor
   let n = 0;
   for (const plat of p.plats.length ? p.plats : ["PC"]) {
     const antes = j.ofertas.length;
@@ -1464,7 +1466,7 @@ async function kinguinFeed(juegos, avisos) {
     let j = (f.s && tipo !== "tarjeta" && porSteam.get(f.s)) || porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || (DLC_RE.test(limpiar(nombre)) ? "dlc" : tipoDe(nombre)) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
     if (j.tipo === "otros") j.tipo = tipo || "juego";
-    if (f.i && tipo !== "tarjeta") ponerImagen(j, "kinguin", f.i);
+    if (f.i) ponerImagen(j, "kinguin", f.i);
     const region = (f.r || "").replace(f.p || "", "").replace(/\s+/g, " ").trim();
     // La reserva con el DLC de regalo es otra oferta del mismo juego: se enseñan las dos
     const bonus = /pre-?order bonus/i.test(f.n) ? "Con DLC de reserva" : undefined;
@@ -1519,7 +1521,7 @@ async function gamivoFeed(juegos) {
     const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
-    if (f.img && f.t !== "tarjeta") ponerImagen(j, "gamivo", f.img);
+    if (f.img) ponerImagen(j, "gamivo", f.img);
     const region = f.reg === "es" ? "España" : f.reg === "eu" ? "Europa" : "Global";
     ofertar(j, { tienda: "gamivo", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.pl === "PC" ? f.d || undefined : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + region, url: f.u, fuente: "gamivo" });
@@ -1705,7 +1707,7 @@ async function loadedFeed(juegos) {
     const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
-    if (f.img && f.t !== "tarjeta") ponerImagen(j, "loaded", f.img);
+    if (f.img) ponerImagen(j, "loaded", f.img);
     const region = /worldwide/i.test(f.reg) ? "Global" : /spain/i.test(f.reg) ? "España" : "Europa";
     ofertar(j, { tienda: "loaded", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.pl === "PC" ? f.d || undefined : undefined,
       condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.pl === "PC" ? f.d || "PC" : f.d || f.pl}`) + " · " + region, url: f.u, fuente: "loaded" });
@@ -1728,7 +1730,7 @@ async function g2aFeed(juegos) {
     const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
     let j = porLlave.get(llave(nombre));
     if (!j) { if (f.t === "tarjeta") continue; j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
-    if (f.img && f.t !== "tarjeta") ponerImagen(j, "g2a", f.img);
+    if (f.img) ponerImagen(j, "g2a", f.img);
     ofertar(j, { tienda: "g2a", plataforma: f.pl, precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.pl === "PC" ? f.d || undefined : undefined,
       condicion: `Clave ${f.d || f.pl} · ${f.reg === "GLOBAL" ? "Global" : "Europa"}`, url: f.u, fuente: "g2a" });
     j.revisado.add("g2a"); visitar("g2a", j); n++;
@@ -1752,7 +1754,7 @@ async function cjsFeed(juegos) {
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || (DLC_RE.test(limpiar(nombre)) ? "dlc" : tipoDe(nombre)) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
     if (j.tipo === "otros") j.tipo = tipo || "juego";
-    if (f.img && tipo !== "tarjeta") ponerImagen(j, "cjs", f.img);
+    if (f.img) ponerImagen(j, "cjs", f.img);
     const bonus = /pre-?order bonus/i.test(f.n) ? "Con DLC de reserva" : undefined;
     const reg = f.reg === "Spain" ? "válida en España" : f.reg === "Europe" ? "Europa" : "Global";
     ofertar(j, { tienda: "cjs", plataforma: f.pl, precio: f.p, stock: true, ed: bonus, drm: f.pl === "PC" ? f.d || undefined : undefined,
@@ -1797,7 +1799,7 @@ async function ggpickFeed(juegos) {
     if (!nombre || ES_CUENTA.test(nombre)) continue;
     let j = porLlave.get(llave(nombre));
     if (!j) { j = juego(nombre, { pop: 99999, tipo: f.t || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); }
-    if (f.img && f.t !== "tarjeta") ponerImagen(j, "ggpick", f.img);
+    if (f.img) ponerImagen(j, "ggpick", f.img);
     ofertar(j, { tienda: "ggpick", plataforma: f.pl, precio: Math.round(f.p * usd * 100) / 100, stock: true,
       condicion: f.t === "tarjeta" ? f.d : `Clave ${f.d} · Global`, url: f.u, fuente: "ggpick" });
     j.revisado.add("ggpick"); visitar("ggpick", j); n++;
@@ -1807,6 +1809,8 @@ async function ggpickFeed(juegos) {
 }
 
 // ---------- Otros feeds de Tradedoubler (juegos en disco): xtralife y PCbox ----------
+// Foto del producto en el feed de Tradedoubler («productImage»: { url }); solo direcciones https
+const fotoTD = (p) => { const u = (p.productImage && (p.productImage.url || p.productImage)) || ""; return typeof u === "string" && /^https:\/\//.test(u) ? u : undefined; };
 // Igual que MediaMarkt: solo se descargan cuando cambian (Tradedoubler permite 3 descargas por versión de catálogo al día).
 const TD_PLATS = { "PS5": "PS5", "PS4": "PS4", "Switch": "Switch", "Switch 2": "Switch 2", "Nintendo Switch 2": "Switch 2", "Nintendo Switch": "Switch", "Xbox Series": "Xbox Series", "Xbox Series X": "Xbox Series", "Xbox Series X|S": "Xbox Series" };
 // Juegos de importación: se muestran con la marca «Importación» (el usuario puede ocultarlos en los filtros)
@@ -1842,7 +1846,7 @@ async function feedsTD(juegos, avisos) {
     let ultima = null;
     try { ultima = (await (await pedir(`https://api.tradedoubler.com/1.0/productsUnlimited/lastUpdated.json;compress=zip;fid=${F.fid}?token=${token}`)).json()).lastUpdatedTime || null; }
     catch (e) { console.warn(`${F.nombre}: no se sabe cuándo cambió el feed (${e.message.slice(0, 80)})`); }
-    if (!cache.productos || cache.v !== 2 || !ultima || ultima !== cache.ultima) {
+    if (!cache.productos || cache.v !== 3 || !ultima || ultima !== cache.ultima) {
       try {
         const r = await fetch(`https://api.tradedoubler.com/1.0/productsUnlimited.json;compress=zip;fid=${F.fid}?token=${token}`, { redirect: "follow" });
         if (r.status !== 200) throw new Error("HTTP " + r.status + (r.status === 202 ? " (Tradedoubler está preparando el archivo)" : ""));
@@ -1860,13 +1864,14 @@ async function feedsTD(juegos, avisos) {
           if (!(precio > 0) || (o.condition && o.condition !== "new")) continue;
           const envio = +((o.shippingCost || "").match(/([\d.]+)\s*EUR/) || [])[1] || 0;
           productos.push({ nombre: nombreTD(html2txt(p.name || "")), plat, formato, cond, precio, normal: antes, envio, imp: RE_IMPORT.test(p.name || "") || undefined,
-            stock: !/out of stock/i.test(o.availability || ""), reserva: /pre.?order/i.test(o.availability || "") || undefined, url: enlaceTD(o.productUrl) });
+            stock: !/out of stock/i.test(o.availability || ""), reserva: /pre.?order/i.test(o.availability || "") || undefined, url: enlaceTD(o.productUrl),
+            img: fotoTD(p) });
         }
         // Copia ligera de TODO el catálogo (nombre, categoría, disponibilidad) para revisar qué se queda fuera sin volver a descargar
         await writeFile(join(RAIZ, "data", F.id + "-todo.json"), JSON.stringify((d.products || []).map((p) => [html2txt(p.name || ""), html2txt(campo(p, "productType")), ((p.offers || [])[0] || {}).availability || ""])));
         // Muestra de los productos sin categoría con todos sus campos (para ver cómo reconocer su plataforma)
         await writeFile(join(RAIZ, "data", F.id + "-sincat.json"), JSON.stringify((d.products || []).filter((p) => !campo(p, "productType")).slice(0, 60)));
-        cache = { v: 2, ultima: ultima || new Date().toISOString(), descargado: new Date().toISOString(), productos };
+        cache = { v: 3, ultima: ultima || new Date().toISOString(), descargado: new Date().toISOString(), productos };
         await writeFile(archivo, JSON.stringify(cache));
         console.log(`${F.nombre}: feed nuevo descargado (${(d.products || []).length} productos, ${productos.length} juegos en disco, ${productos.filter((x) => x.imp).length} de importación)`);
       } catch (e) {
@@ -1880,6 +1885,7 @@ async function feedsTD(juegos, avisos) {
       if (!p.nombre || NO_PRODUCTO.test(limpiar(p.nombre))) continue;
       let j = porLlave.get(llave(p.nombre));
       if (!j) { j = juego(p.nombre, { pop: 99999 }); if (!j) continue; porLlave.set(llave(p.nombre), j); nuevos++; }
+      if (p.img) ponerImagen(j, F.id, p.img, p.img);   // foto de la tienda (solo si no hay otra mejor: Steam, Xbox o eShop)
       ofertar(j, { tienda: F.id, plataforma: p.plat, formato: p.formato || "fisico", estado: "nuevo", precio: p.precio, regular: p.normal > p.precio ? p.normal : undefined,
         envio: p.envio || undefined, stock: p.stock, url: enlaceTD(p.url), fuente: F.id, ...(p.imp ? { imp: 1, condicion: "Importación" } : p.cond ? { condicion: p.cond } : {}) });
       j.revisado.add(F.id); visitar(F.id, j); n++;
