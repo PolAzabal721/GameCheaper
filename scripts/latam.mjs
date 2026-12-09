@@ -81,7 +81,7 @@ async function main() {
   const tienda = (id, nombre, tipo) => { if (!tiendasL.has(id)) tiendasL.set(id, { id, nombre, tipo, formatos: ["digital"] }); };
   const juegos = new Map();
   const juego = (nombre, tipo) => {
-    nombre = String(nombre).replace(/\s*\((?:without|excl\.?|excluding)\b[^)]*\)/gi, " ").replace(/(?:\b[A-Z]{2}(?:\(\s*\))?\s*)+Languages Only\b/g, " ").replace(/\(\s+\)/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/\s+/g, " ").trim();   // «(without RU)», «EN Languages Only»…
+    nombre = String(nombre).replace(/\s*\((?:without|excl\.?|excluding)\b[^)]*\)/gi, " ").replace(/(?:\b[A-Z]{2}(?:\(\s*\))?\s*)+Languages Only\b/g, " ").replace(/\(\s+\)/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/\s+([-–])\s*[-–]\s+/g, " $1 ").replace(/\s+[-–:]\s*$/, "").replace(/\s+/g, " ").trim();   // «(without RU)», «EN Languages Only», « - - »…
     const k = llave(nombre); if (!k || k.length < 2) return null;
     let j = juegos.get(k);
     if (!j) {
