@@ -2359,7 +2359,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
           '<label>Precio<span class="av-precio"><input type="number" id="av-precio" inputmode="decimal" min="1" max="1000" step="1" placeholder="' + sugerido + '" required></span></label>' +
           '<label class="av-email">Tu email<input type="email" id="av-email" autocomplete="email" placeholder="tu@email.com" value="' + esc(emailGuardado) + '" required></label>' +
           '<button type="submit" class="btn prim"' + (modal.enviando ? " disabled" : "") + ">" + (modal.enviando ? "Guardando…" : "Confirmar") + "</button></div>" +
-          '<label class="av-ok"><input type="checkbox" id="av-acepto" required><span>Acepto que Pillao guarde mi email para avisarme de este precio. Puedo borrarlo cuando quiera. <a href="legal.html#privacidad" target="_blank">Privacidad</a></span></label>' +
+          '<label class="av-ok"><input type="checkbox" id="av-acepto" required><span>Acepto que Pillao guarde mi email para avisarme de este precio. Puedo borrarlo cuando quiera. <a href="legal.html#privacidad" target="_blank" rel="noopener">Privacidad</a></span></label>' +
           '<p class="av-pista">' + (ahora ? "Ahora está a " + eur.format(ahora) + ". " : "") + "La primera vez te mandaremos un correo para confirmar tu email. Revisamos los precios cada pocas horas.</p>" +
           (lista.length ? '<div><button type="button" class="btn" data-m="cancelar">Cancelar</button></div>' : "") + "</form>";
       }
