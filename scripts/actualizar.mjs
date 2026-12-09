@@ -127,7 +127,8 @@ export const clave = (titulo) => limpiar(titulo).replace(SOBRANTE, " ").replace(
 const ROMANOS_N = { ii: "2", iii: "3", iv: "4", vi: "6", vii: "7", viii: "8", ix: "9", xi: "11", xii: "12", xiii: "13" };
 const unificar = (t) => String(t).replace(/\s*&\s*/g, " and ").replace(/\s\+\s/g, " and ").replace(/\b(ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii)\b/gi, (m) => ROMANOS_N[m.toLowerCase()]);
 const llave = (t) => clave(unificar(t).replace(/['’`´]/g, "").replace(/[™®©]/g, " ").replace(/\bedici[oó]n (deluxe|ultimate|gold|definitiva|completa|premium|especial|digital deluxe)\b/gi, "$1 edition")).replace(/\b([a-z0-9]+) s\b/g, "$1s").replace(/([a-z])(\d)/g, "$1 $2");
-const tituloBonito = (t) => html2txt(t).replace(/[™®©]/g, "").replace(/\s*[–-]\s*Nintendo Switch 2 Edition$/i, "").replace(/\s+/g, " ").trim();
+const tituloBonito = (t) => html2txt(t).replace(/[™®©]/g, "").replace(/\s*[–-]\s*Nintendo Switch 2 Edition$/i, "").replace(/\s*\((?:without|excl\.?|excluding)\b[^)]*\)/gi, " ")
+  .replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/\(\)/g, " ").replace(/\s+/g, " ").trim();   // «(without RU)», «( Import)», «( )»
 // Palabras que indican que NO es un juego completo
 const EXTRAS = /\b(lite|dlc|pack|pase|season pass|expansion|soundtrack|banda sonora|bundle|lote|monedas|coins|points|puntos|vbucks|upgrade|mejora|demo|trial|prueba|artbook|wallpaper|paquete|music|musica|costume|traje|skin|skins|cosmetico|ost)\b/;
 // Tipos de producto: juego, edición especial, DLC y tarjeta regalo (cada uno es su propia ficha)

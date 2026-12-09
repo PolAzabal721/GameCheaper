@@ -17,6 +17,9 @@ TARJETA = re.compile(r"\b(gift ?card|giftcard|top-?up|wallet|voucher|subscriptio
 SOFT = {"Software CD keys", "Windows and Office Keys"}
 def limpia(n):
     n = re.sub(r"\s+", " ", n).strip()
+    # «(without RU/BY)», «(excl. ...)» y «EN ES PT Languages Only» fuera enteros (antes quedaba «(without )»)
+    n = re.sub(r"\s*\((?:without|excl\.?|excluding|except|not for)\b[^)]*\)", " ", n, flags=re.I)
+    n = re.sub(r"(?:\b[A-Z]{2}(?:\(\s*\))?\s*)+Languages Only\b", " ", n)
     for _ in range(4):
         n = re.sub(r"\s*\((?:GLOBAL|Europe|EU|Global|United Kingdom|USA|NA|Latin America|Argentina|Mexico|Brazil|Spain|[A-Za-z ]+)\)\s*$", "", n)
         n = re.sub(r"\s*:\s*[A-Za-z ]+$", "", n)
@@ -24,6 +27,7 @@ def limpia(n):
     n = re.sub(r"\b(?:PSN )?Digital Download (?:Key|Code)\b|\bDownload Key\b|\bCD Key\b|\b(?:Steam|GOG|Epic Games|Ubisoft Connect|EA App|Origin|Battle\.net|Rockstar|Microsoft Store|PSN|Xbox Live) (?:Key|Code)\b|\bKey\b|\bCode\b|\bfor Windows 10\b|\bDigital Copy\b", " ", n, flags=re.I)
     n = re.sub(r"\b(?:EU|EUROPE|GLOBAL|UNITED KINGDOM|XBOX One / Xbox Series X\|S|Xbox One / Series X\|S|Xbox Series X\|S|PS4 & PS5|PS5|PS4)\b", " ", n)
     n = re.sub(r"\(\s*(?:without\s*)?\)|\s-\s*$|\s*-\s*(?=\s|$)", " ", n)
+    n = re.sub(r"\(\s*\)", " ", re.sub(r"\s+\)", ")", re.sub(r"\(\s+", "(", n)))   # «( Import)» → «(Import)»; «( )» fuera
     return re.sub(r"\s+", " ", n).strip(" -:")
 # Cambio libra → euro del día (si falla, uno aproximado)
 import urllib.request
