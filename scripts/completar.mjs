@@ -25,6 +25,8 @@ export function completar(d, parte2) {
     if (o.estado === undefined) o.estado = "nuevo";
     if (o.stock === undefined) o.stock = true;
     if (!o.fuente) o.fuente = o.tienda;
+    // CJS CD Keys: su .com está caído (dic. 2026) y piden enlazar a .net (mismas rutas y etiquetas)
+    if (o.url && o.url.includes("//www.cjs-cdkeys.com/")) o.url = o.url.replace("//www.cjs-cdkeys.com/", "//www.cjs-cdkeys.net/");
   }
   return d;
 }
