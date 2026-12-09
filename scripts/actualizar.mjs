@@ -478,7 +478,8 @@ async function ebay(j) {
   const token = await ebayToken();
   const filtro = "conditions:{USED},buyingOptions:{FIXED_PRICE},deliveryCountry:ES,priceCurrency:EUR,price:[4..150]";
   const url = `https://api.ebay.com/buy/browse/v1/item_summary/search?q=${encodeURIComponent(j.titulo)}&filter=${encodeURIComponent(filtro)}&sort=price&limit=50`;
-  const d = await (await pedir(url, { headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_ES", "Accept-Language": "es-ES", ...(EPN_CAMPID ? { "X-EBAY-C-ENDUSERCTX": `affiliateCampaignId=${EPN_CAMPID}` } : {}) } })).json();
+  let r; try { r = await pedir(url, { headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_ES", "Accept-Language": "es-ES", ...(EPN_CAMPID ? { "X-EBAY-C-ENDUSERCTX": `affiliateCampaignId=${EPN_CAMPID}` } : {}) } }); } catch (e) { if (/12023/.test(e.message)) return 0; throw e; }   // 12023: título tan corto («Sports») que eBay da demasiados resultados: se salta
+  const d = await r.json();
   let n = 0;
   for (const it of d.itemSummaries || []) {
     const t = limpiar(it.title);
