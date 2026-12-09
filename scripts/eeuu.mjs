@@ -78,6 +78,7 @@ async function main() {
     return j;
   };
   const ofertar = (j, o) => {
+    if (o.precio > 400) return;   // como en España: ningún juego cuesta más; son anuncios de relleno de vendedores (Rocket League a 795 €)
     // Una por tienda, plataforma y región de la clave (la global y la de EE. UU. van por separado)
     const zona = (c) => ((c || "").match(/Global|EE\. UU\.|Norteamérica/) || [""])[0];
     const igual = j.ofertas.find((x) => x.tienda === o.tienda && x.plataforma === o.plataforma && zona(x.condicion) === zona(o.condicion));

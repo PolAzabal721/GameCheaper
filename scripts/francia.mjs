@@ -74,6 +74,7 @@ async function main() {
     return j;
   };
   const ofertar = (j, o) => {
+    if (o.precio > 400) return;   // como en España: ningún juego cuesta más; son anuncios de relleno de vendedores (Rocket League a 795 €)
     if (/Alemania/.test(o.condicion || "")) return;   // claves solo de Alemania: no valen en Francia
     if (o.url) o = { ...o, url: o.url.replace(/\/de-de\//i, "/fr-fr/").replace(/\/de-DE\//, "/fr-FR/") };
     const zona = (c) => ((c || "").match(/Global|Europa|Francia/) || [""])[0];

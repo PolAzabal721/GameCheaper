@@ -86,6 +86,7 @@ async function main() {
     return j;
   };
   const ofertar = (j, o) => {
+    if (o.precio > 400) return;   // como en España: ningún juego cuesta más; son anuncios de relleno de vendedores (Rocket League a 795 €)
     const otro = (o.condicion || "").match(OTROS); if (otro && otro[0] !== CFG.nombre) return;   // claves solo de otro país: no valen aquí
     if (o.url) o = { ...o, url: o.url.replace(/\/(de-de|fr-fr|es-es)\//i, `/${CFG.loc}/`) };
     // Precios en euros → moneda del país (Reino Unido: libras). Lo que ya viene en la moneda del país lleva _loc
