@@ -69,6 +69,10 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const CABECERAS = { "User-Agent": "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)", "Accept-Language": "es-MX,es;q=0.9" };
 const OFICIALES_PC = /^(steam|gog|epic|microsoft|ea app|ea store|origin|ubisoft|battle\.net|blizzard|rockstar|bethesda|square enix|nintendo)/i;
 
+// Driffle con nuestro código de afiliado (Daisycon, el mismo que en España): el enlace limpio de driffle.com no nos da comisión
+const aDriffle = (u) => { const m = /^https?:\/\/(?:www\.)?driffle\.com\/(?:(?:es|en|fr|de)\/)?(.+)$/.exec(u || ""); if (!m) return u;
+  const ruta = /[?&]currency=/.test(m[1]) ? m[1] : m[1] + (m[1].includes("?") ? "&" : "?") + "currency=USD";
+  return "https://glp8.net/c/?si=19866&li=1850074&wi=448219&dl=" + encodeURIComponent(ruta) + "&ws="; };
 async function main() {
   const es = completar(await leer("precios.json", { juegos: [] }));
   const porLlaveES = new Map(); for (const j of es.juegos) { const k = llave(j.titulo); if (!porLlaveES.has(k)) porLlaveES.set(k, j); }
@@ -521,7 +525,7 @@ async function main() {
     const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
     tienda("driffle", "Driffle", "marketplace");
     ofertar(j, { tienda: "driffle", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
-      condicion: `Clave ${f.d} · ${zona}`, url: f.cu || f.u });
+      condicion: `Clave ${f.d} · ${zona}`, url: aDriffle(f.cu || f.u) });
     cuenta.driffle = (cuenta.driffle || 0) + 1; drCJ++;
   }
   // Driffle: las claves globales que ya tenemos de España, más las de Latam y de un país (Argentina, México…) de su mapa; precio con ?currency=USD
@@ -556,7 +560,7 @@ async function main() {
         const j = juego(x.e.titulo, x.e.tipo); if (!j) continue;
         tienda("driffle", "Driffle", "marketplace");
         ofertar(j, { tienda: "driffle", plataforma: x.plat, formato: "digital", estado: "nuevo", stock: !/OutOfStock/.test(h.slice(0, 200000)), precio: +m[1],
-          condicion: `Clave ${x.plat === "PC" ? "PC" : x.plat === "Switch" ? "Nintendo" : "Xbox"} · ${x.region === "global" ? "Global" : x.region === "latam" ? "Latam" : "Solo " + PAISES_LATAM[x.region]}`, url: x.url });
+          condicion: `Clave ${x.plat === "PC" ? "PC" : x.plat === "Switch" ? "Nintendo" : "Xbox"} · ${x.region === "global" ? "Global" : x.region === "latam" ? "Latam" : "Solo " + PAISES_LATAM[x.region]}`, url: aDriffle(x.url) });
         n++;
       } catch {}
       await esperar(900);
