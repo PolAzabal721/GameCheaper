@@ -12,6 +12,8 @@ const vpn = JSON.parse(await readFile(RUTA, "utf8"));
 const hoy = new Date().toISOString().slice(0, 10);
 const num = (s) => +String(s).replace(/,(\d{2})$/, ".$1").replace(/[^\d.]/g, "");
 const cerca = (a, b) => Math.abs(a - b) < 0.015;
+// Todas las cantidades de dinero de un texto (dólares o euros: algunas webs enseñan euros a Europa)
+const dinero = (t) => [...String(t).matchAll(/(?:US\$|\$|€|USD|EUR)\s?(\d{1,4}(?:[.,]\d{2})?)|(\d{1,4}(?:[.,]\d{2})?)\s?(?:US\$|\$|USD|€|EUR)/g)].map((m) => num(m[1] || m[2])).filter((n) => n > 0 && n < 2000);
 
 const nav = await chromium.launch();
 const ctx = await nav.newContext({ locale: "en-US", timezoneId: "America/New_York", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", viewport: { width: 1366, height: 900 } });
@@ -24,15 +26,17 @@ for (const v of vpn.vpns) {
     await p.waitForLoadState("networkidle", { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(4000);
     // Pestañas de duración (mes, año, 2 años…): se pulsan todas para que salgan todos los precios
-    const pest = await p.$$("button, [role=tab], label, li");
-    for (const b of pest.slice(0, 400)) {
-      const t = ((await b.innerText().catch(() => "")) || "").trim();
-      if (t.length < 40 && /\b(1|12|24|27|36|month|months|year|years|mes|meses|año|años|monthly|yearly|annual)\b/i.test(t)) { await b.click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(300); }
-    }
+    const PEST = /^(1|3|6|12|24|27)\s?(month|months|mo|mes|meses|year|years|año|años)\b|^(monthly|yearly|annual|annually|1 year|1 month|2 years|mensual|anual)$/i;
+    const nPest = await p.evaluate((src) => { const re = new RegExp(src, "i"); let n = 0;
+      for (const e of document.querySelectorAll("button, [role=tab], label, li, a, div, span")) { const t = (e.innerText || "").trim(); if (e.children.length < 4 && t.length < 30 && re.test(t) && n < 40) e.setAttribute("data-pillao-pest", n++); } return n; }, PEST.source);
+    for (let k = 0; k < nPest; k++) { await p.click(`[data-pillao-pest="${k}"]`, { timeout: 700 }).catch(() => {}); await p.waitForTimeout(350); r.cantidades.push(...dinero(await p.evaluate(() => document.body.innerText))); }
+    r.titulo = await p.title().catch(() => "");
     const texto = await p.evaluate(() => document.body.innerText);
     const html = await p.content();
-    const cant = new Set();
-    for (const m of (texto + " " + html).matchAll(/(?:US\$|\$)\s?(\d{1,4}(?:[.,]\d{2})?)|(\d{1,4}(?:[.,]\d{2})?)\s?(?:US\$|\$|USD)/g)) { const n = num(m[1] || m[2]); if (n > 0 && n < 2000) cant.add(n); }
+    const cant = new Set([...r.cantidades, ...dinero(texto + " " + html)]);
+    // Si el navegador no ve precios (algunas webs bloquean navegadores automáticos), se pide la página tal cual
+    if (!cant.size) { const h = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "accept-language": "en-US,en;q=0.9" } }).then((x) => { r.estadoHttp = x.status; return x.text(); }).catch(() => ""); dinero(h).forEach((c) => cant.add(c)); }
+    if (!cant.size) r.muestra = texto.replace(/\s+/g, " ").slice(0, 300);
     r.cantidades = [...cant].sort((a, b) => a - b);
     await p.close();
   } catch (e) { r.error = String(e.message || e).slice(0, 200); }
@@ -44,7 +48,7 @@ for (const v of vpn.vpns) {
   r.estado = r.error || !r.cantidades.length ? "sin leer" : r.planes.every((x) => x.ok) ? "ok" : "cambiado";
   if (r.estado === "ok") v.revisado = hoy;
   resultado.vpns.push(r);
-  console.log(`${v.nombre}: ${r.estado}${r.error ? " (" + r.error + ")" : ""} · planes ${r.planes.map((x) => x.total + (x.ok ? "✓" : "✗")).join(" ")} · en su web: ${r.cantidades.slice(0, 25).join(", ")}`);
+  console.log(`${v.nombre}: ${r.estado}${r.error ? " (" + r.error + ")" : ""} · «${r.titulo || ""}»${r.estadoHttp ? " http " + r.estadoHttp : ""}${r.muestra ? " · texto: " + r.muestra : ""} · planes ${r.planes.map((x) => x.total + (x.ok ? "✓" : "✗")).join(" ")} · en su web: ${r.cantidades.slice(0, 25).join(", ")}`);
 }
 await nav.close();
 
