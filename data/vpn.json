@@ -148,7 +148,8 @@
         "30 días de devolución"
       ],
       "contra": "No tiene WireGuard",
-      "precios_url": "https://turbovpn.com/pricing"
+      "precios_url": "https://turbovpn.com/pricing",
+      "revisado": "2026-12-09"
     },
     {
       "id": "hideexpert",
@@ -218,7 +219,8 @@
         "Prueba gratis"
       ],
       "contra": "Solo 3 días de devolución",
-      "precios_url": "https://hide.expert/en"
+      "precios_url": "https://hide.expert/en",
+      "revisado": "2026-12-09"
     },
     {
       "id": "hidemyname",

@@ -10,13 +10,13 @@
           "meses": 1,
           "nombre": "",
           "total": 11.99,
-          "ok": false
+          "ok": true
         },
         {
           "meses": 12,
           "nombre": "",
           "total": 59.99,
-          "ok": false
+          "ok": true
         },
         {
           "meses": 27,
@@ -34,44 +34,60 @@
       "cantidades": [
         3.33,
         4.58,
+        5,
+        5.83,
+        11.99,
+        13.99,
+        59.99,
+        69.99,
         89.99,
         109.99,
+        143.88,
+        167.88,
         323.73,
         335.76
       ],
-      "estado": "cambiado"
+      "titulo": "Buy VPN with Bitcoin, Paypal, iTunes, Credit Card| Turbo VPN",
+      "estado": "ok"
     },
     {
       "id": "hideexpert",
       "nombre": "Hide Expert",
-      "url": "https://hide.expert/es",
+      "url": "https://hide.expert/en",
       "planes": [
         {
           "meses": 1,
           "nombre": "",
           "total": 7.99,
-          "ok": false
+          "ok": true
         },
         {
           "meses": 6,
           "nombre": "",
           "total": 29.99,
-          "ok": false
+          "ok": true
         },
         {
           "meses": 12,
           "nombre": "",
           "total": 47.99,
-          "ok": false
+          "ok": true
         }
       ],
-      "cantidades": [],
-      "estado": "sin leer"
+      "cantidades": [
+        4,
+        5,
+        7.99,
+        29.99,
+        47.99
+      ],
+      "titulo": "Hide Expert VPN",
+      "estado": "ok"
     },
     {
       "id": "hidemyname",
       "nombre": "HideMy.name",
-      "url": "https://hide.mn/es/vpn/",
+      "url": "https://hide.mn/en/vpn/price/",
       "planes": [
         {
           "meses": 1,
@@ -92,10 +108,11 @@
           "ok": false
         }
       ],
-      "cantidades": [
-        1
-      ],
-      "estado": "cambiado"
+      "cantidades": [],
+      "titulo": "404 - Page Not Found",
+      "estadoHttp": 404,
+      "muestra": "404 – Page not found Check your URL or return to main page Return to main page",
+      "estado": "sin leer"
     },
     {
       "id": "nordvpn",
@@ -122,6 +139,9 @@
         }
       ],
       "cantidades": [],
+      "titulo": "Just a moment...",
+      "estadoHttp": 403,
+      "muestra": "nordvpn.com Performing security verification This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot. Ray ID: a6734fa1dd924674 Performance and Security by Cloudflare Privacy",
       "estado": "sin leer"
     },
     {
@@ -158,6 +178,7 @@
         73,
         121.55
       ],
+      "titulo": "Smooth Games with Low Ping, No Lag or Packet Loss | GearUP",
       "estado": "ok"
     },
     {
@@ -252,6 +273,7 @@
         721.98,
         815.85
       ],
+      "titulo": "Buy VPN with Credit Card, PayPal, or Bitcoin",
       "estado": "ok"
     }
   ]
