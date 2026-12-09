@@ -1,0 +1,56 @@
+{
+  "/": {
+    "blocks": 0,
+    "types": [],
+    "mismatches": [],
+    "warnings": []
+  },
+  "/juego/grand-theft-auto-vi/": {
+    "blocks": 0,
+    "types": [],
+    "mismatches": [],
+    "warnings": []
+  },
+  "/chollos/": {
+    "blocks": 0,
+    "types": [],
+    "mismatches": [],
+    "warnings": []
+  },
+  "/de/": {
+    "blocks": 3,
+    "types": [
+      null,
+      "WebPage",
+      "FAQPage"
+    ],
+    "mismatches": [
+      {
+        "key": "dateModified",
+        "value": "2026-12-09T06:42:54.661Z",
+        "type": "WebPage"
+      }
+    ],
+    "warnings": [
+      "FAQPage: FAQ rich results are limited to authoritative sites and FAQ markup does not earn AI citations; keep only if questions are visible on the page"
+    ]
+  },
+  "/latam/": {
+    "blocks": 3,
+    "types": [
+      null,
+      "WebPage",
+      "FAQPage"
+    ],
+    "mismatches": [
+      {
+        "key": "dateModified",
+        "value": "2026-12-09T06:00:36.413Z",
+        "type": "WebPage"
+      }
+    ],
+    "warnings": [
+      "FAQPage: FAQ rich results are limited to authoritative sites and FAQ markup does not earn AI citations; keep only if questions are visible on the page"
+    ]
+  }
+}

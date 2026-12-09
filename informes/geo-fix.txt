@@ -1,0 +1,43 @@
+⏳ Running GEO audit...
+📊 Current score: 85/100 (good)
+
+🔧 Generating fixes...
+
+📋 Fix plan — 1 fixes found:
+
+  1. [SNIPPET] Generate deterministic rewrite suggestions for weak content signals
+     → content-rewrite.md
+
+  Skipped: 5
+    - robots: all AI bots are already allowed
+    - llms: llms.txt is already complete
+    - schema: all relevant schemas are present
+    - ai_discovery: all AI discovery endpoints are already present
+    - meta: all meta tags are present
+
+📈 Estimated score after fixes: 85/100 → 90/100
+
+============================================================
+PREVIEW (use --apply to write the files)
+============================================================
+
+────────────────────────────────────────
+📄 content-rewrite.md (snippet)
+────────────────────────────────────────
+# Content Rewrite Plan — Juegos
+
+Use this deterministic rewrite checklist before publishing the next revision.
+
+## Priority Suggestions
+- Rewrite the opening 150 characters so they answer the core question immediately before any background context.
+- Add at least one bullet list or comparison table to make the page easier to chunk and quote.
+- Add concrete numbers, benchmarks, or dated facts instead of purely generic claims.
+
+## Recommended Section Shape
+- Intro: answer the main question in one direct sentence.
+- H2 1: explain the key concept with one concrete example.
+- H2 2: add evidence, numbers, or source-backed support.
+- H2 3: compare options, tradeoffs, or implementation steps.
+- Close: summarize the decision or takeaway in one citation-ready sentence.
+
+💡 Run: geo fix --url https://pillaojuegos.com --apply

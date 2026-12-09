@@ -1,0 +1,239 @@
+⏳ Fetching page, robots.txt, llms.txt and AI files...
+⏳ Analyzing schema, meta tags and content...
+⏳ Checking CDN access for AI bots...
+⏳ Running trust, brand and extra checks...
+✅ Analysis complete.
+
+
+🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 
+  GEO AUDIT — https://pillaojuegos.com
+  github.com/auriti-labs/geo-optimizer-skill
+🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 🔍 
+
+   Status: 200 | Size: 280,989 bytes | Duration: 2549ms
+
+============================================================
+  1. ROBOTS.TXT — AI Bot Access
+============================================================
+  ✅ robots.txt found
+  ✅ GPTBot allowed ✓
+  ✅ OAI-SearchBot allowed ✓
+  ✅ ChatGPT-User allowed ✓
+  ✅ ClaudeBot allowed ✓
+  ✅ Claude-SearchBot allowed ✓
+  ✅ Claude-User allowed ✓
+  ✅ PerplexityBot allowed ✓
+  ✅ Perplexity-User allowed ✓
+  ✅ Googlebot allowed ✓
+  ✅ Google-Extended allowed ✓
+  ✅ Google-CloudVertexBot allowed ✓
+  ✅ Bingbot allowed ✓
+  ✅ Applebot-Extended allowed ✓
+  ✅ cohere-ai allowed ✓
+  ✅ DuckAssistBot allowed ✓
+  ✅ Bytespider allowed ✓
+  ✅ meta-externalagent allowed ✓
+  ✅ Meta-ExternalFetcher allowed ✓
+  ✅ facebookexternalhit allowed ✓
+  ✅ Amazonbot allowed ✓
+  ✅ AI2Bot allowed ✓
+  ✅ AI2Bot-Dolma allowed ✓
+  ✅ xAI-Bot allowed ✓
+  ✅ Applebot allowed ✓
+  ✅ PetalBot allowed ✓
+  ✅ YouBot allowed ✓
+  ✅ CCBot allowed ✓
+  ✅ All critical CITATION bots are correctly configured
+
+============================================================
+  2. LLMS.TXT — AI Index File (Other AI agents · not used by Google Search)
+============================================================
+  ✅ llms.txt found (~3125 words)
+  ✅ H1 present
+  ✅ H2 sections present
+  ✅ Links found
+
+============================================================
+  3. SCHEMA JSON-LD — Structured Data
+============================================================
+  ✅ Schema WebSite ✓
+  ✅ Schema Organization ✓
+  ✅ Schema WebPage ✓
+  ✅ Schema FAQPage ✓
+
+============================================================
+  4. META TAG — SEO & Open Graph
+============================================================
+  ✅ Title: Pillaojuegos · Pillao Juegos: comparador de precios de videojuegos
+  ✅ Meta description (163 characters) ✓
+  ✅ Canonical: https://pillaojuegos.com/
+  ✅ og:title ✓
+  ✅ og:description ✓
+  ✅ og:image ✓
+
+============================================================
+  5. CONTENT QUALITY — GEO Best Practices
+============================================================
+  ✅ H1: Juegos
+  ✅ 6 headings
+  ⚠️  Few numerical data
+  ✅ ~881 words
+  ✅ 3 external links ✓
+
+============================================================
+  6. TECHNICAL SIGNALS
+============================================================
+  ✅ Language: es
+  ✅ RSS/Atom feed found
+  ✅ Freshness signal: 2026-12-09T05:29:09.462Z
+
+============================================================
+  7. AI DISCOVERY ENDPOINTS
+============================================================
+  ✅ /.well-known/ai.txt found
+  ✅ /ai/summary.json valid
+  ✅ /ai/faq.json (0 FAQs)
+
+============================================================
+  8. BRAND & ENTITY SIGNALS
+============================================================
+  [███░░] 8/12
+  ✅ Brand name consistent (Juegos, Pillaojuegos, Pillao Juegos)
+  ✅ 1/4 Knowledge Graph pillars
+  ⚠️  About page not detected
+  ✅ Contact details in structured data
+  ✅ 6 FAQs found
+
+============================================================
+  9. CDN AI CRAWLER ACCESS
+============================================================
+  ✅ All AI crawlers can access the site
+
+============================================================
+  10. JS RENDERING CHECK
+============================================================
+  ✅ 872 words and 6 headings found in raw HTML. Content is accessible without JavaScript.
+
+============================================================
+  11. PROMPT INJECTION DETECTION
+============================================================
+  ✅ Severity: CLEAN (0 pattern)
+
+============================================================
+  12. TRUST STACK SCORE
+============================================================
+  ℹ️  Diagnostic only: not part of the 0-100 GEO score
+  Grade: C (16/25) — Trust level: medium
+  [████░] Technical Trust: 4/5
+  [███░░] Identity Trust: 3/5
+  [████░] Social Trust: 4/5
+  [░░░░░] Academic Trust: 0/5
+  [█████] Consistency Trust: 5/5
+
+============================================================
+  13. RAG CHUNK READINESS
+============================================================
+  ℹ️  Diagnostic only: not part of the 0-100 GEO score
+  Sections: 5 (0 in 100-150 word range)
+  Avg section words: 58.6
+  Definition opening: ❌
+  Heading boundaries: 120%
+  Anchor sentences: 30
+  Chunk readiness: 53/100
+
+============================================================
+  14. EMBEDDING PROXIMITY
+============================================================
+  ℹ️  Diagnostic only: not part of the 0-100 GEO score
+  ⏭️  Skipped: sentence-transformers not installed (pip install geo-optimizer-skill[embedding])
+
+============================================================
+  15. CONTENT DECAY PREDICTION
+============================================================
+  ℹ️  Diagnostic only: not part of the 0-100 GEO score
+  Risk: 🟢 LOW | Evergreen: 97/100
+  Earliest decay: ~180 days
+  [price] máximo Sin límite 5 € 100 € Tus datos La web
+
+============================================================
+  16. PLATFORM CITATION PROFILE
+============================================================
+  ℹ️  Diagnostic only: not part of the 0-100 GEO score
+  CHATGPT: 65/100
+    ✅ GPTBot allowed in robots.txt
+    ✅ llms.txt present
+    ✅ FAQ schema present
+  PERPLEXITY: 75/100
+    ✅ PerplexityBot allowed
+    ✅ llms.txt with links
+    ✅ Content freshness signals present
+  GOOGLE_AI: 72/100
+    ✅ Googlebot allowed (feeds Search and AI Overviews)
+    ✅ Complete meta tags
+    ✅ Open Graph tags present
+    💡 Add more schema types for richer structured data
+    💡 Add descriptive alt text to images
+
+============================================================
+  17. CONTEXT WINDOW OPTIMIZATION
+============================================================
+  ℹ️  Diagnostic only: not part of the 0-100 GEO score
+  Tokens: ~1133 (872 words)
+  Front-loading: 0% | Filler: 0%
+  Truncation risk: 🟢 low
+  Fits: perplexity, chatgpt, claude
+  Efficiency: 40/100
+
+============================================================
+  18. INSTRUCTION FOLLOWING READINESS
+============================================================
+  ℹ️  Diagnostic only: not part of the 0-100 GEO score
+  Actions: 72 labeled, 0 unlabeled (100/100)
+  Forms: 10/11 labeled, 11 typed (94/100)
+  Error recovery: aria-live ✅ | roles ❌
+  Readiness: 88/100 (advanced)
+
+============================================================
+  GOOGLE AI SEARCH
+============================================================
+  ✓ G-INDEX: HTTP 200, indexable, Googlebot allowed (5/5)
+  ✓ G-SNIPPET: No snippet restrictions (5/5)
+  ✓ G-CANONICAL: One absolute canonical matching the final URL (3/3)
+  ✓ G-DATES: Visible date consistent with structured data (2/2)
+  ⚠ G-BYLINE: No author found: Google asks 'who created the content' (1/2)
+  ✓ G-LINKS: 10 crawlable <a href> links (1/1)
+  ✓ G-VIEWPORT: meta viewport present (1/1)
+  ✓ G-SITEMAP: Sitemap declared: https://pillaojuegos.com/sitemap.xml (1/1)
+  ? G-GENAI-CONTROL: Check Search Console > Settings > Search generative AI control (0/0)
+
+============================================================
+  📊 FINAL GEO SCORE
+============================================================
+
+  [█████████████████░░░] 85/100
+
+  ✅ GOOD — Core optimizations in place, fine-tune content and schema
+
+  Score bands: 0–35 = critical | 36–67 = foundation | 68–85 = good | 86–100 = excellent
+
+  📋 PRIORITY NEXT STEPS:
+  1. [G-BYLINE] No author found: Google asks 'who created the content' — https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+  2. Front-load key information in the first 30% of content for AI snippet selection
+  3. Add more sameAs links to Knowledge Graph pillars (currently 1/4: Wikipedia, Wikidata, LinkedIn, Crunchbase)
+  4. Add a visible /about or /chi-siamo link to build trust signals for AI
+  5. Keyword stuffing detected: 'solo' at 3.9% density — diversify vocabulary
+  6. Incomplete WebPage schema: add required fields name (see schema.org/WebPage for the full spec)
+  7. Add numerical data and concrete statistics
+  8. Create /ai/service.json to describe service capabilities for AI
+  9. Add descriptive labels to forms (label, aria-label) to make them usable by AI agents
+  10. Consider adding WebMCP toolname/tooldescription attributes to interactive elements for Chrome AI agent support
+
+  💡 One-shot audit. The free plan at https://geoready.dev saves your reports and runs
+     one real AI answer check a week; weekly score monitoring starts on Pro.
+
+  → Web report for this URL (free, no account):
+     https://geoready.dev/report/audit?url=https://pillaojuegos.com
+
+  🏅 85/100 is embed-worthy. Add it to your README:
+     [![GEO Score](https://geoready.dev/badge?url=https%3A%2F%2Fpillaojuegos.com)](https://geoready.dev?utm_source=badge)
+

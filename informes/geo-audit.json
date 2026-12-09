@@ -1,0 +1,796 @@
+{
+  "schema_version": 1,
+  "url": "https://pillaojuegos.com",
+  "timestamp": "2026-12-09T14:13:38.753748+00:00",
+  "run_timestamp": "2026-12-09T14:13:38.753748+00:00",
+  "score": 85,
+  "band": "good",
+  "bot_blocks": [],
+  "error": null,
+  "score_version": 5,
+  "score_max": {
+    "google_ai": 20,
+    "robots": 14,
+    "schema": 14,
+    "content": 14,
+    "brand_entity": 12,
+    "meta": 11,
+    "llms": 6,
+    "signals": 6,
+    "ai_discovery": 3
+  },
+  "google_ai": {
+    "checked": true,
+    "points": 19,
+    "max_points": 20,
+    "final_url": "https://pillaojuegos.com/",
+    "redirect_hops": 0,
+    "checks": [
+      {
+        "id": "G-INDEX",
+        "status": "pass",
+        "points": 5,
+        "max_points": 5,
+        "evidence": "HTTP 200, indexable, Googlebot allowed",
+        "source_url": "https://developers.google.com/search/docs/essentials/technical",
+        "evidence_level": "google-official"
+      },
+      {
+        "id": "G-SNIPPET",
+        "status": "pass",
+        "points": 5,
+        "max_points": 5,
+        "evidence": "No snippet restrictions",
+        "source_url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+        "evidence_level": "google-official"
+      },
+      {
+        "id": "G-CANONICAL",
+        "status": "pass",
+        "points": 3,
+        "max_points": 3,
+        "evidence": "One absolute canonical matching the final URL",
+        "source_url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+        "evidence_level": "google-official"
+      },
+      {
+        "id": "G-DATES",
+        "status": "pass",
+        "points": 2,
+        "max_points": 2,
+        "evidence": "Visible date consistent with structured data",
+        "source_url": "https://developers.google.com/search/docs/appearance/publication-dates",
+        "evidence_level": "google-official"
+      },
+      {
+        "id": "G-BYLINE",
+        "status": "warn",
+        "points": 1,
+        "max_points": 2,
+        "evidence": "No author found: Google asks 'who created the content'",
+        "source_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+        "evidence_level": "heuristic"
+      },
+      {
+        "id": "G-LINKS",
+        "status": "pass",
+        "points": 1,
+        "max_points": 1,
+        "evidence": "10 crawlable <a href> links",
+        "source_url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+        "evidence_level": "google-official"
+      },
+      {
+        "id": "G-VIEWPORT",
+        "status": "pass",
+        "points": 1,
+        "max_points": 1,
+        "evidence": "meta viewport present",
+        "source_url": "https://developers.google.com/search/docs/appearance/page-experience",
+        "evidence_level": "google-official"
+      },
+      {
+        "id": "G-SITEMAP",
+        "status": "pass",
+        "points": 1,
+        "max_points": 1,
+        "evidence": "Sitemap declared: https://pillaojuegos.com/sitemap.xml",
+        "source_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+        "evidence_level": "google-official"
+      },
+      {
+        "id": "G-GENAI-CONTROL",
+        "status": "manual",
+        "points": 0,
+        "max_points": 0,
+        "evidence": "Check Search Console > Settings > Search generative AI control",
+        "source_url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+        "evidence_level": "google-official"
+      }
+    ]
+  },
+  "checks": {
+    "robots_txt": {
+      "score": 14,
+      "max": 14,
+      "passed": true,
+      "details": {
+        "found": true,
+        "bots_allowed": [
+          "GPTBot",
+          "OAI-SearchBot",
+          "ChatGPT-User",
+          "ClaudeBot",
+          "Claude-SearchBot",
+          "Claude-User",
+          "PerplexityBot",
+          "Perplexity-User",
+          "Googlebot",
+          "Google-Extended",
+          "Google-CloudVertexBot",
+          "Bingbot",
+          "Applebot-Extended",
+          "cohere-ai",
+          "DuckAssistBot",
+          "Bytespider",
+          "meta-externalagent",
+          "Meta-ExternalFetcher",
+          "facebookexternalhit",
+          "Amazonbot",
+          "AI2Bot",
+          "AI2Bot-Dolma",
+          "xAI-Bot",
+          "Applebot",
+          "PetalBot",
+          "YouBot",
+          "CCBot"
+        ],
+        "bots_missing": [],
+        "bots_blocked": [],
+        "bots_partial": [],
+        "citation_bots_ok": true,
+        "crawl_delay": null,
+        "citation_bots_explicit": false,
+        "sitemaps": [
+          "https://pillaojuegos.com/sitemap.xml"
+        ],
+        "status_code": 200
+      }
+    },
+    "llms_txt": {
+      "score": 5,
+      "max": 6,
+      "passed": true,
+      "details": {
+        "found": true,
+        "has_h1": true,
+        "has_description": true,
+        "has_sections": true,
+        "has_links": true,
+        "word_count": 3125,
+        "has_full": false,
+        "sections_count": 5,
+        "links_count": 154,
+        "has_blockquote": true,
+        "has_optional_section": true,
+        "companion_files_hint": false,
+        "validation_warnings": [],
+        "blocked_by_cdn": false
+      }
+    },
+    "schema_jsonld": {
+      "score": 14,
+      "max": 14,
+      "passed": true,
+      "details": {
+        "has_website": true,
+        "has_webapp": false,
+        "has_faq": true,
+        "has_visible_faq": true,
+        "found_types": [
+          "WebSite",
+          "Organization",
+          "WebPage",
+          "FAQPage"
+        ]
+      }
+    },
+    "meta_tags": {
+      "score": 11,
+      "max": 11,
+      "passed": true,
+      "details": {
+        "has_title": true,
+        "has_description": true,
+        "has_canonical": true,
+        "has_og_title": true,
+        "has_og_description": true,
+        "has_og_image": true,
+        "og_type": "website",
+        "title_text": "Pillaojuegos \u00b7 Pillao Juegos: comparador de precios de videojuegos",
+        "description_text": "Pillao Juegos: comparador de precios de videojuegos. Compara juegos digitales, en disco y de segunda mano en m\u00e1s de 40 tiendas espa\u00f1olas y encuentra el m\u00e1s barato.",
+        "description_length": 163,
+        "title_length": 66,
+        "canonical_url": "https://pillaojuegos.com/",
+        "x_robots_noindex": false,
+        "x_robots_tag": "",
+        "has_noai": false,
+        "noai_value": ""
+      }
+    },
+    "content": {
+      "score": 9,
+      "max": 14,
+      "passed": true,
+      "details": {
+        "has_h1": true,
+        "heading_count": 6,
+        "has_numbers": false,
+        "has_links": true,
+        "word_count": 881,
+        "h1_text": "Juegos",
+        "numbers_count": 1,
+        "external_links_count": 3,
+        "has_heading_hierarchy": true,
+        "has_lists_or_tables": false,
+        "has_front_loading": false,
+        "images_alt_ok": true
+      }
+    },
+    "signals": {
+      "score": 6,
+      "max": 6,
+      "passed": true,
+      "details": {
+        "has_lang": true,
+        "lang_value": "es",
+        "has_rss": true,
+        "rss_url": "https://pillaojuegos.com/chollos/feed.xml",
+        "has_freshness": true,
+        "freshness_date": "2026-12-09T05:29:09.462Z",
+        "freshness_valid": true
+      }
+    },
+    "ai_discovery": {
+      "score": 2,
+      "max": 3,
+      "passed": true,
+      "details": {
+        "has_well_known_ai": true,
+        "has_summary": true,
+        "has_faq": true,
+        "has_service": false,
+        "summary_valid": true,
+        "faq_count": 0,
+        "endpoints_found": 3,
+        "has_webmcp_declaration": false,
+        "webmcp_declared_tool_count": 0,
+        "has_markdown": false
+      }
+    },
+    "brand_entity": {
+      "score": 8,
+      "max": 12,
+      "passed": true,
+      "details": {
+        "brand_name_consistent": true,
+        "names_found": [
+          "Juegos",
+          "Pillaojuegos",
+          "Pillao Juegos",
+          "Pillao Juegos",
+          "Pillao"
+        ],
+        "primary_name": "Pillao Juegos",
+        "schema_desc_matches_meta": true,
+        "kg_pillar_count": 1,
+        "kg_pillar_urls": [
+          "https://www.linkedin.com/company/pillaojuegos/"
+        ],
+        "has_wikipedia": false,
+        "has_wikidata": false,
+        "has_linkedin": true,
+        "has_crunchbase": false,
+        "has_about_link": false,
+        "has_contact_info": true,
+        "has_geo_schema": false,
+        "has_hreflang": true,
+        "hreflang_count": 19,
+        "faq_depth": 6,
+        "has_recent_articles": false
+      }
+    },
+    "google_ai": {
+      "score": 19,
+      "max": 20,
+      "passed": true,
+      "details": {
+        "checked": true,
+        "points": 19,
+        "max_points": 20,
+        "final_url": "https://pillaojuegos.com/",
+        "redirect_hops": 0,
+        "checks": [
+          {
+            "id": "G-INDEX",
+            "status": "pass",
+            "points": 5,
+            "max_points": 5,
+            "evidence": "HTTP 200, indexable, Googlebot allowed",
+            "source_url": "https://developers.google.com/search/docs/essentials/technical",
+            "evidence_level": "google-official"
+          },
+          {
+            "id": "G-SNIPPET",
+            "status": "pass",
+            "points": 5,
+            "max_points": 5,
+            "evidence": "No snippet restrictions",
+            "source_url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+            "evidence_level": "google-official"
+          },
+          {
+            "id": "G-CANONICAL",
+            "status": "pass",
+            "points": 3,
+            "max_points": 3,
+            "evidence": "One absolute canonical matching the final URL",
+            "source_url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+            "evidence_level": "google-official"
+          },
+          {
+            "id": "G-DATES",
+            "status": "pass",
+            "points": 2,
+            "max_points": 2,
+            "evidence": "Visible date consistent with structured data",
+            "source_url": "https://developers.google.com/search/docs/appearance/publication-dates",
+            "evidence_level": "google-official"
+          },
+          {
+            "id": "G-BYLINE",
+            "status": "warn",
+            "points": 1,
+            "max_points": 2,
+            "evidence": "No author found: Google asks 'who created the content'",
+            "source_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+            "evidence_level": "heuristic"
+          },
+          {
+            "id": "G-LINKS",
+            "status": "pass",
+            "points": 1,
+            "max_points": 1,
+            "evidence": "10 crawlable <a href> links",
+            "source_url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+            "evidence_level": "google-official"
+          },
+          {
+            "id": "G-VIEWPORT",
+            "status": "pass",
+            "points": 1,
+            "max_points": 1,
+            "evidence": "meta viewport present",
+            "source_url": "https://developers.google.com/search/docs/appearance/page-experience",
+            "evidence_level": "google-official"
+          },
+          {
+            "id": "G-SITEMAP",
+            "status": "pass",
+            "points": 1,
+            "max_points": 1,
+            "evidence": "Sitemap declared: https://pillaojuegos.com/sitemap.xml",
+            "source_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+            "evidence_level": "google-official"
+          },
+          {
+            "id": "G-GENAI-CONTROL",
+            "status": "manual",
+            "points": 0,
+            "max_points": 0,
+            "evidence": "Check Search Console > Settings > Search generative AI control",
+            "source_url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+            "evidence_level": "google-official"
+          }
+        ]
+      }
+    }
+  },
+  "score_breakdown": {
+    "robots": 14,
+    "llms": 5,
+    "schema": 14,
+    "meta": 11,
+    "content": 9,
+    "signals": 6,
+    "ai_discovery": 2,
+    "brand_entity": 8,
+    "negative_penalty": -3,
+    "google_ai": 19
+  },
+  "recommendations": [
+    "[G-BYLINE] No author found: Google asks 'who created the content' \u2014 https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+    "Front-load key information in the first 30% of content for AI snippet selection",
+    "Add more sameAs links to Knowledge Graph pillars (currently 1/4: Wikipedia, Wikidata, LinkedIn, Crunchbase)",
+    "Add a visible /about or /chi-siamo link to build trust signals for AI",
+    "Keyword stuffing detected: 'solo' at 3.9% density \u2014 diversify vocabulary",
+    "Incomplete WebPage schema: add required fields name (see schema.org/WebPage for the full spec)",
+    "Add numerical data and concrete statistics",
+    "Create /ai/service.json to describe service capabilities for AI",
+    "Add descriptive labels to forms (label, aria-label) to make them usable by AI agents",
+    "Consider adding WebMCP toolname/tooldescription attributes to interactive elements for Chrome AI agent support"
+  ],
+  "recommendations_by_category": {
+    "google_ai": [
+      "[G-BYLINE] No author found: Google asks 'who created the content' \u2014 https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+    ],
+    "content": [
+      "Front-load key information in the first 30% of content for AI snippet selection",
+      "Add numerical data and concrete statistics"
+    ],
+    "brand_entity": [
+      "Add more sameAs links to Knowledge Graph pillars (currently 1/4: Wikipedia, Wikidata, LinkedIn, Crunchbase)",
+      "Add a visible /about or /chi-siamo link to build trust signals for AI"
+    ],
+    "other": [
+      "Keyword stuffing detected: 'solo' at 3.9% density \u2014 diversify vocabulary",
+      "Add descriptive labels to forms (label, aria-label) to make them usable by AI agents",
+      "Consider adding WebMCP toolname/tooldescription attributes to interactive elements for Chrome AI agent support"
+    ],
+    "schema": [
+      "Incomplete WebPage schema: add required fields name (see schema.org/WebPage for the full spec)"
+    ],
+    "ai_discovery": [
+      "Create /ai/service.json to describe service capabilities for AI"
+    ]
+  },
+  "webmcp": {
+    "readiness_level": "basic",
+    "agent_ready": false,
+    "has_register_tool": false,
+    "has_tool_attributes": false,
+    "tool_count": 0,
+    "has_potential_action": true,
+    "potential_actions": [
+      "SearchAction"
+    ],
+    "has_labeled_forms": false,
+    "labeled_forms_count": 0,
+    "has_openapi": false,
+    "has_webmcp_declaration": false,
+    "declared_tool_count": 0
+  },
+  "negative_signals": {
+    "severity": "medium",
+    "signals_found": 3,
+    "cta_density_high": false,
+    "cta_count": 0,
+    "has_popup_signals": true,
+    "is_thin_content": false,
+    "empty_links_count": 0,
+    "has_empty_links": false,
+    "broken_links_count": null,
+    "has_broken_links": null,
+    "broken_link_samples": [],
+    "links_checked_count": 0,
+    "links_check_truncated": false,
+    "has_keyword_stuffing": true,
+    "has_author_signal": false,
+    "boilerplate_ratio": 0.45,
+    "has_mixed_signals": false
+  },
+  "cdn_check": {
+    "checked": true,
+    "browser_status": 200,
+    "browser_content_length": 280989,
+    "bot_results": [
+      {
+        "bot": "GPTBot",
+        "status": 200,
+        "content_length": 280989,
+        "blocked": false,
+        "challenge_detected": false
+      },
+      {
+        "bot": "OAI-SearchBot",
+        "status": 200,
+        "content_length": 280989,
+        "blocked": false,
+        "challenge_detected": false
+      },
+      {
+        "bot": "PerplexityBot",
+        "status": 200,
+        "content_length": 280989,
+        "blocked": false,
+        "challenge_detected": false
+      },
+      {
+        "bot": "Claude-SearchBot",
+        "status": 200,
+        "content_length": 280989,
+        "blocked": false,
+        "challenge_detected": false
+      },
+      {
+        "bot": "Googlebot",
+        "status": 200,
+        "content_length": 280989,
+        "blocked": false,
+        "challenge_detected": false
+      },
+      {
+        "bot": "Applebot",
+        "status": 200,
+        "content_length": 280989,
+        "blocked": false,
+        "challenge_detected": false
+      }
+    ],
+    "any_blocked": false,
+    "block_pattern": "none",
+    "cdn_detected": "cloudflare",
+    "cdn_headers": {
+      "cf-ray": "a6749c900a152578-IAD",
+      "cf-cache-status": "HIT",
+      "server": "cloudflare"
+    },
+    "error": ""
+  },
+  "js_rendering": {
+    "checked": true,
+    "raw_word_count": 872,
+    "raw_heading_count": 6,
+    "has_empty_root": false,
+    "has_noscript_content": false,
+    "framework_detected": "",
+    "js_dependent": false,
+    "details": "872 words and 6 headings found in raw HTML. Content is accessible without JavaScript."
+  },
+  "multimodal": {
+    "checked": true,
+    "total_images": 0,
+    "images_with_alt": 0,
+    "alt_coverage": 0.0,
+    "caption_count": 0,
+    "has_video": false,
+    "video_count": 0,
+    "has_video_schema": false,
+    "has_video_captions": false,
+    "has_audio": false,
+    "has_audio_schema": false,
+    "has_transcript": false,
+    "readiness_level": "none"
+  },
+  "trust_stack": {
+    "checked": true,
+    "technical": {
+      "name": "technical",
+      "label": "Technical Trust",
+      "score": 4,
+      "max_score": 5,
+      "signals_found": [
+        "HTTPS",
+        "HSTS",
+        "X-Frame-Options"
+      ],
+      "signals_missing": [
+        "Content-Security-Policy header missing"
+      ],
+      "details": {}
+    },
+    "identity": {
+      "name": "identity",
+      "label": "Identity Trust",
+      "score": 3,
+      "max_score": 5,
+      "signals_found": [
+        "Brand name consistent",
+        "Contact info",
+        "Organization schema"
+      ],
+      "signals_missing": [
+        "No about page link found",
+        "No author attribution found"
+      ],
+      "details": {}
+    },
+    "social": {
+      "name": "social",
+      "label": "Social Trust",
+      "score": 4,
+      "max_score": 5,
+      "signals_found": [
+        "sameAs links (3)",
+        "Multiple sameAs (3+)",
+        "KG pillars (1/4)",
+        "Social profiles (tiktok.com)"
+      ],
+      "signals_missing": [
+        "No reviews or testimonials found"
+      ],
+      "details": {}
+    },
+    "academic": {
+      "name": "academic",
+      "label": "Academic Trust",
+      "score": 0,
+      "max_score": 5,
+      "signals_found": [],
+      "signals_missing": [
+        "Few or no statistics/numbers in content",
+        "Few external source links",
+        "No links to authoritative sources (DOI, PubMed, Scholar)",
+        "No References/Sources section",
+        "No original research data patterns"
+      ],
+      "details": {
+        "authoritative_domains": [],
+        "statistics_count": 0,
+        "numbers_count": 1
+      }
+    },
+    "consistency": {
+      "name": "consistency",
+      "label": "Consistency Trust",
+      "score": 5,
+      "max_score": 5,
+      "signals_found": [
+        "Brand name consistent across title/H1/schema",
+        "No mixed signals",
+        "Schema description matches meta",
+        "dateModified present"
+      ],
+      "signals_missing": [],
+      "details": {}
+    },
+    "composite_score": 16,
+    "grade": "C",
+    "trust_level": "medium"
+  },
+  "prompt_injection": {
+    "checked": true,
+    "hidden_text_found": false,
+    "hidden_text_count": 0,
+    "hidden_text_samples": [],
+    "invisible_unicode_found": false,
+    "invisible_unicode_count": 0,
+    "llm_instruction_found": false,
+    "llm_instruction_count": 0,
+    "llm_instruction_samples": [],
+    "html_comment_injection_found": false,
+    "html_comment_injection_count": 0,
+    "html_comment_samples": [],
+    "monochrome_text_found": false,
+    "monochrome_text_count": 0,
+    "microfont_found": false,
+    "microfont_count": 0,
+    "data_attr_injection_found": false,
+    "data_attr_injection_count": 0,
+    "data_attr_samples": [],
+    "aria_hidden_injection_found": false,
+    "aria_hidden_injection_count": 0,
+    "aria_hidden_samples": [],
+    "ugc_surface_found": false,
+    "ugc_surface_samples": [],
+    "ugc_injection_risk": false,
+    "patterns_found": 0,
+    "severity": "clean",
+    "risk_level": "none"
+  },
+  "rag_chunk": {
+    "checked": true,
+    "total_sections": 5,
+    "sections_in_range": 0,
+    "avg_section_words": 58.6,
+    "has_definition_opening": false,
+    "heading_as_boundary_ratio": 1.2,
+    "anchor_sentences": 30,
+    "chunk_readiness_score": 53
+  },
+  "embedding_proximity": {
+    "checked": true,
+    "skipped_reason": "sentence-transformers not installed (pip install geo-optimizer-skill[embedding])",
+    "model_name": "",
+    "query_scores": [],
+    "avg_similarity": 0.0,
+    "top_similarity": 0.0,
+    "retrievable_chunks": 0,
+    "total_chunks": 0
+  },
+  "content_decay": {
+    "checked": true,
+    "signals": [
+      {
+        "decay_type": "price",
+        "text": "m\u00e1ximo Sin l\u00edmite 5 \u20ac 100 \u20ac Tus datos La web",
+        "estimated_stale_days": 180,
+        "suggestion": "Add 'pricing as of [date]' or link to live pricing page"
+      }
+    ],
+    "earliest_decay_days": 180,
+    "decay_risk": "low",
+    "evergreen_score": 97
+  },
+  "platform_citation": {
+    "checked": true,
+    "platforms": [
+      {
+        "platform": "chatgpt",
+        "score": 65,
+        "strengths": [
+          "GPTBot allowed in robots.txt",
+          "llms.txt present",
+          "FAQ schema present",
+          "Well-structured content",
+          "Organization schema present"
+        ],
+        "recommendations": []
+      },
+      {
+        "platform": "perplexity",
+        "score": 75,
+        "strengths": [
+          "PerplexityBot allowed",
+          "llms.txt with links",
+          "Content freshness signals present",
+          "Substantial content depth",
+          "External links for source diversity",
+          "RSS feed available"
+        ],
+        "recommendations": []
+      },
+      {
+        "platform": "google_ai",
+        "score": 72,
+        "strengths": [
+          "Googlebot allowed (feeds Search and AI Overviews)",
+          "Complete meta tags",
+          "Open Graph tags present",
+          "Quality content structure",
+          "Content freshness signals present",
+          "Content available without JS (SSR-safe)",
+          "sameAs links for authority signals"
+        ],
+        "recommendations": [
+          "Add more schema types for richer structured data",
+          "Add descriptive alt text to images"
+        ]
+      }
+    ]
+  },
+  "context_window": {
+    "checked": true,
+    "total_words": 872,
+    "total_tokens_estimate": 1133,
+    "front_loaded_ratio": 0.0,
+    "key_info_tokens": 0,
+    "filler_ratio": 0.0,
+    "optimal_for": [
+      "perplexity",
+      "chatgpt",
+      "claude"
+    ],
+    "truncation_risk": "low",
+    "context_efficiency_score": 40
+  },
+  "instruction_readiness": {
+    "checked": true,
+    "labeled_buttons": 72,
+    "unlabeled_buttons": 0,
+    "action_clarity_score": 100,
+    "total_inputs": 11,
+    "labeled_inputs": 10,
+    "typed_inputs": 11,
+    "form_readability_score": 94,
+    "nav_links": 10,
+    "stateful_urls": true,
+    "has_aria_live": true,
+    "has_error_roles": false,
+    "readiness_score": 88,
+    "readiness_level": "advanced"
+  },
+  "http_status": 200,
+  "page_size": 280989,
+  "audit_duration_ms": 3003
+}

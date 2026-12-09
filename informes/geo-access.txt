@@ -1,0 +1,20 @@
+
+⚠️  Agent Access Audit: https://pillaojuegos.com
+   Status: PARTIAL
+
+
+⚠️  Warnings:
+   • Heavy initial HTML: 281KB, of which 240KB inline scripts/styles (target: under 200KB; moving inline payloads to external files usually fixes it — a crawler that stops reading early may miss content)
+
+✅ Passing:
+   • Fast server response: 244ms TTFB
+   • robots.txt allows AI bots
+   • No CDN challenge detected for AI bots
+   • Content accessible without JavaScript
+   • No noai/noimageai directives found
+   • AI discovery: 3/4 endpoints found
+
+   AI Discovery score: 3/4
+   TTFB: 244ms
+   Page weight (HTML): 281KB
+

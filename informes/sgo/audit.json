@@ -1,0 +1,163 @@
+{
+  "url": "https://pillaojuegos.com",
+  "robots_status": 200,
+  "robots": {
+    "Googlebot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "Bingbot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "OAI-SearchBot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "ChatGPT-User": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "Claude-SearchBot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "Claude-User": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "PerplexityBot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "Perplexity-User": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "GPTBot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "ClaudeBot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "Google-Extended": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    },
+    "CCBot": {
+      "/": true,
+      "/juego/grand-theft-auto-vi/": true,
+      "/chollos/": true,
+      "/de/": true,
+      "/latam/": true
+    }
+  },
+  "robots_findings": [],
+  "pages": {
+    "/": {
+      "url": "https://pillaojuegos.com/",
+      "status": 200,
+      "status_by_ua": {
+        "Googlebot": 200,
+        "OAI-SearchBot": 200,
+        "PerplexityBot": 200,
+        "Claude-SearchBot": 200,
+        "Browser": 200
+      },
+      "words": 818,
+      "script_tags": 1,
+      "likely_spa_shell": false
+    },
+    "/juego/grand-theft-auto-vi/": {
+      "url": "https://pillaojuegos.com/juego/grand-theft-auto-vi/",
+      "status": 200,
+      "status_by_ua": {
+        "Googlebot": 200,
+        "OAI-SearchBot": 200,
+        "PerplexityBot": 200,
+        "Claude-SearchBot": 200,
+        "Browser": 200
+      },
+      "words": 652,
+      "script_tags": 1,
+      "likely_spa_shell": false
+    },
+    "/chollos/": {
+      "url": "https://pillaojuegos.com/chollos/",
+      "status": 429,
+      "status_by_ua": {
+        "Googlebot": 429,
+        "OAI-SearchBot": 429,
+        "PerplexityBot": 429,
+        "Claude-SearchBot": 429,
+        "Browser": 429
+      },
+      "words": 85,
+      "script_tags": 1,
+      "likely_spa_shell": true
+    },
+    "/de/": {
+      "url": "https://pillaojuegos.com/de/",
+      "status": 429,
+      "status_by_ua": {
+        "Googlebot": 429,
+        "OAI-SearchBot": 429,
+        "PerplexityBot": 429,
+        "Claude-SearchBot": 200,
+        "Browser": 429
+      },
+      "words": 85,
+      "script_tags": 1,
+      "likely_spa_shell": true
+    },
+    "/latam/": {
+      "url": "https://pillaojuegos.com/latam/",
+      "status": 429,
+      "status_by_ua": {
+        "Googlebot": 200,
+        "OAI-SearchBot": 429,
+        "PerplexityBot": 429,
+        "Claude-SearchBot": 429,
+        "Browser": 429
+      },
+      "words": 85,
+      "script_tags": 1,
+      "likely_spa_shell": true
+    }
+  }
+}

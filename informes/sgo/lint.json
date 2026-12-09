@@ -1,0 +1,105 @@
+{
+  "/": {
+    "sections": 2,
+    "answer_first_score": 0.5,
+    "vague_openers": 0,
+    "eeat": {
+      "author": null,
+      "author_visible": false,
+      "dates_visible": true,
+      "has_schema_dates": false
+    },
+    "claims": [
+      "Error 1015 Ray ID: a6749cd9fb69da52 \u2022 2026-12-09 14:13:49 UTC You are being rate limited What happened?",
+      "Cloudflare Ray ID: a6749cd9fb69da52 \u2022 Your IP: Click to reveal 128.",
+      "85.",
+      "191."
+    ],
+    "findings": [
+      "answer-first score 0.50 below 0.8: open each section with a direct 40-60 word answer",
+      "no visible real author; add byline, bio and matching schema author"
+    ]
+  },
+  "/juego/grand-theft-auto-vi/": {
+    "sections": 2,
+    "answer_first_score": 0.5,
+    "vague_openers": 0,
+    "eeat": {
+      "author": null,
+      "author_visible": false,
+      "dates_visible": true,
+      "has_schema_dates": false
+    },
+    "claims": [
+      "Error 1015 Ray ID: a6749cda4a6d2552 \u2022 2026-12-09 14:13:49 UTC You are being rate limited What happened?",
+      "Cloudflare Ray ID: a6749cda4a6d2552 \u2022 Your IP: Click to reveal 128.",
+      "85.",
+      "191."
+    ],
+    "findings": [
+      "answer-first score 0.50 below 0.8: open each section with a direct 40-60 word answer",
+      "no visible real author; add byline, bio and matching schema author"
+    ]
+  },
+  "/chollos/": {
+    "sections": 2,
+    "answer_first_score": 0.5,
+    "vague_openers": 0,
+    "eeat": {
+      "author": null,
+      "author_visible": false,
+      "dates_visible": true,
+      "has_schema_dates": false
+    },
+    "claims": [
+      "Error 1015 Ray ID: a6749cda8e310c3d \u2022 2026-12-09 14:13:49 UTC You are being rate limited What happened?",
+      "Cloudflare Ray ID: a6749cda8e310c3d \u2022 Your IP: Click to reveal 128.",
+      "85.",
+      "191."
+    ],
+    "findings": [
+      "answer-first score 0.50 below 0.8: open each section with a direct 40-60 word answer",
+      "no visible real author; add byline, bio and matching schema author"
+    ]
+  },
+  "/de/": {
+    "sections": 5,
+    "answer_first_score": 0.2,
+    "vague_openers": 0,
+    "eeat": {
+      "author": null,
+      "author_visible": false,
+      "dates_visible": false,
+      "has_schema_dates": false
+    },
+    "claims": [
+      "Nur vorr\u00e4tig H\u00f6chstpreis Ohne Limit 5 \u20ac 100 \u20ac Deine Daten Die Seite liest precios.",
+      "Die Preise sind Richtwerte und werden mehrmals t\u00e4glich aktualisiert ( Letzte Aktualisierung : 9 dic, 07:42 ): Es gilt immer der Preis des jeweiligen Shops."
+    ],
+    "findings": [
+      "answer-first score 0.20 below 0.8: open each section with a direct 40-60 word answer",
+      "no visible real author; add byline, bio and matching schema author",
+      "no visible published/updated date; show dates that match schema"
+    ]
+  },
+  "/latam/": {
+    "sections": 5,
+    "answer_first_score": 0.2,
+    "vague_openers": 0,
+    "eeat": {
+      "author": null,
+      "author_visible": false,
+      "dates_visible": false,
+      "has_schema_dates": false
+    },
+    "claims": [
+      "Solo con stock Precio m\u00e1ximo Sin l\u00edmite 5 \u20ac 100 \u20ac Tus datos La web lee precios.",
+      "Los precios son orientativos y se actualizan varias veces al d\u00eda ( \u00faltima actualizaci\u00f3n : 9 dic, 07:00 ): el precio v\u00e1lido es siempre el de cada tienda."
+    ],
+    "findings": [
+      "answer-first score 0.20 below 0.8: open each section with a direct 40-60 word answer",
+      "no visible real author; add byline, bio and matching schema author",
+      "no visible published/updated date; show dates that match schema"
+    ]
+  }
+}
