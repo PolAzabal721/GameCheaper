@@ -1,0 +1,64 @@
+// Fotos comprimidas: cada foto nueva de un juego (de cualquier tienda o del catálogo) se baja una vez, se pasa a WebP
+// de como mucho 460 px y calidad 70, y se sirve desde pillaojuegos.com/img/<huella>.webp (R2, guardada un año en el navegador).
+// Así la web no carga fotos de 100-300 KB de las tiendas, sino de 10-25 KB, y siempre del mismo sitio.
+// Uso (en «Publicar web», antes de construir): node scripts/fotos.mjs
+// - .fotos/mapa.json: foto original → huella ("" si no se pudo bajar; se reintenta pasados 7 días).
+// - .fotos/img/<huella>.webp: las comprimidas en esta ejecución (las sube scripts/cf_r2.sh a R2, carpeta img/; las de antes ya están allí).
+// Solo trabaja FOTOS_MIN minutos como mucho (por defecto 6): lo que no le da tiempo, en la próxima publicación.
+import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
+const DIR = join(RAIZ, ".fotos"), IMG = join(DIR, "img"), MAPA = join(DIR, "mapa.json");
+const FIN = Date.now() + (+(process.env.FOTOS_MIN || 6)) * 60000;
+const ANCHO = 460, CALIDAD = 70, A_LA_VEZ = 16, REINTENTO = 7 * 86400000;
+
+let sharp; try { sharp = (await import("sharp")).default; } catch { console.log("Fotos: sin «sharp», no se comprime nada esta vez"); process.exit(0); }
+
+// Steam («s:», «sc:») y Microsoft ya se piden pequeñas a su servidor (y la web elige entre varias de Steam): esas no se tocan
+export function urlFoto(v) {
+  if (!v || !/^https:\/\//.test(v) || /pillaojuegos\.com\/img\/|steamstatic\.com|store-images\.s-microsoft\.com/.test(v)) return null;
+  return v;
+}
+
+await mkdir(IMG, { recursive: true });
+let mapa = {}; try { mapa = JSON.parse(await readFile(MAPA, "utf8")); } catch {}
+// Las ya comprimidas están en R2 (las sube cf_r2.sh); aquí solo se guarda el mapa (caché de Actions), y en .fotos/img quedan las nuevas de esta vez
+const hechas = new Set(Object.values(mapa).filter((h) => /^[0-9a-f]{16}$/.test(h)));
+
+// Todas las fotos de todos los países (archivo a archivo, para no llenar la memoria), las más buscadas primero
+const pend = new Map();
+const archivos = (await readdir(RAIZ)).filter((f) => /^precios(-[a-z]+)?(-\d+)?\.json$/.test(f)).sort();
+for (const f of archivos) {
+  let d; try { d = JSON.parse(await readFile(join(RAIZ, f), "utf8")); } catch { continue; }
+  for (const j of d.juegos || []) for (const v of [j.img, j.cov]) {
+    if (!v || pend.has(v)) continue;
+    const m = mapa[v];
+    if (m && hechas.has(m)) continue;                                   // ya está
+    if (m && m.startsWith("x") && Date.now() - +m.slice(1) < REINTENTO) continue;   // falló hace poco
+    if (urlFoto(v)) pend.set(v, j.pop || 99999);
+  }
+}
+const cola = [...pend.entries()].sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+console.log(`Fotos: ${Object.keys(mapa).length} conocidas, ${hechas.size} comprimidas, ${cola.length} nuevas por hacer`);
+
+let ok = 0, mal = 0, antes = 0, despues = 0;
+async function una(v) {
+  const u = urlFoto(v);
+  try {
+    const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Pillao-fotos/1.0; +https://pillaojuegos.com)" }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok || !/^image\//.test(r.headers.get("content-type") || "image/")) throw new Error("HTTP " + r.status);
+    const buf = Buffer.from(await r.arrayBuffer());
+    const out = await sharp(buf, { failOn: "none" }).rotate().resize({ width: ANCHO, height: ANCHO, fit: "inside", withoutEnlargement: true }).webp({ quality: CALIDAD, effort: 4 }).toBuffer();
+    const h = createHash("sha1").update(out).digest("hex").slice(0, 16);
+    if (!hechas.has(h)) { await writeFile(join(IMG, h + ".webp"), out); hechas.add(h); }
+    mapa[v] = h; ok++; antes += buf.length; despues += out.length;
+  } catch { mapa[v] = "x" + Date.now(); mal++; }
+}
+for (let i = 0; i < cola.length && Date.now() < FIN; i += A_LA_VEZ) await Promise.all(cola.slice(i, i + A_LA_VEZ).map(una));
+
+await writeFile(MAPA, JSON.stringify(mapa));
+console.log(`Fotos: ${ok} comprimidas (${Math.round(antes / 1024)} KB → ${Math.round(despues / 1024)} KB), ${mal} sin poder bajar, ${Math.max(0, cola.length - ok - mal)} para la próxima`);

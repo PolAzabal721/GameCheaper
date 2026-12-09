@@ -41,6 +41,19 @@ jobs:
           node-version: 22
       - name: Instalar el minificador
         run: npm i --no-save --no-audit --no-fund esbuild@0.24.2 >/dev/null 2>&1 || echo "Sin esbuild, las páginas salen sin minificar"
+      # Fotos comprimidas: las nuevas de las tiendas se bajan una vez, se pasan a WebP pequeño y van a R2 (pillaojuegos.com/img/…)
+      - name: Mapa de fotos comprimidas (caché)
+        uses: actions/cache/restore@v4
+        with:
+          path: .fotos/mapa.json
+          key: fotos1-${{ github.run_id }}
+          restore-keys: fotos1-
+      - name: Comprimir las fotos nuevas
+        continue-on-error: true
+        timeout-minutes: 9
+        run: |
+          npm i --no-save --no-audit --no-fund sharp@0.33.5 >/dev/null 2>&1 || echo "Sin sharp: las fotos se quedan como están"
+          FOTOS_MIN=6 node --max-old-space-size=8192 scripts/fotos.mjs
       - name: Construir
         run: node --max-old-space-size=12288 scripts/paginas.mjs
       # Cloudflare: páginas en paquetes en R2, índices de búsqueda de la portada y el Worker. Si algo falla, la publicación sigue
@@ -64,6 +77,13 @@ jobs:
           (cd cloudflare && npx -y wrangler@4.86.0 deploy 2>&1 | tail -6)
           bash scripts/cf_r2.sh
           rm -rf cloudflare/assets _r2
+      # El mapa solo se guarda si las fotos nuevas han llegado a R2 (si no, la próxima vez se vuelven a hacer)
+      - name: Guardar el mapa de fotos comprimidas
+        if: steps.cfsubir.outcome == 'success' && hashFiles('.fotos/mapa.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .fotos/mapa.json
+          key: fotos1-${{ github.run_id }}
       - name: Aviso si Cloudflare no se ha actualizado
         if: steps.cf.outcome == 'failure' || steps.cfsubir.outcome == 'failure'
         run: echo "::warning::Cloudflare NO se ha actualizado en esta publicación (sigue la versión anterior). Mira el paso «Cloudflare - preparar» o «subir»."

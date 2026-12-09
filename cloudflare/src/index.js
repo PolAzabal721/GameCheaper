@@ -165,6 +165,7 @@ function desdeLaWeb(req, url) {
 const SEGURIDAD = { "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "strict-transport-security": "max-age=31536000", "referrer-policy": "strict-origin-when-cross-origin" };
 const cabeceras = (k, extra = {}) => ({ "content-type": tipo(k), "cache-control": "max-age=600", "x-pillao": "cf", ...SEGURIDAD, ...extra });
 
+const cuerpoF = (req, b) => req.method === "HEAD" ? null : b;
 export default {
   async fetch(req, env, ctx) {
     if (req.method !== "GET" && req.method !== "HEAD") return new Response("Método no permitido", { status: 405 });
@@ -172,6 +173,12 @@ export default {
     // Como GitHub Pages: www.pillaojuegos.com → pillaojuegos.com
     if (url.hostname.startsWith("www.")) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
     let ruta; try { ruta = decodeURIComponent(url.pathname).replace(/^\/+/, ""); } catch { return new Response("Dirección no válida", { status: 400 }); }
+    // Fotos comprimidas (scripts/fotos.mjs): en R2, carpeta img/; su nombre es su contenido, así que no caducan
+    if (/^img\/[0-9a-f]{16}\.webp$/.test(ruta)) {
+      const o = await env.WEB.get(ruta);
+      if (!o) return new Response("No encontrada", { status: 404, headers: { "cache-control": "max-age=300" } });
+      return new Response(cuerpoF(req, o.body), { headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" } });
+    }
     const m = await manifiesto(env);
     if (!m) return new Response("La web se está publicando. Vuelve a intentarlo en un minuto.", { status: 503, headers: { "retry-after": "60" } });
     const cuerpo = (b) => req.method === "HEAD" ? null : b;

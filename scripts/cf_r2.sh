@@ -15,6 +15,8 @@ aws $E s3 sync _r2/p s3://$B/p --size-only --no-progress --only-show-errors
 aws $E s3 sync _r2/f s3://$B/f --size-only --no-progress --only-show-errors
 aws $E s3 sync _r2/i s3://$B/i --size-only --no-progress --only-show-errors
 aws $E s3 sync _r2/g s3://$B/g --size-only --no-progress --only-show-errors
+# Fotos comprimidas (scripts/fotos.mjs): solo se suben las nuevas; nunca se borran (la limpieza solo mira p/, f/, i/ y g/)
+[ -d .fotos/img ] && aws $E s3 sync .fotos/img s3://$B/img --size-only --no-progress --only-show-errors --content-type image/webp
 echo "Subido en $(( $(date +%s) - antes )) s"
 rm -f manifest-prev.json; aws $E s3 cp s3://$B/manifest.json manifest-prev.json --only-show-errors 2>/dev/null || true
 [ -s manifest-prev.json ] && aws $E s3 cp manifest-prev.json s3://$B/manifest-prev.json --content-type application/json --only-show-errors

@@ -1112,6 +1112,12 @@ async function main() {
     let puestas = 0;   // las tarjetas regalo no: llevan nuestra foto personalizada
     for (const d of todos) for (const j of d.juegos || []) if (!j.img && !j.cov && j.tipo !== "tarjeta") { const f = fotos.get(j.tipo + "|" + clave(j.titulo)); if (f) { j.img = f[0]; j.cov = f[1]; puestas++; } }
     console.log(`Fotos: ${puestas} juegos sin foto la cogen del mismo juego en otro país`);
+    // Fotos comprimidas (scripts/fotos.mjs): la de la tienda se cambia por la nuestra en WebP (/img/<huella>.webp), mucho más ligera
+    let mapaF = {}; try { mapaF = JSON.parse(readFileSync(join(RAIZ, ".fotos", "mapa.json"), "utf8")); } catch {}
+    let nF = 0;
+    const comp = (v) => { const h = v && mapaF[v]; return h && /^[0-9a-f]{16}$/.test(h) ? (nF++, SITIO + "img/" + h + ".webp") : v; };
+    for (const d of todos) for (const j of d.juegos || []) { if (j.img) j.img = comp(j.img); if (j.cov) j.cov = comp(j.cov); }
+    if (Object.keys(mapaF).length) console.log(`Fotos: ${nF} fotos de tiendas cambiadas por las comprimidas`);
   }
   // Cada país de Latinoamérica: los juegos más populares de /latam/, con precios en su moneda y solo las ofertas que valen en ese país
   const baseL = REGIONES.find((r) => r.id === "latam");
