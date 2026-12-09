@@ -5,7 +5,7 @@
   "use strict";
   var MESES = { en: { ene: "Jan", feb: "Feb", mar: "Mar", abr: "Apr", may: "May", jun: "Jun", jul: "Jul", ago: "Aug", sept: "Sep", sep: "Sep", oct: "Oct", nov: "Nov", dic: "Dec", enero: "January", febrero: "February", marzo: "March", abril: "April", mayo: "May", junio: "June", julio: "July", agosto: "August", septiembre: "September", octubre: "October", noviembre: "November", diciembre: "December" },
     pt: { ene: "jan", feb: "fev", mar: "mar", abr: "abr", may: "mai", jun: "jun", jul: "jul", ago: "ago", sept: "set", sep: "set", oct: "out", nov: "nov", dic: "dez", enero: "janeiro", febrero: "fevereiro", marzo: "março", abril: "abril", mayo: "maio", junio: "junho", julio: "julho", agosto: "agosto", septiembre: "setembro", octubre: "outubro", noviembre: "novembro", diciembre: "dezembro" } };
-  var fecha = function (l) { return function (s) { return String(s).replace(/\b(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de (\d{4})\b/g, function (m, d, mes, a) { return l === "en" ? MESES.en[mes] + " " + d + ", " + a : l === "it" ? d + " " + MESES.it[mes] + " " + a : l === "de" ? d + ". " + MESES.de[mes] + " " + a : l === "fr" ? d + " " + MESES.fr[mes] + " " + a : l === "nl" ? d + " " + MESES.nl[mes] + " " + a : d + " de " + MESES.pt[mes] + " de " + a; }).replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|ene|feb|mar|abr|may|jun|jul|ago|sept|sep|oct|nov|dic)\b/g, function (m) { return (MESES[l] || {})[m] || m; }).replace(/\b(\d{1,2}) de (?=(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|jan|feb|mrt|apr|aug|sep|okt|dec)\b)/g, l === "nl" ? "$1 " : "$1 de "); }; };
+  var fecha = function (l) { return function (s) { return String(s).replace(/\b(\d{1,2}) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de (\d{4})\b/g, function (m, d, mes, a) { return l === "en" ? MESES.en[mes] + " " + d + ", " + a : l === "it" ? d + " " + MESES.it[mes] + " " + a : l === "de" ? d + ". " + MESES.de[mes] + " " + a : l === "fr" ? d + " " + MESES.fr[mes] + " " + a : l === "nl" ? d + " " + MESES.nl[mes] + " " + a : d + " de " + MESES.pt[mes] + " de " + a; }).replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b|(\d\s)(ene|feb|mar|abr|may|jun|jul|ago|sept|sep|oct|nov|dic)\b|\b(ene|feb|mar|abr|may|jun|jul|ago|sept|sep|oct|nov|dic)(?=\.?\s\d)/g, function (m, largo, num, corto, corto2) { var k = largo || corto || corto2; return (num || "") + ((MESES[l] || {})[k] || k); }).replace(/\b(\d{1,2}) de (?=(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|jan|feb|mrt|apr|aug|sep|okt|dec)\b)/g, l === "nl" ? "$1 " : "$1 de "); }; };
 
   // Textos enteros (o trozos entre « · »)
   var EN = {
@@ -618,6 +618,13 @@
       REGLAS[l].push([/^Comparador de VPN en (.+): compara precios y paga lo justo \| Pillao$/, function (m, p) { return pt(T[l][0].replace("$1", pais(p))); }],
         [/^Comparador de antivirus en (.+): compara precios y paga lo justo \| Pillao$/, function (m, p) { return pt(T[l][1].replace("$1", pais(p))); }]); });
   })();
+  // Fecha de los precios de la portada: «Precios del 8 dic» y «Precios de ahora mismo»
+  if (REGLAS.en) REGLAS.en.push([/^Precios del (\d{1,2}) (\w+\.?)$/, "Prices from $1 $2"], [/^Precios de ahora mismo$/, "Prices from just now"]);
+  if (REGLAS.pt) REGLAS.pt.push([/^Precios del (\d{1,2}) (\w+\.?)$/, "Preços de $1 $2"], [/^Precios de ahora mismo$/, "Preços de agora mesmo"]);
+  if (REGLAS.de) REGLAS.de.push([/^Precios del (\d{1,2}) (\w+\.?)$/, "Preise vom $1. $2"], [/^Precios de ahora mismo$/, "Preise von gerade eben"]);
+  if (REGLAS.fr) REGLAS.fr.push([/^Precios del (\d{1,2}) (\w+\.?)$/, "Prix du $1 $2"], [/^Precios de ahora mismo$/, "Prix à l'instant"]);
+  if (REGLAS.it) REGLAS.it.push([/^Precios del (\d{1,2}) (\w+\.?)$/, "Prezzi del $1 $2"], [/^Precios de ahora mismo$/, "Prezzi di adesso"]);
+  if (REGLAS.nl) REGLAS.nl.push([/^Precios del (\d{1,2}) (\w+\.?)$/, "Prijzen van $1 $2"], [/^Precios de ahora mismo$/, "Prijzen van zojuist"]);
   window.PILLAO_TRADUCIR = traducir;
   var LANG = "es-ES", hechos = new WeakMap(), ATTR = ["placeholder", "aria-label", "title"];
   function nodoTexto(n) {
