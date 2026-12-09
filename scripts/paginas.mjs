@@ -1059,7 +1059,7 @@ async function main() {
   let cupAuto = []; try { cupAuto = JSON.parse(await readFile(join(RAIZ, "config", "cupones-auto.json"), "utf8")); } catch {}
   const hoyC = new Date().toISOString().slice(0, 10);
   cupAuto = cupAuto.filter((c) => !c.hasta || c.hasta >= hoyC).map(({ t, c, pct, hasta, para, txt }) => ({ t, c, pct, hasta, para, txt }));
-  const marcas = "<script>" + REGIONES.filter((r) => r.hay).map((r) => `window.${r.marca}=true;`).join("") + `window.PILLAO_CUPONES=${JSON.stringify(cupAuto).replace(/</g, "\\u003c")};` + "</script>\n</head>";
+  const marcas = "<script>" + `window.PILLAO_VER=${JSON.stringify(Date.now().toString(36))};` + REGIONES.filter((r) => r.hay).map((r) => `window.${r.marca}=true;`).join("") + `window.PILLAO_CUPONES=${JSON.stringify(cupAuto).replace(/</g, "\\u003c")};` + "</script>\n</head>";
   await rm(SALIDA, { recursive: true, force: true });
   await mkdir(SALIDA, { recursive: true });
 

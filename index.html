@@ -1471,6 +1471,9 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   // ---------- Modo servidor (web en Cloudflare) ----------
   // La búsqueda y los filtros los calcula el Worker (/api/lista) con el mismo código que esta página, y el navegador no descarga el
   // catálogo entero (21 MB). Si algo falla, se vuelve al modo de siempre: el catálogo entero en el navegador.
+  // Cada publicación lleva su número (window.PILLAO_VER, lo pone scripts/paginas.mjs): los precios se piden con él, así ninguna caché
+  // (del navegador, de una extensión o de un centro de Cloudflare) puede devolver los de una publicación anterior
+  var VER_DATOS = window.PILLAO_VER ? "?v=" + encodeURIComponent(window.PILLAO_VER) : "";
   var MODO_SRV = false, SRV = { info: null, cache: {}, pend: {}, ult: null, extra: [], ini: false };
   var API_SRV = (/(^|\.)pillaojuegos\.com$|\.workers\.dev$/.test(location.hostname) || (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /[?&]api=1/.test(location.search))) && window.fetch ? "/api/" : "";
   var SRV_LIGERO = !!API_SRV;   // con el Worker se empieza por precios-srv.json (100 productos) en vez de precios.json
@@ -1512,7 +1515,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     return n ? JSON.stringify(ov) : "";
   }
   function traerResto(archivo) {
-    return fetch(archivo, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    return fetch(archivo + VER_DATOS, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   }
   function unirResto(r) {
     var v = validar({ juegos: r.juegos || [], tiendas: [], prefijos: r.prefijos });
@@ -1542,7 +1545,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     var est = $("estado"); est.className = "estado"; $("estado-txt").textContent = "Buscando precios…";
     // «no-cache»: el navegador pregunta si hay precios nuevos y solo los descarga si han cambiado
     // Con el Worker (modo servidor) basta la versión ligera; si no está, la de siempre
-    fetch(DATOS_REGION + (SRV_LIGERO ? "precios-srv.json" : "precios.json"), { cache: "no-cache" })
+    fetch(DATOS_REGION + (SRV_LIGERO ? "precios-srv.json" : "precios.json") + VER_DATOS, { cache: "no-cache" })
       .then(function (r) { if (!r.ok) { if (SRV_LIGERO) { SRV_LIGERO = false; leerServidor(manual); return null; } throw new Error("HTTP " + r.status); } return r.json(); })
       .then(function (d) {
         if (!d) return;
@@ -1577,7 +1580,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     var h = hace(datos.actualizado);
     var viejo = Date.now() - Date.parse(datos.actualizado) > 24 * 3600 * 1000;
     est.className = "estado" + (viejo ? " viejo" : "");
-    txt.textContent = h ? "Precios de " + h : "Sin fecha";
+    txt.textContent = h ? (/^el /.test(h) ? "Precios del " + h.slice(3) : "Precios de " + h) : "Sin fecha";
     est.title = datos.actualizado ? "Actualizado: " + new Date(datos.actualizado).toLocaleString("es-ES") : "";
   }
 
