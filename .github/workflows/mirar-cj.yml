@@ -23,6 +23,9 @@ jobs:
           import re
           x=open('l.xml',encoding='utf-8',errors='replace').read()
           print('LINKS', x.count('<link>'))
+          for l in re.findall(r'<link>(.*?)</link>', x, re.S)[:60]:
+            g=lambda t: (re.search('<%s>(.*?)</%s>'%(t,t), l, re.S) or [None,''])[1].strip()
+            print('TODOS', g('link-type'), '|', g('link-name')[:70], '|', g('relationship-status'), '|', g('clickUrl')[:120], '|', g('destination')[:70])
           for l in re.findall(r'<link>(.*?)</link>', x, re.S):
             g=lambda t: (re.search('<%s>(.*?)</%s>'%(t,t), l, re.S) or [None,''])[1].strip()
             (g('coupon-code') or 'code' in g('link-name').lower() or 'gta' in g('link-name').lower()) and print('ENLACE', g('link-id'), '|', g('link-name')[:80], '|', g('coupon-code'), '|', g('promotion-end-date'), '|', g('destination')[:60])
