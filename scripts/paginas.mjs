@@ -1292,9 +1292,12 @@ async function main() {
     `> Comparador de precios de videojuegos para España. Compara ${hechas.length.toLocaleString("es-ES")} juegos, DLC y tarjetas regalo en más de 40 tiendas ` +
     "(digitales, en disco y de segunda mano) para PC, PlayStation, Xbox y Nintendo Switch. Se actualiza varias veces al día y guarda el precio mínimo histórico. No vende nada: enlaza a la tienda más barata.", "",
     "Datos útiles:", "- El precio válido es siempre el de la tienda; algunos enlaces son de afiliado (la tienda puede pagar una comisión sin coste para el comprador).",
-    "- Hay versiones por país: /de/, /fr/, /it/, /pt/, /be/, /nl/, /uk/, /us/ y /latam/.", "",
+    "- Hay versiones por país: /de/, /fr/, /it/, /pt/, /be/, /nl/, /uk/, /us/, /latam/ y /mx/, /ar/, /br/, /cl/, /co/, /pe/, /ve/, /py/ (cada una en su idioma).", "",
     "## Secciones principales", "", `- [Comparador](${SITIO}): buscador con todos los juegos y filtros por plataforma, tienda y precio`,
     `- [Todos los juegos](${SITIO}juegos/): lista alfabética con enlace a cada ficha`, `- [Chollos de hoy](${SITIO}chollos/): las mayores rebajas del día`, "",
+    ...(existsSync(join(SALIDA, "vpn", "index.html")) || existsSync(join(SALIDA, "antivirus", "index.html")) ? ["## Comparadores de software", "",
+      ...(existsSync(join(SALIDA, "vpn", "index.html")) ? [`- [Comparador de VPN](${SITIO}vpn/): precio real al mes, dispositivos, servidores para jugar y para saltar bloqueos de cada VPN (también en cada país: ${SITIO}de/vpn/, ${SITIO}us/vpn/, ${SITIO}latam/vpn/…)`] : []),
+      ...(existsSync(join(SALIDA, "antivirus", "index.html")) ? [`- [Comparador de antivirus](${SITIO}antivirus/): planes por dispositivos y años, con el precio de cada tienda y lo que trae (también en cada país: ${SITIO}de/antivirus/, ${SITIO}us/antivirus/…)`] : []), ""] : []),
     "## Ofertas", "", ...OFERTAS.map((o) => `- [${o.h1}](${SITIO}${o.ruta}/): ${o.intro || ""}`), "",
     "## Juegos más populares", "", ...populares.slice(0, 50).map((j) => `- [${j.titulo}](${SITIO}juego/${j.id}/)`), "",
     "## Optional", "", `- [Mapa del sitio](${SITIO}sitemap.xml)`, `- [Aviso legal y privacidad](${SITIO}legal.html)`, ""];
