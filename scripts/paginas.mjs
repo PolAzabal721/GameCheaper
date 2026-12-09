@@ -1186,7 +1186,10 @@ async function main() {
     await mkdir(join(SALIDA, D), { recursive: true });
     // Fichas de Latinoamérica: los juegos más populares (no todos, para no pasar del tamaño máximo de la web)
     const LATAM_FICHAS = reg.fichas;
-    const conFicha = [...latam.juegos].filter((j) => /^[a-z0-9-]{1,80}$/.test(j.id) && j.ofertas.length).sort((a, b) => (a.pop || 99999) - (b.pop || 99999)).slice(0, LATAM_FICHAS);
+    // Las más buscadas y, además, todas las tarjetas regalo del país (PSN, Steam, Xbox…: la gente las busca por su país y
+    // antes ninguna llegaba a tener ficha propia fuera de España, porque no tienen puesto de popularidad)
+    const validas = [...latam.juegos].filter((j) => /^[a-z0-9-]{1,80}$/.test(j.id) && j.ofertas.length).sort((a, b) => (a.pop || 99999) - (b.pop || 99999));
+    const conFicha = validas.slice(0, LATAM_FICHAS).concat(validas.slice(LATAM_FICHAS).filter((j) => j.tipo === "tarjeta").slice(0, reg.pais ? 200 : 3000));
     const tiendaL = Object.fromEntries((latam.tiendas || []).map((t) => [t.id, t]));
     MONEDA = reg.moneda || "USD"; EN_REGION = true;
     for (let i = 0; i < conFicha.length; i++) {

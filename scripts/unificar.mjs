@@ -24,7 +24,13 @@ function clave(j, region) {
     if (new RegExp("\\b(?:" + w + ")\\b").test(t)) return null;
   }
   if (j.tipo !== "tarjeta" && !/\b(card|tarjeta|gift|prepago|prepaid|voucher|credito|wallet)\b/.test(t)) return null;
-  const marca = MARCAS.find(([, re]) => re.test(t));
+  let marca = MARCAS.find(([, re]) => re.test(t));
+  // Otras marcas (Sephora, Zara, H&M…): la marca es lo que queda del nombre sin «gift card», el importe ni la moneda
+  // («Sephora Gift Card 25 EUR - Sephora», «Sephora €25 Gift Card» → sephora). Solo si son 1-3 palabras (si no, es otra cosa)
+  if (!marca && j.tipo === "tarjeta") {
+    const pal = [...new Set(t.replace(/\d+(?:[.,]\d+)?/g, " ").split(/\s+/).filter((w) => w && !/^(gift|giftcard|card|cards|tarjeta|regalo|eur|euro|euros|usd|code|codigo|digital|voucher|e|egift|key|global|europe|eu)$/.test(w)))].sort();
+    if (pal.length >= 1 && pal.length <= 3 && pal.join("").length >= 3) marca = [pal.join("-")];
+  }
   if (!marca || /\b(plus|essential|extra|premium|ultimate|game pass|online|membership|subscription|suscripcion|meses|months?|dias|days)\b/.test(t)) return null;
   const raw = (j.titulo || "").replace(/&#8364;/g, "€");
   if (/rewarble|\b(vc|virtual currency|points?|gems?|apples|dlc|pack)\b/i.test(raw)) return null;
