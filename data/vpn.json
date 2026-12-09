@@ -369,6 +369,76 @@
       ],
       "contra": "El precio sube al renovar",
       "afiliado": "https://lt45.net/c/?si=13179&li=1625839&wi=448219&ws="
+    },
+    {
+      "id": "gearup",
+      "nombre": "GearUP Booster",
+      "ini": "GU",
+      "colores": [
+        "#fff0e3",
+        "#c2410c"
+      ],
+      "web": "https://www.gearupbooster.com/",
+      "afiliado": "https://www.jdoqocy.com/click-101929112-17255582",
+      "usos": [
+        "jugar"
+      ],
+      "planes": [
+        {
+          "meses": 1,
+          "total": 9.99
+        },
+        {
+          "meses": 3,
+          "total": 26.97,
+          "confirmar": true
+        },
+        {
+          "meses": 12,
+          "total": 48.55
+        }
+      ],
+      "datos": {
+        "disp": {
+          "v": null,
+          "t": "PC, móvil, PlayStation, Xbox, Switch y Steam Deck"
+        },
+        "servidores": {
+          "v": null,
+          "t": "Rutas para más de 3.000 juegos"
+        },
+        "juegos": {
+          "v": true,
+          "t": "Sí: está hecho para bajar el ping"
+        },
+        "streaming": {
+          "v": false
+        },
+        "bloqueos": {
+          "v": false
+        },
+        "wireguard": {
+          "v": null,
+          "t": "No es una VPN normal: optimiza la ruta del juego"
+        },
+        "killswitch": {
+          "v": null
+        },
+        "prueba": {
+          "v": true,
+          "t": "3 días gratis"
+        },
+        "devolucion": {
+          "v": null
+        }
+      },
+      "pros": [
+        "Hecho solo para jugar: baja el ping, el lag y los saltos",
+        "Más de 3.000 juegos (Fortnite, Valorant, LoL, CS2…)",
+        "Funciona en PC, móvil y consolas",
+        "3 días de prueba gratis"
+      ],
+      "contra": "No sirve para series ni para saltar bloqueos"
     }
   ]
 }
