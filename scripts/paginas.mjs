@@ -1306,9 +1306,23 @@ async function main() {
   await writeFile(join(SALIDA, "llms.txt"), llms.join("\n"));
   // Para los buscadores con IA: permisos (/.well-known/ai.txt) y resumen de la web (/ai/summary.json)
   await mkdir(join(SALIDA, ".well-known"), { recursive: true }); await mkdir(join(SALIDA, "ai"), { recursive: true });
-  await writeFile(join(SALIDA, ".well-known", "ai.txt"), `# Pillao Juegos: permisos para IA\nUser-Agent: *\nAllow: /\nDisallow: /panel.html\n# Resumen para IA: ${SITIO}llms.txt\n# Datos de la web: ${SITIO}ai/summary.json\n# Contacto: contacto@pillaojuegos.com\n`);
+  await writeFile(join(SALIDA, ".well-known", "ai.txt"), `# Pillao Juegos: permisos para IA\nUser-Agent: *\nAllow: /\nDisallow: /panel.html\n# Resumen para IA: ${SITIO}llms.txt\n# Datos de la web: ${SITIO}ai/summary.json\n# Servicios y productos: ${SITIO}ai/service.json\n# Preguntas frecuentes: ${SITIO}ai/faq.json\n# Contacto: contacto@pillaojuegos.com\n`);
   if (FAQ_ES.length) await writeFile(join(SALIDA, "ai", "faq.json"), JSON.stringify({ name: "Pillao Juegos", url: SITIO, faq: FAQ_ES.map(([question, answer]) => ({ question, answer })) }, null, 1) + "\n");
   await writeFile(join(SALIDA, "ai", "summary.json"), JSON.stringify({ name: "Pillao Juegos", url: SITIO, description: "Comparador independiente de precios de videojuegos: juegos digitales, claves, en disco y de segunda mano, DLC, tarjetas regalo y software en más de 40 tiendas, actualizado varias veces al día.", updated: new Date(datos.actualizado || Date.now()).toISOString(), regions: REGIONES.filter((r) => r.hay).map((r) => ({ id: r.id, url: SITIO + r.id + "/" })), languages: ["es", "es-419", "en", "pt", "de", "fr", "it", "nl"], llms: SITIO + "llms.txt", feed: SITIO + "chollos/feed.xml", sitemap: SITIO + "sitemap.xml", contact: "contacto@pillaojuegos.com", about: SITIO + "quienes-somos/" }, null, 2) + "\n");
+  // /ai/service.json: qué ofrece la web, producto por producto (comparadores de VPN y antivirus incluidos), para los asistentes con IA
+  {
+    const leer = (f) => { try { return JSON.parse(readFileSync(join(RAIZ, "data", f), "utf8")); } catch { return null; } };
+    const vpnD = leer("vpn.json"), avD = leer("antivirus.json");
+    const servicio = { name: "Pillao Juegos", url: SITIO, type: "price-comparison", free: true, sellsProducts: false, contact: "contacto@pillaojuegos.com",
+      services: [
+        { name: "Comparador de precios de videojuegos", url: SITIO, description: "Precio de cada juego, DLC y tarjeta regalo en tiendas oficiales, de claves, mercados, físicas y de segunda mano, con mínimo histórico y avisos de bajada de precio." },
+        { name: "Chollos de hoy", url: SITIO + "chollos/", description: "Las mayores rebajas del día, por precio, tienda y plataforma." },
+        ...(vpnD ? [{ name: "Comparador de VPN", url: SITIO + "vpn/", description: "Precio real al mes, dispositivos, servidores para jugar y para saltar bloqueos.", products: vpnD.vpns.map((v) => ({ name: v.nombre, url: `${SITIO}vpn/#${v.id}`, uses: v.usos })) }] : []),
+        ...(avD ? [{ name: "Comparador de antivirus", url: SITIO + "antivirus/", description: "Planes por dispositivos y años con el precio de cada tienda.", brands: [...new Set(avD.planes.map((x) => x.marca))] }] : [])
+      ],
+      regions: REGIONES.filter((r) => r.hay).map((r) => ({ id: r.id, url: SITIO + r.id + "/", vpn: SITIO + r.id + "/vpn/", antivirus: SITIO + r.id + "/antivirus/" })) };
+    await writeFile(join(SALIDA, "ai", "service.json"), JSON.stringify(servicio, null, 1) + "\n");
+  }
   console.log(`Web lista en _site: ${n} páginas de juego, sitemap con ${urls.length} direcciones en ${trozos.length} trozos (${SITIO}).`);
 }
 
