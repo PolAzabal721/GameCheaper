@@ -1,47 +1,47 @@
 {
  "cobertura": {
   "instantgaming (clave digital)": {
-   "pendientes": 517,
+   "pendientes": 45,
    "ejemplos": [
-    "The Regreening",
     "Waltz and Jam",
+    "The Regreening",
+    "Planet Coaster 2: Mechanical Marvels",
     "The Brave Few",
-    "Dinghai: The Ocean Pillar",
-    "Autobahn Police Simulator 4"
+    "Dinghai: The Ocean Pillar"
    ]
   },
-  "xbox (PC o Xbox)": {
-   "pendientes": 96700,
+  "xbox (consola Xbox)": {
+   "pendientes": 8148,
    "ejemplos": [
-    "Hollow 2",
-    "Monkey King: Master of the Clouds",
-    "Gaokao.Love.100Days",
-    "Rift of the NecroDancer",
-    "Flood of Light"
+    "Educational Games for Kids",
+    "Tropico 5",
+    "SWORD ART ONLINE: FATAL BULLET Complete Edition",
+    "TOEM: A Photo Adventure",
+    "Bright Memory: Infinite"
    ]
   },
   "game (consola)": {
-   "pendientes": 37317,
+   "pendientes": 37314,
    "ejemplos": [
-    "ACA NEOGEO SAMURAI SHODOWN IV",
-    "RIVE: Ultimate Edition",
-    "Airport Simulator: Day & Night",
     "Travis Strikes Again: No More Heroes",
-    "Milanoir"
+    "ACA NEOGEO SAMURAI SHODOWN IV",
+    "Songbringer",
+    "Airport Simulator: Day & Night",
+    "Cave Story+"
    ]
   },
   "psstore (PS4 o PS5)": {
-   "pendientes": 5675,
+   "pendientes": 5631,
    "ejemplos": [
     "Football Manager 27",
+    "EA Sports FC 27 Ultimate Edition",
     "Grand Theft Auto: The Trilogy – The Definitive Edition",
     "Cyberpunk 2077: Phantom Liberty",
-    "NBA 2K27",
-    "Mortal Shell II"
+    "NBA 2K27"
    ]
   },
   "ebay (consola, 2ª mano)": {
-   "pendientes": 16813,
+   "pendientes": 16406,
    "ejemplos": [
     "Transient: Extended Edition",
     "American Truck Simulator",
@@ -52,220 +52,214 @@
   }
  },
  "playstation": {
-  "sinPrecio": 5675,
-  "sinFicha": 4784,
-  "fichasEncontradas": 2162
+  "sinPrecio": 5631,
+  "sinFicha": 4688,
+  "fichasEncontradas": 2229
  },
  "fotos": {
   "juego": {
-   "total": 101993,
-   "con": 84339,
+   "total": 101822,
+   "con": 84259,
    "porcentaje": 83
   },
   "edicion": {
-   "total": 14894,
-   "con": 13399,
+   "total": 14875,
+   "con": 13378,
    "porcentaje": 90
   },
   "dlc": {
-   "total": 21319,
-   "con": 20756,
+   "total": 21341,
+   "con": 20781,
    "porcentaje": 97
   },
   "tarjeta": {
-   "total": 22106,
+   "total": 22214,
    "nota": "las tarjetas llevan un dibujo hecho por la web"
   }
  },
  "fotosComprobadas": {
   "steam (antiguas)": {
-   "total": 4220,
+   "total": 4126,
    "probadas": 12,
    "fallan": 6,
    "ejemplos": [
-    "Global Business Tycoon → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4332850/header.jpg",
-    "Train Sim World 6: West Coast Main Line: Crewe - Preston Route Add-On → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3663950/header.jpg",
-    "Forza Horizon 6 VIP Membership → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4440380/header.jpg"
+    "Infection Free Zone - Supporter Pack → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3905440/header.jpg",
+    "Glory to the Heroes - Field Edition Upgrade → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5406580/header.jpg",
+    "Passage 5 → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4559730/header.jpg"
    ]
   },
   "steam (nuevas)": {
-   "total": 3111,
+   "total": 3049,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "nintendo": {
-   "total": 10137,
+   "total": 10016,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "microsoft": {
-   "total": 14701,
+   "total": 15242,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "otras": {
-   "total": 91740,
+   "total": 91413,
    "probadas": 12,
-   "fallan": 3,
+   "fallan": 5,
    "ejemplos": [
-    "Jewel Match Aquascapes Collector's Edition → 403 https://cdn.aussui.com/products/jewel-match-aquascapes-collector-s-edition-steam-c_cover_690dc87c278f5.jpg",
-    "Vendetta Forever → 403 https://cdn.aussui.com/products/vendetta-forever-pc-steam-cd-key_cover_6aad540e8003d.jpg",
-    "Lunchbreak Tactics → 403 https://cdn.aussui.com/products/lunchbreak-tactics-pc-steam-cd-key_cover_6a049affc3668.jpg"
+    "Tank Commander → 0 https://www.cjs-cdkeys.com/product_images/ghostProducts/143092.jpg",
+    "STOP and MOVE → 403 https://cdn.aussui.com/products/stop-and-move-steam-cd-key_cover_68f60cc585b8b.jpg",
+    "Aviator: Airline Empire → 403 https://cdn.aussui.com/products/aviator-airline-empire-pc-steam-cd-key_cover_6af729e634ba9.jpg"
    ]
   }
  },
  "enlaces": {
   "steam": {
-   "ofertas": 8925,
+   "ofertas": 8971,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
-   "ejemplos": []
-  },
-  "xbox": {
-   "ofertas": 16842,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "k4g": {
-   "ofertas": 90610,
-   "probadas": 6,
-   "fallan": 1,
-   "bloqueados": 2,
-   "ejemplos": [
-    "Empire Total War Collection → 404"
-   ]
-  },
-  "driffle": {
-   "ofertas": 19966,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "aussui": {
-   "ofertas": 39785,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "yuplay": {
-   "ofertas": 13439,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "xtralife": {
-   "ofertas": 6154,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "loaded": {
-   "ofertas": 11210,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "g2a": {
-   "ofertas": 24448,
-   "probadas": 6,
-   "fallan": 6,
-   "bloqueados": 0,
-   "ejemplos": [
-    "theHunter: Call of the Wild - Game Feeder Pack → 0",
-    "Lost in Tropics → 0",
-    "The Hungry Lamb: Traveling in the Late Ming Dynasty → 0"
-   ]
-  },
-  "ebay": {
-   "ofertas": 1514,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
    "ejemplos": []
   },
   "eshop": {
-   "ofertas": 18701,
+   "ofertas": 18624,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "psstore": {
-   "ofertas": 1404,
+   "ofertas": 1416,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "game": {
-   "ofertas": 1737,
+  "xbox": {
+   "ofertas": 17266,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "instantgaming": {
-   "ofertas": 9349,
+   "ofertas": 8864,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
+   "ejemplos": []
+  },
+  "k4g": {
+   "ofertas": 90765,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
    "ejemplos": []
   },
   "difmark": {
-   "ofertas": 37874,
+   "ofertas": 38024,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "alcampo": {
-   "ofertas": 19,
+  "driffle": {
+   "ofertas": 20140,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
+   "ejemplos": []
+  },
+  "aussui": {
+   "ofertas": 39818,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
    "ejemplos": []
   },
   "mediamarkt": {
-   "ofertas": 1063,
+   "ofertas": 1053,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "kinguin": {
-   "ofertas": 63682,
+   "ofertas": 63886,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "gamivo": {
-   "ofertas": 15416,
+   "ofertas": 15355,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "g2a": {
+   "ofertas": 24247,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "cjs": {
-   "ofertas": 52106,
+   "ofertas": 52595,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "loaded": {
+   "ofertas": 11189,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "yuplay": {
+   "ofertas": 13461,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "game": {
+   "ofertas": 1735,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "alcampo": {
+   "ofertas": 18,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "xtralife": {
+   "ofertas": 6151,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "ebay": {
+   "ofertas": 1340,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "todoconsolas": {
-   "ofertas": 4628,
+   "ofertas": 4537,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
@@ -278,29 +272,29 @@
    "bloqueados": 0,
    "ejemplos": []
   },
+  "gamersgate": {
+   "ofertas": 10024,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
   "gamebillet": {
-   "ofertas": 6429,
+   "ofertas": 6517,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 1,
    "ejemplos": []
   },
   "ggpick": {
-   "ofertas": 1259,
+   "ofertas": 1258,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 1,
    "ejemplos": []
   },
-  "gamersgate": {
-   "ofertas": 9994,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
   "gameseminuevos": {
-   "ofertas": 474,
+   "ofertas": 479,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
@@ -312,18 +306,18 @@
    "fallan": 1,
    "bloqueados": 0,
    "ejemplos": [
-    "Child of Light → 410"
+    "Assassin's Creed 2 → 410"
    ]
   },
   "gamesporium": {
-   "ofertas": 184,
+   "ofertas": 217,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 1,
    "ejemplos": []
   },
   "nuuvem": {
-   "ofertas": 116,
+   "ofertas": 115,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
@@ -336,15 +330,15 @@
    "bloqueados": 0,
    "ejemplos": []
   },
-  "licencias": {
-   "ofertas": 249,
-   "probadas": 6,
+  "toysrus": {
+   "ofertas": 3,
+   "probadas": 3,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "toysrus": {
-   "ofertas": 19,
+  "licencias": {
+   "ofertas": 249,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
@@ -376,47 +370,44 @@
   "instantGamingSinCodigo": 0
  },
  "preciosRaros": {
-  "total": 25,
+  "total": 27,
   "ejemplos": [
    "MechWarrior 5: Mercenaries: kinguin con región que no vale en España (Clave Steam · United States)",
    "Tarjeta regalo Xbox 5 €: cjs 8.2 € para una tarjeta de 5 €",
+   "Tarjeta regalo Xbox 5 €: cjs 8.16 € para una tarjeta de 5 €",
    "Tarjeta regalo Xbox 10 €: cjs 13.18 € para una tarjeta de 10 €",
+   "Tarjeta regalo Xbox 10 €: cjs 13.13 € para una tarjeta de 10 €",
    "Tarjeta regalo PlayStation 120 €: k4g 177.51 € para una tarjeta de 120 €",
    "Tarjeta regalo Google Play 5 €: difmark 8.51 € para una tarjeta de 5 €",
-   "Tarjeta regalo Netflix 150 €: difmark 235.29 € para una tarjeta de 150 €",
-   "Tarjeta regalo Netflix 55 €: difmark 87.62 € para una tarjeta de 55 €",
-   "Tarjeta regalo Netflix 55 €: kinguin 82.89 € para una tarjeta de 55 €"
+   "Tarjeta regalo Netflix 150 €: difmark 235.29 € para una tarjeta de 150 €"
   ]
  },
  "actualizado": {
-  "precios": "2026-12-08T04:26:35.054Z",
-  "diasDesdeLaUltima": 0.53
+  "precios": "2026-12-09T17:36:09.667Z",
+  "diasDesdeLaUltima": 0.07
  },
  "historial": {
-  "series": 183002,
+  "series": 183444,
   "rotas": 0,
-  "alDia": 174525,
-  "ultimoDia": "2026-12-08"
+  "alDia": 174721,
+  "ultimoDia": "2026-12-09"
  },
  "red": {
-  "comprobadas": 268,
-  "sinRespuesta": 6,
+  "comprobadas": 265,
+  "sinRespuesta": 7,
   "sinConexion": false
  },
  "resumen": {
-  "juegos": 165609,
-  "ofertas": 513642,
+  "juegos": 165562,
+  "ofertas": 514196,
   "tiendas": 61,
   "conFoto": "75 %"
  },
- "fecha": "2026-12-08T17:09:56.737Z",
- "graves": [
-  "g2a: fallan todos los enlaces probados (theHunter: Call of the Wild - Game Feeder Pack → 0)"
- ],
+ "fecha": "2026-12-09T19:22:14.402Z",
+ "graves": [],
  "avisos": [
-  "xbox (PC o Xbox): 459 juegos populares aún sin consultar (p. ej. Hollow 2, Monkey King: Master of the Clouds, Gaokao.Love.100Days)",
-  "game (consola): 2297 juegos populares aún sin consultar (p. ej. ACA NEOGEO SAMURAI SHODOWN IV, RIVE: Ultimate Edition, Airport Simulator: Day & Night)",
-  "psstore (PS4 o PS5): 311 juegos populares aún sin consultar (p. ej. Football Manager 27, Grand Theft Auto: The Trilogy – The Definitive Edition, Cyberpunk 2077: Phantom Liberty)",
-  "ebay (consola, 2ª mano): 766 juegos populares aún sin consultar (p. ej. Transient: Extended Edition, American Truck Simulator, Grab the Bottle)"
+  "game (consola): 2481 juegos populares aún sin consultar (p. ej. Travis Strikes Again: No More Heroes, ACA NEOGEO SAMURAI SHODOWN IV, Songbringer)",
+  "psstore (PS4 o PS5): 312 juegos populares aún sin consultar (p. ej. Football Manager 27, EA Sports FC 27 Ultimate Edition, Grand Theft Auto: The Trilogy – The Definitive Edition)",
+  "ebay (consola, 2ª mano): 780 juegos populares aún sin consultar (p. ej. Transient: Extended Edition, American Truck Simulator, Grab the Bottle)"
  ]
 }
