@@ -148,9 +148,18 @@ function traducirHtml(html, lang, tr, fuera) {
       tag = tag.replace(/content="([^"]*)"/, (x, t) => { const d = DESC(t), v = tr(d, lang); return v === d ? x : `content="${ESCA(v)}"`; });
     return tag;
   };
-  for (const m of html.matchAll(ETIQUETA)) {
+  // Dentro de <script> y <style> se salta directamente hasta su cierre: su código puede llevar «<» (p. ej. «top<y»)
+  // y, leído como etiquetas, se tragaba el </script> y dejaba sin traducir todo lo de después (el pie de página).
+  const re = new RegExp(ETIQUETA.source, "g"); let m;
+  while ((m = re.exec(html))) {
     out += texto(html.slice(ult, m.index)) + etiqueta(m[0]);
     ult = m.index + m[0].length;
+    if (saltar === "script" || saltar === "style") {
+      const cierre = saltar === "script" ? /<\/script/gi : /<\/style/gi; cierre.lastIndex = ult;
+      const c = cierre.exec(html); if (!c) return out + html.slice(ult);
+      const fin = c.index;
+      out += html.slice(ult, fin); ult = fin; re.lastIndex = fin;
+    }
   }
   return out + texto(html.slice(ult));
 }
