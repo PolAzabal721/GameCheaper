@@ -836,6 +836,8 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .tj-marcas a:hover{border-color:var(--ink)}
 @media(min-width:700px){.tj-marcas div{flex-wrap:wrap;overflow:visible}}
 @media(max-width:699px){.tj-marcas div{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}}
+/* Las tarjetas que no se ven todavía no se pintan hasta acercarse (menos trabajo al cargar en el móvil) */
+#lista>article.juego:nth-child(n+4){content-visibility:auto;contain-intrinsic-size:auto 460px}
 .gd-fila{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px;scrollbar-width:thin}
 .gd-fila a{flex:0 0 200px;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
 .gd-fila img,.gd-fila i{width:100%;height:auto;aspect-ratio:460/215;object-fit:cover;background:var(--line);display:block}
