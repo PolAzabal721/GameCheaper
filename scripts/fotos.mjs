@@ -24,7 +24,7 @@ export function urlFoto(v) {
   return v;
 }
 
-// Steam: las mismas direcciones que prueba la web (index.html, urlsDe), en el mismo orden. Clave en el mapa: «s:…|v» o «s:…|h»
+// Steam: las mismas direcciones que prueba la web (index.html, urlsDe), en el mismo orden. Clave en el mapa: «s:…|v2» (vertical; «|v» era la primera versión, más pequeña) o «s:…|h»
 const STEAM_IMG = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/";
 export function urlsSteam(v, vertical) {
   if (v.startsWith("sc:")) {
@@ -36,8 +36,9 @@ export function urlsSteam(v, vertical) {
   return [];
 }
 const esSteam = (v) => typeof v === "string" && /^sc?:\d/.test(v);
-// Carátula vertical: en la lista se ve a 64-112 px de ancho; con 240 sobra incluso en pantallas finas
-const ANCHO_V = 240;
+// Carátula vertical: en la lista se ve en una caja de 112×168 px (recortada para llenarla): basta con 360 px de alto.
+// Se limita sobre todo el alto (caja 640×360): si la foto es horizontal, no se queda en 240 px de ancho y borrosa al recortarla
+const CAJA_V = { width: 640, height: 360 };
 
 await mkdir(IMG, { recursive: true });
 let mapa = {}; try { mapa = JSON.parse(await readFile(MAPA, "utf8")); } catch {}
@@ -51,7 +52,7 @@ for (const f of archivos) {
   let d; try { d = JSON.parse(await readFile(join(RAIZ, f), "utf8")); } catch { continue; }
   for (const j of d.juegos || []) {
     const claves = [j.img, j.cov];
-    if (esSteam(j.cov)) claves.push(j.cov + "|v"); else if (!j.cov && esSteam(j.img)) claves.push(j.img + "|v");
+    if (esSteam(j.cov)) claves.push(j.cov + "|v2"); else if (!j.cov && esSteam(j.img)) claves.push(j.img + "|v2");
     if (esSteam(j.img)) claves.push(j.img + "|h");
     for (const v of claves) {
       if (!v) continue;
@@ -59,7 +60,7 @@ for (const f of archivos) {
       const m = mapa[v];
       if (m && hechas.has(m)) continue;                                   // ya está
       if (m && m.startsWith("x") && Date.now() - +m.slice(1) < REINTENTO) continue;   // falló hace poco
-      if (urlFoto(v) || /\|[vh]$/.test(v)) pend.set(v, j.pop || 99999);
+      if (urlFoto(v) || /\|(v2|h)$/.test(v)) pend.set(v, j.pop || 99999);
     }
   }
 }
@@ -73,12 +74,12 @@ const bajar = async (u) => {
   return Buffer.from(await r.arrayBuffer());
 };
 async function una(v) {
-  const sv = /\|[vh]$/.exec(v), vertical = sv && v.endsWith("|v");
+  const sv = /\|(v2|h)$/.exec(v), vertical = sv && v.endsWith("|v2");
   try {
     let buf = null;
-    if (sv) { for (const u of urlsSteam(v.slice(0, -2), vertical)) { try { buf = await bajar(u); break; } catch {} } if (!buf) throw new Error("Steam"); }
+    if (sv) { for (const u of urlsSteam(v.slice(0, -sv[0].length), vertical)) { try { buf = await bajar(u); break; } catch {} } if (!buf) throw new Error("Steam"); }
     else buf = await bajar(urlFoto(v));
-    const caja = vertical ? { width: ANCHO_V, height: ANCHO_V * 2 } : { width: ANCHO, height: ANCHO };
+    const caja = vertical ? CAJA_V : { width: ANCHO, height: ANCHO };
     const out = await sharp(buf, { failOn: "none" }).rotate().resize({ ...caja, fit: "inside", withoutEnlargement: true }).webp({ quality: CALIDAD, effort: 4 }).toBuffer();
     const h = createHash("sha1").update(out).digest("hex").slice(0, 16);
     if (!hechas.has(h)) { await writeFile(join(IMG, h + ".webp"), out); hechas.add(h); }

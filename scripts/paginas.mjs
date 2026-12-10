@@ -1138,12 +1138,13 @@ async function main() {
     // servirlas por el Worker gasta una solicitud por foto y se come el plan de Cloudflare
     const BASE_F = process.env.FOTOS_BASE || "";
     const comp = (v) => { const h = BASE_F && v && mapaF[v]; return h && /^[0-9a-f]{16}$/.test(h) ? (nF++, BASE_F + h + ".webp") : v; };
-    // Steam («s:», «sc:»): scripts/fotos.mjs guarda dos versiones, «|v» (carátula vertical, la de la lista) y «|h» (horizontal)
+    // Steam («s:», «sc:»): scripts/fotos.mjs guarda dos versiones, «|v2» (carátula vertical, la de la lista) y «|h» (horizontal)
     const st = (v) => typeof v === "string" && /^sc?:/.test(v);
     const compS = (k) => { const h = BASE_F && mapaF[k]; return h && /^[0-9a-f]{16}$/.test(h) ? BASE_F + h + ".webp" : null; };
+    const compV = (k) => compS(k + "|v2") || compS(k + "|v");   // la primera versión vale mientras se rehace la nueva
     let nS = 0;
     for (const d of todos) for (const j of d.juegos || []) {
-      const v = st(j.cov) ? compS(j.cov + "|v") : (!j.cov && st(j.img) ? compS(j.img + "|v") : null);
+      const v = st(j.cov) ? compV(j.cov) : (!j.cov && st(j.img) ? compV(j.img) : null);
       const h = st(j.img) ? compS(j.img + "|h") : null;
       // La horizontal solo si la lista ya tiene su carátula vertical (si no, la lista recortaría la horizontal)
       if (h && (v || (j.cov && !st(j.cov)))) { j.img = h; nS++; }
