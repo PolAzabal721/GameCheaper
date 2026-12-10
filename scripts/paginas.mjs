@@ -96,6 +96,7 @@ const SIM = () => MONEDA === "GBP" ? "£" : PAG_POR_COD[MONEDA] ? PAG_POR_COD[MO
 const NOMMON = () => MONEDA === "EUR" ? "en euros" : MONEDA === "GBP" ? "en libras" : PAG_POR_COD[MONEDA] ? "en " + PAG_POR_COD[MONEDA].mon : "en dólares";
 const FMT = (n, sep) => { const pg = PAG_POR_COD[MONEDA]; const dec = pg && n >= 100 ? 0 : 2; return (MONEDA === "GBP" ? "£" : SIM() + sep) + new Intl.NumberFormat(pg ? pg.loc : MONEDA === "GBP" ? "en-GB" : "es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n); };
 let GUIAS = [], GUIA_DE = new Map();   // guías de compra del país que se genera: [{base, eds, …}] y id de cada edición → id de su guía
+let RANK_TOP = [];   // las 5 tiendas más baratas del país (desplegable de la portada)
 let TJ_OK = new Set();   // marcas con página de tarjetas regalo en el país que se está generando (para enlazarlas)
 let MONEDA = "EUR", PRE = "", RUTAS_OK = null, NREG = "Latinoamérica", EN_REGION = false;   // NREG: nombre de la región en dólares que se está generando   // PRE: "" o "latam/" (páginas de Latinoamérica)
 // Textos de las páginas de chollos en Latinoamérica: sin España y con los precios en dólares
@@ -850,7 +851,10 @@ function guiasDe(juegos, n = 30) {
   cand.sort((a, b) => (b.c >= 3) - (a.c >= 3) || (b.c >= 3 ? b.c - a.c : 0) || a.b - b.b || b.t - a.t);
   for (const { j: b } of cand) {
     if (out.length >= n) break;
-    const eds = [b, ...(fam.get(b.id) || [])].filter((e) => vivas(e).length).slice(0, 4);
+    // Ediciones sin repetir («Ultimate» = «Ultimate Edition») y sin las de otro país («… KR», «… (US)»)
+    const vistas = new Set(), clave = (e) => e.titulo.slice(b.titulo.length).toLowerCase().replace(/\b(edition|edici[oó]n)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const eds = [b, ...(fam.get(b.id) || []).filter((e) => !/\b(KR|JP|CN|HK|TW|US|UK|EU|BR|AR|MX|TR|IN|RU)\b|\b(asia|korea|japan|china)\b/i.test(e.titulo.slice(b.titulo.length)))
+      .sort((x, y) => vivas(y).length - vivas(x).length)].filter((e) => vivas(e).length && (e === b || (!vistas.has(clave(e)) && vistas.add(clave(e))))).slice(0, 4);
     if (!eds.length || eds[0] !== b) continue;
     const plats = PLATS_G.filter((p) => eds.some((e) => vivas(e).some((o) => o.plataforma === p))).slice(0, 4);
     if (eds.length < 2 && plats.length < 2) continue;
@@ -914,6 +918,9 @@ function rankingTiendas(datos) {
     .sort((a, b) => b.veces - a.veces || b.dto - a.dto).slice(0, 20);
   return { N, filas };
 }
+
+const pieRanking = (pre) => RANK_TOP.length ? `<section class="faq-portada pie-tj pie-rk"><details><summary>Las tiendas de juegos más baratas</summary><ol>${RANK_TOP.map((f) => `<li><b data-no-trad>${esc(f.nombre)}</b> <span>${f.texto}</span></li>`).join("")}</ol><p><a href="${pre}tiendas-mas-baratas/">Ver el ranking completo →</a></p></details></section>` : "";
+const ponerRanking = (datos, tiendaPorId, loc) => { const { N, filas } = rankingTiendas(datos); RANK_TOP = N >= 50 ? filas.slice(0, 5).map((f) => ({ nombre: tiendaPorId[f.id]?.nombre || f.id, texto: `más barata en ${f.veces.toLocaleString(loc || "es-ES")} juegos` })) : []; };
 function paginaRanking(datos, tiendaPorId) {
   const { N, filas } = rankingTiendas(datos);
   if (N < 50 || filas.length < 3) return null;
@@ -1395,6 +1402,7 @@ async function main() {
   // Marcas de tarjetas regalo con página en España (portada y fichas las enlazan)
   const TJ_ES = marcasTJ(datos); TJ_OK = TJ_ES;
   // Guías de compra de España (solo de juegos con ficha: se calculan con los que van a tener página)
+  ponerRanking(datos, tiendaPorId);
   const GUIAS_ES = guiasDe(datos.juegos.filter((j) => j.ofertas?.length && /^[a-z0-9-]{1,80}$/.test(j.id))); ponerGuias(GUIAS_ES);
   // 1. La web de siempre
   for (const f of await readdir(RAIZ)) {
@@ -1403,7 +1411,7 @@ async function main() {
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
       if (f === "index.html") { const r = faqPortada(html); html = r.html; FAQ_ES = r.pares; }
-      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias("") + pieTJ("") + '<footer class="pie">');
+      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias("") + pieTJ("") + pieRanking("") + '<footer class="pie">');
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || /^og-[a-z]+\.jpg$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
@@ -1456,7 +1464,7 @@ async function main() {
     const conFicha = validas.slice(0, LATAM_FICHAS).concat(validas.slice(LATAM_FICHAS).filter((j) => j.tipo === "tarjeta" && vale(j)).slice(0, reg.pais ? 200 : 3000));
     const tiendaL = Object.fromEntries((latam.tiendas || []).map((t) => [t.id, t]));
     MONEDA = reg.moneda || "USD"; EN_REGION = true;
-    PRE = D + "/"; TJ_OK = marcasTJ({ ...latam, juegos: conFicha }, tiendaL); ponerGuias(guiasDe(conFicha)); PRE = "";
+    PRE = D + "/"; TJ_OK = marcasTJ({ ...latam, juegos: conFicha }, tiendaL); ponerGuias(guiasDe(conFicha)); ponerRanking(latam, tiendaL, { us: "en-US", uk: "en-GB", de: "de-DE", fr: "fr-FR", be: "fr-BE", pt: "pt-PT", br: "pt-BR", it: "it-IT", nl: "nl-NL" }[D]); PRE = "";
     for (let i = 0; i < conFicha.length; i++) {
       const j = conFicha[i];
       for (const o of j.ofertas) { if (o.stock === undefined) o.stock = true; }
@@ -1510,9 +1518,9 @@ async function main() {
       .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"/g, `$1Pillao Juegos: comparador de precios de videojuegos en ${reg.nombre}"`)
       .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*"/g, `$1Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${monedaTxt} y actualizados cada pocas horas."`)
       .replace("<body>", '<body class="latam">')
-      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias(D + "/") + pieTJ(D + "/") + '<footer class="pie">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
+      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias(D + "/") + pieTJ(D + "/") + pieRanking(D + "/") + '<footer class="pie">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
     await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
-    TJ_OK = new Set(); ponerGuias([]);
+    TJ_OK = new Set(); ponerGuias([]); RANK_TOP = [];
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
   }
   // VPN: data/vpn-web.json (data/vpn.json con los enlaces de afiliado; lo lee la portada) y la página del comparador en /vpn/

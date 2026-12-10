@@ -176,6 +176,21 @@ cloudflare-regla-*, cloudflare-fotos (copiar fotos o probar la caché de img.pil
 (auditoría SEO/IA) y los de vídeos y TikTok.
 ---
 
+## 2026-12-10 (noche) · chat «revisión de la web»
+
+**Hecho:**
+- **Ranking «Las tiendas de juegos más baratas»** (/tiendas-mas-baratas/ en todos los países): cada día, qué tienda es la más barata más veces entre los juegos que venden 3 o más tiendas. Desplegable con el top 5 en la portada.
+- **Guías de compra** (/guia/<juego>/): los 30 juegos más pulsados (data/visitas.json, «cj») con todas sus ediciones y plataformas. Aviso «Guía de compra de X» en la ficha de cada edición y desplegable con fotos en la portada. Todos los países, traducido, sitemap y hreflang.
+- **Desplegables de la portada** (abajo, mismo estilo que las preguntas): Guías de compra · Tarjetas regalo baratas · Las tiendas de juegos más baratas.
+- **IndexNow** (publicar.yml): cada día avisa a Bing (de ahí busca ChatGPT) y otros de las 2.000 páginas principales. Clave pública en /51b6ecbb1bcba395cdccc037c476e594.txt. Pol tiene Bing Webmaster Tools importado de Search Console.
+- **CJS vuelve a cjs-cdkeys.com** (lo pidió CJS; el .net sigue valiendo).
+- **Salud:** el testigo de Steam vale con cualquiera de varios juegos (Hogwarts Legacy salió de los más vendidos y daba falsa alarma).
+- **Gamesplanet funcionando:** 8.794 precios en España.
+
+**Ojo:** la extensión de Chrome tiene Reddit bloqueado: Reddit lo publica Pol (borradores en .claude/reddit-borradores.md, sin subir).
+
+**Pendiente:** velocidad en móvil; comprobar en vivo Gamesplanet, ranking y guías; afiliados que pide Pol (Humble, Fanatical, GMG, IndieGala).
+
 ## 2026-12-10 (tarde) · chat «revisión de la web» (estudio de la web y tiendas nuevas)
 
 **Hecho:**
