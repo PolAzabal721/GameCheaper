@@ -1550,7 +1550,11 @@ async function main() {
       ...(existsSync(join(SALIDA, "antivirus", "index.html")) ? [`- [Comparador de antivirus](${SITIO}antivirus/): planes por dispositivos y años, con el precio de cada tienda y lo que trae (también en cada país: ${SITIO}de/antivirus/, ${SITIO}us/antivirus/…)`,
         ...(() => { try { const av = JSON.parse(readFileSync(join(RAIZ, "data", "antivirus.json"), "utf8")); return [`  - Marcas: ${[...new Set(av.planes.map((p) => p.marca))].join(", ")} (${av.planes.length} planes)`]; } catch { return []; } })()] : []), ""] : []),
     "## Ofertas", "", ...OFERTAS.map((o) => `- [${o.h1}](${SITIO}${o.ruta}/): ${o.intro || ""}`), "",
-    "## Juegos más populares", "", ...populares.slice(0, 50).map((j) => `- [${j.titulo}](${SITIO}juego/${j.id}/)`), "",
+    // Con su precio de hoy, tienda y mínimo histórico: así un asistente con IA puede citar el dato (y enlazar la ficha) sin abrir la página
+    `## Juegos más populares (precio más barato en España a ${new Date(datos.actualizado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" })})`, "",
+    ...populares.slice(0, 80).map((j) => { const ofs = (j.ofertas || []).filter((o) => o.stock !== false && o.precio > 0); if (!ofs.length) return `- [${j.titulo}](${SITIO}juego/${j.id}/)`;
+      const m = ofs.reduce((a, b) => (total(b) < total(a) ? b : a)), tn = tiendaPorId[m.tienda]?.nombre || m.tienda;
+      return `- [${j.titulo}](${SITIO}juego/${j.id}/): desde ${eur(total(m))} en ${tn}${m.plataforma ? ` (${m.plataforma})` : ""}${j.minimo ? `; mínimo histórico ${eur(Math.min(j.minimo, total(m)))}` : ""}`; }), "",
     "## Optional", "", `- [Mapa del sitio](${SITIO}sitemap.xml)`, `- [Aviso legal y privacidad](${SITIO}legal.html)`, ""];
   await writeFile(join(SALIDA, "llms.txt"), llms.join("\n"));
   // Para los buscadores con IA: permisos (/.well-known/ai.txt) y resumen de la web (/ai/summary.json)
