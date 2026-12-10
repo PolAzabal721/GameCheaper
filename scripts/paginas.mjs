@@ -269,12 +269,20 @@ function minificar(html) {
 // Las letras (fonts/fuentes.css, ~6 KB) van dentro de la página: un archivo menos que esperar antes de pintar
 let ESTILOS = null;
 const FUENTES = (() => { try { return readFileSync(join(RAIZ, "fonts", "fuentes.css"), "utf8").replace(/\/\*[^*]*\*\//g, ""); } catch { return null; } })();
+const OG_PAISES = new Set(["de", "fr", "it", "pt", "be", "nl", "uk", "us", "latam", "mx", "ar", "br", "cl", "co", "pe", "ve", "py"]);
 const APPS = new Set();   // archivos app-*.js ya escritos
 // idiomas.js y banners.js llevan «?v=<huella de su contenido>»: el navegador los guarda un año (cf_subir.mjs) y, si cambian, cambia la dirección
 const verDe = (f) => { try { return createHash("sha256").update(readFileSync(join(RAIZ, f))).digest("hex").slice(0, 10); } catch { return ""; } };
 const V_IDI = verDe("idiomas.js"), V_BAN = verDe("banners.js");
 const conVer = (t) => t.replace(/(["'])(\/?)idiomas\.js\1/g, (m, q, b) => `${q}${b}idiomas.js${V_IDI ? "?v=" + V_IDI : ""}${q}`);
 function proteger(html, buscador) {
+  // Páginas sin foto propia (portadas, VPN, antivirus…): en vez del icono pequeño, la imagen grande para compartir de su país (og-<país>.jpg, scripts/og.mjs)
+  if (html.includes('<meta property="og:image" content="https://pillaojuegos.com/icono-192.png">')) {
+    const c = /<link rel="canonical" href="https:\/\/pillaojuegos\.com\/([a-z]+)?/.exec(html), seg = c && c[1];
+    const pais = seg && OG_PAISES.has(seg) ? seg : "es";
+    html = html.replace('<meta property="og:image" content="https://pillaojuegos.com/icono-192.png">', `<meta property="og:image" content="https://pillaojuegos.com/og-${pais}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://pillaojuegos.com/og-${pais}.jpg">`)
+      .replace('<meta name="twitter:card" content="summary">', '<meta name="twitter:card" content="summary_large_image">');
+  }
   if (FUENTES) html = html.replace(/<link rel="stylesheet" href="([^"]*)fonts\/fuentes\.css">/, (m, pre) => `<style>${FUENTES.replace(/url\(([a-z0-9]+\.woff2)\)/g, (x, f) => `url(${pre}fonts/${f})`)}</style>`);
   // Igual con los estilos de las páginas sueltas (paginas.css): las fichas suelen ser la primera página que se abre desde Google
   html = html.replace(/<link rel="stylesheet" href="[^"]*paginas\.css">/, () => `<style>${ESTILOS || (ESTILOS = estilos())}</style>`);
@@ -1167,7 +1175,7 @@ async function main() {
       if (f === "index.html") { const r = faqPortada(html); html = r.html; FAQ_ES = r.pares; }
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
-    else if (/\.(html|txt|svg|png|ico)$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
+    else if (/\.(html|txt|svg|png|ico)$/.test(f) || /^og-[a-z]+\.jpg$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
       if (esb && f.endsWith(".js")) { try { await writeFile(join(SALIDA, f), esb.transformSync(await readFile(join(RAIZ, f), "utf8"), { loader: "js", minify: true, target: "es2018", legalComments: "none" }).code); continue; } catch (e) { console.log("Sin minificar", f, e.message.split("\n")[0]); } }
       await cp(join(RAIZ, f), join(SALIDA, f));
     }
