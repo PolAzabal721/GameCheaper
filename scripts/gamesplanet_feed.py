@@ -7,7 +7,7 @@ import html, json, re, sys, xml.etree.ElementTree as ET
 origen, destino = sys.argv[1], sys.argv[2]
 DRM = {"steam": "Steam", "uplay": "Ubisoft Connect", "ubisoft": "Ubisoft Connect", "ubisoft_connect": "Ubisoft Connect", "origin": "EA app",
        "ea": "EA app", "ea_app": "EA app", "epic": "Epic Games", "epic_games": "Epic Games", "gog": "GOG", "battlenet": "Battle.net",
-       "battle.net": "Battle.net", "rockstar": "Rockstar", "microsoft": "Microsoft Store", "xbox": "Microsoft Store", "drmfree": "Sin DRM"}
+       "battle.net": "Battle.net", "rockstar": "Rockstar", "rockstarsocial": "Rockstar", "msstore": "Microsoft Store", "arenanet": "ArenaNet", "download": "Sin DRM", "battlenet_eu": "Battle.net", "microsoft": "Microsoft Store", "xbox": "Microsoft Store", "drmfree": "Sin DRM"}
 DLC = re.compile(r"\b(dlc|season pass|expansion pass|soundtrack|ost|upgrade|pack|bundle)\b", re.I)
 codigos = lambda s: sorted({c for c in re.split(r"[,\s]+", (s or "").upper()) if re.fullmatch(r"[A-Z]{2}", c)})
 
