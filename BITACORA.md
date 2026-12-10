@@ -86,10 +86,12 @@ repositorio las tiene ya, sin hacer nada; en claude.ai salen como «anthropic-sk
 | remotion-videos | Vídeos con Remotion (animaciones, subtítulos, render) | github.com/remotion-dev/skills y github.com/Remocn/remocn |
 | videos-3d-web | Vídeos con 3D, física y luz (Three.js, Rapier) | three.js, react-three-fiber, react-three-rapier, postprocessing (MIT) |
 Cada skill dice al principio qué repositorio clona (en /tmp, una vez por sesión) y qué leer de él.
-Para añadirlas a otra cuenta o a claude.ai: Ajustes → Capacidades → Skills → subir la carpeta de cada una (su SKILL.md).
+Para tenerlas en otra cuenta de claude.ai: pedirle a Claude que las proponga como skills (herramienta de guardar skills) con el
+contenido de cada `.claude/skills/<nombre>/SKILL.md`, y guardarlas desde la tarjeta que sale.
 
 **Plugin:** «superpowers» (directorio de plugins de Anthropic): método de trabajo (pensar antes de crear, depurar con sistema,
-comprobar antes de dar algo por hecho, planes). En claude.ai: Ajustes → plugins → buscar «superpowers» → instalar.
+comprobar antes de dar algo por hecho, planes). Está en el directorio de plugins de Claude con el nombre «superpowers»;
+si un Claude nuevo no lo tiene, pedirle que lo busque e instale (o instalarlo desde el directorio de plugins).
 
 **Auditoría SEO/GEO:** .github/workflows/seo-geo.yml (geo-optimizer-skill de Auriti Labs y seo-geo-optimizer de alinaqi, libres).
 
