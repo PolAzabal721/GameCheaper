@@ -18,19 +18,46 @@ España, /de/ /fr/ /pt/ /it/ /be/ /nl/ /uk/ /us/ /latam/ y /mx/ /ar/ /br/ /cl/ /
 - **Enlaces de cada país a su versión** (la portada de /de/ enlaza a /de/…, no a la de España).
 - **Afiliado** en todos los enlaces donde lo tengamos.
 
-**Cada afiliado nuevo = una tienda más que comparamos, en cada país y completa.** Cuando Pol consigue un afiliado nuevo
-(Admitad, CJ, Daisycon, Awin, Tradedoubler…), se hace todo esto (ejemplo completo: DreamGame, dic. 2026; `grep -rn dreamgame`):
-1. **Catálogo:** su feed (secreto en GitHub) → script que lo lee (p. ej. scripts/dreamgame_feed.py) → se mete en los precios de España
-   (scripts/actualizar.mjs y .github/workflows/actualizar-precios.yml).
-2. **En qué países vale:** mirar en qué países funcionan sus claves y meterla en los de cada país (alemania.mjs, francia.mjs, europa.mjs,
-   eeuu.mjs, latam.mjs), con los precios convertidos a la moneda de cada uno y el enlace a su web en el idioma/país correcto.
-3. **Enlace de afiliado** en todas sus ofertas (y quitar las de IsThereAnyDeal de esa tienda, que no dan comisión: DIRECTAS en scripts/completar.mjs).
-4. **Buscar en su web con afiliado** (config/tiendas.json) y **logo** (logos/<dominio>.png + config/logos.json).
-5. **Ficha de la tienda** (lo que se dice de ella: TIENDAS_INFO y AFILIADAS en index.html) y **AFIL** en cloudflare/src/motor.js y nucleo.js.
-6. **Su página de chollos** «Juegos baratos en <tienda>» en cada país (AFILIADAS_PAG y ORDEN_AF en scripts/paginas.mjs), con banner.
-7. **Traducciones** de todos sus textos en idiomas.js (los 6 idiomas).
-8. **Panel de ganancias** (buscador/ganancias.js) si la red lo permite, y cupones si los tiene (scripts/cupones_admitad.mjs).
-9. **Comprobar** en local la portada, una ficha y su página de chollos en /, /de/, /us/, /mx/… (precios, moneda, enlace con afiliado, traducción).
+**Cada afiliado nuevo = una tienda más que comparamos, en cada país, completa y automática.** Cuando Pol consigue un afiliado
+(Admitad, CJ, Daisycon, Awin, Tradedoubler, eBay…), se hace TODO esto. Ejemplos completos para copiar: DreamGame (dic. 2026) y Driffle
+(`grep -rln dreamgame .` enseña todos los sitios que se tocan).
+
+*A. Conseguir los datos (automático cada vez que se actualizan los precios)*
+1. **Feed del catálogo:** Pol pone la dirección del feed como secreto en GitHub (si es Admitad, la clave ya está). Nunca escribir claves en el código.
+2. **Script que lo lee** (scripts/<tienda>_feed.py o .mjs): título limpio, precio, moneda, plataforma, región/condición de activación
+   («Clave X · Europa», «Solo …»), foto, tipo (juego, DLC, tarjeta regalo, software) y enlace YA con nuestro código de afiliado.
+3. **Descarga en el flujo** .github/workflows/actualizar-precios.yml: paso que baja el feed (con caché si la red limita las descargas al día)
+   y llama al script. Si el catálogo es muy grande, flujo propio (como .github/workflows/driffle.yml) y se recoge por caché.
+4. **Respaldo:** scripts/respaldo_feeds.py ya guarda el último feed bueno de cualquier tienda (si un día falla, se usa el anterior).
+5. **Meterlo en los precios de España:** scripts/actualizar.mjs (tienda(id, nombre, tipo) y sus ofertas en cada juego).
+
+*B. Todos los países*
+6. **Comprobar en qué países valen sus claves** (región de la clave, ficha de la tienda) y no enseñar lo que no se puede activar allí
+   (ej.: DreamGame no entra en EE. UU. porque sus claves no se activan allí).
+7. **Copiarla a cada país donde vale:** scripts/alemania.mjs, francia.mjs, europa.mjs (PT, IT, BE, NL, UK), eeuu.mjs y latam.mjs, con
+   el precio convertido a la moneda del país y el enlace a la web de la tienda en el idioma/país correcto (/de/, /fr/…), sin perder el afiliado.
+
+*C. En la web*
+8. **Afiliado en todos los enlaces:** sus ofertas, y el enlace «buscar en su web» (config/tiendas.json). Si IsThereAnyDeal también trae esa
+   tienda (sin comisión), quitar la de ITAD cuando esté la nuestra (DIRECTAS en scripts/completar.mjs).
+9. **Logo:** logos/<dominio>.png (pequeño) y config/logos.json.
+10. **Ficha de la tienda:** qué es, ventajas, pegas y nota de Trustpilot en TIENDAS_INFO, y en AFILIADAS (index.html); AFIL en
+    cloudflare/src/motor.js y nucleo.js (el Worker).
+11. **Su página «Juegos baratos en <tienda>»** en cada país, con su banner: AFILIADAS_PAG y ORDEN_AF en scripts/paginas.mjs
+    (SEO, sitemap y hreflang salen solos).
+12. **Traducciones** de todos sus textos nuevos (ficha de la tienda, página de chollos, banner) en idiomas.js, en los 6 idiomas.
+
+*D. Seguimiento*
+13. **Ganancias en el panel:** su red en RED_DE (panel.html) y su nombre en TIENDA (buscador/ganancias.js) para que las ventas se apunten
+    solas; si la red tiene API, conectarla (Daisycon: buscador/token.js).
+14. **Cupones** de la tienda si los hay (scripts/cupones_admitad.mjs, TIENDA2).
+15. **Vigilancia:** un juego testigo en scripts/salud.mjs (avisa si la tienda deja de traer precios). La auditoría diaria
+    (scripts/auditoria.mjs) y Telegram (scripts/telegram.mjs) la cogen solas.
+
+*E. Comprobar y avisar*
+16. Construir en local y mirar la portada, una ficha con esa tienda y su página de chollos en /, /de/, /us/, /mx/…: precio y moneda bien,
+    enlace con afiliado que abre la tienda en el idioma correcto, textos traducidos, logo.
+17. Avisar a Pol de lo hecho y apuntarlo en esta bitácora.
 
 **Comprobarlo siempre antes de dar algo por hecho:** construir la web en local (`node --max-old-space-size=6000 scripts/paginas.mjs`,
 con `*_FICHAS` bajos para ir rápido) y mirar /, /de/, /us/, /mx/… (que se vea, sin errores, traducido y con su moneda).
