@@ -21,15 +21,16 @@ const frescas = {};
 for (const j of precios.juegos) for (const o of j.ofertas) if (o.t === ahora) frescas[grupo(o.tienda)] = (frescas[grupo(o.tienda)] || 0) + 1;
 
 const TESTIGOS = [
-  ["steam", "Hogwarts Legacy"], ["eshop", "Mario Kart World"], ["xbox", "Cyberpunk 2077"],
+  ["steam", "Hogwarts Legacy|Cyberpunk 2077|Red Dead Redemption 2|ELDEN RING|Baldur's Gate 3|Monster Hunter Wilds"], ["eshop", "Mario Kart World"], ["xbox", "Cyberpunk 2077"],
   ["instantgaming", "EA SPORTS FC 27"], ["game", "EA SPORTS FC 27"], ["itad", "Hogwarts Legacy"], ["xbox", "EA SPORTS FC 27"],
   ["game", "Tarjeta regalo PlayStation 20 €"], ["game", "Tarjeta regalo Xbox 20 €"], ["instantgaming", "Tarjeta regalo PlayStation 20 €"],
 ];
 const problemas = [];
-for (const [tienda, titulo] of TESTIGOS) {
-  const j = precios.juegos.find((x) => norm(x.titulo) === norm(titulo));
-  if (!j) { problemas.push(`«${titulo}» ha desaparecido del catálogo (testigo de ${tienda})`); continue; }
-  if (!j.ofertas.some((o) => grupo(o.tienda) === tienda && o.t === ahora)) problemas.push(`${tienda}: no ha traído precio de «${titulo}» en esta ejecución`);
+// Un testigo puede llevar varios juegos separados por «|»: vale con que la tienda traiga precio de uno (la lista de más vendidos de Steam cambia)
+for (const [tienda, titulos] of TESTIGOS) {
+  const js = titulos.split("|").map((t) => precios.juegos.find((x) => norm(x.titulo) === norm(t))).filter(Boolean);
+  if (!js.length) { problemas.push(`«${titulos}» ha desaparecido del catálogo (testigo de ${tienda})`); continue; }
+  if (!js.some((j) => j.ofertas.some((o) => grupo(o.tienda) === tienda && o.t === ahora))) problemas.push(`${tienda}: no ha traído precio de «${titulos.split("|").join("», «")}» en esta ejecución`);
 }
 const referencia = { ...anterior.referencia };
 for (const t of new Set([...Object.keys(referencia), ...Object.keys(frescas)])) {
