@@ -95,6 +95,7 @@ const PAG_POR_COD = Object.fromEntries(PAISES_PAG.map((p) => [p.cod, p]));
 const SIM = () => MONEDA === "GBP" ? "£" : PAG_POR_COD[MONEDA] ? PAG_POR_COD[MONEDA].sim : "US$";
 const NOMMON = () => MONEDA === "EUR" ? "en euros" : MONEDA === "GBP" ? "en libras" : PAG_POR_COD[MONEDA] ? "en " + PAG_POR_COD[MONEDA].mon : "en dólares";
 const FMT = (n, sep) => { const pg = PAG_POR_COD[MONEDA]; const dec = pg && n >= 100 ? 0 : 2; return (MONEDA === "GBP" ? "£" : SIM() + sep) + new Intl.NumberFormat(pg ? pg.loc : MONEDA === "GBP" ? "en-GB" : "es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n); };
+let GUIAS = [], GUIA_DE = new Map();   // guías de compra del país que se genera: [{base, eds, …}] y id de cada edición → id de su guía
 let TJ_OK = new Set();   // marcas con página de tarjetas regalo en el país que se está generando (para enlazarlas)
 let MONEDA = "EUR", PRE = "", RUTAS_OK = null, NREG = "Latinoamérica", EN_REGION = false;   // NREG: nombre de la región en dólares que se está generando   // PRE: "" o "latam/" (páginas de Latinoamérica)
 // Textos de las páginas de chollos en Latinoamérica: sin España y con los precios en dólares
@@ -403,6 +404,14 @@ h2[id^="l-"]{margin-top:22px;padding-bottom:6px;border-bottom:1px solid var(--li
 .migas{padding-top:16px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:18px 0 30px}footer nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}footer a{color:var(--muted)}
 .hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}.hero h1{font-size:34px}
+.gd-hero{position:relative;border-radius:20px;overflow:hidden;min-height:360px;display:flex;align-items:flex-end;background:linear-gradient(135deg,#1b1446,#0f2a45);color:#fff}.gd-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gd-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e112022 0%,#0e1120b0 50%,#0e1120f2 100%)}
+.gd-hin{position:relative;z-index:1;padding:24px;width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}.gd-hin h1{color:#fff;font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:8px 0;max-width:620px;text-wrap:balance}.gd-hin p{margin:0;color:#d5daf0;max-width:560px}
+.gd-b{display:inline-block;background:#0009;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}.gd-tag{background:var(--tag);color:var(--tag-ink);border-radius:12px;padding:12px 16px;transform:rotate(-2deg);box-shadow:0 10px 30px #0008}.gd-tag small{display:block;font-weight:700;font-size:13px}.gd-tag b{font:800 30px ui-monospace,monospace;white-space:nowrap}.gd-tag span{display:block;font-size:13px;font-weight:600}
+.gd-eds{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.gd-ed{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.gd-ed>img{width:100%;height:auto;aspect-ratio:460/215;object-fit:cover;background:var(--surface-2)}.gd-in{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}.gd-in h3{margin:0;font-size:20px}.gd-in h3 a{color:inherit;text-decoration:none}
+.gd-in ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.gd-in li{display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--surface-2);border-radius:10px;padding:9px 12px}.gd-in li.top{background:var(--tag);color:var(--tag-ink)}.gd-in li.top small{color:#5b4b00}.gd-in .pl{font-weight:700;font-size:14px}.gd-in .st small{display:block;color:var(--muted);font-size:13px}.gd-in li b{font:700 18px ui-monospace,monospace;white-space:nowrap}.gd-in li.no{grid-template-columns:88px 1fr;color:var(--muted);font-size:14px}.gd-ir{margin-top:auto;font-weight:700}
+.gd-eds.una{grid-template-columns:1fr}.gd-eds.una .gd-ed{flex-direction:row}.gd-eds.una .gd-ed>img{width:42%;aspect-ratio:auto;align-self:stretch}@media(max-width:640px){.gd-eds.una .gd-ed{flex-direction:column}.gd-eds.una .gd-ed>img{width:100%;aspect-ratio:460/215}}
+.gd-duo{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}.gd-duo h2{margin:0 0 6px}.gd-duo ul{margin:0;padding-left:20px}.gd-aviso{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;flex-wrap:wrap}.gd-aviso p{margin:2px 0 0;color:var(--muted)}.gd-aviso a{background:var(--ink);color:var(--surface);border-radius:10px;padding:10px 14px;font-weight:700;text-decoration:none}
+.gd-banner{display:flex;align-items:center;gap:12px;margin:0 0 12px;background:linear-gradient(90deg,#ffd23f26,#ffd23f08);border:1px solid #ffd23f66;border-radius:14px;padding:9px 12px;color:#fff;text-decoration:none;max-width:560px}.gd-banner img{width:84px;height:auto;aspect-ratio:460/215;object-fit:cover;border-radius:8px;flex:none}.gd-banner b{display:block}.gd-banner small{color:#d5daf0}.gd-banner em{margin-left:auto;font-style:normal;color:#ffd23f;font-weight:700;white-space:nowrap}
 .rank-tabla{overflow-x:auto}.rank{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:15px}.rank th,.rank td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.rank th{font-size:13px;color:var(--muted)}.rank tr:last-child td{border-bottom:0}.rank td img{vertical-align:-4px;border-radius:4px}.rank a{color:inherit;font-weight:600}
 .saltos{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.saltos a{background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
 .ofertas{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
@@ -590,7 +599,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
     ? `<div class="barra"><div class="linea"><span class="punto" style="left:${Math.max(0, Math.min(100, ((total(mejor) - minTermo) / (tope - minTermo)) * 100)).toFixed(1)}%"></span></div><div class="eti"><span>Mínimo <b>${eur(minTermo)}</b></span><span class="ya">Ahora ${eur(total(mejor))}</span><span>Normal <b>${eur(tope)}</b></span></div></div>`
     : "";
   const cuerpo = `${volver(INI)}
-<section class="poster${imgPoster ? "" : " sin-img"}">${imgPoster ? `<img src="${esc(imgPoster)}" alt="Portada de ${esc(j.titulo)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="poster-in"><div class="poster-d">${j.tipo && TIPO[j.tipo] ? `<span class="tipo">${TIPO[j.tipo]}</span> ` : ""}<h1>${esc(j.titulo)}</h1>${(() => { const m = tjMarca(j); return m ? `<a class="tj-todas" href="${INI}tarjetas-regalo-${m[0]}/">Ver todas las tarjetas de ${esc(m[1])} más baratas →</a>` : ""; })()}
+<section class="poster${imgPoster ? "" : " sin-img"}">${imgPoster ? `<img src="${esc(imgPoster)}" alt="Portada de ${esc(j.titulo)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="poster-in"><div class="poster-d">${j.tipo && TIPO[j.tipo] ? `<span class="tipo">${TIPO[j.tipo]}</span> ` : ""}<h1>${esc(j.titulo)}</h1>${(() => { const g = GUIA_DE.get(j.id); return g ? `<a class="gd-banner" href="${INI}guia/${g.base.id}/">${imagenDe(g.base) ? `<img src="${esc(imagenDe(g.base))}" alt="" width="460" height="215" loading="lazy">` : ""}<span><b>Guía de compra de ${esc(g.base.titulo)}</b><small>Todas las ediciones y plataformas, comparadas</small></span><em>Ver →</em></a>` : ""; })()}${(() => { const m = tjMarca(j); return m ? `<a class="tj-todas" href="${INI}tarjetas-regalo-${m[0]}/">Ver todas las tarjetas de ${esc(m[1])} más baratas →</a>` : ""; })()}
 <div class="plats">${plats.map((p) => `<span class="plat">${esc(p)}</span>`).join("")}</div>
 <p class="resumen">Comparamos <b>${ofs.length} oferta${ofs.length === 1 ? "" : "s"}</b> de <b>${nTiendas} tienda${nTiendas === 1 ? "" : "s"}</b>` +
     (minimo ? ` · Mínimo histórico <b>${eur(minimo)}</b>` : "") + (j.pvp && j.pvp > total(mejor) ? ` · Precio normal <b>${eur(j.pvp)}</b>` : "") + ` · Actualizado el ${fecha}${pre ? "" : ", " + new Date(actualizado).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p></div>
@@ -815,6 +824,74 @@ ${secciones.map((s) => `<h2 id="${s.id}">${s.t}</h2><ul class="ofertas">${s.xs.m
   const mT = /^Chollos de (.+?) hoy: /.exec(titulo);
   return plantilla({ titulo: PRE ? (mT ? `Chollos de ${mT[1]} hoy en ${NREG} | Pillao` : LAT_TXT(titulo).replace(/ \| Pillao$/, ` en ${NREG} | Pillao`)) : titulo, descripcion: PRE ? LAT_TXT(desc) : desc, canonica: `${SITIO}${PRE}${ruta}/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo), jsonld });
 }
+
+// ── Guías de compra: los juegos más buscados con todas sus ediciones y plataformas en una página (guia/<id>/) ──
+const PLATS_G = ["PS5", "Xbox Series", "PC", "Switch 2", "Switch", "PS4", "Xbox One"];
+const ED_PAL = /[\s:–-]+(?:the\s+)?(?:standard|deluxe|ultimate|gold|premium|complete|definitive|game of the year|goty|collector'?s|vault|legendary|champions|cross-gen|digital deluxe|super deluxe|edici[oó]n|edition)\b/i;
+// Lo que más se pulsa de verdad en la web (data/visitas.json, «cj» = clics en un juego): ordena las guías por interés real
+const CLICS = new Map();
+try { for (const [k, n] of Object.entries(JSON.parse(readFileSync(join(RAIZ, "data", "visitas.json"), "utf8")).n || {})) { const p = k.split(":"); if (p[1] === "cj") CLICS.set(p[3], (CLICS.get(p[3]) || 0) + n); } } catch {}
+function guiasDe(juegos, n = 30) {
+  const porTitulo = new Map(), fam = new Map();
+  for (const j of juegos) if (!j.tipo || j.tipo === "juego") porTitulo.set(j.titulo.toLowerCase(), j);
+  for (const j of juegos) {
+    if (j.tipo && j.tipo !== "juego" && j.tipo !== "edicion") continue;
+    const m = j.titulo.search(ED_PAL); if (m <= 0) continue;
+    if (/\b(standard|est[aá]ndar)\b/i.test(j.titulo.slice(m))) continue;   // la estándar es la misma que la base
+    const b = porTitulo.get(j.titulo.slice(0, m).trim().toLowerCase()); if (!b || b === j) continue;
+    if (!fam.has(b.id)) fam.set(b.id, []); fam.get(b.id).push(j);
+  }
+  const vivas = (j) => (j.ofertas || []).filter((o) => o.stock !== false && o.precio > 0 && PLATS_G.includes(o.plataforma) && !(o.estado && o.estado !== "nuevo"));
+  const out = [];
+  const nT = (j) => new Set(vivas(j).map((o) => o.tienda)).size;
+  const clics = (j) => [j, ...(fam.get(j.id) || [])].reduce((a, e) => a + (CLICS.get(e.id) || 0), 0);
+  const cubo = (j) => ((j.pop || 99999) <= 10 ? 0 : (j.pop || 99999) <= 60 ? 1 : 2);
+  const cand = [...juegos].filter((j) => (!j.tipo || j.tipo === "juego") && j.titulo.search(ED_PAL) < 0).map((j) => ({ j, c: clics(j), b: cubo(j), t: nT(j) })).filter((x) => x.t >= 6 || x.c >= 3);
+  cand.sort((a, b) => (b.c >= 3) - (a.c >= 3) || (b.c >= 3 ? b.c - a.c : 0) || a.b - b.b || b.t - a.t);
+  for (const { j: b } of cand) {
+    if (out.length >= n) break;
+    const eds = [b, ...(fam.get(b.id) || [])].filter((e) => vivas(e).length).slice(0, 4);
+    if (!eds.length || eds[0] !== b) continue;
+    const plats = PLATS_G.filter((p) => eds.some((e) => vivas(e).some((o) => o.plataforma === p))).slice(0, 4);
+    if (eds.length < 2 && plats.length < 2) continue;
+    const celdas = eds.map((e) => plats.map((p) => { const os = vivas(e).filter((o) => o.plataforma === p); if (!os.length) return null;
+      const m = os.reduce((a, c) => (total(c) < total(a) ? c : a)); return { o: m, t: total(m), n: new Set(os.map((o) => o.tienda)).size }; }));
+    const todas = celdas.flat().filter(Boolean); if (!todas.length) continue;
+    const mejor = todas.reduce((a, c) => (c.t < a.t ? c : a));
+    out.push({ base: b, eds, plats, celdas, mejor, nOf: eds.reduce((a, e) => a + vivas(e).length, 0) });
+  }
+  return out;
+}
+const nomEd = (g, e) => e === g.base ? "Edición estándar" : e.titulo.slice(g.base.titulo.length).replace(/^[\s:–-]+/, "").trim();
+const imgGrande = (j) => (imagenDe(j) || "").replace(/(store-images\.s-microsoft\.com\/image\/[^?]+)\?w=\d+/, "$1?w=1280&q=80&format=jpg").replace(/\/header\.jpg$/, "/capsule_616x353.jpg") || null;
+function paginaGuia(g, tiendaPorId, actualizado) {
+  const R = PRE ? "/" + PRE : "../../", T = g.base.titulo, nomT = (id) => tiendaPorId[id]?.nombre || id;
+  const fecha = new Date(actualizado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+  const iM = g.celdas.findIndex((r) => r.includes(g.mejor)), pM = g.celdas[iM].indexOf(g.mejor);
+  const img = imgGrande(g.base);
+  const tarjetas = g.eds.map((e, i) => `<article class="gd-ed">${imagenDe(e) ? `<img src="${esc(imagenDe(e))}" alt="${esc(e.titulo)}" width="460" height="215" loading="lazy">` : ""}<div class="gd-in"><h3><a href="${R}juego/${e.id}/">${esc(nomEd(g, e))}</a></h3><ul>${g.plats.map((p, k) => { const c = g.celdas[i][k];
+    return c ? `<li class="${c === g.mejor ? "top" : ""}"><span class="pl">${esc(p)}</span><span class="st">${esc(nomT(c.o.tienda))}<small>${c.n} tienda${c.n === 1 ? "" : "s"}</small></span><b>${eur(c.t)}</b></li>` : `<li class="no"><span class="pl">${esc(p)}</span><span>No disponible</span></li>`; }).join("")}</ul><a class="gd-ir" href="${R}juego/${e.id}/">Ver todas las ofertas</a></div></article>`).join("");
+  const minEd = g.celdas.map((r) => Math.min(...r.filter(Boolean).map((c) => c.t)));
+  const comp = g.eds.length > 1 ? `<section class="gd-duo"><h2>¿Qué edición compro?</h2><ul>${g.eds.slice(1).map((e, i) => { const d = minEd[i + 1] - minEd[0];
+    return `<li><b>${esc(nomEd(g, e))}</b>: ${d >= 0 ? `${eur(d)} más que la edición estándar.` : `${eur(-d)} menos que la edición estándar.`}</li>`; }).join("")}</ul></section>` : "";
+  const preguntas = [[`¿Dónde es más barato ${T}?`, `Hoy, en ${nomT(g.mejor.o.tienda)} por ${eur(g.mejor.t)} (${nomEd(g, g.eds[iM])}, ${g.plats[pM]}).`],
+    ["¿Las claves baratas valen en mi país?", "Solo enseñamos claves que se pueden activar en tu país, en tu región o en cualquier región."], P_CADA];
+  const cuerpo = `${volver(PRE ? "/" + PRE : "../../")}
+<section class="gd-hero${img ? "" : " sin-img"}">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(T)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="gd-hin"><div><span class="gd-b">Guía de compra</span><h1>${esc(T)}: dónde comprarlo más barato</h1><p>Todas las ediciones y plataformas de ${esc(T)}: ${g.nOf} ofertas comparadas. Precios actualizados el ${fecha}.</p></div>
+<div class="gd-tag"><small>Lo más barato hoy</small><b>${eur(g.mejor.t)}</b><span data-no-trad>${esc(nomEd(g, g.eds[iM]) === "Edición estándar" ? g.plats[pM] : nomEd(g, g.eds[iM]) + " · " + g.plats[pM])} · ${esc(nomT(g.mejor.o.tienda))}</span></div></div></section>
+<div class="gd-eds${g.eds.length === 1 ? " una" : ""}">${tarjetas}</div>
+${comp}
+<div class="gd-aviso"><div><b>¿Esperas a que baje?</b><p>Te avisamos cuando baje del precio que digas.</p></div><a href="${R}juego/${g.base.id}/">Crear aviso</a></div>
+<h2>Preguntas frecuentes</h2><div class="faq">${preguntas.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>`;
+  const jsonld = [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) },
+    { "@context": "https://schema.org", "@type": "ItemList", name: `${T}: dónde comprarlo más barato`, itemListElement: g.eds.map((e, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITIO}${PRE}juego/${e.id}/`, name: e.titulo })) }];
+  const titulo = `${T}: dónde comprarlo más barato desde ${eur(g.mejor.t)} | Pillao`;
+  const descripcion = `Todas las ediciones de ${T} en ${g.plats.join(", ")} comparadas en ${g.nOf} ofertas. Hoy, desde ${eur(g.mejor.t)} en ${nomT(g.mejor.o.tienda)}.`;
+  return plantilla({ titulo, descripcion: PRE ? LAT_TXT(descripcion) : descripcion, canonica: `${SITIO}${PRE}guia/${g.base.id}/`, raiz: PRE ? "/" : "../../", inicio: PRE ? "/" + PRE : undefined, cuerpo: PRE ? LAT_TXT(cuerpo) : cuerpo, jsonld, imagen: img || undefined });
+}
+// Desplegable de la portada con las guías (foto, título y «desde»), con las direcciones del país
+const pieGuias = (pre) => GUIAS.length ? `<section class="faq-portada pie-tj pie-gd"><details><summary>Guías de compra</summary><p>Todas las ediciones y plataformas de los juegos más buscados, con el precio más barato de hoy.</p><div class="gd-fila">${GUIAS.slice(0, 16).map((g) => `<a href="${pre}guia/${g.base.id}/">${imagenDe(g.base) ? `<img src="${esc(imagenDe(g.base))}" alt="" width="460" height="215" loading="lazy">` : "<i></i>"}<b>${esc(g.base.titulo)}</b><span>desde <em>${eur(g.mejor.t)}</em></span></a>`).join("")}</div></details></section>` : "";
+const ponerGuias = (lista) => { GUIAS = lista; GUIA_DE = new Map(); for (const g of lista) for (const e of g.eds) GUIA_DE.set(e.id, g); };
 
 // Ranking de tiendas: en cuántos juegos es cada tienda la más barata hoy (juegos que venden al menos 3 tiendas) y cuánto baja de media
 function rankingTiendas(datos) {
@@ -1293,7 +1370,7 @@ async function main() {
   // Cada país de Latinoamérica: los juegos más populares de /latam/, con precios en su moneda y solo las ofertas que valen en ese país
   const baseL = REGIONES.find((r) => r.id === "latam");
   for (const r of REGIONES) if (r.pais) {
-    r.fichasL = []; r.chollosL = []; r.hay = false;
+    r.fichasL = []; r.chollosL = []; r.guiasL = []; r.hay = false;
     const tasa = baseL && baseL.hay && baseL.datos.monedas && baseL.datos.monedas[r.pais.cod];
     if (!tasa) continue;
     const dec = (n) => +(n / tasa).toFixed(tasa < 0.01 ? 0 : 2);
@@ -1317,6 +1394,8 @@ async function main() {
 
   // Marcas de tarjetas regalo con página en España (portada y fichas las enlazan)
   const TJ_ES = marcasTJ(datos); TJ_OK = TJ_ES;
+  // Guías de compra de España (solo de juegos con ficha: se calculan con los que van a tener página)
+  const GUIAS_ES = guiasDe(datos.juegos.filter((j) => j.ofertas?.length && /^[a-z0-9-]{1,80}$/.test(j.id))); ponerGuias(GUIAS_ES);
   // 1. La web de siempre
   for (const f of await readdir(RAIZ)) {
     if (/^(index|legal)\.html$/.test(f)) {
@@ -1324,7 +1403,7 @@ async function main() {
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
       if (f === "index.html") { const r = faqPortada(html); html = r.html; FAQ_ES = r.pares; }
-      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieTJ("") + '<footer class="pie">');
+      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias("") + pieTJ("") + '<footer class="pie">');
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || /^og-[a-z]+\.jpg$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
@@ -1377,7 +1456,7 @@ async function main() {
     const conFicha = validas.slice(0, LATAM_FICHAS).concat(validas.slice(LATAM_FICHAS).filter((j) => j.tipo === "tarjeta" && vale(j)).slice(0, reg.pais ? 200 : 3000));
     const tiendaL = Object.fromEntries((latam.tiendas || []).map((t) => [t.id, t]));
     MONEDA = reg.moneda || "USD"; EN_REGION = true;
-    PRE = D + "/"; TJ_OK = marcasTJ({ ...latam, juegos: conFicha }, tiendaL); PRE = "";
+    PRE = D + "/"; TJ_OK = marcasTJ({ ...latam, juegos: conFicha }, tiendaL); ponerGuias(guiasDe(conFicha)); PRE = "";
     for (let i = 0; i < conFicha.length; i++) {
       const j = conFicha[i];
       for (const o of j.ofertas) { if (o.stock === undefined) o.stock = true; }
@@ -1402,6 +1481,8 @@ async function main() {
     await mkdir(join(SALIDA, D, "chollos"), { recursive: true });
     await writeFile(join(SALIDA, D, "chollos", "index.html"), paginaChollos(dl));
     await writeFile(join(SALIDA, D, "chollos", "feed.xml"), FEED_CHOLLOS);
+    reg.guiasL = GUIAS.map((g) => g.base.id);
+    for (const g of GUIAS) { await mkdir(join(SALIDA, D, "guia", g.base.id), { recursive: true }); await writeFile(join(SALIDA, D, "guia", g.base.id, "index.html"), paginaGuia(g, tiendaL, latam.actualizado)); }
     { const h = paginaRanking(latam, tiendaL); if (h) { await mkdir(join(SALIDA, D, "tiendas-mas-baratas"), { recursive: true }); await writeFile(join(SALIDA, D, "tiendas-mas-baratas", "index.html"), h); } }
     PRE = ""; MONEDA = "EUR"; RUTAS_OK = null; EN_REGION = false;
     const tl = comprimir({ ...latam, buscador: undefined });
@@ -1429,9 +1510,9 @@ async function main() {
       .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"/g, `$1Pillao Juegos: comparador de precios de videojuegos en ${reg.nombre}"`)
       .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*"/g, `$1Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${monedaTxt} y actualizados cada pocas horas."`)
       .replace("<body>", '<body class="latam">')
-      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieTJ(D + "/") + '<footer class="pie">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
+      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias(D + "/") + pieTJ(D + "/") + '<footer class="pie">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
     await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
-    TJ_OK = new Set();
+    TJ_OK = new Set(); ponerGuias([]);
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
   }
   // VPN: data/vpn-web.json (data/vpn.json con los enlaces de afiliado; lo lee la portada) y la página del comparador en /vpn/
@@ -1482,7 +1563,7 @@ async function main() {
   await writeFile(join(SALIDA, "paginas.css"), estilos());
 
   // 2. Una página por juego
-  TJ_OK = TJ_ES;
+  TJ_OK = TJ_ES; ponerGuias(GUIAS_ES);
   const juegos = datos.juegos.filter((j) => /^[a-z0-9-]{1,80}$/.test(j.id));
   let n = 0;
   const hechas = [];
@@ -1499,6 +1580,7 @@ async function main() {
 
   // 3. Páginas de ofertas por búsqueda
   for (const o of OFERTAS) { await mkdir(join(SALIDA, o.ruta), { recursive: true }); await writeFile(join(SALIDA, o.ruta, "index.html"), paginaOfertas(datos, tiendaPorId, o)); }
+  for (const g of GUIAS_ES) { await mkdir(join(SALIDA, "guia", g.base.id), { recursive: true }); await writeFile(join(SALIDA, "guia", g.base.id, "index.html"), paginaGuia(g, tiendaPorId, datos.actualizado)); }
   { const h = paginaRanking(datos, tiendaPorId); if (h) { await mkdir(join(SALIDA, "tiendas-mas-baratas"), { recursive: true }); await writeFile(join(SALIDA, "tiendas-mas-baratas", "index.html"), h); } }
   await mkdir(join(SALIDA, "quienes-somos"), { recursive: true }); await writeFile(join(SALIDA, "quienes-somos", "index.html"), paginaQuienes(datos));
   await mkdir(join(SALIDA, "chollos"), { recursive: true }); await writeFile(join(SALIDA, "chollos", "index.html"), paginaChollos(datos)); await writeFile(join(SALIDA, "chollos", "feed.xml"), FEED_CHOLLOS);
@@ -1513,6 +1595,8 @@ async function main() {
   apuntar("", ""); apuntar("chollos/", ""); for (const o of OFERTAS) apuntar(o.ruta + "/", "");
   for (const j of hechas) apuntar(`juego/${j.id}/`, "");
   for (const x of ["vpn/", "antivirus/", "tiendas-mas-baratas/"]) if (existsSync(join(SALIDA, x, "index.html"))) { apuntar(x, ""); for (const r of REGIONES) if (r.hay && existsSync(join(SALIDA, r.id, x, "index.html"))) apuntar(x, r.id); }
+  for (const g of GUIAS_ES) apuntar(`guia/${g.base.id}/`, "");
+  for (const r of REGIONES) if (r.hay) for (const id of r.guiasL || []) apuntar(`guia/${id}/`, r.id);
   for (const r of REGIONES) if (r.hay) { apuntar("", r.id); for (const id of r.fichasL) apuntar(`juego/${id}/`, r.id); if (r.chollosL.length) apuntar("chollos/", r.id); for (const x of r.chollosL) apuntar(x + "/", r.id); }
   let nAlt = 0;
   for (const [ruta, regs] of conPagina) {
@@ -1570,7 +1654,7 @@ async function main() {
   await mkdir(join(SALIDA, "juegos"), { recursive: true });
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas));
   const dia = datos.actualizado.slice(0, 10);
-  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...(existsSync(join(SALIDA, "tiendas-mas-baratas", "index.html")) ? [SITIO + "tiendas-mas-baratas/"] : []), ...REGIONES.filter((r) => r.hay).flatMap((r) => ["vpn/", "antivirus/", "tiendas-mas-baratas/"].filter((x) => existsSync(join(SALIDA, r.id, x, "index.html"))).map((x) => SITIO + r.id + "/" + x)), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
+  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...(existsSync(join(SALIDA, "tiendas-mas-baratas", "index.html")) ? [SITIO + "tiendas-mas-baratas/"] : []), ...REGIONES.filter((r) => r.hay).flatMap((r) => ["vpn/", "antivirus/", "tiendas-mas-baratas/"].filter((x) => existsSync(join(SALIDA, r.id, x, "index.html"))).map((x) => SITIO + r.id + "/" + x)), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), ...GUIAS_ES.map((g) => `${SITIO}guia/${g.base.id}/`), ...REGIONES.filter((r) => r.hay).flatMap((r) => (r.guiasL || []).map((id) => `${SITIO}${r.id}/guia/${id}/`)), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
   // Google admite como mucho 50.000 direcciones por mapa: se parte en trozos y sitemap.xml es el índice de todos
   const TROZO = 40000, trozos = [];
   for (let k = 0; k < urls.length; k += TROZO) {
