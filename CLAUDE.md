@@ -2,6 +2,10 @@
 
 Pol habla en español de España. Quiere pasos claros y concretos; no inventes menús ni pasos. Aquí no se paga nada: busca siempre la opción gratis.
 
+## Bitácora (para que todos los chats sepan qué hace cada uno)
+Al empezar, lee `BITACORA.md`. Al acabar algo (o al dejarlo a medias), apunta arriba del todo una entrada corta: fecha, de qué se encarga
+tu chat, qué has hecho, qué queda pendiente y qué espera el OK de Pol. Súbela con lo demás.
+
 ## Regla de oro: todo en todos los países
 Cuando entra algo nuevo (una tienda, una VPN, un antivirus, una sección, una página), se revisa si se puede poner en TODOS los países que tenemos
 (España, /de/ /fr/ /pt/ /it/ /be/ /nl/ /uk/ /us/ /latam/ y /mx/ /ar/ /br/ /cl/ /co/ /pe/ /ve/ /py/). Si se puede, se pone en todos, con:
