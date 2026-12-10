@@ -1,0 +1,43 @@
+name: Cloudflare - regla ClaudeBot (direcciones con «?»)
+# Añade (sin tocar las demás) una regla del cortafuegos: ClaudeBot + dirección con «?» → bloqueada por Cloudflare antes del Worker
+# (no cuenta en el plan). Personas, Google y los demás robots no cambian. Se lanza a mano; si la regla ya está, no hace nada.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+      TC: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Poner la regla
+        run: |
+          TK=$(printf %s "$TK" | tr -d "[:space:]"); TC=$(printf %s "$TC" | tr -d "[:space:]")
+          A="https://api.cloudflare.com/client/v4"
+          EXPR='(http.user_agent contains "ClaudeBot" and http.request.uri.query ne "")'
+          DESC='ClaudeBot sin direcciones con ? (no gastar solicitudes del Worker)'
+          for T in "$TK" "$TC"; do
+            H=(-H "Authorization: Bearer $T" -H "Content-Type: application/json")
+            Z=$(curl -sS "${H[@]}" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id // empty'); [ -n "$Z" ] || continue
+            R=$(curl -sS "${H[@]}" "$A/zones/$Z/rulesets/phases/http_request_firewall_custom/entrypoint")
+            if echo "$R" | jq -e '.success' >/dev/null; then
+              echo "Reglas que ya había:"; echo "$R" | jq -r '.result.rules[]? | "- \(.description) [\(.action)] \(.enabled)"'
+              if echo "$R" | jq -e --arg e "$EXPR" '[.result.rules[]? | select(.expression == $e)] | length > 0' >/dev/null; then echo "La regla ya estaba: no hago nada"; exit 0; fi
+              ID=$(echo "$R" | jq -r .result.id)
+              OUT=$(curl -sS -X POST "${H[@]}" "$A/zones/$Z/rulesets/$ID/rules" --data "$(jq -cn --arg e "$EXPR" --arg d "$DESC" '{action: "block", expression: $e, description: $d, enabled: true}')")
+            elif echo "$R" | jq -e '.errors[]? | select(.code == 10003)' >/dev/null || echo "$R" | jq -e '(.errors[0].message // "") | test("not found|could not find"; "i")' >/dev/null; then
+              OUT=$(curl -sS -X POST "${H[@]}" "$A/zones/$Z/rulesets" --data "$(jq -cn --arg e "$EXPR" --arg d "$DESC" '{name: "default", kind: "zone", phase: "http_request_firewall_custom", rules: [{action: "block", expression: $e, description: $d, enabled: true}]}')")
+            else echo "Este token no puede leer las reglas: $(echo "$R" | jq -c .errors)"; continue; fi
+            echo "$OUT" | jq -c '{success, errors}'
+            echo "$OUT" | jq -e .success >/dev/null && { echo "Regla puesta. Reglas ahora:"; echo "$OUT" | jq -r '.result.rules[]? | "- \(.description) [\(.action)]"'; exit 0; }
+          done
+          echo "::error::No he podido poner la regla con ninguno de los dos tokens"; exit 1
+      - name: Probar
+        run: |
+          sleep 15
+          echo "ClaudeBot con ?  → $(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)' 'https://pillaojuegos.com/?aviso=prueba') (debe ser 403)"
+          echo "ClaudeBot sin ? → $(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)' 'https://pillaojuegos.com/robots.txt') (debe ser 200)"
+          echo "Persona con ?   → $(curl -s -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0 Safari/537.36' 'https://pillaojuegos.com/?aviso=prueba') (debe ser 200)"
