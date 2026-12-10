@@ -59,6 +59,24 @@ España, /de/ /fr/ /pt/ /it/ /be/ /nl/ /uk/ /us/ /latam/ y /mx/ /ar/ /br/ /cl/ /
     enlace con afiliado que abre la tienda en el idioma correcto, textos traducidos, logo.
 17. Avisar a Pol de lo hecho y apuntarlo en esta bitácora.
 
+**Rápida y ligera siempre, en móvil y en ordenador.** Cada cosa nueva (juego, tienda, sección, página, foto, banner, script) tiene que
+mantener la web optimizada:
+- **Fotos comprimidas siempre**, nunca la original de la tienda: van a WebP pequeño en img.pillaojuegos.com (scripts/fotos.mjs las hace
+  solas en cada publicación: tiendas a 460 px, Steam vertical 360 px de alto y horizontal 460 px, tarjetas regalo dibujadas 800×800).
+  Si una tienda nueva trae fotos de otra forma (otro servidor, códigos propios como los «s:» de Steam), enseñarle a fotos.mjs a comprimirlas.
+  Las fotos nunca se sirven por el Worker. Siempre con width/height (o caja fija) para que la página no salte, y loading="lazy" fuera de la vista.
+  Logos pequeños (PNG de pocos KB).
+- **Código ligero:** JavaScript y CSS minificados (esbuild en la publicación; si se añade un archivo .js nuevo, que pase por el minificador
+  y lleve huella «?v=» si se guarda mucho tiempo en caché). Nada de librerías pesadas para algo que se hace con pocas líneas.
+- **Que no salte (CLS):** lo que llega tarde (fotos, precios, banners) con su hueco reservado. Nada que se repinte solo si no ha cambiado.
+- **Pocas peticiones:** no añadir llamadas al Worker en cada visita; lo que no cambia, archivo fijo con caché.
+- **Medirlo antes y después:** comprobación en vivo (.github/workflows/cloudflare-verificar.yml: nota de Google en móvil y ordenador, saltos
+  y peso) y en local con Playwright en móvil (412×823) y ordenador. Referencia actual: móvil 92-94, ordenador 99, portada ~0,9 MB.
+  Si la nota baja, se arregla o se quita el cambio (como pasó con el «defer», que bajó el móvil de 95 a 82).
+- **Juegos nuevos:** salen solos en todos los países donde se venden, con su ficha, foto comprimida, título limpio (limpiarTitulo en
+  scripts/completar.mjs), SEO (título, descripción, datos para Google con imagen) y entrada en el sitemap. Si un juego o tienda nueva
+  trae títulos con basura nueva, añadirla a limpiarTitulo para que salga limpio en todos los países.
+
 **Comprobarlo siempre antes de dar algo por hecho:** construir la web en local (`node --max-old-space-size=6000 scripts/paginas.mjs`,
 con `*_FICHAS` bajos para ir rápido) y mirar /, /de/, /us/, /mx/… (que se vea, sin errores, traducido y con su moneda).
 
