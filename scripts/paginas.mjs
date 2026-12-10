@@ -298,9 +298,9 @@ function proteger(html, buscador) {
         let min = code; if (esb) { try { min = esb.transformSync(code, { loader: "js", minify: true, target: "es2018", legalComments: "none" }).code; } catch (e) { console.log("Sin minificar la portada:", e.message.split("\n")[0]); } }
         mkdirSync(SALIDA, { recursive: true }); writeFileSync(join(SALIDA, nombre), min); APPS.add(nombre);
       }
-      // «defer»: la portada y los banners se ejecutan al terminar de leer la página, en el mismo orden, sin frenar la primera pintada
-      html = html.slice(0, ini) + `<script src="/${nombre}" defer></script>` + html.slice(fin + 9);
-      html = html.replace(/<script src="(\/?)banners\.js"><\/script>/, (m, b) => `<script src="${b}banners.js${V_BAN ? "?v=" + V_BAN : ""}" defer></script>`);
+      // Sin «defer»: con él, la portada se pintaba antes y su JavaScript caía después, dentro de lo que Google mide como «bloqueo» (móvil de 95 a 82)
+      html = html.slice(0, ini) + `<script src="/${nombre}"></script>` + html.slice(fin + 9);
+      html = html.replace(/<script src="(\/?)banners\.js"><\/script>/, (m, b) => `<script src="${b}banners.js${V_BAN ? "?v=" + V_BAN : ""}"></script>`);
     }
   }
   html = conVer(minificar(html));
