@@ -10,6 +10,17 @@ import { dirname, join } from "node:path";
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const MAX_PARTE = 60e6;   // bytes por archivo: deja sitio de sobra hasta los 100 MB
 
+export function limpiarTitulo(t) {
+  const antes = t;
+  t = t.replace(/\s*\(valid until [^)]*\)/gi, " ").replace(/\s*\(\s*(?:without|excl\.?|excluding)\s*\)/gi, " ")
+    .replace(/\s+(?:PC|Mac|Linux)?\s*(?:Steam|GOG|Epic Games|Origin|EA App|Ubisoft Connect|Uplay|Battle\.net|Rockstar)\s+(?:CD\s+)?Key\s*$/i, "")
+    // Solo los restos (con el hueco que deja lo borrado): «( Series X)», «( Mac)», «( )». «(PS5)» o «learn()» se quedan
+    .replace(/\(\s+(?:Series(?: X(?:\|S)?| S)?|One|Mac|PC|Steam|Windows(?: 10)?|\/|&|,)?\s*\)|\((?:Series(?: X(?:\|S)?| S)?|One|Mac|\/|&|,)?\s+\)/gi, " ")
+    .replace(/\(\s+/g, "(").replace(/\s+\)/g, ")")
+    .replace(/(?:\s+[-–]|\s*[:&,])+\s*$/, "").replace(/\s{2,}/g, " ").trim();
+  return t.length >= 2 ? t : antes;
+}
+
 export function completar(d, parte2) {
   // Varias partes («partes»: precios-de-2.json, precios-de-3.json…)
   if (d && Array.isArray(d.partes) && !d._juntado) {
@@ -27,6 +38,9 @@ export function completar(d, parte2) {
     const ts = new Set(j.ofertas.map((o) => o.tienda));
     if (DIRECTAS.some((t) => ts.has(t) && ts.has("itad-" + t))) j.ofertas = j.ofertas.filter((o) => !(o.tienda.startsWith("itad-") && ts.has(o.tienda.slice(5)) && DIRECTAS.includes(o.tienda.slice(5))));
   }
+  // Títulos con restos de limpiar la plataforma en las tiendas («(Xbox Series X)» → «( Series X)», «(PC)» → «( )»), fechas de caducidad
+  // de la clave («(valid until May 2027)») y coletillas («PC Steam CD Key»): fuera, para que la ficha y el título de Google salgan limpios
+  for (const j of (d && d.juegos) || []) if (typeof j.titulo === "string") j.titulo = limpiarTitulo(j.titulo);
   for (const j of (d && d.juegos) || []) for (const o of j.ofertas || []) {
     if (o.formato === undefined) o.formato = "digital";
     if (o.estado === undefined) o.estado = "nuevo";
