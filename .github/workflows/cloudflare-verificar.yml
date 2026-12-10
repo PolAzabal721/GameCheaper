@@ -39,12 +39,12 @@ jobs:
             f=precios${d:+-${d%/}}.json; repo=$(head -c 400 $f 2>/dev/null | grep -o '"actualizado": *"[^"]*"' | head -1)
             echo "/${d}: en vivo ${vivo:-(sin fecha)} · en el repo ${repo:-?}"
           done
-      - name: Fotos comprimidas (pillaojuegos.com/img/)
+      - name: Fotos comprimidas (img.pillaojuegos.com)
         run: |
-          u=$(curl -s "$B/juego/fire-emblem-fortune-s-weave/" | grep -o 'https://pillaojuegos.com/img/[0-9a-f]*\.webp' | head -1)
-          [ -n "$u" ] || u=$(curl -s "$B/chollos/" | grep -o 'https://pillaojuegos.com/img/[0-9a-f]*\.webp' | head -1)
+          u=$(curl -s "$B/juego/fire-emblem-fortune-s-weave/" | grep -o 'https://img.pillaojuegos.com/[0-9a-f]*\.webp' | head -1)
+          [ -n "$u" ] || u=$(curl -s "$B/chollos/" | grep -o 'https://img.pillaojuegos.com/[0-9a-f]*\.webp' | head -1)
           if [ -z "$u" ]; then echo "Ninguna foto comprimida en las páginas de prueba"; exit 0; fi
-          curl -s -o /tmp/f.webp -w "Foto $u: estado %{http_code} · %{content_type} · %{size_download} bytes · caché: " "$u"; curl -sI "$u" | grep -i "^cache-control" || echo
+          curl -s -o /tmp/f.webp -w "Foto $u: estado %{http_code} · %{content_type} · %{size_download} bytes · caché: " "$u"; curl -s -o /dev/null -D - "$u" | grep -iE "^(cache-control|cf-cache-status)" | tr -d "\r" | tr "\n" " "; echo
       - name: Páginas iguales byte a byte y búsqueda
         run: |
           if [ -d _site ]; then node scripts/cf_comparar.mjs _site $B 250 || true; fi
