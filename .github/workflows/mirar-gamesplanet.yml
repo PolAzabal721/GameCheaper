@@ -1,0 +1,31 @@
+name: Mirar catálogo de Gamesplanet
+# Descarga los 4 catálogos XML de Gamesplanet (DE, FR, UK, US) y enseña sus campos y unos productos de ejemplo (para preparar su lector)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          for t in de fr uk us; do
+            curl -sSL --retry 2 --max-time 300 -o gp-$t.xml "https://$t.gamesplanet.com/api/v1/products/feed.xml?ref=pillao"
+            ls -la gp-$t.xml
+          done
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, collections
+          for t in ('de','fr','uk','us'):
+              r = ET.parse(f'gp-{t}.xml').getroot()
+              items = list(r.iter('product')) or list(r)
+              print('=====', t, 'raíz', r.tag, 'productos', len(items))
+              if t == 'de':
+                  for it in items[:3]:
+                      print({c.tag: (c.text or '').strip()[:110] for c in it})
+                  campos = collections.Counter(c.tag for it in items for c in it)
+                  print('CAMPOS', campos.most_common(60))
+                  for k in ('platform','drm','currency','country_whitelist','country_blacklist','type','category','os'):
+                      v = collections.Counter((it.findtext(k) or '')[:50] for it in items)
+                      if len(v) > 1 or '' not in v: print(k, v.most_common(12))
+          PY
