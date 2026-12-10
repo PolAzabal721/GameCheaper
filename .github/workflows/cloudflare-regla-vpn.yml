@@ -1,0 +1,38 @@
+name: Cloudflare - regla VPN (control al abrir la página)
+# Quien entra desde redes de servidores en la nube (muchas VPN) pasa el control de Cloudflare al ABRIR la página, en vez de quedarse
+# sin juegos cuando la portada pide el catálogo por detrás (ese control no se puede pasar desde la portada). Solo navegadores
+# (cabecera Sec-Fetch-Dest: document); Google y los robots verificados, y los buscadores de IA, no. Añade la regla sin tocar las demás.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+      TC: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Poner la regla
+        run: |
+          TK=$(printf %s "$TK" | tr -d "[:space:]"); TC=$(printf %s "$TC" | tr -d "[:space:]"); A="https://api.cloudflare.com/client/v4"
+          DESC='Pillao: control al abrir la página desde redes en la nube (VPN), para que luego carguen los juegos'
+          for T in "$TK" "$TC"; do
+            H=(-H "Authorization: Bearer $T" -H "Content-Type: application/json")
+            Z=$(curl -sS "${H[@]}" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id // empty'); [ -n "$Z" ] || continue
+            R=$(curl -sS "${H[@]}" "$A/zones/$Z/rulesets/phases/http_request_firewall_custom/entrypoint"); echo "$R" | jq -e .success >/dev/null || continue
+            if echo "$R" | jq -e --arg d "$DESC" '[.result.rules[]? | select(.description == $d)] | length > 0' >/dev/null; then echo "Ya estaba"; exit 0; fi
+            ASN=$(echo "$R" | jq -r '.result.rules[] | select(.description | startswith("Pillao: comprobación a servidores en la nube")) | .expression' | grep -o 'ip.src.asnum in {[^}]*}')
+            [ -n "$ASN" ] || { echo "::error::No encuentro la lista de redes de la regla de servidores en la nube"; exit 1; }
+            EXPR="($ASN and not cf.client.bot and http.request.method eq \"GET\" and any(http.request.headers[\"sec-fetch-dest\"][*] eq \"document\") and not starts_with(http.request.uri.path, \"/api/\") and not http.request.uri.path contains \"/precios\" and not http.user_agent contains \"Claude-SearchBot\" and not http.user_agent contains \"Claude-User\" and not http.user_agent contains \"OAI-SearchBot\" and not http.user_agent contains \"ChatGPT-User\" and not http.user_agent contains \"PerplexityBot\")"
+            echo "Regla: $EXPR"
+            OUT=$(curl -sS -X POST "${H[@]}" "$A/zones/$Z/rulesets/$(echo "$R" | jq -r .result.id)/rules" --data "$(jq -cn --arg e "$EXPR" --arg d "$DESC" '{action: "managed_challenge", expression: $e, description: $d, enabled: true}')")
+            echo "$OUT" | jq -c '{success, errors}'
+            echo "$OUT" | jq -e .success >/dev/null && { echo "Reglas ahora:"; echo "$OUT" | jq -r '.result.rules[]? | "- [\(.action)] \(.description)"'; exit 0; }
+          done
+          echo "::error::No he podido poner la regla"; exit 1
+      - name: Probar (desde aquí, que no es una red de la lista)
+        run: |
+          sleep 15
+          for u in / /de/ /juego/grand-theft-auto-vi/; do echo "$u → $(curl -s -o /dev/null -w '%{http_code}' -H 'Sec-Fetch-Dest: document' -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0 Safari/537.36' "https://pillaojuegos.com$u") (debe ser 200)"; done
