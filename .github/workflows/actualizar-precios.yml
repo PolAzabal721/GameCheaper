@@ -158,10 +158,10 @@ jobs:
           mkdir -p feeds
           # hasta 3 intentos: a veces corta la descarga a la primera
           for i in 1 2 3; do
-            curl -sSL --retry 2 --max-time 400 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/cjs.xml "https://www.cjs-cdkeys.net/autokey/productFeed/gocdkeysFeedRead.php?utm_source=pillao&utm_campaign=feed" || true
+            curl -sSL --retry 2 --max-time 400 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/cjs.xml "https://www.cjs-cdkeys.com/autokey/productFeed/gocdkeysFeedRead.php?utm_source=pillao&utm_campaign=feed" || true
             ls -la feeds/cjs.xml || true
             # su feed en euros (precio real en euros y enlace a su web en euros); el XML trae las categorías
-            curl -sSL --compressed --retry 2 --max-time 400 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/cjs-eur.tsv "https://www.cjs-cdkeys.net/autokey/productFeed/awinProductFeedRead.php?currency=eur&extended=1&utm_source=pillao&utm_campaign=feed" || true
+            curl -sSL --compressed --retry 2 --max-time 400 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/cjs-eur.tsv "https://www.cjs-cdkeys.com/autokey/productFeed/awinProductFeedRead.php?currency=eur&extended=1&utm_source=pillao&utm_campaign=feed" || true
             CJS_EUR=feeds/cjs-eur.tsv python3 scripts/cjs_feed.py feeds/cjs.xml feeds/cjs.json feeds/cjs-latam.json feeds/cjs-us.json feeds/cjs-de.json feeds/cjs-fr.json && break
             sleep 30
           done

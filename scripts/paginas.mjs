@@ -111,8 +111,8 @@ const TIPO = { dlc: "DLC", edicion: "Edición especial", tarjeta: "Tarjeta regal
 // ---------- Páginas de cada país en su idioma (para Google) ----------
 // Se usa el mismo traductor que la web (idiomas.js): así las páginas de /de/, /fr/, /pt/, /it/, /be/, /nl/, /us/ y /latam/ ya salen en alemán, francés,
 // inglés y español de América en el HTML que lee Google, sin esperar a que el navegador las traduzca.
-// CJS CD Keys: su .com está caído (dic. 2026) y piden enlazar a .net; así sale bien aunque los precios guardados aún lleven .com
-const cjsNet = (t) => t.replaceAll("//www.cjs-cdkeys.com/", "//www.cjs-cdkeys.net/");
+// CJS CD Keys: volvió a su .com el 10-dic-2026 (el .net sigue valiendo); los precios guardados con .net salen ya con .com
+const cjsNet = (t) => t.replaceAll("//www.cjs-cdkeys.net/", "//www.cjs-cdkeys.com/");
 let TRADUCIR = null;
 let FAQ_ES = [];   // preguntas frecuentes de la portada (para /ai/faq.json)
 async function cargarTraductor() {
@@ -989,7 +989,7 @@ const tjMarca = (j) => j.tipo === "tarjeta" ? (TJ_PAG.find(([sl, , re]) => TJ_OK
 // Marcas que tienen página en este país: se calcula antes de las fichas (para enlazarla desde cada tarjeta)
 const marcasTJ = (d, tiendas) => new Set(OFERTAS.filter((o) => o.tarjetas && chollosDe(d, o).secciones.length).map((o) => o.ruta.replace("tarjetas-regalo-", "")));
 // Enlaces de la portada (fila al pulsar «Tarjetas regalo» y pie): window.PILLAO_TJ y el bloque del pie, con las direcciones del país
-const pieTJ = (pre) => { const xs = TJ_PAG.filter(([sl]) => TJ_OK.has(sl)); return xs.length ? `<div class="pie-tj"><b>Tarjetas regalo baratas</b><p>${xs.map(([sl, nom]) => `<a href="${pre}tarjetas-regalo-${sl}/">${esc(nom)}</a>`).join(" · ")}</p></div>` : ""; };
+const pieTJ = (pre) => { const xs = TJ_PAG.filter(([sl]) => TJ_OK.has(sl)); return xs.length ? `<section class="faq-portada pie-tj"><details><summary>Tarjetas regalo baratas</summary><p>${xs.map(([sl, nom]) => `<a href="${pre}tarjetas-regalo-${sl}/">${esc(nom)}</a>`).join(" · ")}</p></details></section>` : ""; };
 const scriptTJ = () => `<script>window.PILLAO_TJ=${JSON.stringify(TJ_PAG.filter(([sl]) => TJ_OK.has(sl)).map(([sl, nom]) => [sl, nom]))}</script>`;
 for (const [sl, nom, re] of TJ_PAG) OFERTAS.push({
   ruta: `tarjetas-regalo-${sl}`, corto: `Tarjetas ${nom}`, tarjetas: re, plataformas: TODAS_PLATS,
@@ -1271,7 +1271,7 @@ async function main() {
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
       if (f === "index.html") { const r = faqPortada(html); html = r.html; FAQ_ES = r.pares; }
-      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', '<footer class="pie">' + pieTJ(""));
+      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieTJ("") + '<footer class="pie">');
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || /^og-[a-z]+\.jpg$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
@@ -1375,7 +1375,7 @@ async function main() {
       .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"/g, `$1Pillao Juegos: comparador de precios de videojuegos en ${reg.nombre}"`)
       .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*"/g, `$1Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${monedaTxt} y actualizados cada pocas horas."`)
       .replace("<body>", '<body class="latam">')
-      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', '<footer class="pie">' + pieTJ(D + "/"));   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
+      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieTJ(D + "/") + '<footer class="pie">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
     await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
     TJ_OK = new Set();
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);

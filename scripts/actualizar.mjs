@@ -1812,7 +1812,7 @@ async function cjsFeed(juegos) {
     const bonus = /pre-?order bonus/i.test(f.n) ? "Con DLC de reserva" : undefined;
     const reg = f.reg === "Spain" ? "válida en España" : f.reg === "Europe" ? "Europa" : "Global";
     ofertar(j, { tienda: "cjs", plataforma: f.pl, precio: f.p, stock: true, ed: bonus, drm: f.pl === "PC" ? f.d || undefined : undefined,
-      condicion: (tipo === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + reg + (f.pre ? " · Reserva" : "") + (bonus ? " · " + bonus : ""), url: String(f.u).replace("//www.cjs-cdkeys.com", "//www.cjs-cdkeys.net"), fuente: "cjs" });
+      condicion: (tipo === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + reg + (f.pre ? " · Reserva" : "") + (bonus ? " · " + bonus : ""), url: String(f.u).replace("//www.cjs-cdkeys.net", "//www.cjs-cdkeys.com"), fuente: "cjs" });
     if (f.s) j.sorpresa = 1;
     j.revisado.add("cjs"); visitar("cjs", j); n++;
   }

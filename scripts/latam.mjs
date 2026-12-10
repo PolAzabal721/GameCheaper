@@ -174,7 +174,7 @@ async function main() {
     tienda("cjs", "CJS CD Keys", "revendedor");
     const zona = PAIS_CJS[f.reg] ? "Solo " + PAIS_CJS[f.reg] : f.reg === "Latin America" ? "Latam" : "Global";
     ofertar(j, { tienda: "cjs", plataforma: f.pl, formato: "digital", estado: "nuevo", stock: true, precio: usd(f.p),
-      condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + zona + (/pre-?order bonus/i.test(f.n) ? " · Con DLC de reserva" : ""), url: String(f.u).replace("//www.cjs-cdkeys.com", "//www.cjs-cdkeys.net") });
+      condicion: (f.t === "tarjeta" ? "Código digital" : `Clave ${f.d || f.pl}`) + " · " + zona + (/pre-?order bonus/i.test(f.n) ? " · Con DLC de reserva" : ""), url: String(f.u).replace("//www.cjs-cdkeys.net", "//www.cjs-cdkeys.com") });
     cuenta.cjs = (cuenta.cjs || 0) + 1;
   }
 

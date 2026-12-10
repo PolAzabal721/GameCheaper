@@ -49,7 +49,7 @@ export function completar(d, parte2) {
     if (o.stock === undefined) o.stock = true;
     if (!o.fuente) o.fuente = o.tienda;
     // CJS CD Keys: su .com está caído (dic. 2026) y piden enlazar a .net (mismas rutas y etiquetas)
-    if (o.url && o.url.includes("//www.cjs-cdkeys.com/")) o.url = o.url.replace("//www.cjs-cdkeys.com/", "//www.cjs-cdkeys.net/");
+    if (o.url && o.url.includes("//www.cjs-cdkeys.net/")) o.url = o.url.replace("//www.cjs-cdkeys.net/", "//www.cjs-cdkeys.com/");
     // K4G sin nuestro código (ofertas antiguas que quedaron con el enlace directo): por el enlace profundo de Awin (programa 131686)
     if (o.tienda === "k4g" && o.url && /^https:\/\/(www\.)?k4g\.com\//.test(o.url)) o.url = "https://www.awin1.com/cread.php?awinmid=131686&awinaffid=3149016&ued=" + encodeURIComponent(o.url);
   }
