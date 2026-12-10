@@ -830,6 +830,11 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .tj-sub{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}.tj-sub::-webkit-scrollbar{display:none}
 .tj-sub button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .tj-sub button small{color:var(--muted);font-weight:600;margin-left:4px}
+.tj-marcas{margin:0 0 14px}.tj-marcas>span{display:block;color:var(--muted);font-weight:600;font-size:13px;margin:0 0 8px}
+.tj-marcas div{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.tj-marcas div::-webkit-scrollbar{display:none}
+.tj-marcas a{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.tj-marcas a:hover{border-color:var(--ink)}
+.pie-tj{max-width:1240px;margin:0 auto;padding:18px 18px 0;font-size:13.5px;line-height:1.9}.pie-tj b{display:block}.pie-tj p{margin:0}.pie-tj a{color:inherit}
 .p-mes{font-size:.55em;font-weight:600}
 .tj-sub button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}.tj-sub button[aria-pressed=true] small{color:inherit;opacity:.7}
 
@@ -1025,6 +1030,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
         <button type="button" data-k="saldo" aria-pressed="false">Saldo<small></small></button>
         <button type="button" data-k="sus" aria-pressed="false">Suscripciones<small></small></button>
       </div>
+      <nav class="tj-marcas" id="tj-marcas" aria-label="Tarjetas más baratas por marca" hidden><span>Tarjetas más baratas por marca</span><div data-no-trad></div></nav>
       <div class="tj-sub" id="sw-sub" role="group" aria-label="Tipo de programa" hidden>
         <button type="button" data-k="" aria-pressed="true">Todo</button>
         <button type="button" data-k="seg" aria-pressed="false">Antivirus<small></small></button>
@@ -2995,7 +3001,11 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     [].forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", x.dataset.k === SW_SUB); if (x.dataset.k) x.querySelector("small").textContent = n[x.dataset.k]; }); }
   // Precio de un alquiler mensual: «desde 7,40 €/mes»
   function pMes(j, txt) { return j._srv || (j._srv === undefined && (j._srv = esServidor(j))) ? '<small class="p-mes">desde </small>' + txt + '<small class="p-mes">/mes</small>' : txt; }
-  function pintarTjSub() { pintarSwSub(); var b = $("tj-sub"); if (!b) return; b.hidden = f.tipo !== "tarjeta"; if (b.hidden || !datos) return;
+  // Enlaces a la página de cada marca de tarjetas del país (window.PILLAO_TJ lo pone la web al construirse: solo las que existen)
+  function pintarTjMarcas() { var m = $("tj-marcas"); if (!m) return; var xs = window.PILLAO_TJ || [];
+    m.hidden = f.tipo !== "tarjeta" || !xs.length; if (m.hidden || m._ok) return; m._ok = 1;
+    m.querySelector("div").innerHTML = xs.map(function (x) { return '<a href="' + RV + 'tarjetas-regalo-' + x[0] + '/">' + esc(x[1]) + '</a>'; }).join(""); }
+  function pintarTjSub() { pintarSwSub(); pintarTjMarcas(); var b = $("tj-sub"); if (!b) return; b.hidden = f.tipo !== "tarjeta"; if (b.hidden || !datos) return;
     var n = { mon: 0, saldo: 0, sus: 0 };
     if (MODO_SRV && SRV.info) Object.keys(n).forEach(function (k) { n[k] = SRV.info.tj[k] || 0; }); else datos.juegos.forEach(function (j) { if (j && j.tipo === "tarjeta") n[claseTj(j)]++; });
     [].forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", x.dataset.k === TJ_SUB); if (x.dataset.k) x.querySelector("small").textContent = n[x.dataset.k]; }); }

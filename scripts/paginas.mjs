@@ -95,6 +95,7 @@ const PAG_POR_COD = Object.fromEntries(PAISES_PAG.map((p) => [p.cod, p]));
 const SIM = () => MONEDA === "GBP" ? "£" : PAG_POR_COD[MONEDA] ? PAG_POR_COD[MONEDA].sim : "US$";
 const NOMMON = () => MONEDA === "EUR" ? "en euros" : MONEDA === "GBP" ? "en libras" : PAG_POR_COD[MONEDA] ? "en " + PAG_POR_COD[MONEDA].mon : "en dólares";
 const FMT = (n, sep) => { const pg = PAG_POR_COD[MONEDA]; const dec = pg && n >= 100 ? 0 : 2; return (MONEDA === "GBP" ? "£" : SIM() + sep) + new Intl.NumberFormat(pg ? pg.loc : MONEDA === "GBP" ? "en-GB" : "es-MX", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n); };
+let TJ_OK = new Set();   // marcas con página de tarjetas regalo en el país que se está generando (para enlazarlas)
 let MONEDA = "EUR", PRE = "", RUTAS_OK = null, NREG = "Latinoamérica", EN_REGION = false;   // NREG: nombre de la región en dólares que se está generando   // PRE: "" o "latam/" (páginas de Latinoamérica)
 // Textos de las páginas de chollos en Latinoamérica: sin España y con los precios en dólares
 const LAT_TXT = (t) => !EN_REGION ? t : String(t).replace(/>5€</g, MONEDA !== "EUR" ? ">5" + SIM() + "<" : ">5€<").replace(/(\d+) €/g, MONEDA !== "EUR" ? SIM() + " $1" : "$1 €").replace(/ válidas en España/g, "").replace(/ que se (pueden )?activan? en España/g, " que valen en " + NREG)
@@ -339,6 +340,7 @@ main.wrap{padding:24px 16px 56px;display:flex;flex-direction:column;gap:18px}.mi
 .poster-in{position:relative;z-index:1;width:100%;padding:22px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
 .poster-d{flex:1 1 380px;min-width:0}
 .poster h1{color:#fff;font-size:40px;margin:0 0 10px;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.tj-todas{display:inline-block;margin:0 0 12px;color:#ffd23f;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 8px rgba(0,0,0,.45)}.tj-todas:hover{color:#fff}
 .poster .plat,.poster .tipo{background:rgba(10,12,24,.6);border-color:transparent;color:#fff;backdrop-filter:blur(6px)}
 .poster .resumen{color:#cfd5ea}.poster .resumen b{color:#fff}
 .poster .etiqueta{position:relative;transform:rotate(-2deg);box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}
@@ -587,7 +589,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
     ? `<div class="barra"><div class="linea"><span class="punto" style="left:${Math.max(0, Math.min(100, ((total(mejor) - minTermo) / (tope - minTermo)) * 100)).toFixed(1)}%"></span></div><div class="eti"><span>Mínimo <b>${eur(minTermo)}</b></span><span class="ya">Ahora ${eur(total(mejor))}</span><span>Normal <b>${eur(tope)}</b></span></div></div>`
     : "";
   const cuerpo = `${volver(INI)}
-<section class="poster${imgPoster ? "" : " sin-img"}">${imgPoster ? `<img src="${esc(imgPoster)}" alt="Portada de ${esc(j.titulo)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="poster-in"><div class="poster-d">${j.tipo && TIPO[j.tipo] ? `<span class="tipo">${TIPO[j.tipo]}</span> ` : ""}<h1>${esc(j.titulo)}</h1>
+<section class="poster${imgPoster ? "" : " sin-img"}">${imgPoster ? `<img src="${esc(imgPoster)}" alt="Portada de ${esc(j.titulo)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="poster-in"><div class="poster-d">${j.tipo && TIPO[j.tipo] ? `<span class="tipo">${TIPO[j.tipo]}</span> ` : ""}<h1>${esc(j.titulo)}</h1>${(() => { const m = tjMarca(j); return m ? `<a class="tj-todas" href="${INI}tarjetas-regalo-${m[0]}/">Ver todas las tarjetas de ${esc(m[1])} más baratas →</a>` : ""; })()}
 <div class="plats">${plats.map((p) => `<span class="plat">${esc(p)}</span>`).join("")}</div>
 <p class="resumen">Comparamos <b>${ofs.length} oferta${ofs.length === 1 ? "" : "s"}</b> de <b>${nTiendas} tienda${nTiendas === 1 ? "" : "s"}</b>` +
     (minimo ? ` · Mínimo histórico <b>${eur(minimo)}</b>` : "") + (j.pvp && j.pvp > total(mejor) ? ` · Precio normal <b>${eur(j.pvp)}</b>` : "") + ` · Actualizado el ${fecha}${pre ? "" : ", " + new Date(actualizado).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p></div>
@@ -982,6 +984,13 @@ const TJ_PAG = [["playstation", "PlayStation", /playstation|\bpsn\b/i], ["steam"
   ["nintendo-eshop", "Nintendo eShop", /nintendo|eshop/i], ["google-play", "Google Play", /google play/i], ["amazon", "Amazon", /\bamazon\b/i],
   ["apple", "Apple", /\bapple\b|itunes/i], ["netflix", "Netflix", /netflix/i], ["spotify", "Spotify", /spotify/i], ["roblox", "Roblox", /roblox|robux/i],
   ["fortnite", "Fortnite", /fortnite|v-?bucks/i], ["ea-fc-points", "EA FC Points", /fc points/i], ["riot", "Riot Games", /\briot\b|league of legends|valorant/i]];
+// La marca de una tarjeta regalo con página propia en este país (o null)
+const tjMarca = (j) => j.tipo === "tarjeta" ? (TJ_PAG.find(([sl, , re]) => TJ_OK.has(sl) && (re.test(j.titulo) || re.test(j.marca || ""))) || null) : null;
+// Marcas que tienen página en este país: se calcula antes de las fichas (para enlazarla desde cada tarjeta)
+const marcasTJ = (d, tiendas) => new Set(OFERTAS.filter((o) => o.tarjetas && chollosDe(d, o).secciones.length).map((o) => o.ruta.replace("tarjetas-regalo-", "")));
+// Enlaces de la portada (fila al pulsar «Tarjetas regalo» y pie): window.PILLAO_TJ y el bloque del pie, con las direcciones del país
+const pieTJ = (pre) => { const xs = TJ_PAG.filter(([sl]) => TJ_OK.has(sl)); return xs.length ? `<div class="pie-tj"><b>Tarjetas regalo baratas</b><p>${xs.map(([sl, nom]) => `<a href="${pre}tarjetas-regalo-${sl}/">${esc(nom)}</a>`).join(" · ")}</p></div>` : ""; };
+const scriptTJ = () => `<script>window.PILLAO_TJ=${JSON.stringify(TJ_PAG.filter(([sl]) => TJ_OK.has(sl)).map(([sl, nom]) => [sl, nom]))}</script>`;
 for (const [sl, nom, re] of TJ_PAG) OFERTAS.push({
   ruta: `tarjetas-regalo-${sl}`, corto: `Tarjetas ${nom}`, tarjetas: re, plataformas: TODAS_PLATS,
   h1: `Tarjetas regalo de ${nom} baratas`, titulo: `Tarjetas regalo de ${nom} baratas hoy | Pillao`,
@@ -1253,6 +1262,8 @@ async function main() {
   await rm(SALIDA, { recursive: true, force: true });
   await mkdir(SALIDA, { recursive: true });
 
+  // Marcas de tarjetas regalo con página en España (portada y fichas las enlazan)
+  const TJ_ES = marcasTJ(datos); TJ_OK = TJ_ES;
   // 1. La web de siempre
   for (const f of await readdir(RAIZ)) {
     if (/^(index|legal)\.html$/.test(f)) {
@@ -1260,6 +1271,7 @@ async function main() {
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
       if (f === "index.html") { const r = faqPortada(html); html = r.html; FAQ_ES = r.pares; }
+      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', '<footer class="pie">' + pieTJ(""));
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || /^og-[a-z]+\.jpg$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
@@ -1312,6 +1324,7 @@ async function main() {
     const conFicha = validas.slice(0, LATAM_FICHAS).concat(validas.slice(LATAM_FICHAS).filter((j) => j.tipo === "tarjeta" && vale(j)).slice(0, reg.pais ? 200 : 3000));
     const tiendaL = Object.fromEntries((latam.tiendas || []).map((t) => [t.id, t]));
     MONEDA = reg.moneda || "USD"; EN_REGION = true;
+    PRE = D + "/"; TJ_OK = marcasTJ({ ...latam, juegos: conFicha }, tiendaL); PRE = "";
     for (let i = 0; i < conFicha.length; i++) {
       const j = conFicha[i];
       for (const o of j.ofertas) { if (o.stock === undefined) o.stock = true; }
@@ -1327,6 +1340,7 @@ async function main() {
     const dl = { ...latam, juegos: conFicha.filter((j) => j.fp) };
     for (const o of OFERTAS) if ((!o.tienda || tiendaL[o.tienda]) && chollosDe(dl, o).secciones.length) chollosLatam.push(o.ruta);
     RUTAS_OK = new Set(chollosLatam);
+    TJ_OK = new Set([...TJ_OK].filter((sl) => RUTAS_OK.has("tarjetas-regalo-" + sl)));
     for (const o of OFERTAS) {
       if (!RUTAS_OK.has(o.ruta)) continue;
       await mkdir(join(SALIDA, D, o.ruta), { recursive: true });
@@ -1360,8 +1374,10 @@ async function main() {
       // Para redes (og/twitter): el mismo título y descripción del país, que luego se traducen
       .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"/g, `$1Pillao Juegos: comparador de precios de videojuegos en ${reg.nombre}"`)
       .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*"/g, `$1Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${monedaTxt} y actualizados cada pocas horas."`)
-      .replace("<body>", '<body class="latam">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
+      .replace("<body>", '<body class="latam">')
+      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', '<footer class="pie">' + pieTJ(D + "/"));   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
     await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
+    TJ_OK = new Set();
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
   }
   // VPN: data/vpn-web.json (data/vpn.json con los enlaces de afiliado; lo lee la portada) y la página del comparador en /vpn/
@@ -1412,6 +1428,7 @@ async function main() {
   await writeFile(join(SALIDA, "paginas.css"), estilos());
 
   // 2. Una página por juego
+  TJ_OK = TJ_ES;
   const juegos = datos.juegos.filter((j) => /^[a-z0-9-]{1,80}$/.test(j.id));
   let n = 0;
   const hechas = [];
