@@ -33,9 +33,21 @@ jobs:
           echo "== Última hora: rutas agrupadas por la primera carpeta"
           q=$(jq -cn --arg z "$Z" --arg d "$d" --arg h "$h" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 5000, orderBy: [count_DESC], filter: {datetime_geq: $d, datetime_lt: $h, clientRequestHTTPHost: \"pillaojuegos.com\"}) { count dimensions { clientRequestPath } } } } }", variables: {z: $z, d: $d, h: $h}}')
           gql "$q" | jq -r '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // []) | map({k: (.dimensions.clientRequestPath | split("/") | .[1] // ""), c: .count}) | group_by(.k) | map({k: .[0].k, c: (map(.c) | add)}) | sort_by(-.c) | .[0:25][] | "\(.c)\t/\(.k)"'
-          echo "== Última hora: ClaudeBot, ruta + consulta más pedidas"
-          q=$(jq -cn --arg z "$Z" --arg d "$d" --arg h "$h" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 30, orderBy: [count_DESC], filter: {datetime_geq: $d, datetime_lt: $h, userAgent_like: \"%ClaudeBot%\"}) { count dimensions { clientRequestPath clientRequestQuery edgeResponseStatus cacheStatus } } } } }", variables: {z: $z, d: $d, h: $h}}')
-          gql "$q" | jq -r '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // [])[] | "\(.count)\t\(.dimensions.edgeResponseStatus)\t\(.dimensions.cacheStatus)\t\(.dimensions.clientRequestPath)\(.dimensions.clientRequestQuery | .[0:120])", (.errors // [] | .[] | "ERROR: \(.message)")'
+          echo "== Solicitudes al Worker por día este mes (UTC) y total"
+          tot=0; for dd in $(seq 0 $(( $(date -u +%-d) - 1 ))); do d2=$(date -u -d "$(date -u +%Y-%m-01) +$dd day" +%Y-%m-%dT00:00:00Z); h2=$(date -u -d "$(date -u +%Y-%m-01) +$((dd+1)) day" +%Y-%m-%dT00:00:00Z)
+            q=$(jq -cn --arg c "$CUENTA" --arg d "$d2" --arg h "$h2" '{query: "query($c: String!, $d: Time!, $h: Time!) { viewer { accounts(filter: {accountTag: $c}) { workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"pillao-web\", datetime_geq: $d, datetime_lt: $h}) { sum { requests } } } } }", variables: {c: $c, d: $d, h: $h}}')
+            n=$(gql "$q" | jq '[.data.viewer.accounts[0].workersInvocationsAdaptive[]?.sum.requests] | add // 0'); tot=$((tot + n)); echo "${d2:0:10}  $n"; done; echo "TOTAL MES: $tot"
+          echo "== Plan de Workers de la cuenta"
+          curl -sS -H "Authorization: Bearer $TC" "$A/accounts/$CUENTA/workers/account-settings" | jq -c '.result // .errors'
+          curl -sS -H "Authorization: Bearer $TC" "$A/accounts/$CUENTA/subscriptions" | jq -c '[.result[]? | {producto: .rate_plan.public_name, precio: .price, frecuencia: .frequency, estado: .state}] , (.errors // empty)'
+          for dim in clientRequestPath clientAsn clientASNDescription edgeResponseStatus clientIP; do
+            echo "== Última hora, ClaudeBot por $dim"
+            q=$(jq -cn --arg z "$Z" --arg d "$d" --arg h "$h" --arg dim "$dim" '{query: ("query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 15, orderBy: [count_DESC], filter: {datetime_geq: $d, datetime_lt: $h, userAgent_like: \"%ClaudeBot%\", clientRequestHTTPHost: \"pillaojuegos.com\"}) { count dimensions { " + $dim + " } } } } }"), variables: {z: $z, d: $d, h: $h}}')
+            gql "$q" | jq -r --arg dim "$dim" '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // [])[] | "\(.count)\t\(.dimensions[$dim] | tostring | .[0:120])", (.errors // [] | .[] | "ERROR: \(.message)")'
+          done
+          echo "== ¿Ya ha leído ClaudeBot el robots.txt nuevo? (peticiones a /robots.txt en 12 h, por hora)"
+          q=$(jq -cn --arg z "$Z" --arg d "$(date -u -d '-12 hour' +%Y-%m-%dT%H:%M:%SZ)" --arg h "$h" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 50, orderBy: [datetimeHour_ASC], filter: {datetime_geq: $d, datetime_lt: $h, clientRequestPath: \"/robots.txt\", userAgent_like: \"%ClaudeBot%\"}) { count dimensions { datetimeHour } } } } }", variables: {z: $z, d: $d, h: $h}}')
+          gql "$q" | jq -r '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // [])[] | "\(.dimensions.datetimeHour)\t\(.count)", (.errors // [] | .[] | "ERROR: \(.message)")'
           echo "== ClaudeBot por hora (últimas 12 h)"
           for hh in $(seq 12 -1 1); do d2=$(date -u -d "-$hh hour" +%Y-%m-%dT%H:00:00Z); h2=$(date -u -d "-$((hh-1)) hour" +%Y-%m-%dT%H:00:00Z)
             q=$(jq -cn --arg z "$Z" --arg d "$d2" --arg h "$h2" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: $d, datetime_lt: $h, userAgent_like: \"%ClaudeBot%\", clientRequestHTTPHost: \"pillaojuegos.com\"}) { count } } } }", variables: {z: $z, d: $d, h: $h}}')
