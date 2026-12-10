@@ -1319,8 +1319,9 @@ async function main() {
   // Con dominio propio la web está en la raíz: aquí sí vale un robots.txt que indique el sitemap
   // ClaudeBot (el robot de Anthropic que recoge páginas para entrenar, no el buscador) llegó a pedir ~39.000 páginas por hora y se comía
   // el plan del Worker: como mucho una cada 10 segundos (360 por hora) y sin direcciones con «?». Claude-SearchBot y Claude-User
-  // (los que hacen que Claude nos encuentre y nos recomiende) siguen entrando sin límite. Las direcciones /api/ son solo para la propia web
-  await writeFile(join(SALIDA, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /panel.html\nDisallow: /api/\n\nUser-agent: ClaudeBot\nCrawl-delay: 10\nAllow: /\nDisallow: /panel.html\nDisallow: /api/\nDisallow: /*?\n\nSitemap: ${SITIO}sitemap.xml\n`);
+  // (los que hacen que Claude nos encuentre y nos recomiende) siguen entrando sin límite. Las direcciones /api/ son solo para la propia web.
+  // «/?aviso=<juego>» (la campana de cada ficha) era el agujero: ~200.000 direcciones distintas de la portada que ClaudeBot recorría una a una
+  await writeFile(join(SALIDA, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /panel.html\nDisallow: /api/\nDisallow: /*?aviso=\n\nUser-agent: ClaudeBot\nCrawl-delay: 10\nAllow: /\nDisallow: /panel.html\nDisallow: /api/\nDisallow: /*?\n\nSitemap: ${SITIO}sitemap.xml\n`);
   await writeFile(join(SALIDA, "paginas.css"), estilos());
 
   // 2. Una página por juego
