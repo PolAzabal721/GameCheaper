@@ -90,6 +90,35 @@ jobs:
         with:
           path: .fotos/mapa.json
           key: fotos1-${{ github.run_id }}
+      # IndexNow: avisa a Bing (de donde lee ChatGPT para buscar), Yandex y otros de las páginas principales, una vez al día.
+      # La clave es pública por diseño (va en /<clave>.txt). Máximo 2.000 direcciones al día para no disparar las solicitudes del Worker.
+      - name: Fecha para IndexNow
+        id: inx
+        if: steps.cfsubir.outcome == 'success'
+        run: echo "d=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: IndexNow ya enviado hoy
+        id: inxc
+        if: steps.cfsubir.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ steps.inx.outputs.d }}
+      - name: Avisar a los buscadores (IndexNow)
+        if: steps.cfsubir.outcome == 'success' && steps.inxc.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          K=51b6ecbb1bcba395cdccc037c476e594
+          grep -o '<loc>[^<]*</loc>' _site/sitemap-1.xml | sed 's/<[^>]*>//g' | head -2000 > urls.txt || true
+          wc -l < urls.txt
+          jq -Rn --arg k "$K" '{host: "pillaojuegos.com", key: $k, keyLocation: ("https://pillaojuegos.com/" + $k + ".txt"), urlList: [inputs | select(length > 0)]}' < urls.txt > inx.json
+          curl -sS -o /dev/null -w "IndexNow: HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" --data @inx.json
+          mkdir -p .indexnow && date -u > .indexnow/hecho
+      - name: Apuntar IndexNow de hoy
+        if: steps.cfsubir.outcome == 'success' && steps.inxc.outputs.cache-hit != 'true' && hashFiles('.indexnow/hecho') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ steps.inx.outputs.d }}
       - name: Aviso si Cloudflare no se ha actualizado
         if: steps.cf.outcome == 'failure' || steps.cfsubir.outcome == 'failure'
         run: echo "::warning::Cloudflare NO se ha actualizado en esta publicación (sigue la versión anterior). Mira el paso «Cloudflare - preparar» o «subir»."
