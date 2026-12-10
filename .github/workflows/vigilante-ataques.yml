@@ -2,7 +2,7 @@ name: Vigilante de ataques
 # Cada 15 minutos mira cuántas peticiones ha recibido el Worker de pillaojuegos.com. Solo si es algo desmesurado (más de 20 veces lo
 # normal de las últimas 24 horas Y más de 150.000 peticiones en 15 minutos, unas 40 veces el tráfico de ahora) activa el modo
 # «Bajo ataque» de Cloudflare (pide comprobación a todos) y avisa (esta ejecución sale en rojo y GitHub manda un correo).
-# Cuando vuelve a lo normal (menos de 3 veces lo habitual), lo quita solo. Un día con mucho tráfico de verdad no llega ni de lejos.
+# Cuando vuelve a lo normal (menos de 3 veces lo habitual), lo quita solo. Si sube más de 8 veces lo normal (y más de 15.000), solo avisa. Un día con mucho tráfico de verdad no llega ni de lejos.
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
@@ -52,6 +52,14 @@ jobs:
           elif [ "$nivel" = under_attack ] && [ "$n15" -lt $((normal * 3)) ]; then
             curl -sS -X PATCH "${H[@]}" "$A/zones/$Z/settings/security_level" --data '{"value":"medium"}' | jq -c '{success, valor: .result.value}'
             echo "El tráfico ha vuelto a lo normal: modo «Bajo ataque» quitado"
+          elif [ "$n15" -gt 15000 ] && [ "$n15" -gt $((normal * 8)) ]; then
+            # Aviso temprano (no toca nada): subida fuerte que gasta solicitudes del plan. Solo avisa al empezar, no cada 15 minutos
+            antes=$(peticiones "$(date -u -d '-30 min' +%Y-%m-%dT%H:%M:%SZ)" "$hace15" 2>/dev/null)
+            if [ "$antes" = ERROR ] || [ "$antes" -le $((normal * 8)) ]; then
+              echo "::error::Subida de solicitudes al Worker: $n15 en 15 minutos (lo normal son $normal). Mira en Cloudflare quién entra (Seguridad > Analíticas)."
+              exit 1
+            fi
+            echo "Sigue la subida (ya avisado): $n15 en 15 minutos"
           else
             echo "Todo normal"
           fi
