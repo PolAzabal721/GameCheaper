@@ -529,8 +529,11 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
   const fecha = new Date(actualizado).toLocaleDateString(pre ? "es-MX" : "es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
   // En Latinoamérica y EE. UU. el título dice la región: así Google la enseña a quien busca desde allí
   const titulo = `${j.titulo}: precio más barato${pre ? " en " + NREG : ""}${platTxt} | Pillao`;
-  const descripcion = `Compara el precio de ${j.titulo} en ${nTiendas} tienda${nTiendas === 1 ? "" : "s"}. Ahora desde ${eur(total(mejor))} en ${tm}` +
-    (minimo ? `; mínimo histórico ${eur(minimo)}` : "") + (pre ? `. Claves digitales que valen en ${NREG}, ${NOMMON()} y actualizadas cada pocas horas.` : ". Precios digitales, en disco y de segunda mano actualizados cada pocas horas.");
+  // Google corta hacia los 160 caracteres: la frase final (genérica) solo va si cabe; lo importante (precio y tienda) va antes
+  const descBase = `Compara el precio de ${j.titulo} en ${nTiendas} tienda${nTiendas === 1 ? "" : "s"}. Ahora desde ${eur(total(mejor))} en ${tm}` +
+    (minimo ? `; mínimo histórico ${eur(minimo)}` : "");
+  const descCola = pre ? `. Claves digitales que valen en ${NREG}, ${NOMMON()} y actualizadas cada pocas horas.` : ". Precios digitales, en disco y de segunda mano actualizados cada pocas horas.";
+  const descripcion = (descBase + descCola).length <= 160 ? descBase + descCola : descBase + ".";
   const canonica = `${SITIO}${pre}juego/${j.id}/`;
   // Precio mínimo y máximo para Google: de las mismas ofertas en stock que se listan (también las de segunda mano: si no, «lowPrice» quedaba por encima de alguna oferta)
   const conLD = conStock.map(total);
@@ -670,9 +673,56 @@ function esExpansion(titulo, titulos) {
 
 const volver = (destino) => `<a class="volver" href="${destino}">← Volver</a>`;
 
-function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, software }) {
+function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, software, tarjetas }) {
   const total = (o) => o.precio + (o.envio || 0);
   const eur = (n) => MONEDA !== "EUR" ? FMT(n, " ") : n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  // Tarjetas regalo de una marca: todas las que valen aquí (en los países, las que ya tienen ficha, que pasaron el filtro de moneda y país;
+  // en España, sin monedas ni países de fuera), la más barata de cada una y cuánto se ahorra respecto a su valor
+  if (tarjetas) {
+    const fuera = /\b(USD|GBP|TRY|INR|BRL|ARS|MXN|CLP|COP|PEN|PLN|CAD|AUD|JPY|KRW|SAR|AED|CHF|SEK|NOK|DKK|CZK|HUF|RON|ZAR|NZD|SGD|HKD|IDR|THB|PHP|MYR|TWD|CNY|UAH|RUB|KZT)\b|\$|£|\b(us|usa|uk|turkey|india|brazil|argentina|mexico|japan|global usd)\b/i;
+    const vale = (o) => o.estado !== "usado" && o.stock !== false && o.precio > 0 && !FUERA_OFERTAS.has(o.tienda);
+    const filas = [];
+    // Que sea de verdad una tarjeta o un código de saldo (algunas tiendas marcan como «tarjeta» DLC de PSN o de Xbox)
+    // Las monedas del juego (V-Bucks, Robux, FC Points, Riot Points) solo en sus marcas; en las demás, solo tarjetas y saldo de la tienda
+    const MONEDA_JUEGO = /v-?bucks|robux|fc points|riot points|valorant points/i.test(tarjetas.source);
+    const ES_TJ = MONEDA_JUEGO ? /gift ?card|tarjeta|carte|cart[aã]o|cadeau|guthaben|v-?bucks|robux|fc points|riot points|valorant points|\bcode\b|voucher/i
+      : /gift ?card|tarjeta|wallet|guthaben|carte|cart[aã]o|cadeau|cr[eé]dito|saldo|prepaid|top.?up|recarga|game pass|playstation plus|ps plus|membership|suscripci[oó]n|voucher|\b\d+ ?(€|eur|usd|gbp|\$|£)\b/i;
+    const NO_TJ = /\b(dlc|costume|expansion|season pass|pase de temporada|bundle|pack|soundtrack|character|bloodpoints|cd key)\b/i;
+    // Tarjetas de un país concreto (PSN, Steam, Xbox… solo valen en la tienda de ese país): en España, solo las de España o sin país
+    const OTRO_PAIS = /\b(germany|deutschland|austria|österreich|netherlands|nederland|belgium|belgi[eë]|france|italy|italia|portugal|croatia|poland|polska|czech|slovakia|slovenia|hungary|romania|bulgaria|greece|cyprus|malta|finland|sweden|norway|denmark|ireland|luxembourg|switzerland|turkey|t[uü]rkiye|india|brazil|brasil|argentina|mexico|chile|colombia|peru|japan|korea|saudi|ksa|uae|emirates|kuwait|qatar|oman|bahrain|egypt|south africa|australia|new zealand|canada|uk|united kingdom|usa|united states|us|hong kong|singapore|indonesia|philippines|thailand|malaysia|taiwan|china|ukraine|russia|kazakhstan|israel|lebanon|nigeria|kenya|vietnam|uruguay)\b/i;
+    // Su valor y su moneda, si el título los dice: otra moneda que la de aquí fuera; un precio menor que el 60 % del valor suele ser un dato malo
+    const MON_AQUI = MONEDA === "EUR" ? ["EUR"] : MONEDA === "GBP" ? ["GBP"] : ["USD", MONEDA];
+    const MONS = "€|EUR|US\\$|USD|\\$|£|GBP|ARS|BRL|MXN|CLP|COP|PEN|PYG|VES|VND|TRY|INR|PLN|CAD|AUD|JPY|KRW|SAR|AED|CHF|SEK|NOK|DKK|CZK|HUF|RON|ZAR|NZD|SGD|HKD|IDR|THB|PHP|MYR|TWD|CNY|UAH|RUB|KZT|UYU|QAR|KWD|BHD|OMR|EGP|MAD|ILS|BGN|ISK|NGN|KES|PKR|BDT|LKR|CRC|GTQ|BOB|DOP|HNL|NIO|PAB|ARS|₱|₹|₺|₩|¥|R\\$";
+    const RE_VAL = new RegExp("(" + MONS + ")\\s?(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s?(" + MONS + ")(?![A-Za-z])");
+    const valorDe = (t) => { const m = RE_VAL.exec(t); if (!m) return null;
+      const sim = m[1] || m[4], num = +(m[2] || m[3]).replace(/[.,](?=\d{3}\b)/g, "").replace(",", ".");
+      const mon = { "€": "EUR", "$": "USD", "US$": "USD", "£": "GBP", "₱": "PHP", "₹": "INR", "₺": "TRY", "₩": "KRW", "¥": "JPY", "R$": "BRL" }[sim] || sim; return /^[A-Z]{3}$/.test(mon) && num > 0 ? { mon, num } : null; };
+    for (const j of datos.juegos) {
+      if (j.tipo !== "tarjeta" || !(tarjetas.test(j.titulo) || tarjetas.test(j.marca || ""))) continue;
+      if (!ES_TJ.test(j.titulo) || NO_TJ.test(j.titulo)) continue;
+      if (!PRE && (fuera.test(j.titulo) || OTRO_PAIS.test(j.titulo))) continue;
+      // Código de país de dos letras (DE, HR, BR, AR, US…): solo si es el de aquí
+      const cods = j.titulo.match(/\b(AT|DE|NL|BE|FR|IT|PT|HR|PL|CZ|SK|SI|HU|RO|BG|GR|CY|FI|SE|NO|DK|IE|LU|CH|UK|GB|US|CA|TR|IN|BR|AR|MX|CL|CO|PE|VE|PY|UY|JP|KR|SA|AE|KW|QA|ZA|AU|NZ|HK|SG|ID|PH|TH|MY|TW|CN|UA|RU|KZ|IL)\b/g) || [];
+      const aqui = (PRE ? PRE.slice(0, -1) : "es").toUpperCase(), aquiOk = aqui === "UK" ? ["UK", "GB"] : aqui === "LATAM" ? ["BR", "AR", "MX", "CL", "CO", "PE", "VE", "PY", "UY"] : [aqui];
+      if (cods.some((c) => !aquiOk.includes(c))) continue;
+      if (!MONEDA_JUEGO && /\b(platinum|credits?|coins?|gems?|points|atoms|bloodpoints|cr[eé]ditos|monedas|trial|prueba)\b/i.test(j.titulo)) continue;
+      if (/(\b(for|para|one)|\/) *$/i.test(j.titulo.trim())) continue;   // títulos cortados
+      const ofs = j.ofertas.filter(vale); if (!ofs.length) continue;
+      const m = ofs.reduce((a, b) => (total(b) < total(a) ? b : a));
+      const vl = valorDe(j.titulo);
+      if (vl && !MON_AQUI.includes(vl.mon)) continue;
+      if (vl && MONEDA === vl.mon && (total(m) < vl.num * 0.6 || total(m) > vl.num * 1.6)) continue;
+      const ref = Math.max(j.pvp || 0, ...ofs.map((o) => o.regular || 0));
+      const dto = ref > total(m) ? Math.round((1 - total(m) / ref) * 100) : 0;
+      if (ref > total(m) * 3) continue;   // un valor 3 veces mayor que el precio suele ser un dato raro
+      filas.push({ j, m, p: total(m), ref, dto, minimo: j.minimo && total(m) <= j.minimo + 0.005, tiendas: new Set(ofs.map((o) => o.tienda)).size, elMejor: true });
+    }
+    const secciones = [
+      { id: "mas-baratas", t: "Las más baratas hoy", xs: [...filas].sort((a, b) => a.p - b.p) },
+      { id: "mas-ahorro", t: "Donde más te ahorras", xs: filas.filter((x) => x.dto >= 5).sort((a, b) => b.dto - a.dto) },
+    ].map((s) => ({ ...s, xs: s.xs.slice(0, 24) })).filter((s) => s.xs.length);
+    return { filas, secciones: filas.length >= 3 ? secciones : [], vale, variasPlat: false, total, eur };
+  }
   const titulos = new Set(datos.juegos.map((j) => norm(j.titulo)));
   const vale = (o) => plataformas.includes(o.plataforma) && o.estado !== "usado" && o.stock !== false && o.precio > 0 && !FUERA_OFERTAS.has(o.tienda);
   const variasPlat = plataformas.length > 1;
@@ -730,10 +780,10 @@ function chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, softw
   return { filas, secciones, vale, variasPlat, total, eur };
 }
 
-function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataformas, tienda, desc, cta, preguntas, maxPrecio, soloMin, saga, software }) {
-  const { filas, secciones, vale, variasPlat, total, eur } = chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, software });
+function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataformas, tienda, desc, cta, preguntas, maxPrecio, soloMin, saga, software, tarjetas }) {
+  const { filas, secciones, vale, variasPlat, total, eur } = chollosDe(datos, { plataformas, tienda, maxPrecio, soloMin, saga, software, tarjetas });
   const tarjeta = (x) => {
-    const t = tiendaPorId[x.m.tienda] || { nombre: x.m.tienda }, img = imagenDe(x.j);
+    const t = tiendaPorId[x.m.tienda] || { nombre: x.m.tienda }, img = imagenDe(x.j) || (x.j.tipo === "tarjeta" ? TJ_IMG.get(x.j.id) : null);
     const plat = variasPlat ? `${esc(x.m.plataforma)} · ` : "";
     const pie = tienda
       ? `${plat}${x.elMejor && x.tiendas > 1 ? `El más barato de ${x.tiendas} tiendas` : esc(t.nombre)}`
@@ -927,6 +977,19 @@ for (const [nom, re] of SAGAS) OFERTAS.push({
   desc: `Precio de todos los juegos de ${nom} para PC, PS5, PS4, Xbox y Switch, comparando más de 40 tiendas españolas. Mira cuál está más barato hoy.`,
   cta: { href: "?q=" + encodeURIComponent(nom), texto: `Buscar ${nom} en el comparador` },
   preguntas: [[`¿Cuál es el juego de ${nom} más barato?`, `El primero de cada plataforma en esta página: están ordenados de más barato a más caro con los precios de hoy.`], P_MINIMO, P_CADA] });
+// Tarjetas regalo por marca (lo que más se busca de tarjetas: «tarjeta PSN barata», «Steam wallet barata», «V-Bucks baratos»…)
+const TJ_PAG = [["playstation", "PlayStation", /playstation|\bpsn\b/i], ["steam", "Steam", /\bsteam\b/i], ["xbox", "Xbox", /\bxbox\b|game pass/i],
+  ["nintendo-eshop", "Nintendo eShop", /nintendo|eshop/i], ["google-play", "Google Play", /google play/i], ["amazon", "Amazon", /\bamazon\b/i],
+  ["apple", "Apple", /\bapple\b|itunes/i], ["netflix", "Netflix", /netflix/i], ["spotify", "Spotify", /spotify/i], ["roblox", "Roblox", /roblox|robux/i],
+  ["fortnite", "Fortnite", /fortnite|v-?bucks/i], ["ea-fc-points", "EA FC Points", /fc points/i], ["riot", "Riot Games", /\briot\b|league of legends|valorant/i]];
+for (const [sl, nom, re] of TJ_PAG) OFERTAS.push({
+  ruta: `tarjetas-regalo-${sl}`, corto: `Tarjetas ${nom}`, tarjetas: re, plataformas: TODAS_PLATS,
+  h1: `Tarjetas regalo de ${nom} baratas`, titulo: `Tarjetas regalo de ${nom} baratas hoy | Pillao`,
+  intro: `Todas las tarjetas regalo y códigos de ${nom} que comparamos, de la más barata a la más cara, con lo que te ahorras respecto a su valor.`,
+  desc: `Tarjetas regalo de ${nom} más baratas hoy: compara el precio de cada importe en más de 40 tiendas y mira cuánto te ahorras. Actualizado varias veces al día.`,
+  cta: { href: "?q=" + encodeURIComponent(nom), texto: `Buscar tarjetas de ${nom} en el comparador` },
+  preguntas: [[`¿Dónde comprar tarjetas regalo de ${nom} baratas?`, `En tiendas de claves como Instant Gaming, Kinguin o CJS suelen costar menos que su valor. En esta página tienes las más baratas de hoy.`],
+    [`¿Sirven las tarjetas de ${nom} de otros países?`, `Normalmente no: cada tarjeta vale solo en la región de su moneda. Aquí solo enseñamos las que valen en España.`], P_CADA] });
 // Una página de chollos por cada tienda con la que somos afiliados (las que no tienen texto propio arriba), con textos generados
 const AFILIADAS_PAG = [
   ["loaded", "Loaded", "Claves de PC y consolas", "#ff4f00", "#7a1f00", "loaded.com", TODAS_PLATS],
