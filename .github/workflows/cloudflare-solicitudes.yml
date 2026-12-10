@@ -1,0 +1,35 @@
+name: Cloudflare - de dónde salen las solicitudes
+# Solo lee estadísticas (no cambia nada): solicitudes al Worker por hora (últimas 12 h) y las direcciones y navegadores
+# que más piden en la última hora. Se lanza a mano para revisar el consumo del plan.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+      TC: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CUENTA: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Mirar
+        run: |
+          TK=$(printf %s "$TK" | tr -d "[:space:]"); TC=$(printf %s "$TC" | tr -d "[:space:]"); CUENTA=$(printf %s "$CUENTA" | tr -d "[:space:]")
+          A="https://api.cloudflare.com/client/v4"
+          gql() { for t in "$TC" "$TK"; do r=$(curl -sS -X POST "$A/graphql" -H "Authorization: Bearer $t" -H "Content-Type: application/json" --data "$1"); echo "$r" | jq -e '.data != null and (.errors == null)' >/dev/null && { echo "$r"; return; }; done; echo "$r"; }
+          echo "== Solicitudes al Worker por hora (UTC)"
+          for hh in $(seq 12 -1 1); do d=$(date -u -d "-$hh hour" +%Y-%m-%dT%H:00:00Z); h=$(date -u -d "-$((hh-1)) hour" +%Y-%m-%dT%H:00:00Z)
+            q=$(jq -cn --arg c "$CUENTA" --arg d "$d" --arg h "$h" '{query: "query($c: String!, $d: Time!, $h: Time!) { viewer { accounts(filter: {accountTag: $c}) { workersInvocationsAdaptive(limit: 10000, filter: {scriptName: \"pillao-web\", datetime_geq: $d, datetime_lt: $h}) { sum { requests } } } } }", variables: {c: $c, d: $d, h: $h}}')
+            echo "$d  $(gql "$q" | jq '[.data.viewer.accounts[0].workersInvocationsAdaptive[]?.sum.requests] | add // 0')"; done
+          Z=$(curl -sS -H "Authorization: Bearer $TK" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id // empty'); [ -n "$Z" ] || Z=$(curl -sS -H "Authorization: Bearer $TC" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id')
+          d=$(date -u -d "-1 hour" +%Y-%m-%dT%H:%M:%SZ); h=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for dim in clientRequestPath userAgent clientRequestHTTPHost; do
+            echo "== Última hora, lo que más se pide por $dim (todas las solicitudes de la zona, con o sin Worker)"
+            q=$(jq -cn --arg z "$Z" --arg d "$d" --arg h "$h" --arg dim "$dim" '{query: ("query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 25, orderBy: [count_DESC], filter: {datetime_geq: $d, datetime_lt: $h}) { count dimensions { " + $dim + " } } } } }"), variables: {z: $z, d: $d, h: $h}}')
+            gql "$q" | jq -r --arg dim "$dim" '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // [])[] | "\(.count)\t\(.dimensions[$dim] | tostring | .[0:150])", (.errors // [] | .[] | "ERROR: \(.message)")'
+          done
+          echo "== Última hora: rutas agrupadas por la primera carpeta"
+          q=$(jq -cn --arg z "$Z" --arg d "$d" --arg h "$h" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 5000, orderBy: [count_DESC], filter: {datetime_geq: $d, datetime_lt: $h, clientRequestHTTPHost: \"pillaojuegos.com\"}) { count dimensions { clientRequestPath } } } } }", variables: {z: $z, d: $d, h: $h}}')
+          gql "$q" | jq -r '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // []) | map({k: (.dimensions.clientRequestPath | split("/") | .[1] // ""), c: .count}) | group_by(.k) | map({k: .[0].k, c: (map(.c) | add)}) | sort_by(-.c) | .[0:25][] | "\(.c)\t/\(.k)"'
