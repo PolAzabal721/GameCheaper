@@ -495,6 +495,12 @@
         [new RegExp("^Ver todas las tarjetas de " + TJ_MARCA + " más baratas →?$"), function (m, s) { return f(12, s) + (/→$/.test(m) ? " →" : ""); }],
         [/^Tarjetas más baratas por marca$/, function () { return f(13); }],
         [/^Tarjetas regalo baratas$/, function () { return f(14); }]); });
+  // Guías de lanzamientos: fecha de salida
+  (function () {
+    var SV = {"en": "It comes out on $1: these are pre-order prices.", "pt": "Chega às lojas em $1: são preços de pré-venda.", "de": "Erscheint am $1: das sind Vorbestellpreise.", "fr": "Sortie le $1 : ce sont des prix de précommande.", "it": "Esce il $1: sono prezzi di preordine.", "nl": "Verschijnt op $1: dit zijn pre-orderprijzen."};
+    Object.keys(SV).forEach(function (l) { if (!REGLAS[l]) REGLAS[l] = [];
+      REGLAS[l].unshift([/^Sale a la venta el (.+): son precios de reserva\.$/, function (m, f) { return SV[l].replace("$1", fecha(l)(f)); }]); });
+  })();
   // Desplegable del ranking en la portada (pieRanking)
   (function () {
     var PR = {"en": ["cheapest on $1 games", "See the full ranking →"], "pt": ["mais barata em $1 jogos", "Ver o ranking completo →"], "de": ["am günstigsten bei $1 Spielen", "Ganzes Ranking ansehen →"], "fr": ["la moins chère sur $1 jeux", "Voir le classement complet →"], "it": ["più economico su $1 giochi", "Vedi la classifica completa →"], "nl": ["goedkoopst bij $1 games", "Bekijk de volledige ranglijst →"]};

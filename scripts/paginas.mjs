@@ -832,7 +832,7 @@ const ED_PAL = /[\s:–-]+(?:the\s+)?(?:standard|deluxe|ultimate|gold|premium|co
 // Lo que más se pulsa de verdad en la web (data/visitas.json, «cj» = clics en un juego): ordena las guías por interés real
 const CLICS = new Map();
 try { for (const [k, n] of Object.entries(JSON.parse(readFileSync(join(RAIZ, "data", "visitas.json"), "utf8")).n || {})) { const p = k.split(":"); if (p[1] === "cj") CLICS.set(p[3], (CLICS.get(p[3]) || 0) + n); } } catch {}
-function guiasDe(juegos, n = 30) {
+function guiasDe(juegos, n = 100) {
   const porTitulo = new Map(), fam = new Map();
   for (const j of juegos) if (!j.tipo || j.tipo === "juego") porTitulo.set(j.titulo.toLowerCase(), j);
   for (const j of juegos) {
@@ -847,8 +847,11 @@ function guiasDe(juegos, n = 30) {
   const nT = (j) => new Set(vivas(j).map((o) => o.tienda)).size;
   const clics = (j) => [j, ...(fam.get(j.id) || [])].reduce((a, e) => a + (CLICS.get(e.id) || 0), 0);
   const cubo = (j) => ((j.pop || 99999) <= 10 ? 0 : (j.pop || 99999) <= 60 ? 1 : 2);
-  const cand = [...juegos].filter((j) => (!j.tipo || j.tipo === "juego") && j.titulo.search(ED_PAL) < 0).map((j) => ({ j, c: clics(j), b: cubo(j), t: nT(j) })).filter((x) => x.t >= 6 || x.c >= 3);
-  cand.sort((a, b) => (b.c >= 3) - (a.c >= 3) || (b.c >= 3 ? b.c - a.c : 0) || a.b - b.b || b.t - a.t);
+  const cand = [...juegos].filter((j) => (!j.tipo || j.tipo === "juego") && j.titulo.search(ED_PAL) < 0).map((j) => ({ j, c: clics(j), b: cubo(j), t: nT(j) })).filter((x) => x.t >= 5 || x.c >= 3);
+  // Lanzamientos de los próximos 4 meses con reservas en 5 tiendas o más: justo cuando más se buscan
+  const hoy = new Date().toISOString().slice(0, 10), tope = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
+  const prox = (x) => x.j.lanzamiento && x.j.lanzamiento > hoy && x.j.lanzamiento <= tope && x.t >= 5;
+  cand.sort((a, b) => (b.c >= 3) - (a.c >= 3) || (b.c >= 3 ? b.c - a.c : 0) || prox(b) - prox(a) || a.b - b.b || b.t - a.t);
   for (const { j: b } of cand) {
     if (out.length >= n) break;
     // Ediciones sin repetir («Ultimate» = «Ultimate Edition») y sin las de otro país («… KR», «… (US)»)
@@ -881,7 +884,7 @@ function paginaGuia(g, tiendaPorId, actualizado) {
   const preguntas = [[`¿Dónde es más barato ${T}?`, `Hoy, en ${nomT(g.mejor.o.tienda)} por ${eur(g.mejor.t)} (${nomEd(g, g.eds[iM])}, ${g.plats[pM]}).`],
     ["¿Las claves baratas valen en mi país?", "Solo enseñamos claves que se pueden activar en tu país, en tu región o en cualquier región."], P_CADA];
   const cuerpo = `${volver(PRE ? "/" + PRE : "../../")}
-<section class="gd-hero${img ? "" : " sin-img"}">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(T)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="gd-hin"><div><span class="gd-b">Guía de compra</span><h1>${esc(T)}: dónde comprarlo más barato</h1><p>Todas las ediciones y plataformas de ${esc(T)}: ${g.nOf} ofertas comparadas. Precios actualizados el ${fecha}.</p></div>
+<section class="gd-hero${img ? "" : " sin-img"}">${img ? `<img src="${esc(img)}" alt="Portada de ${esc(T)}" width="1280" height="720" fetchpriority="high">` : ""}<div class="gd-hin"><div><span class="gd-b">Guía de compra</span><h1>${esc(T)}: dónde comprarlo más barato</h1><p>Todas las ediciones y plataformas de ${esc(T)}: ${g.nOf} ofertas comparadas.${g.base.lanzamiento && g.base.lanzamiento > new Date(actualizado).toISOString().slice(0, 10) ? ` Sale a la venta el ${new Date(g.base.lanzamiento + "T12:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}: son precios de reserva.` : ""} Precios actualizados el ${fecha}.</p></div>
 <div class="gd-tag"><small>Lo más barato hoy</small><b>${eur(g.mejor.t)}</b><span data-no-trad>${esc(nomEd(g, g.eds[iM]) === "Edición estándar" ? g.plats[pM] : nomEd(g, g.eds[iM]) + " · " + g.plats[pM])} · ${esc(nomT(g.mejor.o.tienda))}</span></div></div></section>
 <div class="gd-eds${g.eds.length === 1 ? " una" : ""}">${tarjetas}</div>
 ${comp}
