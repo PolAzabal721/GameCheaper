@@ -1123,7 +1123,7 @@ async function main() {
     { id: "be", archivo: "precios-be.json", nombre: "Bélgica", lang: "fr-BE", marca: "PILLAO_BE", fichas: +(process.env.BE_FICHAS || 3000), moneda: "EUR" },
     { id: "nl", archivo: "precios-nl.json", nombre: "Países Bajos", lang: "nl-NL", marca: "PILLAO_NL", fichas: +(process.env.NL_FICHAS || 3000), moneda: "EUR" },
     { id: "uk", archivo: "precios-uk.json", nombre: "Reino Unido", lang: "en-GB", marca: "PILLAO_UK", fichas: +(process.env.UK_FICHAS || 4000), moneda: "GBP" },
-    ...PAISES_PAG.map((p) => ({ id: p.id, pais: p, archivo: "precios-latam.json", nombre: p.nombre, lang: p.lang, marca: "PILLAO_LATAM", fichas: +(process.env.PAIS_FICHAS || 500), moneda: p.cod })),
+    ...PAISES_PAG.map((p) => ({ id: p.id, pais: p, archivo: "precios-latam.json", nombre: p.nombre, lang: p.lang, marca: "PILLAO_LATAM", fichas: +(process.env.PAIS_FICHAS || 3000), moneda: p.cod })),
   ];
   for (const r of REGIONES) { if (r.pais) continue; try { r.datos = completar(JSON.parse(cjsNet(await readFile(join(RAIZ, r.archivo), "utf8")))); } catch {} r.hay = !!(r.datos && r.datos.juegos && r.datos.juegos.length); r.fichasL = []; r.chollosL = []; }
   // Fotos: si un juego no tiene, se busca la misma (mismo nombre, sin plataforma ni región) en el resto de países o en España
