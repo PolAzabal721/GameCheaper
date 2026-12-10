@@ -173,6 +173,15 @@ jobs:
         env:
           ADMITAD_GOG_FEED: ${{ secrets.ADMITAD_GOG_FEED }}
         run: python3 scripts/gog_catalogo.py FR
+      - name: Catálogos de Gamesplanet (XML público con nuestro ?ref=pillao; dejan leerlo cada pocos minutos)
+        continue-on-error: true
+        run: |
+          mkdir -p feeds
+          for t in fr; do
+            curl -sSL --retry 2 --max-time 300 -A "Mozilla/5.0 (compatible; Pillao-comparador/2.0; +https://pillaojuegos.com)" -o feeds/gp-$t.xml "https://$t.gamesplanet.com/api/v1/products/feed.xml?ref=pillao" \
+              && python3 scripts/gamesplanet_feed.py feeds/gp-$t.xml feeds/gamesplanet-$t.json || true
+            rm -f feeds/gp-$t.xml
+          done
       - name: Respaldo de catálogos (si una tienda falla se usa su catálogo anterior)
         uses: actions/cache/restore@v4
         with:

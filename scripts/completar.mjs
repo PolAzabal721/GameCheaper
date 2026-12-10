@@ -36,6 +36,8 @@ export function completar(d, parte2) {
   for (const j of (d && d.juegos) || []) {
     if (!j.ofertas || !j.ofertas.some((o) => o.tienda && o.tienda.startsWith("itad-"))) continue;
     const ts = new Set(j.ofertas.map((o) => o.tienda));
+    // Gamesplanet: en ITAD sale por tiendas (itad-gamesplanetde, …fr, …uk, …us); con la nuestra (gamesplanet) sobran todas
+    if (ts.has("gamesplanet")) j.ofertas = j.ofertas.filter((o) => !/^itad-gamesplanet/.test(o.tienda || ""));
     if (DIRECTAS.some((t) => ts.has(t) && ts.has("itad-" + t))) j.ofertas = j.ofertas.filter((o) => !(o.tienda.startsWith("itad-") && ts.has(o.tienda.slice(5)) && DIRECTAS.includes(o.tienda.slice(5))));
   }
   // Títulos con restos de limpiar la plataforma en las tiendas («(Xbox Series X)» → «( Series X)», «(PC)» → «( )»), fechas de caducidad

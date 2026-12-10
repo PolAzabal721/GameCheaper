@@ -63,6 +63,7 @@ const zonaUS = (txt) => /north ?america|\bna\b|americas|canada/i.test(txt || "")
 const aDriffle = (u) => { const m = /^https?:\/\/(?:www\.)?driffle\.com\/(?:(?:es|en|fr|de)\/)?(.+)$/.exec(u || ""); if (!m) return u;
   const ruta = /[?&]currency=/.test(m[1]) ? m[1] : m[1] + (m[1].includes("?") ? "&" : "?") + "currency=USD";
   return "https://glp8.net/c/?si=19866&li=1850074&wi=448219&dl=" + encodeURIComponent(ruta) + "&ws="; };
+const valeGP = (f, iso) => (f.wl ? f.wl.includes(iso) : true) && !(f.bl && f.bl.includes(iso));
 async function main() {
   const es = completar(await leer("precios.json", { juegos: [] }));
   const porLlaveES = new Map(); for (const j of es.juegos) { const k = llave(j.titulo); if (!porLlaveES.has(k)) porLlaveES.set(k, j); }
@@ -212,6 +213,17 @@ async function main() {
       condicion: `Clave ${f.d || f.pl} · ${/^(us|usa)$/i.test(f.reg) ? "EE. UU." : /^(na|north america)$/i.test(f.reg) ? "Norteamérica" : "Global"}`, url: f.u });
     suma("voidu"); voiduN++;
   }
+  // Gamesplanet (afiliado directo, ?ref=pillao): distribuidor oficial, claves de PC; solo las que se pueden activar aquí
+  let gpN = 0;
+  for (const f of await leer("feeds/gamesplanet-us.json", [])) {
+    if (!(valeGP(f, "US"))) continue;
+    const j = juego(html2txt(f.n), f.t || undefined); if (!j) continue;
+    if (!j.img && f.img) j.img = f.img;
+    tienda("gamesplanet", "Gamesplanet", "revendedor");
+    ofertar(j, { tienda: "gamesplanet", plataforma: "PC", formato: "digital", estado: "nuevo", stock: true, precio: f.p, regular: f.r > f.p ? f.r : undefined,
+      condicion: `Clave ${f.d || "PC"} · ${f.wl && !f.wl.includes("US") ? "Europa" : "Global"}`, url: f.u });
+    suma("gamesplanet"); gpN++;
+  }
   // GameBillet: su catálogo en dólares (feed propio, solo desde la IP fija; con nuestro enlace de afiliado)
   let gbN = 0;
   for (const f of await leer("feeds/gamebillet-usd.json", [])) {
@@ -312,7 +324,7 @@ async function main() {
           for (const x of g.deals || []) {
             if (!(x.price?.amount > 0) || x.price.currency !== "USD") continue;
             const nombre = x.shop?.name || String(x.shop?.id), id0 = /^steam$/i.test(nombre) ? "steam" : "itad-" + nombre.toLowerCase().replace(/[^a-z0-9]+/g, "");
-            if ((id0 === "itad-gog" && gogN) || (id0 === "itad-voidu" && voiduN) || (id0 === "itad-gamebillet" && gbN) || (id0 === "itad-gamesporium" && gspUSD.length)) continue;
+            if ((id0 === "itad-gog" && gogN) || (id0 === "itad-voidu" && voiduN) || (/^itad-gamesplanet/.test(id0) && gpN) || (id0 === "itad-gamebillet" && gbN) || (id0 === "itad-gamesporium" && gspUSD.length)) continue;
             const id = { "itad-microsoftstore": "xbox", "itad-gamersgate": "gamersgate" }[id0] || id0;
             const oficial = OFICIALES_PC.test(nombre);
             const j = juego(e.titulo, e.tipo); if (!j) continue;

@@ -1111,7 +1111,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   // Precio que pagas de verdad: producto + envío
   function total(o) { return o.precio + (o.envio || 0); }
   // Tiendas con las que Pillao es afiliado: manda siempre el precio, pero en un empate salen primero
-  var AFILIADAS = { nuuvem: 1, instantgaming: 1, yuplay: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, toysrus: 1, gamivo: 1, kinguin: 1, gamersgate: 1, loaded: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, voidu: 1, "itad-playsum": 1, driffle: 1, aussui: 1, ubisoft: 1, gamebillet: 1 , dreamgame: 1 };
+  var AFILIADAS = { gamesplanet: 1, nuuvem: 1, instantgaming: 1, yuplay: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, toysrus: 1, gamivo: 1, kinguin: 1, gamersgate: 1, loaded: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, voidu: 1, "itad-playsum": 1, driffle: 1, aussui: 1, ubisoft: 1, gamebillet: 1 , dreamgame: 1 };
   function porPrecio(a, b) { return (b.stock - a.stock) || (Math.round(total(a) * 100) - Math.round(total(b) * 100)) || ((AFILIADAS[b.tienda] || 0) - (AFILIADAS[a.tienda] || 0)); }
   // Tipo de clave de una oferta de revendedor ("Steam", "EA App"…), si lo sabemos
   function subtipo(o) {
@@ -1196,6 +1196,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   TIENDAS_INFO["itad-joybuggy"] = { d: "Tienda danesa de claves oficiales.", v: ["Claves oficiales"], x: ["Tienda pequeña"], of: 0, l: "joybuggy.com" };
   TIENDAS_INFO["itad-nuuvem"] = TIENDAS_INFO.nuuvem && Object.assign({}, TIENDAS_INFO.nuuvem, { l: "nuuvem.com" });
   TIENDAS_INFO["itad-newegg"] = { d: "Gran tienda estadounidense de tecnología que también vende claves oficiales de juegos.", v: ["Tienda grande y muy conocida en Estados Unidos"], x: ["Solo para Estados Unidos"], of: 0, l: "newegg.com" };
+  TIENDAS_INFO.gamesplanet = { d: "Distribuidor oficial con licencia: claves de PC directas de las editoras.", v: ["Claves oficiales y legales, sin revendedores", "Muy bien valorada en Trustpilot"], x: ["Solo juegos de PC"], tp: [4.6, 726, "https://www.trustpilot.com/review/www.gamesplanet.com"], of: 1, l: "gamesplanet.com" };
   TIENDAS_INFO.voidu = { d: "Tienda neerlandesa de claves oficiales.", v: ["Claves oficiales"], x: ["Sus claves solo valen en Europa"], of: 1, l: "voidu.com" };
   TIENDAS_INFO.licencias = { of: 1, d: "Tienda española de licencias oficiales de software desde 2017: Windows, Office, antivirus y programas profesionales.", v: ["Licencias originales con entrega digital", "Tienda española con atención en español"], x: ["Solo vende software, no juegos"], l: "latiendadelaslicencias.com" };
   TIENDAS_INFO.softzone = { of: 1, d: "Tienda europea de licencias digitales de software: antivirus, Windows, Office y utilidades.", v: ["Licencias que valen en cualquier país e idioma", "Entrega digital por correo"], x: ["Solo vende software, no juegos"], l: "softzone.eu" };
@@ -1746,7 +1747,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   var vivo = { q: "", juegos: [], cargando: false, error: "" }, temporizador = null;
   var PLATS_TIENDA = { steam: ["PC"], psstore: ["PS5", "PS4"], eshop: ["Switch 2", "Switch"], xbox: ["Xbox Series", "PC"] };
   // Tiendas cuyo precio buscamos solos en todo el catálogo: nunca van a «Búscalo en»
-  var AUTOMATICAS = { kinguin: 1, difmark: 1, gamivo: 1, instantgaming: 1, loaded: 1, gamersgate: 1, voidu: 1, gamesporium: 1, xbox: 1, psstore: 1, godlike: 1, nuuvem: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, steam: 1, eshop: 1, ebay: 1, alcampo: 1, game: 1, gameseminuevos: 1, driffle: 1, k4g: 1, yuplay: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, toysrus: 1 };
+  var AUTOMATICAS = { gamesplanet: 1, kinguin: 1, difmark: 1, gamivo: 1, instantgaming: 1, loaded: 1, gamersgate: 1, voidu: 1, gamesporium: 1, xbox: 1, psstore: 1, godlike: 1, nuuvem: 1, g2a: 1, ggpick: 1, cjs: 1, todoconsolas: 1, steam: 1, eshop: 1, ebay: 1, alcampo: 1, game: 1, gameseminuevos: 1, driffle: 1, k4g: 1, yuplay: 1, mediamarkt: 1, xtralife: 1, pcbox: 1, toysrus: 1 };
   var conOfertas = {};                       // tiendas que tienen algún precio automático
 
   // Tiendas sin precio para este juego donde merece la pena buscar a mano

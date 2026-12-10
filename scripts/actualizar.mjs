@@ -1583,6 +1583,9 @@ async function gamebilletFeed(juegos) {
 
 // ---------- Voidu, catálogo de Daisycon (JSON, en euros y con el enlace de afiliado) ----------
 let VOIDU_DIRECTO = false;
+let GP_DIRECTO = false;   // Gamesplanet con su catálogo propio (y nuestro ?ref=pillao): sobran sus ofertas de ITAD
+// ¿Se puede activar en este país? (Gamesplanet: lista de países permitidos o lista de prohibidos)
+const valeEnPais = (f, iso) => (f.wl ? f.wl.includes(iso) : true) && !(f.bl && f.bl.includes(iso));
 const VOIDU_ES = /^(|eu|europe|global|ww|worldwide|world|es|spain)$/i;
 // Mr Key Shop (Awin, feed de Italia en euros): licencias de software que valen en cualquier país
 async function mrkeyshopFeed(juegos) {
@@ -1695,6 +1698,29 @@ async function dreamgameFeed(juegos) {
   }
   DG_DIRECTO = n > 0;   // con el feed propio sobra DreamGame a través de ITAD (sin afiliación)
   console.log(`DreamGame: ${n} precios de su catálogo (${nuevos} productos nuevos en el catálogo)`);
+  return n;
+}
+async function gamesplanetFeed(juegos) {
+  let filas; try { filas = JSON.parse(await readFile(join(RAIZ, "feeds", "gamesplanet-fr.json"), "utf8")); } catch { return 0; }
+  if (!filas.length) return 0;
+  const porLlave = new Map();
+  for (const j of juegos.values()) { const k = llave(j.titulo); if (!porLlave.has(k)) porLlave.set(k, j); }
+  let n = 0, nuevos = 0;
+  for (const f of filas) {
+    if (!valeEnPais(f, "ES")) continue;   // claves que no se pueden activar en España: fuera
+    const nombre = html2txt(f.n).replace(/[™®©]/g, "").replace(/\s+/g, " ").trim();
+    if (!nombre || NO_PRODUCTO.test(limpiar(nombre))) continue;
+    const tipo = f.t || (DLC_RE.test(limpiar(nombre)) ? "dlc" : null);
+    let j = porLlave.get(llave(nombre));
+    if (!j) { j = juego(nombre, { pop: 99999, tipo: tipo || tipoDe(nombre) }); if (!j) continue; porLlave.set(llave(nombre), j); nuevos++; }
+    if (f.img) ponerImagen(j, "gamesplanet", f.img);
+    const region = f.wl && !f.wl.includes("US") ? "Europa" : "Global";
+    ofertar(j, { tienda: "gamesplanet", plataforma: "PC", precio: f.p, regular: f.r > f.p ? f.r : undefined, stock: true, drm: f.d || undefined,
+      condicion: `Clave ${f.d || "PC"} · ${region}`, url: f.u, fuente: "gamesplanet" });
+    j.revisado.add("gamesplanet"); visitar("gamesplanet", j); n++;
+  }
+  GP_DIRECTO = n > 0;
+  console.log(`Gamesplanet: ${n} precios de su catálogo (${nuevos} productos nuevos en el catálogo)`);
   return n;
 }
 async function voiduFeed(juegos) {
@@ -2438,6 +2464,7 @@ async function main() {
   try { cuenta.softzone = await softzoneFeed(juegos); } catch (e) { avisos.push("softzone: " + e.message); }
   try { cuenta.gog = await gogFeed(juegos); } catch (e) { avisos.push("gog: " + e.message); }
   try { cuenta.voidu = await voiduFeed(juegos); } catch (e) { avisos.push("voidu: " + e.message); caidas.add("voidu"); }
+  try { cuenta.gamesplanet = await gamesplanetFeed(juegos); } catch (e) { avisos.push("gamesplanet: " + e.message); caidas.add("gamesplanet"); }
   try { cuenta.dreamgame = await dreamgameFeed(juegos); } catch (e) { avisos.push("dreamgame: " + e.message); caidas.add("dreamgame"); }
   try { cuenta.gamebillet = await gamebilletFeed(juegos); } catch (e) { avisos.push("gamebillet: " + e.message); caidas.add("gamebillet"); }
   try { cuenta.g2a = await g2aFeed(juegos); } catch (e) { avisos.push("g2a: " + e.message); caidas.add("g2a"); }
@@ -2628,6 +2655,7 @@ async function main() {
   // «otros» era un tipo provisional de Kinguin (skins, servidores, claves sorpresa, «Other»): ya no se usa
   if (GG_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamersgate");
   if (VOIDU_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-voidu");
+  if (GP_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => !/^itad-gamesplanet/.test(o.tienda));
   if (DG_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-dreamgame");
   if (GB_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamebillet");
   if (GSP_DIRECTO) for (const j of juegos.values()) j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamesporium");
@@ -2674,7 +2702,7 @@ async function main() {
   // igual (como revendedor de claves digitales), para que la web no la tome por una tienda física sin nombre
   // Ofertas conservadas de vueltas anteriores: Yuplay con el enlace de CJ (antes iba con su código propio) y fuera la GamersGate de ITAD (duplicada)
   for (const j of lista) {
-    j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamersgate" && !(VOIDU_DIRECTO && o.tienda === "itad-voidu") && !(DG_DIRECTO && o.tienda === "itad-dreamgame") && !(GB_DIRECTO && o.tienda === "itad-gamebillet") && !(GSP_DIRECTO && o.tienda === "itad-gamesporium"));
+    j.ofertas = j.ofertas.filter((o) => o.tienda !== "itad-gamersgate" && !(VOIDU_DIRECTO && o.tienda === "itad-voidu") && !(DG_DIRECTO && o.tienda === "itad-dreamgame") && !(GB_DIRECTO && o.tienda === "itad-gamebillet") && !(GSP_DIRECTO && o.tienda === "itad-gamesporium") && !(GP_DIRECTO && /^itad-gamesplanet/.test(o.tienda)));
     for (const o of j.ofertas) if (o.tienda === "yuplay" && /^https:\/\/www\.yuplay\.com\//.test(o.url || "")) o.url = enlaceYuplay(o.url.replace(YUPLAY, ""));
   }
   // Accesorios que se cuelan en las tiendas físicas (GAME, MediaMarkt…): auriculares, discos SSD, fundas, cables… Fuera: aquí solo hay juegos

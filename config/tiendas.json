@@ -102,6 +102,14 @@
   ]
  },
  {
+  "id": "gamesplanet",
+  "nombre": "Gamesplanet",
+  "tipo": "revendedor",
+  "formatos": [
+   "digital"
+  ]
+ },
+ {
   "id": "yuplay",
   "nombre": "Yuplay",
   "tipo": "revendedor",
