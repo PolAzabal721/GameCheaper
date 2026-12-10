@@ -340,7 +340,7 @@ main.wrap{padding:24px 16px 56px;display:flex;flex-direction:column;gap:18px}.mi
 .poster-in{position:relative;z-index:1;width:100%;padding:22px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
 .poster-d{flex:1 1 380px;min-width:0}
 .poster h1{color:#fff;font-size:40px;margin:0 0 10px;text-shadow:0 2px 20px rgba(0,0,0,.5)}
-.tj-todas{display:inline-block;margin:0 0 12px;color:#ffd23f;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 8px rgba(0,0,0,.45)}.tj-todas:hover{color:#fff}
+.tj-todas{display:inline-block;margin:0 0 12px;color:#fff;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 8px rgba(0,0,0,.45)}.tj-todas:hover{color:#ffd23f}
 .poster .plat,.poster .tipo{background:rgba(10,12,24,.6);border-color:transparent;color:#fff;backdrop-filter:blur(6px)}
 .poster .resumen{color:#cfd5ea}.poster .resumen b{color:#fff}
 .poster .etiqueta{position:relative;transform:rotate(-2deg);box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}
