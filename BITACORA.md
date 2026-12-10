@@ -18,6 +18,20 @@ España, /de/ /fr/ /pt/ /it/ /be/ /nl/ /uk/ /us/ /latam/ y /mx/ /ar/ /br/ /cl/ /
 - **Enlaces de cada país a su versión** (la portada de /de/ enlaza a /de/…, no a la de España).
 - **Afiliado** en todos los enlaces donde lo tengamos.
 
+**Cada afiliado nuevo = una tienda más que comparamos, en cada país y completa.** Cuando Pol consigue un afiliado nuevo
+(Admitad, CJ, Daisycon, Awin, Tradedoubler…), se hace todo esto (ejemplo completo: DreamGame, dic. 2026; `grep -rn dreamgame`):
+1. **Catálogo:** su feed (secreto en GitHub) → script que lo lee (p. ej. scripts/dreamgame_feed.py) → se mete en los precios de España
+   (scripts/actualizar.mjs y .github/workflows/actualizar-precios.yml).
+2. **En qué países vale:** mirar en qué países funcionan sus claves y meterla en los de cada país (alemania.mjs, francia.mjs, europa.mjs,
+   eeuu.mjs, latam.mjs), con los precios convertidos a la moneda de cada uno y el enlace a su web en el idioma/país correcto.
+3. **Enlace de afiliado** en todas sus ofertas (y quitar las de IsThereAnyDeal de esa tienda, que no dan comisión: DIRECTAS en scripts/completar.mjs).
+4. **Buscar en su web con afiliado** (config/tiendas.json) y **logo** (logos/<dominio>.png + config/logos.json).
+5. **Ficha de la tienda** (lo que se dice de ella: TIENDAS_INFO y AFILIADAS en index.html) y **AFIL** en cloudflare/src/motor.js y nucleo.js.
+6. **Su página de chollos** «Juegos baratos en <tienda>» en cada país (AFILIADAS_PAG y ORDEN_AF en scripts/paginas.mjs), con banner.
+7. **Traducciones** de todos sus textos en idiomas.js (los 6 idiomas).
+8. **Panel de ganancias** (buscador/ganancias.js) si la red lo permite, y cupones si los tiene (scripts/cupones_admitad.mjs).
+9. **Comprobar** en local la portada, una ficha y su página de chollos en /, /de/, /us/, /mx/… (precios, moneda, enlace con afiliado, traducción).
+
 **Comprobarlo siempre antes de dar algo por hecho:** construir la web en local (`node --max-old-space-size=6000 scripts/paginas.mjs`,
 con `*_FICHAS` bajos para ir rápido) y mirar /, /de/, /us/, /mx/… (que se vea, sin errores, traducido y con su moneda).
 
