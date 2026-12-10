@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { claveTarjeta, svgTarjeta } from "./tarjetas_img.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = join(RAIZ, ".fotos"), IMG = join(DIR, "img"), MAPA = join(DIR, "mapa.json");
@@ -46,7 +47,7 @@ let mapa = {}; try { mapa = JSON.parse(await readFile(MAPA, "utf8")); } catch {}
 const hechas = new Set(Object.values(mapa).filter((h) => /^[0-9a-f]{16}$/.test(h)));
 
 // Todas las fotos de todos los países (archivo a archivo, para no llenar la memoria), las más buscadas primero
-const pend = new Map();
+const pend = new Map(), TJ_SVG = new Map();
 const archivos = (await readdir(RAIZ)).filter((f) => /^precios(-[a-z]+)?(-\d+)?\.json$/.test(f)).sort();
 for (const f of archivos) {
   let d; try { d = JSON.parse(await readFile(join(RAIZ, f), "utf8")); } catch { continue; }
@@ -54,13 +55,17 @@ for (const f of archivos) {
     const claves = [j.img, j.cov];
     if (esSteam(j.cov)) claves.push(j.cov + "|v2"); else if (!j.cov && esSteam(j.img)) claves.push(j.img + "|v2");
     if (esSteam(j.img)) claves.push(j.img + "|h");
+    // Tarjetas regalo sin foto: su dibujo (se hace aquí, sin bajar nada)
+    let kt = null; try { kt = claveTarjeta(j); } catch {}
+    if (kt && !TJ_SVG.has(kt)) TJ_SVG.set(kt, svgTarjeta(j));
+    if (kt) claves.push(kt);
     for (const v of claves) {
       if (!v) continue;
       if (pend.has(v)) { pend.set(v, Math.min(pend.get(v), j.pop || 99999)); continue; }   // la más buscada en cualquier país manda
       const m = mapa[v];
       if (m && hechas.has(m)) continue;                                   // ya está
       if (m && m.startsWith("x") && Date.now() - +m.slice(1) < REINTENTO) continue;   // falló hace poco
-      if (urlFoto(v) || /\|(v2|h)$/.test(v)) pend.set(v, j.pop || 99999);
+      if (urlFoto(v) || /\|(v2|h)$/.test(v) || TJ_SVG.has(v)) pend.set(v, j.pop || 99999);
     }
   }
 }
@@ -77,6 +82,12 @@ async function una(v) {
   const sv = /\|(v2|h)$/.exec(v), vertical = sv && v.endsWith("|v2");
   try {
     let buf = null;
+    if (TJ_SVG.has(v)) {   // tarjeta regalo: el dibujo a WebP cuadrado (800×800)
+      const out = await sharp(Buffer.from(TJ_SVG.get(v))).webp({ quality: 80, effort: 4 }).toBuffer();
+      const h = createHash("sha1").update(out).digest("hex").slice(0, 16);
+      if (!hechas.has(h)) { await writeFile(join(IMG, h + ".webp"), out); hechas.add(h); }
+      mapa[v] = h; ok++; despues += out.length; return;
+    }
     if (sv) { for (const u of urlsSteam(v.slice(0, -sv[0].length), vertical)) { try { buf = await bajar(u); break; } catch {} } if (!buf) throw new Error("Steam"); }
     else buf = await bajar(urlFoto(v));
     const caja = vertical ? CAJA_V : { width: ANCHO, height: ANCHO };
@@ -86,7 +97,11 @@ async function una(v) {
     mapa[v] = h; ok++; antes += buf.length; despues += out.length;
   } catch { mapa[v] = "x" + Date.now(); mal++; }
 }
-for (let i = 0; i < cola.length && Date.now() < FIN; i += A_LA_VEZ) await Promise.all(cola.slice(i, i + A_LA_VEZ).map(una));
+// Primero las tarjetas regalo (se dibujan aquí, sin bajar nada), con un tercio del tiempo como mucho; luego las fotos de las tiendas
+const colaT = cola.filter((v) => TJ_SVG.has(v)), colaF = cola.filter((v) => !TJ_SVG.has(v));
+const FIN_T = Math.min(FIN, Date.now() + (FIN - Date.now()) / 3);
+for (let i = 0; i < colaT.length && Date.now() < FIN_T; i += 4) await Promise.all(colaT.slice(i, i + 4).map(una));
+for (let i = 0; i < colaF.length && Date.now() < FIN; i += A_LA_VEZ) await Promise.all(colaF.slice(i, i + A_LA_VEZ).map(una));
 
 await writeFile(MAPA, JSON.stringify(mapa));
 console.log(`Fotos: ${ok} comprimidas (${Math.round(antes / 1024)} KB → ${Math.round(despues / 1024)} KB), ${mal} sin poder bajar, ${Math.max(0, cola.length - ok - mal)} para la próxima`);

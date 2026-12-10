@@ -42,11 +42,12 @@ function finDe(src, i, paraEnPuntoYComa) {
   throw new Error("No encuentro el final");
 }
 
-export function extraer(html) {
-  const ini = html.indexOf("<script>", html.indexOf('id="titulo-res"')) ;
+export function extraer(html) { return extraerPiezas(html, PIEZAS); }
+// Las funciones y tablas que se pidan, tal cual están en index.html (también las usa scripts/tarjetas_img.mjs)
+export function extraerPiezas(html, piezas) {
   const src = html;
   const trozos = [];
-  for (const nombre of PIEZAS) {
+  for (const nombre of piezas) {
     const fn = new RegExp("\\n {2}function " + nombre + "\\(").exec(src);
     const va = new RegExp("\\n {2}var " + nombre + " = ").exec(src);
     const m = fn || va; if (!m) throw new Error("No encuentro «" + nombre + "» en index.html");

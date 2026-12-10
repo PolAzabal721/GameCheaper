@@ -5,6 +5,7 @@
 // Uso: node scripts/paginas.mjs      (lo lanza el flujo «Publicar web»)
 
 import { completar } from "./completar.mjs";
+import { claveTarjeta } from "./tarjetas_img.mjs";
 import { readFile, writeFile, mkdir, cp, rm, readdir } from "node:fs/promises";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -36,6 +37,10 @@ function imagenDe(j) {
   return /^https:\/\//.test(v) ? v : null;
 }
 
+// Tarjetas regalo sin foto: su dibujo hecho imagen (scripts/tarjetas_img.mjs → fotos.mjs → img.pillaojuegos.com). Solo para Google
+// (datos estructurados) y al compartir el enlace: la ficha se sigue viendo igual
+const TJ_IMG = new Map();
+const imagenSEO = (j) => imagenDe(j) || TJ_IMG.get(j.id) || null;
 const PREFIJOS = ["https://store.steampowered.com/app/", "https://www.instant-gaming.com/es/", "https://www.nintendo.com/es-es/Juegos/",
   "https://www.game.es/", "https://www.xbox.com/es-ES/games/store/p/", "https://itad.link/", "https://store.playstation.com/es-es/concept/",
   "https://www.ebay.es/itm/", "https://www.compraonline.alcampo.es/products/", "https://store-images.s-microsoft.com/image/apps.",
@@ -542,7 +547,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
   });
   const jsonld = [{
     "@context": "https://schema.org", "@type": "Product", name: j.titulo, url: canonica, description: descripcion,
-    ...(imagenDe(j) ? { image: [imagenDe(j)] } : {}),
+    ...(imagenSEO(j) ? { image: [imagenSEO(j)] } : {}),
     ...(j.tipo === "tarjeta" && j.marca ? { brand: { "@type": "Brand", name: j.marca } } : {}),
     offers: { "@type": "AggregateOffer", priceCurrency: MONEDA, lowPrice: Math.min(...(conLD.length ? conLD : [total(mejor)])).toFixed(2),
       highPrice: Math.max(...(conLD.length ? conLD : [total(mejor)])).toFixed(2), offerCount: ofs.length, offers: ofertasLD },
@@ -588,7 +593,7 @@ function paginaJuego(j, tiendaPorId, relacionados, actualizado, pre = "") {
 ${respuestaYPreguntas(j, conStock.length ? conStock : ofs, tiendaPorId, nTiendas, ofs.length, minimo, eur)}
 ${(() => { const sg = !pre && SAGAS_OK.find((o) => o.saga.test(j.titulo)); return sg ? `<p class="saga-l"><a href="${R}${sg.ruta}/">Todos los juegos de ${esc(sg.corto)} y su precio →</a></p>` : ""; })()}
 ${relacionados.length ? `<h2>Otros juegos</h2><ul class="mas">${relacionados.map((r) => `<li><a href="../${r.id}/">${esc(r.titulo)}</a></li>`).join("")}</ul>` : ""}`;
-  return plantilla({ titulo, descripcion, canonica, raiz: R, cuerpo, jsonld, imagen: imgPoster, inicio: INI });
+  return plantilla({ titulo, descripcion, canonica, raiz: R, cuerpo, jsonld, imagen: imgPoster || TJ_IMG.get(j.id) || null, inicio: INI });
 }
 
 // «Quiénes somos»: quién hace Pillao, cómo se comparan los precios y cómo se gana dinero (Google y los buscadores con IA valoran
@@ -1152,6 +1157,11 @@ async function main() {
       if (j.img && !st(j.img)) j.img = comp(j.img); if (j.cov && !st(j.cov)) j.cov = comp(j.cov);
     }
     if (nS) console.log(`Fotos: ${nS} fotos de Steam cambiadas por las comprimidas`);
+    let nT = 0;
+    for (const d of todos) for (const j of d.juegos || []) if (j.tipo === "tarjeta" && !j.img && !j.cov && !TJ_IMG.has(j.id)) {
+      const u = compS(claveTarjeta(j) || ""); if (u) { TJ_IMG.set(j.id, u); nT++; }
+    }
+    if (nT) console.log(`Fotos: ${nT} tarjetas regalo con su imagen para Google`);
     if (Object.keys(mapaF).length) console.log(`Fotos: ${nF} fotos de tiendas cambiadas por las comprimidas`);
   }
   // Cada país de Latinoamérica: los juegos más populares de /latam/, con precios en su moneda y solo las ofertas que valen en ese país

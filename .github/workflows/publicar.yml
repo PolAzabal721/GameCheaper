@@ -55,6 +55,8 @@ jobs:
         run: |
           # esbuild otra vez en la misma orden: «npm i --no-save» de un paquete solo borra los demás que no estén en un package.json
           npm i --no-save --no-audit --no-fund esbuild@0.24.2 sharp@0.33.5 >/dev/null 2>&1 || echo "Sin sharp: las fotos se quedan como están"
+          # Letra de las imágenes de las tarjetas regalo (scripts/tarjetas_img.mjs)
+          fc-list | grep -qi "DejaVu Sans" || (sudo apt-get install -y -q fonts-dejavu-core >/dev/null 2>&1 || true)
           FOTOS_MIN=6 node --max-old-space-size=8192 scripts/fotos.mjs
       - name: Construir
         env:
