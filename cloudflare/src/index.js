@@ -121,8 +121,9 @@ async function api(req, env, ctx, m, url) {
   const sp = url.searchParams, r = sp.get("r") || "es";
   if (!VARIANTE.test(r) || !m.idx || !m.idx[r]) return json({ error: "Región no válida" }, 400);
   const x = m.idx[r];
-  // Misma pregunta, misma respuesta mientras no cambien los precios: se guarda en la caché de Cloudflare con la versión
-  const cache = caches.default, ck = new Request("https://api.pillao/" + m.v + url.pathname + "?" + sp.toString());
+  // Misma pregunta, misma respuesta mientras no cambien los precios de esa región ni el código: se guarda en la caché de Cloudflare
+  // con la huella de su índice, de sus juegos y del código (si el manifiesto no la trae, con la versión publicada, como antes)
+  const cache = caches.default, ck = new Request("https://api.pillao/" + (m.cod ? m.cod + "/" + x.i.slice(2, 22) + x.g.slice(2, 22) : m.v) + url.pathname + "?" + sp.toString());
   const hit = await cache.match(ck).catch(() => null);
   if (hit) { const h = new Response(hit.body, hit); h.headers.set("cache-control", "public, max-age=60"); return h; }
   let res;

@@ -10,6 +10,7 @@
 import { readdir, readFile, writeFile, stat, mkdir, copyFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 
@@ -74,6 +75,9 @@ async function preparar(SITE, ASSETS, R2) {
     const kg = `g/${huella(x.juegosBin)}.bin`; await writeFile(join(R2, kg), x.juegosBin);
     man.idx[nombre] = { i: ki, g: kg, n: x.juegos.length, info: x.info };
   }
+  // Huella del código del Worker: con ella y la de cada índice, las respuestas de la búsqueda guardadas en la caché de Cloudflare
+  // siguen valiendo tras una publicación que no cambia ni los datos de esa región ni el código (antes se tiraban todas en cada publicación)
+  try { man.cod = huella(Buffer.concat(await Promise.all(["index.js", "nucleo.js", "motor.js"].map((f) => readFile(join(dirname(fileURLToPath(import.meta.url)), "..", "cloudflare", "src", f)).catch(() => Buffer.alloc(0)))))); } catch {}
   await writeFile(join(R2, "manifest.json"), JSON.stringify(man));
   console.log(`Web: ${nHtml} páginas en ${nPaq} paquetes (${Object.keys(porGrupo).length} grupos), ${nFijos} archivos fijos, ${Object.keys(grandes).length} archivos grandes · preparada en ${Math.round((Date.now() - t0) / 1000)} s (versión ${man.v})`);
 }
