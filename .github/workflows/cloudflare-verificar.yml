@@ -26,6 +26,12 @@ jobs:
         with: { node-version: 22 }
       # La copia para GitHub Pages solo se hace en la publicación programada (una vez al día, 4:17 UTC): se coge esa.
       # Si no está (aún no ha salido o ha caducado), se salta la comparación página a página y se sigue con lo demás.
+      # Los servidores de GitHub salen a veces por redes «en la nube» a las que la regla de Cloudflare hace pasar un control antes del
+      # catálogo: entonces la portada de la prueba sale sin juegos y la nota no vale (no es un fallo de la web)
+      - name: ¿Cloudflare deja pasar a este servidor de prueba?
+        run: |
+          m=$(curl -s -o /dev/null -D - -H "Sec-Fetch-Site: same-origin" "$B/precios-srv.json" | grep -i "^cf-mitigated" | tr -d '\r')
+          if [ -n "$m" ]; then echo "::warning::Este servidor de prueba ha tenido que pasar el control de Cloudflare ($m): la portada saldrá sin juegos y la nota de Google de esta comprobación NO vale. No es un fallo de la web."; else echo "Sí: el catálogo responde normal a este servidor"; fi
       - name: La última copia de GitHub Pages
         run: |
           id=$(gh run list -R $GITHUB_REPOSITORY -w publicar.yml --status success -e schedule -L 1 --json databaseId -q '.[0].databaseId'); echo "publicación programada $id"
