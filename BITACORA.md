@@ -5,6 +5,32 @@ Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arri
 
 Formato de cada entrada: fecha · chat (de qué se encarga) · qué se hizo · pendiente / avisos.
 
+## Cómo trabajamos (léelo antes de tocar nada)
+
+**Todo en todos los países, y completo.** Cuando se añade algo (una tienda, una VPN, un antivirus, una sección, una página, una función,
+una imagen…), no basta con España: se pone en TODOS los países que tenemos, si se puede:
+España, /de/ /fr/ /pt/ /it/ /be/ /nl/ /uk/ /us/ /latam/ y /mx/ /ar/ /br/ /cl/ /co/ /pe/ /ve/ /py/. Y en cada uno, con todas sus cosas:
+- **Su página propia** en cada país (scripts/paginas.mjs, bucle de REGIONES), con su canonical.
+- **Traducida** en idiomas.js (EN, PT, DE, FR, IT, NL; el español de América y el portugués de Portugal salen solos), también lo que pinta el JavaScript.
+- **Su moneda** (euros, libras, dólares, la de cada país de Latinoamérica) y enlaces a la tienda en el idioma/país correcto.
+- **SEO completo:** título y descripción propios, datos estructurados (JSON-LD), imagen para compartir (og:image), hreflang entre países
+  y entrada en el sitemap.
+- **Enlaces de cada país a su versión** (la portada de /de/ enlaza a /de/…, no a la de España).
+- **Afiliado** en todos los enlaces donde lo tengamos.
+
+**Comprobarlo siempre antes de dar algo por hecho:** construir la web en local (`node --max-old-space-size=6000 scripts/paginas.mjs`,
+con `*_FICHAS` bajos para ir rápido) y mirar /, /de/, /us/, /mx/… (que se vea, sin errores, traducido y con su moneda).
+
+**Otras normas de Pol:**
+- Todo gratis: si algo cuesta dinero, se busca la opción gratis.
+- Cloudflare: cada cosa servida desde pillaojuegos.com gasta una solicitud del Worker. Fotos siempre por img.pillaojuegos.com.
+  Revisar en local, no a base de peticiones a la web real.
+- Cambios visuales: enseñarlos a Pol (capturas) y esperar su OK antes de publicarlos.
+- Cambios de seguridad o de cuenta (Cloudflare, GitHub…): explicar qué cambia y esperar su OK.
+- Rápido y con cabeza: la web tiene que ir fluida (nota alta en Google), sin errores, y con todos los enlaces de afiliado bien.
+- Pasos claros y concretos, sin inventar menús ni pasos. Informar a Pol de lo que se va haciendo.
+- Al acabar algo, apuntarlo en esta bitácora.
+
 ---
 
 ## 2026-12-10 · chat «revisión de la web» (bugs, rendimiento, Cloudflare)
