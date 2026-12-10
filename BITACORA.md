@@ -121,6 +121,59 @@ si un Claude nuevo no lo tiene, pedirle que lo busque e instale (o instalarlo de
 - **Herramientas en los flujos** (se instalan solas al ejecutarse): esbuild (minificar), sharp (fotos), wrangler (Cloudflare), Playwright
   (comprobaciones y vídeos), aws cli (R2).
 
+
+## Cómo está montado y qué hay que vigilar (sin claves: las claves solo en los secretos de GitHub)
+
+**Ojo: el repositorio es público.** Nunca escribir en el código, en la bitácora ni en los chats ninguna clave, token, contraseña ni
+dirección de feed con usuario. Todo eso va en los secretos de GitHub y se usa como `${{ secrets.NOMBRE }}`. Si Pol pega una clave en el
+chat, avisarle y pedirle que la guarde como secreto (y que la cambie si ha quedado a la vista).
+
+**Cómo llega la web a la gente:**
+1. Los flujos «Actualizar precios…» (España cada 6 h; Francia y Europa ~5 h después; PlayStation cada 3 h) bajan los catálogos y dejan
+   los precios*.json en el repositorio.
+2. «Publicar web» (publicar.yml) construye la web (scripts/paginas.mjs → _site), comprime las fotos nuevas (scripts/fotos.mjs) y lo sube a Cloudflare:
+   - **Worker «pillao-web»** (cloudflare/src/index.js): sirve las páginas (paquetes en R2 «pillao-web»), el catálogo y la búsqueda (/api/).
+     **Cada petición que pasa por el Worker gasta del plan.**
+   - **Archivos fijos** (css, js, logos, fuentes, og-*.jpg, ultima-act.txt, robots.txt…): los sirve Cloudflare sin Worker (gratis).
+     Sus tiempos de caché están en el `_headers` que escribe scripts/cf_subir.mjs.
+   - **Fotos:** img.pillaojuegos.com = R2 público «pillao-fotos» con caché de Cloudflare (sin Worker).
+   - Copia de respaldo diaria en GitHub Pages (4:17 UTC).
+3. Tras publicar, «Cloudflare - comprobar la web en vivo» mide la web (nota de Google, saltos, peso, búsqueda, fotos).
+
+**Plan de Cloudflare:** Workers de pago (5 $/mes) con 10 millones de peticiones al mes incluidas; lo de más se cobra.
+Consumo normal: ~600-1.300 peticiones/hora (≈0,5-1 millón al mes). Si sube mucho, casi siempre es un robot:
+mirar «Cloudflare - de dónde salen las solicitudes» (por hora, por día, quién y qué pide) y «Cloudflare - diagnóstico» (403 y reglas).
+
+**Defensas (resumen; el detalle está en Cloudflare y en los flujos cloudflare-regla-*.yml):**
+- Catálogo completo y búsqueda: solo para la propia web (el Worker contesta 403 a quien los pida desde fuera).
+- Reglas del cortafuegos: control a servidores en la nube que piden el catálogo; control al abrir la página desde esas redes (para que
+  quien use VPN pase el control y vea los juegos); bloqueo de rastreadores de herramientas SEO; ClaudeBot sin direcciones con «?».
+- robots.txt: nadie en /api/ ni /?aviso=; ClaudeBot despacio. Los buscadores (Google, Claude-SearchBot, ChatGPT, Perplexity) entran libres.
+- «Vigilante de ataques» (cada 15 min): si el tráfico se dispara de golpe, pone Cloudflare en modo «Bajo ataque» y lo quita al volver a lo normal.
+- Cualquier cambio de reglas o de seguridad en Cloudflare: explicar a Pol qué cambia y esperar su OK. Nunca borrar ni reemplazar las
+  reglas que ya hay: se añaden con su propio flujo y se prueban.
+
+**Vigilancia automática (avisan por correo si algo va mal, porque el flujo sale en rojo):**
+- «Vigilar las actualizaciones de precios» (cada hora) y scripts/salud.mjs: una tienda que deja de traer precios.
+- «Repaso del catálogo» (diario, scripts/auditoria.mjs): huecos, fotos rotas y enlaces.
+- «Relanzar si falla por algo pasajero»: vuelve a lanzar lo que falla por un error de red.
+- «Revisar precios de VPN» (lunes): avisa si cambian los precios de las VPN.
+
+**Cosas que NO pueden pasar (y cómo evitarlas):**
+- Que algo nuevo dispare las peticiones del Worker (fotos, archivos o llamadas en cada visita): pensar antes cuántas genera, revisar en
+  local y, después de publicar, mirar el consumo.
+- Que la portada se quede sin juegos: comprobar /, /de/, /us/, /mx/ en local y en la comprobación en vivo (si el servidor de prueba tiene
+  que pasar el control de Cloudflare, esa comprobación no vale: lo avisa en amarillo).
+- Que un enlace pierda el afiliado o lleve a la tienda en otro país.
+- Que la web pese más o salte más (nota de Google más baja).
+- Romper la publicación: antes de subir, `node --check` de lo tocado y una construcción local; si una publicación falla, Cloudflare se
+  queda con la anterior (no se cae), pero hay que arreglarlo enseguida.
+- Publicar algo visual o de seguridad sin el OK de Pol.
+- GitHub a veces tarda en arrancar los flujos (colas de hasta 1 h): no relanzar en bucle, esperar.
+
+**Flujos que se lanzan a mano cuando hace falta:** cloudflare-solicitudes, cloudflare-diagnostico, cloudflare-verificar,
+cloudflare-regla-*, cloudflare-fotos (copiar fotos o probar la caché de img.pillaojuegos.com), apuntar-ganancia (panel), seo-geo
+(auditoría SEO/IA) y los de vídeos y TikTok.
 ---
 
 ## 2026-12-10 · chat «revisión de la web» (bugs, rendimiento, Cloudflare)
