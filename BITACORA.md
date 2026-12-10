@@ -176,6 +176,24 @@ cloudflare-regla-*, cloudflare-fotos (copiar fotos o probar la caché de img.pil
 (auditoría SEO/IA) y los de vídeos y TikTok.
 ---
 
+## 2026-12-10 (tarde) · chat «revisión de la web» (estudio de la web y tiendas nuevas)
+
+**Hecho:**
+- **Latinoamérica:** 3000 fichas por país (PAIS_FICHAS 500 → 3000).
+- **Páginas de tarjetas regalo por marca** (/tarjetas-regalo-<marca>/, 13 marcas, en todos los países): solo tarjetas que valen en ese país
+  (fuera las de otro país por nombre o código de 2 letras, monedas de otro país, DLC/packs disfrazados, títulos cortados). OK de Pol y publicado.
+- **Descripciones de las fichas ≤ 160 caracteres** (la frase final genérica solo va si cabe).
+- **Aviso de solicitudes:** vigilante-ataques.yml manda correo (ejecución en rojo) si en 15 min llegan más de 8 veces lo normal y más de 15.000. Solo avisa.
+- **Gamesplanet (afiliado directo, ?ref=pillao, 10 % / 5 % en rebajas, cookie 30 días):** scripts/gamesplanet_feed.py lee sus 4 XML públicos
+  (de, fr en euros; uk en libras; us en dólares) en actualizar-precios/europa/francia. Cada clave solo sale en los países donde se activa
+  (country_whitelist / country_blacklist). fr → España, Francia, PT, IT, BE, NL; de → Alemania; uk → Reino Unido; us → EE. UU. y Latam
+  (Latam: solo si vale en MX, AR, BR, CL, CO y PE). Quita sus ofertas de ITAD (sin comisión). Ficha de tienda, afiliada, página de chollos,
+  panel y ganancias, traducciones. Piden que digamos que son distribuidor oficial con licencia (puesto en su ficha).
+
+**Pendiente:** enlaces a las páginas de tarjetas (fila de marcas en la portada al pulsar «Tarjetas regalo», enlace en cada tarjeta, pie):
+espera el OK de Pol. Del estudio: resumen citable por IA, imagen og grande, calentar caché de búsqueda, TBT en móvil, publicar solo lo que cambia.
+Más adelante (lo dijo Pol): enlaces en foros/Reddit/Chollómetro, TikTok y Telegram.
+
 ## 2026-12-10 · chat «revisión de la web» (bugs, rendimiento, Cloudflare)
 
 **Hecho (todo publicado en main):**
