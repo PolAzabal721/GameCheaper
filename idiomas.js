@@ -816,6 +816,18 @@
     var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n;
     while ((n = w.nextNode())) { if (n.nodeType === 3) nodoTexto(n); else elemento(n); }
   }
+  // La primera pasada (toda la página) por trozos de ~25 ms: así el móvil no se queda bloqueado (Google lo mide como «TBT»)
+  function recorrerPorTrozos(raiz) {
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n;
+    elemento(raiz);
+    (function trozo() {
+      var fin = (window.performance ? performance.now() : Date.now()) + 25;
+      while ((n = w.nextNode())) {
+        if (n.nodeType === 3) nodoTexto(n); else elemento(n);
+        if ((window.performance ? performance.now() : Date.now()) > fin) { setTimeout(trozo, 0); return; }
+      }
+    })();
+  }
   // Idioma elegido: el guardado a mano o el del teléfono / navegador (español de fuera de España → Latinoamérica)
   window.PILLAO_IDIOMA_ELEGIDO = function (latam) {
     var l = null; try { l = localStorage.getItem("pillao-idioma"); } catch (e) {}
@@ -830,7 +842,7 @@
     LANG = l;
     if (l === "es-ES") return;
     document.documentElement.lang = l === "en" ? "en" : l === "de" ? "de" : l === "fr" ? "fr" : l === "it" ? "it" : l === "nl" ? "nl" : l === "pt-PT" ? "pt-PT" : l === "pt-BR" ? "pt-BR" : "es-419";
-    recorrer(document.body);
+    recorrerPorTrozos(document.body);
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
         if (m.type === "characterData") nodoTexto(m.target);
