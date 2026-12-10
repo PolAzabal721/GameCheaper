@@ -853,7 +853,7 @@ function guiasDe(juegos, n = 30) {
     if (out.length >= n) break;
     // Ediciones sin repetir («Ultimate» = «Ultimate Edition») y sin las de otro país («… KR», «… (US)»)
     const vistas = new Set(), clave = (e) => e.titulo.slice(b.titulo.length).toLowerCase().replace(/\b(edition|edici[oó]n)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const eds = [b, ...(fam.get(b.id) || []).filter((e) => !/\b(KR|JP|CN|HK|TW|US|UK|EU|BR|AR|MX|TR|IN|RU)\b|\b(asia|korea|japan|china)\b/i.test(e.titulo.slice(b.titulo.length)))
+    const eds = [b, ...(fam.get(b.id) || []).filter((e) => !/\b(KR|JP|CN|HK|TW|US|UK|EU|BR|AR|MX|TR|IN|RU)\b|\b(asia|korea|japan|china|pre-?order|preorder|reserva|pack|bundle|dlc|upgrade|key)\b/i.test(e.titulo.slice(b.titulo.length)))
       .sort((x, y) => vivas(y).length - vivas(x).length)].filter((e) => vivas(e).length && (e === b || (!vistas.has(clave(e)) && vistas.add(clave(e))))).slice(0, 4);
     if (!eds.length || eds[0] !== b) continue;
     const plats = PLATS_G.filter((p) => eds.some((e) => vivas(e).some((o) => o.plataforma === p))).slice(0, 4);
@@ -867,7 +867,7 @@ function guiasDe(juegos, n = 30) {
   return out;
 }
 const nomEd = (g, e) => e === g.base ? "Edición estándar" : e.titulo.slice(g.base.titulo.length).replace(/^[\s:–-]+/, "").trim();
-const imgGrande = (j) => (imagenDe(j) || "").replace(/(store-images\.s-microsoft\.com\/image\/[^?]+)\?w=\d+/, "$1?w=1280&q=80&format=jpg").replace(/\/header\.jpg$/, "/capsule_616x353.jpg") || null;
+const imgGrande = (j) => (imagenDe(j) || "").replace(/(store-images\.s-microsoft\.com\/image\/[^?]+)\?.*$/, "$1?w=1280&q=80&format=jpg").replace(/\/header\.jpg$/, "/capsule_616x353.jpg") || null;
 function paginaGuia(g, tiendaPorId, actualizado) {
   const R = PRE ? "/" + PRE : "../../", T = g.base.titulo, nomT = (id) => tiendaPorId[id]?.nombre || id;
   const fecha = new Date(actualizado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
