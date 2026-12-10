@@ -72,6 +72,35 @@ con `*_FICHAS` bajos para ir rápido) y mirar /, /de/, /us/, /mx/… (que se vea
 - Pasos claros y concretos, sin inventar menús ni pasos. Informar a Pol de lo que se va haciendo.
 - Al acabar algo, apuntarlo en esta bitácora.
 
+
+## Skills, plugins y conexiones que usamos (instálalas todas al empezar)
+
+Si abres un Claude nuevo, que tenga todo esto. Si instalas algo nuevo, apúntalo aquí (nombre, para qué, de dónde sale y cómo se instala).
+
+**Skills propias de Pillao** (en la cuenta de Pol y copiadas en `.claude/skills/` del proyecto: cualquier Claude Code que abra este
+repositorio las tiene ya, sin hacer nada; en claude.ai salen como «anthropic-skills:<nombre>» si están en la cuenta):
+| Skill | Para qué | Se apoya en (todo gratis) |
+|---|---|---|
+| ganchos-redes | Guiones, ganchos y textos de TikTok/Reels | github.com/Jakeschincariol/instagram-agent-skill (MIT) |
+| marketing-pillao | SEO, SEO para IA, schema y textos de venta | github.com/coreyhaines31/marketingskills (MIT) |
+| remotion-videos | Vídeos con Remotion (animaciones, subtítulos, render) | github.com/remotion-dev/skills y github.com/Remocn/remocn |
+| videos-3d-web | Vídeos con 3D, física y luz (Three.js, Rapier) | three.js, react-three-fiber, react-three-rapier, postprocessing (MIT) |
+Cada skill dice al principio qué repositorio clona (en /tmp, una vez por sesión) y qué leer de él.
+Para añadirlas a otra cuenta o a claude.ai: Ajustes → Capacidades → Skills → subir la carpeta de cada una (su SKILL.md).
+
+**Plugin:** «superpowers» (directorio de plugins de Anthropic): método de trabajo (pensar antes de crear, depurar con sistema,
+comprobar antes de dar algo por hecho, planes). En claude.ai: Ajustes → plugins → buscar «superpowers» → instalar.
+
+**Auditoría SEO/GEO:** .github/workflows/seo-geo.yml (geo-optimizer-skill de Auriti Labs y seo-geo-optimizer de alinaqi, libres).
+
+**Conexiones:**
+- **GitHub:** repositorio PolAzabal721/GameCheaper (todo el código, los flujos y los secretos: Cloudflare, feeds de afiliados, Telegram…).
+- **Buffer** (plan gratis): publicar los vídeos en TikTok (canal pillao_juegos). Ver la hoja «buffer-tiktok-pillao-para-otro-claude».
+- **Claude in Chrome:** para webs de afiliados y paneles que no tienen API (Pol tiene la sesión iniciada en su Chrome).
+- **Cloudflare:** se maneja desde los flujos de GitHub con los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_TOKEN_WEB (no hace falta conectar nada).
+- **Herramientas en los flujos** (se instalan solas al ejecutarse): esbuild (minificar), sharp (fotos), wrangler (Cloudflare), Playwright
+  (comprobaciones y vídeos), aws cli (R2).
+
 ---
 
 ## 2026-12-10 · chat «revisión de la web» (bugs, rendimiento, Cloudflare)
