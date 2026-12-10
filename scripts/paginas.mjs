@@ -42,7 +42,7 @@ const PREFIJOS = ["https://store.steampowered.com/app/", "https://www.instant-ga
   "https://www.nintendo.com/eu/media/images/10_share_images/games_15/", "https://www.nintendo.com/eu/media/images/11_square_images/games_18/",
   "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_games/", "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_2_games/",
   "https://assets.nintendo.eu/image/private/f_auto,q_auto,w_500/", "https://media.game.es/", "https://store.playstation.com/es-es/product/",
-  "https://www.xbox.com/es-ES/games/"];
+  "https://www.xbox.com/es-ES/games/", "https://img.pillaojuegos.com/"];   // al final, siempre: el número de cada uno va en los datos
 function comprimir(datos) {
   const corta = (u) => {
     if (typeof u !== "string") return u;
@@ -1138,7 +1138,19 @@ async function main() {
     // servirlas por el Worker gasta una solicitud por foto y se come el plan de Cloudflare
     const BASE_F = process.env.FOTOS_BASE || "";
     const comp = (v) => { const h = BASE_F && v && mapaF[v]; return h && /^[0-9a-f]{16}$/.test(h) ? (nF++, BASE_F + h + ".webp") : v; };
-    for (const d of todos) for (const j of d.juegos || []) { if (j.img) j.img = comp(j.img); if (j.cov) j.cov = comp(j.cov); }
+    // Steam («s:», «sc:»): scripts/fotos.mjs guarda dos versiones, «|v» (carátula vertical, la de la lista) y «|h» (horizontal)
+    const st = (v) => typeof v === "string" && /^sc?:/.test(v);
+    const compS = (k) => { const h = BASE_F && mapaF[k]; return h && /^[0-9a-f]{16}$/.test(h) ? BASE_F + h + ".webp" : null; };
+    let nS = 0;
+    for (const d of todos) for (const j of d.juegos || []) {
+      const v = st(j.cov) ? compS(j.cov + "|v") : (!j.cov && st(j.img) ? compS(j.img + "|v") : null);
+      const h = st(j.img) ? compS(j.img + "|h") : null;
+      // La horizontal solo si la lista ya tiene su carátula vertical (si no, la lista recortaría la horizontal)
+      if (h && (v || (j.cov && !st(j.cov)))) { j.img = h; nS++; }
+      if (v) { j.cov = v; nS++; }
+      if (j.img && !st(j.img)) j.img = comp(j.img); if (j.cov && !st(j.cov)) j.cov = comp(j.cov);
+    }
+    if (nS) console.log(`Fotos: ${nS} fotos de Steam cambiadas por las comprimidas`);
     if (Object.keys(mapaF).length) console.log(`Fotos: ${nF} fotos de tiendas cambiadas por las comprimidas`);
   }
   // Cada país de Latinoamérica: los juegos más populares de /latam/, con precios en su moneda y solo las ofertas que valen en ese país

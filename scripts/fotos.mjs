@@ -18,11 +18,26 @@ const ANCHO = 460, CALIDAD = 70, A_LA_VEZ = 16, REINTENTO = 7 * 86400000;
 
 let sharp; try { sharp = (await import("sharp")).default; } catch { console.log("Fotos: sin «sharp», no se comprime nada esta vez"); process.exit(0); }
 
-// Steam («s:», «sc:») y Microsoft ya se piden pequeñas a su servidor (y la web elige entre varias de Steam): esas no se tocan
+// Microsoft ya se pide pequeña a su servidor: esa no se toca. Steam («s:», «sc:») va aparte, con sus dos versiones (urlsSteam)
 export function urlFoto(v) {
   if (!v || !/^https:\/\//.test(v) || /pillaojuegos\.com\/img\/|steamstatic\.com|store-images\.s-microsoft\.com/.test(v)) return null;
   return v;
 }
+
+// Steam: las mismas direcciones que prueba la web (index.html, urlsDe), en el mismo orden. Clave en el mapa: «s:…|v» o «s:…|h»
+const STEAM_IMG = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/";
+export function urlsSteam(v, vertical) {
+  if (v.startsWith("sc:")) {
+    const ap = v.slice(3).split("/")[0];
+    if (!vertical && /\/capsule_616x353\.jpg/.test(v)) return [STEAM_IMG + ap + "/header.jpg", STEAM_IMG + v.slice(3)];
+    return [STEAM_IMG + v.slice(3), STEAM_IMG + ap + (vertical ? "/library_600x900.jpg" : "/header.jpg"), STEAM_IMG + ap + "/header.jpg"];
+  }
+  if (v.startsWith("s:")) { const id = v.slice(2), h = STEAM_IMG + id + "/header.jpg"; return vertical ? [STEAM_IMG + id + "/library_600x900.jpg", h] : [h]; }
+  return [];
+}
+const esSteam = (v) => typeof v === "string" && /^sc?:\d/.test(v);
+// Carátula vertical: en la lista se ve a 64-112 px de ancho; con 240 sobra incluso en pantallas finas
+const ANCHO_V = 240;
 
 await mkdir(IMG, { recursive: true });
 let mapa = {}; try { mapa = JSON.parse(await readFile(MAPA, "utf8")); } catch {}
@@ -34,26 +49,37 @@ const pend = new Map();
 const archivos = (await readdir(RAIZ)).filter((f) => /^precios(-[a-z]+)?(-\d+)?\.json$/.test(f)).sort();
 for (const f of archivos) {
   let d; try { d = JSON.parse(await readFile(join(RAIZ, f), "utf8")); } catch { continue; }
-  for (const j of d.juegos || []) for (const v of [j.img, j.cov]) {
-    if (!v) continue;
-    if (pend.has(v)) { pend.set(v, Math.min(pend.get(v), j.pop || 99999)); continue; }   // la más buscada en cualquier país manda
-    const m = mapa[v];
-    if (m && hechas.has(m)) continue;                                   // ya está
-    if (m && m.startsWith("x") && Date.now() - +m.slice(1) < REINTENTO) continue;   // falló hace poco
-    if (urlFoto(v)) pend.set(v, j.pop || 99999);
+  for (const j of d.juegos || []) {
+    const claves = [j.img, j.cov];
+    if (esSteam(j.cov)) claves.push(j.cov + "|v"); else if (!j.cov && esSteam(j.img)) claves.push(j.img + "|v");
+    if (esSteam(j.img)) claves.push(j.img + "|h");
+    for (const v of claves) {
+      if (!v) continue;
+      if (pend.has(v)) { pend.set(v, Math.min(pend.get(v), j.pop || 99999)); continue; }   // la más buscada en cualquier país manda
+      const m = mapa[v];
+      if (m && hechas.has(m)) continue;                                   // ya está
+      if (m && m.startsWith("x") && Date.now() - +m.slice(1) < REINTENTO) continue;   // falló hace poco
+      if (urlFoto(v) || /\|[vh]$/.test(v)) pend.set(v, j.pop || 99999);
+    }
   }
 }
 const cola = [...pend.entries()].sort((a, b) => a[1] - b[1]).map((x) => x[0]);
 console.log(`Fotos: ${Object.keys(mapa).length} conocidas, ${hechas.size} comprimidas, ${cola.length} nuevas por hacer`);
 
 let ok = 0, mal = 0, antes = 0, despues = 0;
+const bajar = async (u) => {
+  const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Pillao-fotos/1.0; +https://pillaojuegos.com)" }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok || !/^image\//.test(r.headers.get("content-type") || "image/")) throw new Error("HTTP " + r.status);
+  return Buffer.from(await r.arrayBuffer());
+};
 async function una(v) {
-  const u = urlFoto(v);
+  const sv = /\|[vh]$/.exec(v), vertical = sv && v.endsWith("|v");
   try {
-    const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Pillao-fotos/1.0; +https://pillaojuegos.com)" }, signal: AbortSignal.timeout(15000) });
-    if (!r.ok || !/^image\//.test(r.headers.get("content-type") || "image/")) throw new Error("HTTP " + r.status);
-    const buf = Buffer.from(await r.arrayBuffer());
-    const out = await sharp(buf, { failOn: "none" }).rotate().resize({ width: ANCHO, height: ANCHO, fit: "inside", withoutEnlargement: true }).webp({ quality: CALIDAD, effort: 4 }).toBuffer();
+    let buf = null;
+    if (sv) { for (const u of urlsSteam(v.slice(0, -2), vertical)) { try { buf = await bajar(u); break; } catch {} } if (!buf) throw new Error("Steam"); }
+    else buf = await bajar(urlFoto(v));
+    const caja = vertical ? { width: ANCHO_V, height: ANCHO_V * 2 } : { width: ANCHO, height: ANCHO };
+    const out = await sharp(buf, { failOn: "none" }).rotate().resize({ ...caja, fit: "inside", withoutEnlargement: true }).webp({ quality: CALIDAD, effort: 4 }).toBuffer();
     const h = createHash("sha1").update(out).digest("hex").slice(0, 16);
     if (!hechas.has(h)) { await writeFile(join(IMG, h + ".webp"), out); hechas.add(h); }
     mapa[v] = h; ok++; antes += buf.length; despues += out.length;
