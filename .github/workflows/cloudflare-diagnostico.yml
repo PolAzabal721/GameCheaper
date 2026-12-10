@@ -1,0 +1,29 @@
+name: Cloudflare - diagnóstico (403 en catálogo y búsqueda)
+# Solo lee: reglas del cortafuegos, qué contesta la web a este servidor y cuántos 403 reciben navegadores reales en la última hora.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TK: ${{ secrets.CLOUDFLARE_TOKEN_WEB }}
+      TC: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Mirar
+        run: |
+          TK=$(printf %s "$TK" | tr -d "[:space:]"); TC=$(printf %s "$TC" | tr -d "[:space:]"); A="https://api.cloudflare.com/client/v4"
+          H=(-H "Authorization: Bearer $TK" -H "Content-Type: application/json")
+          Z=$(curl -sS "${H[@]}" "$A/zones?name=pillaojuegos.com" | jq -r '.result[0].id')
+          echo "== Reglas del cortafuegos"; curl -sS "${H[@]}" "$A/zones/$Z/rulesets/phases/http_request_firewall_custom/entrypoint" | jq -r '.result.rules[]? | "- [\(.action)] \(.enabled) \(.description)\n    \(.expression)"'
+          echo "== Lo que contesta la web a este servidor (como la portada)"
+          for u in "/precios-srv.json" "/api/info?r=es" "/api/lista?r=es&f=%7B%7D"; do
+            curl -s -o /tmp/b -D /tmp/h -H "Sec-Fetch-Site: same-origin" -H "Referer: https://pillaojuegos.com/" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0 Safari/537.36" "https://pillaojuegos.com$u"
+            echo "$u → $(head -1 /tmp/h | tr -d '\r') · $(grep -i '^cf-mitigated\|^content-type' /tmp/h | tr -d '\r' | tr '\n' ' ') · $(head -c 160 /tmp/b | tr '\n' ' ')"; done
+          echo "== Última hora: respuestas por estado y ruta (solo navegadores: Chrome, Safari, Firefox)"
+          d=$(date -u -d "-1 hour" +%Y-%m-%dT%H:%M:%SZ); h=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          q=$(jq -cn --arg z "$Z" --arg d "$d" --arg h "$h" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 40, orderBy: [count_DESC], filter: {datetime_geq: $d, datetime_lt: $h, clientRequestHTTPHost: \"pillaojuegos.com\", edgeResponseStatus_geq: 400, userAgent_like: \"%Mozilla%\"}) { count dimensions { edgeResponseStatus clientRequestPath securityAction securitySource } } } } }", variables: {z: $z, d: $d, h: $h}}')
+          for t in "$TC" "$TK"; do r=$(curl -sS -X POST "$A/graphql" -H "Authorization: Bearer $t" -H "Content-Type: application/json" --data "$q"); echo "$r" | jq -e '.data.viewer' >/dev/null && break; done
+          echo "$r" | jq -r '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // [])[] | "\(.count)\t\(.dimensions.edgeResponseStatus)\t\(.dimensions.securityAction)/\(.dimensions.securitySource)\t\(.dimensions.clientRequestPath)", (.errors // [] | .[] | "ERROR: \(.message)")'
