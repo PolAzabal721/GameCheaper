@@ -403,6 +403,7 @@ h2[id^="l-"]{margin-top:22px;padding-bottom:6px;border-bottom:1px solid var(--li
 .migas{padding-top:16px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:18px 0 30px}footer nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}footer a{color:var(--muted)}
 .hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}.hero h1{font-size:34px}
+.rank-tabla{overflow-x:auto}.rank{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:15px}.rank th,.rank td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.rank th{font-size:13px;color:var(--muted)}.rank tr:last-child td{border-bottom:0}.rank td img{vertical-align:-4px;border-radius:4px}.rank a{color:inherit;font-weight:600}
 .saltos{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.saltos a{background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
 .ofertas{list-style:none;padding:0;margin:4px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .of a{display:flex;flex-direction:column;height:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink)}
@@ -803,7 +804,7 @@ function paginaOfertas(datos, tiendaPorId, { ruta, titulo, h1, intro, plataforma
 ${secciones.map((s) => `<h2 id="${s.id}">${s.t}</h2><ul class="ofertas">${s.xs.map(tarjeta).join("")}</ul>`).join("\n")}
 <div class="cta"><a class="boton" rel="nofollow" href="../${cta.href}">${esc(cta.texto)}</a></div>
 <h2>Preguntas frecuentes</h2><div class="faq">${preguntas.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>
-<h2 class="mas-ch">Más chollos</h2><nav class="saltos otras"><a href="../chollos/">Todos los chollos</a>${otras}</nav>`;
+<h2 class="mas-ch">Más chollos</h2><nav class="saltos otras"><a href="../chollos/">Todos los chollos</a><a href="../tiendas-mas-baratas/">Tiendas más baratas</a>${otras}</nav>`;
   const jsonld = [{
     "@context": "https://schema.org", "@type": "ItemList", name: h1,
     itemListElement: secciones.flatMap((s) => s.xs).slice(0, 30).map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITIO}${PRE}juego/${x.j.id}/`, name: x.j.titulo })),
@@ -813,6 +814,58 @@ ${secciones.map((s) => `<h2 id="${s.id}">${s.t}</h2><ul class="ofertas">${s.xs.m
   }];
   const mT = /^Chollos de (.+?) hoy: /.exec(titulo);
   return plantilla({ titulo: PRE ? (mT ? `Chollos de ${mT[1]} hoy en ${NREG} | Pillao` : LAT_TXT(titulo).replace(/ \| Pillao$/, ` en ${NREG} | Pillao`)) : titulo, descripcion: PRE ? LAT_TXT(desc) : desc, canonica: `${SITIO}${PRE}${ruta}/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: LAT_TXT(cuerpo), jsonld });
+}
+
+// Ranking de tiendas: en cuántos juegos es cada tienda la más barata hoy (juegos que venden al menos 3 tiendas) y cuánto baja de media
+function rankingTiendas(datos) {
+  const cuenta = new Map(), comp = new Map(), dtos = new Map(); let N = 0;
+  for (const j of datos.juegos) {
+    if (j.tipo && j.tipo !== "juego") continue;
+    const ofs = (j.ofertas || []).filter((o) => o.stock !== false && o.precio > 0 && !(o.estado && o.estado !== "nuevo"));
+    const porT = new Map(); for (const o of ofs) { const t = total(o); if (!porT.has(o.tienda) || t < porT.get(o.tienda).t) porT.set(o.tienda, { t, o }); }
+    if (porT.size < 3) continue;
+    N++; let mejor = null;
+    for (const [id, x] of porT) {
+      if (!mejor || x.t < mejor.t) mejor = { id, t: x.t };
+      comp.set(id, (comp.get(id) || 0) + 1);
+      const ref = Math.max(x.o.regular || 0, j.pvp || 0);
+      if (ref > x.t && ref < x.t * 5) { const d = dtos.get(id) || [0, 0]; d[0] += 1 - x.t / ref; d[1]++; dtos.set(id, d); }
+    }
+    cuenta.set(mejor.id, (cuenta.get(mejor.id) || 0) + 1);
+  }
+  const filas = [...comp.entries()].filter(([, c]) => c >= 30).map(([id, c]) => ({ id, veces: cuenta.get(id) || 0, comp: c, dto: dtos.get(id) ? Math.round((dtos.get(id)[0] / dtos.get(id)[1]) * 100) : 0 }))
+    .sort((a, b) => b.veces - a.veces || b.dto - a.dto).slice(0, 20);
+  return { N, filas };
+}
+function paginaRanking(datos, tiendaPorId) {
+  const { N, filas } = rankingTiendas(datos);
+  if (N < 50 || filas.length < 3) return null;
+  const nom = (id) => tiendaPorId[id]?.nombre || id.replace(/^itad-/, "");
+  const fecha = new Date(datos.actualizado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+  const rutaDe = (id) => { const o = OFERTAS.find((x) => x.tienda === id && (!RUTAS_OK || RUTAS_OK.has(x.ruta))); return o ? o.ruta : null; };
+  const LOC = { us: "en-US", uk: "en-GB", de: "de-DE", fr: "fr-FR", be: "fr-BE", pt: "pt-PT", br: "pt-BR", it: "it-IT", nl: "nl-NL" }[PRE.slice(0, -1)] || "es-ES";
+  const nf = (n) => n.toLocaleString(LOC);
+  const conDto = filas.filter((f) => f.dto).length >= filas.length / 2;   // sin precio normal en el país (la mayoría): sin columna de ahorro
+  const top = filas[0];
+  const preguntas = [
+    ["¿Cuál es la tienda de juegos más barata?", `Hoy es ${nom(top.id)}: tiene el precio más bajo en ${nf(top.veces)} de los ${nf(N)} juegos que comparamos. Cambia cada día con las ofertas.`],
+    ["¿Es seguro comprar en la tienda más barata?", "Depende del tipo de tienda: las oficiales y los revendedores autorizados venden claves de las editoras; en los mercados de claves venden terceros, así que conviene mirar la valoración del vendedor."],
+    P_CADA];
+  const cuerpo = `${volver(PRE ? "/" + PRE : "../")}
+<section class="hero"><h1>Las tiendas de juegos más baratas</h1><p class="resumen">Qué tienda tiene el precio más bajo más veces, entre ${nf(N)} juegos que venden al menos tres tiendas. Precios actualizados el ${fecha}.</p></section>
+<h2>Ranking de tiendas</h2>
+<div class="rank-tabla"><table class="rank"><thead><tr><th>#</th><th>Tienda</th><th>Más barata en</th><th>Juegos comparados</th>${conDto ? "<th>Ahorro medio</th>" : ""}</tr></thead><tbody>
+${filas.map((f, i) => { const r = rutaDe(f.id); const lg = logoDe(f.id); return `<tr><td>${i + 1}</td><td data-no-trad>${lg ? `<img src="${PRE ? "/" : "../"}logos/${lg}.png" alt="" width="20" height="20" loading="lazy"> ` : ""}${r ? `<a href="${PRE ? "/" + PRE : "../"}${r}/">${esc(nom(f.id))}</a>` : esc(nom(f.id))}</td><td>${nf(f.veces)} juegos</td><td>${nf(f.comp)}</td>${conDto ? `<td>${f.dto ? `−${f.dto} %` : "—"}</td>` : ""}</tr>`; }).join("\n")}
+</tbody></table></div>
+<h2>Cómo lo calculamos</h2><p>Para cada juego que venden al menos tres tiendas, miramos cuál tiene hoy el precio más bajo, con el envío sumado.${conDto ? " El ahorro medio es lo que baja cada tienda respecto al precio normal del juego." : ""}</p>
+<h2>Preguntas frecuentes</h2><div class="faq">${preguntas.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join("")}</div>
+<h2 class="mas-ch">Más chollos</h2><nav class="saltos otras"><a href="${PRE ? "/" + PRE : "../"}chollos/">Todos los chollos</a></nav>`;
+  const jsonld = [{ "@context": "https://schema.org", "@type": "ItemList", name: "Las tiendas de juegos más baratas",
+    itemListElement: filas.map((f, i) => ({ "@type": "ListItem", position: i + 1, name: nom(f.id) })) },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: preguntas.map(([q, r]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) }];
+  const titulo = PRE ? `Las tiendas de juegos más baratas hoy en ${NREG} | Pillao` : "Las tiendas de juegos más baratas hoy | Pillao";
+  const descripcion = `Ranking de las tiendas de juegos más baratas: ${nom(top.id)} es la más barata en ${nf(top.veces)} de ${nf(N)} juegos. Actualizado varias veces al día.`;
+  return plantilla({ titulo, descripcion: PRE ? LAT_TXT(descripcion) : descripcion, canonica: `${SITIO}${PRE}tiendas-mas-baratas/`, raiz: PRE ? "/" : "../", inicio: PRE ? "/" + PRE : undefined, cuerpo: PRE ? LAT_TXT(cuerpo) : cuerpo, jsonld });
 }
 
 const P_MINIMO = ["¿Qué significa «mínimo histórico»?", "Que el juego nunca había estado tan barato desde que lo seguimos. Si no te corre prisa, puedes poner un aviso en la ficha del juego y te escribimos cuando baje al precio que tú digas."];
@@ -1349,6 +1402,7 @@ async function main() {
     await mkdir(join(SALIDA, D, "chollos"), { recursive: true });
     await writeFile(join(SALIDA, D, "chollos", "index.html"), paginaChollos(dl));
     await writeFile(join(SALIDA, D, "chollos", "feed.xml"), FEED_CHOLLOS);
+    { const h = paginaRanking(latam, tiendaL); if (h) { await mkdir(join(SALIDA, D, "tiendas-mas-baratas"), { recursive: true }); await writeFile(join(SALIDA, D, "tiendas-mas-baratas", "index.html"), h); } }
     PRE = ""; MONEDA = "EUR"; RUTAS_OK = null; EN_REGION = false;
     const tl = comprimir({ ...latam, buscador: undefined });
     const primL = primerosDe(tl.juegos);
@@ -1445,6 +1499,7 @@ async function main() {
 
   // 3. Páginas de ofertas por búsqueda
   for (const o of OFERTAS) { await mkdir(join(SALIDA, o.ruta), { recursive: true }); await writeFile(join(SALIDA, o.ruta, "index.html"), paginaOfertas(datos, tiendaPorId, o)); }
+  { const h = paginaRanking(datos, tiendaPorId); if (h) { await mkdir(join(SALIDA, "tiendas-mas-baratas"), { recursive: true }); await writeFile(join(SALIDA, "tiendas-mas-baratas", "index.html"), h); } }
   await mkdir(join(SALIDA, "quienes-somos"), { recursive: true }); await writeFile(join(SALIDA, "quienes-somos", "index.html"), paginaQuienes(datos));
   await mkdir(join(SALIDA, "chollos"), { recursive: true }); await writeFile(join(SALIDA, "chollos", "index.html"), paginaChollos(datos)); await writeFile(join(SALIDA, "chollos", "feed.xml"), FEED_CHOLLOS);
 
@@ -1457,7 +1512,7 @@ async function main() {
   const apuntar = (ruta, reg) => { if (!conPagina.has(ruta)) conPagina.set(ruta, new Set()); conPagina.get(ruta).add(reg); };
   apuntar("", ""); apuntar("chollos/", ""); for (const o of OFERTAS) apuntar(o.ruta + "/", "");
   for (const j of hechas) apuntar(`juego/${j.id}/`, "");
-  for (const x of ["vpn/", "antivirus/"]) if (existsSync(join(SALIDA, x, "index.html"))) { apuntar(x, ""); for (const r of REGIONES) if (r.hay && existsSync(join(SALIDA, r.id, x, "index.html"))) apuntar(x, r.id); }
+  for (const x of ["vpn/", "antivirus/", "tiendas-mas-baratas/"]) if (existsSync(join(SALIDA, x, "index.html"))) { apuntar(x, ""); for (const r of REGIONES) if (r.hay && existsSync(join(SALIDA, r.id, x, "index.html"))) apuntar(x, r.id); }
   for (const r of REGIONES) if (r.hay) { apuntar("", r.id); for (const id of r.fichasL) apuntar(`juego/${id}/`, r.id); if (r.chollosL.length) apuntar("chollos/", r.id); for (const x of r.chollosL) apuntar(x + "/", r.id); }
   let nAlt = 0;
   for (const [ruta, regs] of conPagina) {
@@ -1515,7 +1570,7 @@ async function main() {
   await mkdir(join(SALIDA, "juegos"), { recursive: true });
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas));
   const dia = datos.actualizado.slice(0, 10);
-  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...REGIONES.filter((r) => r.hay).flatMap((r) => ["vpn/", "antivirus/"].filter((x) => existsSync(join(SALIDA, r.id, x, "index.html"))).map((x) => SITIO + r.id + "/" + x)), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
+  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...(existsSync(join(SALIDA, "tiendas-mas-baratas", "index.html")) ? [SITIO + "tiendas-mas-baratas/"] : []), ...REGIONES.filter((r) => r.hay).flatMap((r) => ["vpn/", "antivirus/", "tiendas-mas-baratas/"].filter((x) => existsSync(join(SALIDA, r.id, x, "index.html"))).map((x) => SITIO + r.id + "/" + x)), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
   // Google admite como mucho 50.000 direcciones por mapa: se parte en trozos y sitemap.xml es el índice de todos
   const TROZO = 40000, trozos = [];
   for (let k = 0; k < urls.length; k += TROZO) {
@@ -1543,7 +1598,7 @@ async function main() {
     "Datos útiles:", "- El precio válido es siempre el de la tienda; algunos enlaces son de afiliado (la tienda puede pagar una comisión sin coste para el comprador).",
     "- Hay versiones por país: /de/, /fr/, /it/, /pt/, /be/, /nl/, /uk/, /us/, /latam/ y /mx/, /ar/, /br/, /cl/, /co/, /pe/, /ve/, /py/ (cada una en su idioma).", "",
     "## Secciones principales", "", `- [Comparador](${SITIO}): buscador con todos los juegos y filtros por plataforma, tienda y precio`,
-    `- [Todos los juegos](${SITIO}juegos/): lista alfabética con enlace a cada ficha`, `- [Chollos de hoy](${SITIO}chollos/): las mayores rebajas del día`, "",
+    `- [Todos los juegos](${SITIO}juegos/): lista alfabética con enlace a cada ficha`, `- [Chollos de hoy](${SITIO}chollos/): las mayores rebajas del día`, `- [Las tiendas de juegos más baratas](${SITIO}tiendas-mas-baratas/): ranking de qué tienda tiene el precio más bajo más veces`, "",
     ...(existsSync(join(SALIDA, "vpn", "index.html")) || existsSync(join(SALIDA, "antivirus", "index.html")) ? ["## Comparadores de software", "",
       ...(existsSync(join(SALIDA, "vpn", "index.html")) ? [`- [Comparador de VPN](${SITIO}vpn/): precio real al mes, dispositivos, servidores para jugar y para saltar bloqueos de cada VPN (también en cada país: ${SITIO}de/vpn/, ${SITIO}us/vpn/, ${SITIO}latam/vpn/…)`,
         ...(() => { try { return JSON.parse(readFileSync(join(RAIZ, "data", "vpn.json"), "utf8")).vpns.map((v) => `  - [${v.nombre}](${SITIO}vpn/#${v.id}): ${(v.pros || []).slice(0, 2).join("; ")}`); } catch { return []; } })()] : []),
