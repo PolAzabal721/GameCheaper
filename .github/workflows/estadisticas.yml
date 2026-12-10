@@ -1,0 +1,42 @@
+name: Estadísticas para el estudio (solo lee)
+# Saca de la base D1 del contador (visitas y clics desde el 26-nov) y del KV (ganancias apuntadas a mano) un resumen
+# de los últimos días: visitas por día y país, de dónde llegan, clics por tienda y por país, páginas y juegos más vistos.
+# Solo lee: no cambia nada. Sin datos personales (solo recuentos).
+on:
+  workflow_dispatch:
+    inputs:
+      dias: { description: "Días hacia atrás", required: false, default: "30" }
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TC: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      AC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DIAS: ${{ inputs.dias }}
+    steps:
+      - name: Resumen
+        run: |
+          TK=$(printf %s "$TC" | tr -d "[:space:]"); AC=$(printf %s "$AC" | tr -d "[:space:]"); A="https://api.cloudflare.com/client/v4/accounts/$AC"; H="Authorization: Bearer $TK"
+          DESDE=$(date -u -d "-${DIAS:-30} day" +%Y-%m-%d)
+          DB=$(curl -s -H "$H" "$A/d1/database?per_page=50" | jq -r '.result[]? | select(.name=="pillao-contador") | .uuid')
+          [ -n "$DB" ] || { echo "No encuentro la base D1 pillao-contador"; exit 1; }
+          q() { curl -s -X POST -H "$H" -H "Content-Type: application/json" "$A/d1/database/$DB/query" --data "$(jq -cn --arg s "$1" '{sql:$s}')" | jq -r '.result[0].results[]? | [.[]] | @tsv'; }
+          tipo() { echo "== $2"; q "SELECT substr(k, length('n:$1:') + 1 + 11) AS que, SUM(v) AS n FROM n WHERE k LIKE 'n:$1:%' AND substr(k, length('n:$1:') + 1, 10) >= '$DESDE' GROUP BY que ORDER BY n DESC LIMIT ${3:-25}"; }
+          echo "Desde $DESDE (las claves «n:…» de Pillao Juegos; las de otras webs llevan otra letra delante)"
+          echo "== Visitas por día"; q "SELECT substr(k, 5, 10) AS dia, SUM(v) FROM n WHERE k LIKE 'n:v:%' AND substr(k, 5, 10) >= '$DESDE' GROUP BY dia ORDER BY dia"
+          echo "== Clics a tiendas por día"; q "SELECT substr(k, 5, 10) AS dia, SUM(v) FROM n WHERE k LIKE 'n:c:%' AND substr(k, 5, 10) >= '$DESDE' GROUP BY dia ORDER BY dia"
+          tipo vp "Visitas por país" 20
+          tipo d "De dónde llegan (web de origen)" 20
+          tipo c "Clics por tienda" 40
+          tipo cp "Clics por país y tienda" 30
+          tipo p "Páginas más vistas" 30
+          tipo cj "Juegos con más clics" 25
+          echo "== Claves con otras letras (otras webs o tipos)"; q "SELECT substr(k, 1, instr(substr(k,3), ':') + 2) AS t, COUNT(*), SUM(v) FROM n GROUP BY t ORDER BY 3 DESC LIMIT 30"
+      - name: Ganancias apuntadas a mano (KV)
+        run: |
+          TK=$(printf %s "$TC" | tr -d "[:space:]"); AC=$(printf %s "$AC" | tr -d "[:space:]"); A="https://api.cloudflare.com/client/v4/accounts/$AC"; H="Authorization: Bearer $TK"
+          ID=$(curl -s -H "$H" "$A/storage/kv/namespaces?per_page=100" | jq -r '.result[]? | select(.title=="pillao-anadidos") | .id')
+          curl -s -H "$H" "$A/storage/kv/namespaces/$ID/keys?prefix=g:&limit=1000" | jq -r '.result[]? | "\(.name)\t\(.metadata // {} | tojson)"'
