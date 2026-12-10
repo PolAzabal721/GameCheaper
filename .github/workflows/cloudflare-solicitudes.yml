@@ -52,3 +52,6 @@ jobs:
           for hh in $(seq 12 -1 1); do d2=$(date -u -d "-$hh hour" +%Y-%m-%dT%H:00:00Z); h2=$(date -u -d "-$((hh-1)) hour" +%Y-%m-%dT%H:00:00Z)
             q=$(jq -cn --arg z "$Z" --arg d "$d2" --arg h "$h2" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: $d, datetime_lt: $h, userAgent_like: \"%ClaudeBot%\", clientRequestHTTPHost: \"pillaojuegos.com\"}) { count } } } }", variables: {z: $z, d: $d, h: $h}}')
             echo "$d2  $(gql "$q" | jq '.data.viewer.zones[0].httpRequestsAdaptiveGroups[0].count // 0')"; done
+          echo "== Últimas 24 h: direcciones que dan 404 (cada una gasta una solicitud del Worker)"
+          q=$(jq -cn --arg z "$Z" --arg d "$(date -u -d '-24 hour' +%Y-%m-%dT%H:%M:%SZ)" --arg h "$h" '{query: "query($z: String!, $d: Time!, $h: Time!) { viewer { zones(filter: {zoneTag: $z}) { httpRequestsAdaptiveGroups(limit: 40, orderBy: [count_DESC], filter: {datetime_geq: $d, datetime_lt: $h, edgeResponseStatus: 404, clientRequestHTTPHost: \"pillaojuegos.com\"}) { count dimensions { clientRequestPath } } } } }", variables: {z: $z, d: $d, h: $h}}')
+          gql "$q" | jq -r '(.data.viewer.zones[0].httpRequestsAdaptiveGroups // [])[] | "\(.count)\t\(.dimensions.clientRequestPath)", (.errors // [] | .[] | "ERROR: \(.message)")'
