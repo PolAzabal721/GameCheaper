@@ -969,7 +969,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .pie-chk:focus-visible ~ .pie-col-mas { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .pie2-legal { align-items: center; }
 .pie-sep { width: 1px; height: 16px; background: var(--line); }
-.pie-redes { display: inline-flex; gap: 6px; align-items: center; }
+.pie-redes { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap; gap: 6px; align-items: center; }
 .pie-redes a { display: inline-grid !important; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--muted) !important; border: 1px solid var(--line); flex: none; }
 .pie-redes a:hover, .pie-redes a:focus-visible { color: var(--ink) !important; border-color: var(--ink); }
 .pie-redes svg { width: 13px; height: 13px; }

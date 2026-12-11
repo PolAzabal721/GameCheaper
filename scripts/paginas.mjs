@@ -1631,6 +1631,8 @@ async function main() {
   // Pie de la portada con el mapa de la web (columnas de enlaces, como las tiendas grandes): se rellena al final, cuando ya
   // están escritas todas las páginas, y solo enlaza las que existen en cada país (así ningún enlace da 404)
   {
+    // Moneda de las páginas «por menos de X» en el pie: euros (""), libras o dólares; en los países de Latinoamérica no se enlazan
+    const simPie = (D) => { const r = REGIONES.find((x) => x.id === D); if (!D || (r && r.moneda === "EUR")) return ""; return D === "uk" ? "£" : D === "us" ? "$" : null; };
     const PIE_VER = (id) => `<label class="pie-col-mas" for="${id}"><span class="pm-m">Ver más</span><span class="pm-n">Ver menos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>`;
     const PREF_TIENDAS = ["chollos-instant-gaming", "chollos-kinguin", "chollos-gog", "chollos-g2a", "chollos-gamivo", "chollos-k4g", "chollos-gamesplanet", "chollos-cjs-cd-keys", "chollos-eneba", "chollos-difmark"];
     const PREF_SAGAS = ["saga-grand-theft-auto", "saga-call-of-duty", "saga-resident-evil", "saga-pokemon", "saga-the-witcher", "saga-super-mario", "saga-assassin-s-creed", "saga-final-fantasy", "saga-battlefield", "saga-forza", "saga-kirby"];
@@ -1644,7 +1646,8 @@ async function main() {
         return `<div class="pie2-col"><h3>${tit}</h3>${items.length > 7 ? `<input type="checkbox" class="pie-chk" id="${id}">` : ""}<ul>${items.map((x, i) => i < 7 ? x : x.replace("<li>", '<li class="extra">')).join("")}</ul>${items.length > 7 ? PIE_VER(id) : ""}</div>`; };
       const baratos = [["juegos-baratos-pc", "PC"], ["juegos-baratos-playstation", "PlayStation"], ["juegos-baratos-xbox", "Xbox"], ["juegos-baratos-nintendo-switch", "Nintendo Switch"],
         ["juegos-en-su-minimo-historico", "En su mínimo histórico"], ["juegos-por-menos-de-5-euros", "Por menos de 5 €"]].filter(([r]) => hay(r)).map(([r, t]) => li(r, t))
-        .concat([10, 20, 30].flatMap((mx) => GRUPOS_PL.map(([sl]) => `juegos-${sl}-por-menos-de-${mx}-euros`)).filter((r) => hay(r) && ORUTA.has(r)).map((r) => li(r, ORUTA.get(r).h1)));
+        .concat(simPie(D) === null ? [] : [10, 20, 30].flatMap((mx) => GRUPOS_PL.map(([sl]) => `juegos-${sl}-por-menos-de-${mx}-euros`)).filter((r) => hay(r) && ORUTA.has(r))
+          .map((r) => li(r, simPie(D) ? ORUTA.get(r).h1.replace(/(\d+) €/, simPie(D) + "$1") : ORUTA.get(r).h1)));
       const ORDEN_TJ = ["playstation", "steam", "xbox", "nintendo-eshop", "google-play", "amazon", "spotify", "crunchyroll", "apple", "netflix", "roblox", "fortnite", "ea-fc-points", "riot"];
       const tarjetas = ORDEN_TJ.map((sl) => TJ_PAG.find((x) => x[0] === sl)).filter((x) => x && hay("tarjetas-regalo-" + x[0])).map(([sl, nom]) => li("tarjetas-regalo-" + sl, nom, true));
       const sagas = [...new Set([...PREF_SAGAS, ...SAGAS_OK.map((o) => o.ruta)])].filter((r) => hay(r) && ORUTA.has(r)).map((r) => li(r, ORUTA.get(r).corto, true));
