@@ -583,6 +583,37 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .pie-in nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .pie-in nav a, .pie-in nav button { color: var(--ink); font-weight: 600; text-decoration: none; background: none; border: 0; padding: 0; font-size: 13.5px; cursor: pointer; }
 .pie-in nav a:hover, .pie-in nav button:hover { color: var(--accent); text-decoration: underline; }
+
+/* Pie con el mapa de la web (columnas de enlaces) */
+.pie2-in { padding-block: 34px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.pie2-marca { display: flex; align-items: center; gap: 14px; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+.pie2-logo { width: 46px; height: 46px; border-radius: 12px; background: var(--tag); color: var(--tag-ink); display: grid; place-items: center; font: 900 30px/1 "Arial Black", var(--f-display); flex-shrink: 0; }
+.pie2-marca p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; max-width: 46ch; }
+.pie2-marca p b { display: block; color: var(--ink); font-family: var(--f-display); font-weight: 800; font-size: 20px; letter-spacing: -.01em; margin-bottom: 2px; }
+.pie2-redes { margin-left: auto; display: flex; gap: 10px; flex-shrink: 0; }
+.pie2-red { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2, var(--bg)); color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; }
+.pie2-red svg { width: 18px; height: 18px; }
+.pie2-red:hover, .pie2-red:focus-visible { border-color: var(--tag); }
+.pie2-cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 24px; padding: 28px 0; }
+.pie2-col h3 { margin: 0 0 12px; font-family: var(--f-display); font-weight: 800; font-size: 17px; color: var(--ink); }
+.pie2-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.pie2-col a, .pie2-btn { color: var(--muted); text-decoration: none; font: inherit; font-size: 14.5px; line-height: 1.3; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.pie2-col a:hover, .pie2-col a:focus-visible, .pie2-btn:hover, .pie2-btn:focus-visible { color: var(--ink); text-decoration: underline; text-decoration-color: var(--tag); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.pie2-bajo { border-top: 1px solid var(--line); padding-top: 22px; display: grid; gap: 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.pie2-bajo p { margin: 0; max-width: 90ch; }
+.pie2-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.pie2-legal a, .pie2-legal button { color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.pie2-legal a:hover, .pie2-legal button:hover { text-decoration: underline; }
+.pie2-firma { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 1000px) { .pie2-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .pie2-in { padding-top: 28px; }
+  .pie2-marca { flex-wrap: wrap; }
+  .pie2-redes { margin-left: 0; width: 100%; }
+  .pie2-red { flex: 1; justify-content: center; }
+  .pie2-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
+  .pie2-firma { flex-direction: column; }
+}
 .cookies { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
 .cookies-in { pointer-events: auto; max-width: 760px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.25); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .cookies-txt strong { font-family: var(--f-display); font-size: 18px; }
@@ -1056,31 +1087,26 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 
 <section class="faq-portada" aria-labelledby="faq-t"><h2 id="faq-t">Preguntas frecuentes</h2><details><summary>¿Qué es Pillao?</summary><p>Pillao es un comparador de precios de videojuegos. Busca el mismo juego en decenas de tiendas y te enseña dónde está más barato hoy.</p></details><details><summary>¿Pillao vende juegos?</summary><p>No. Pillao no vende nada: compara precios y te lleva a la tienda. La compra, el pago y la entrega son siempre con la tienda que elijas.</p></details><details><summary>¿Cada cuánto se actualizan los precios?</summary><p>Varias veces al día, de forma automática. Junto a los resultados verás cuándo se actualizaron por última vez. El precio válido es siempre el de la tienda.</p></details><details><summary>¿Es seguro comprar claves en revendedores?</summary><p>Separamos las tiendas oficiales, los revendedores de claves y los mercados donde venden terceros, y cada tienda lleva su valoración. Si prefieres no arriesgar, puedes quitar los mercados con un interruptor.</p></details><details><summary>¿Qué es una clave global?</summary><p>Es una clave que se puede activar en cualquier país. Las claves de una región solo funcionan allí: Pillao te enseña en cada región solo las que valen.</p></details><details><summary>¿Puedo recibir un aviso cuando baje un precio?</summary><p>Sí. Pulsa la campana de cualquier juego y te avisamos cuando baje del precio que elijas.</p></details></section>
 <footer class="pie">
-  <div class="wrap pie-in">
-    <div class="pie-izq">
+  <div class="wrap pie2-in">
+    <div class="pie2-marca">
+      <span class="pie2-logo" aria-hidden="true">€</span>
+      <p><b>Pillao</b>Comparamos el precio de cada juego en muchas tiendas para que lo pilles al mejor precio.</p>
+      <div class="pie2-redes">
+        <a class="pie2-red" href="https://t.me/pillaoChollos" target="_blank" rel="noopener" aria-label="Telegram de ofertas: Pillao Chollos" title="Telegram de ofertas: Pillao Chollos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>Telegram</a>
+        <a class="pie2-red" href="https://www.tiktok.com/@pillao_juegos" target="_blank" rel="noopener" aria-label="TikTok: @pillao_juegos" title="TikTok: @pillao_juegos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>TikTok</a>
+      </div>
+    </div>
+    <nav class="pie2-cols" aria-label="Mapa de la web"><!--PIE-MAPA--><div class="pie2-col"><h3>Pillao</h3><ul><!--PIE-PILLAO--><li><a href="quienes-somos/">Quiénes somos</a></li><li><a href="chollos/feed.xml" id="pie-rss">RSS de chollos</a></li><li><button type="button" class="pie2-btn" id="pie-tiendas">Tiendas que comparamos</button></li></ul></div></nav>
+    <div class="pie2-bajo">
       <p><strong>Pillao</strong> compara precios de videojuegos y no vende productos. Los precios son orientativos y se actualizan varias veces al día (<span>última actualización</span>: <time id="pie-act" datetime="">–</time>): el precio válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una pequeña comisión, sin coste para ti.</p>
-      <button type="button" class="pie-tiendas" id="pie-tiendas" aria-label="Tiendas que comparamos" title="Tiendas que comparamos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg><span class="txt">Tiendas que comparamos</span></button>
-      <nav aria-label="Información legal">
-        <a href="quienes-somos/">Quiénes somos</a>
-        <a href="chollos/feed.xml" id="pie-rss">RSS de chollos</a>
+      <nav class="pie2-legal" aria-label="Información legal">
         <a href="legal.html#aviso-legal">Aviso legal</a>
         <a href="legal.html#condiciones">Condiciones de uso</a>
         <a href="legal.html#privacidad">Privacidad</a>
         <a href="legal.html#cookies">Cookies</a>
         <button type="button" id="pie-cookies">Configurar cookies</button>
       </nav>
-    </div>
-    <div class="pie-redes">
-    <a class="pie-tg" href="https://t.me/pillaoChollos" target="_blank" rel="noopener" aria-label="Telegram de ofertas: Pillao Chollos" title="Telegram de ofertas: Pillao Chollos">
-      <svg class="pie-tg-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
-      <span><b>Telegram de ofertas: Pillao Chollos</b>Te avisamos de las bajadas de precio más fuertes en cuanto aparecen. Gratis y sin spam.</span>
-      <span class="pie-tg-btn">Unirme →</span>
-    </a>
-    <a class="pie-tg" href="https://www.tiktok.com/@pillao_juegos" target="_blank" rel="noopener" aria-label="TikTok: @pillao_juegos" title="TikTok: @pillao_juegos">
-      <svg class="pie-tg-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-      <span><b>TikTok: @pillao_juegos</b>Vídeos de los mejores chollos y curiosidades de videojuegos, cada día.</span>
-      <span class="pie-tg-btn">Seguir →</span>
-    </a>
+      <div class="pie2-firma"><span>© <span id="pie-ano">2026</span> Pillao Juegos</span><span>Hecho en España</span></div>
     </div>
   </div>
 </footer>

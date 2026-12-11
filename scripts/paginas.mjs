@@ -1414,7 +1414,7 @@ async function main() {
       if (f === "index.html" && REGIONES.some((r) => r.hay)) html = html.replace("</head>", marcas);
       if (f === "index.html") html = geoPortada(html, "", datos.actualizado);
       if (f === "index.html") { const r = faqPortada(html); html = r.html; FAQ_ES = r.pares; }
-      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias("") + pieTJ("") + pieRanking("") + '<footer class="pie">');
+      if (f === "index.html") html = html.replace("</head>", scriptTJ() + "\n</head>");
       await writeFile(join(SALIDA, f), proteger(html, datos.buscador));
     }
     else if (/\.(html|txt|svg|png|ico)$/.test(f) || /^og-[a-z]+\.jpg$/.test(f) || f === "minimos.json" || f === "idiomas.js" || f === "aviso-ficha.js" || f === "banners.js") {
@@ -1493,6 +1493,7 @@ async function main() {
     await writeFile(join(SALIDA, D, "chollos", "index.html"), paginaChollos(dl));
     await writeFile(join(SALIDA, D, "chollos", "feed.xml"), FEED_CHOLLOS);
     reg.guiasL = GUIAS.map((g) => g.base.id);
+    reg.guiasTop = GUIAS.slice(0, 6).map((g) => [g.base.id, g.base.titulo]);
     for (const g of GUIAS) { await mkdir(join(SALIDA, D, "guia", g.base.id), { recursive: true }); await writeFile(join(SALIDA, D, "guia", g.base.id, "index.html"), paginaGuia(g, tiendaL, latam.actualizado)); }
     { const h = paginaRanking(latam, tiendaL); if (h) { await mkdir(join(SALIDA, D, "tiendas-mas-baratas"), { recursive: true }); await writeFile(join(SALIDA, D, "tiendas-mas-baratas", "index.html"), h); } }
     PRE = ""; MONEDA = "EUR"; RUTAS_OK = null; EN_REGION = false;
@@ -1521,7 +1522,7 @@ async function main() {
       .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"/g, `$1Pillao Juegos: comparador de precios de videojuegos en ${reg.nombre}"`)
       .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*"/g, `$1Compara precios de juegos, claves, DLC y tarjetas regalo para ${reg.nombre}: Steam, PlayStation, Xbox, Nintendo y más de 30 tiendas, ${monedaTxt} y actualizados cada pocas horas."`)
       .replace("<body>", '<body class="latam">')
-      .replace("</head>", scriptTJ() + "\n</head>").replace('<footer class="pie">', pieGuias(D + "/") + pieTJ(D + "/") + pieRanking(D + "/") + '<footer class="pie">');   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
+      .replace("</head>", scriptTJ() + "\n</head>");   // sin esperar al JavaScript: la cabecera sale ya sin disco ni segunda mano (no salta)
     await writeFile(join(SALIDA, D, "index.html"), proteger(geoPortada(html, D + "/", latam.actualizado || datos.actualizado), datos.buscador));
     TJ_OK = new Set(); ponerGuias([]); RANK_TOP = [];
     console.log(`${reg.nombre}: ${totL.juegos} productos, ${totL.ofertas} ofertas en /${D}/, ${fichasLatam.length} fichas de juego`);
@@ -1600,6 +1601,32 @@ async function main() {
   // salga la buena (Venezuela → /latam/, EE. UU. → /us/, España → la raíz). x-default: la de España.
   const IDIOMA_REG = { "": "es-ES", latam: "es-419", us: "en-US", de: "de-DE", fr: "fr-FR", pt: "pt-PT", it: "it-IT", be: "fr-BE", nl: "nl-NL", uk: "en-GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang])) };
   const LOCALE_REG = { "": "es_ES", latam: "es_LA", us: "en_US", de: "de_DE", fr: "fr_FR", pt: "pt_PT", it: "it_IT", be: "fr_BE", nl: "nl_NL", uk: "en_GB", ...Object.fromEntries(PAISES_PAG.map((p) => [p.id, p.lang.replace("-", "_")])) };
+  // Pie de la portada con el mapa de la web (columnas de enlaces, como las tiendas grandes): se rellena al final, cuando ya
+  // están escritas todas las páginas, y solo enlaza las que existen en cada país (así ningún enlace da 404)
+  {
+    const PREF_TIENDAS = ["chollos-instant-gaming", "chollos-kinguin", "chollos-gog", "chollos-g2a", "chollos-gamivo", "chollos-k4g", "chollos-gamesplanet", "chollos-cjs-cd-keys", "chollos-eneba", "chollos-difmark"];
+    const PREF_SAGAS = ["saga-grand-theft-auto", "saga-call-of-duty", "saga-resident-evil", "saga-pokemon", "saga-the-witcher", "saga-super-mario", "saga-assassin-s-creed", "saga-final-fantasy", "saga-battlefield", "saga-forza", "saga-kirby"];
+    const ORUTA = new Map(OFERTAS.map((o) => [o.ruta, o]));
+    const mapa = (D, guias) => {
+      const pre = D ? D + "/" : "", hay = (r) => existsSync(join(SALIDA, D, r, "index.html"));
+      const li = (r, t, nt) => `<li><a href="${pre}${r}/"${nt ? " data-no-trad" : ""}>${esc(t)}</a></li>`;
+      const col = (tit, items) => items.length ? `<div class="pie2-col"><h3>${tit}</h3><ul>${items.join("")}</ul></div>` : "";
+      const baratos = [["juegos-baratos-pc", "PC"], ["juegos-baratos-playstation", "PlayStation"], ["juegos-baratos-xbox", "Xbox"], ["juegos-baratos-nintendo-switch", "Nintendo Switch"],
+        ["juegos-en-su-minimo-historico", "En su mínimo histórico"], ["juegos-por-menos-de-5-euros", "Por menos de 5 €"]].filter(([r]) => hay(r)).map(([r, t]) => li(r, t));
+      const tarjetas = TJ_PAG.filter(([sl]) => hay("tarjetas-regalo-" + sl)).slice(0, 6).map(([sl, nom]) => li("tarjetas-regalo-" + sl, nom, true));
+      const sagas = PREF_SAGAS.filter((r) => hay(r) && ORUTA.has(r)).slice(0, 6).map((r) => li(r, ORUTA.get(r).corto, true));
+      const gds = (guias || []).filter(([id]) => hay("guia/" + id)).slice(0, 6).map(([id, t]) => li("guia/" + id, t, true));
+      const tiendas = PREF_TIENDAS.filter((r) => hay(r) && ORUTA.has(r)).slice(0, 6).map((r) => li(r, ORUTA.get(r).corto, true));
+      const pillao = [["tiendas-mas-baratas", "Las tiendas más baratas"], ["chollos", "Chollos de hoy"], ["vpn", "VPN"], ["antivirus", "Antivirus"]].filter(([r]) => hay(r)).map(([r, t]) => li(r, t)).join("");
+      return { cols: col("Juegos baratos", baratos) + col("Tarjetas regalo", tarjetas) + col("Sagas de juegos", sagas) + col("Guías de compra", gds) + col("Chollos por tienda", tiendas), pillao };
+    };
+    for (const [D, guias] of [["", GUIAS_ES.map((g) => [g.base.id, g.base.titulo])], ...REGIONES.filter((r) => r.hay).map((r) => [r.id, r.guiasTop])]) {
+      const f = join(SALIDA, D, "index.html"); if (!existsSync(f)) continue;
+      const h = await readFile(f, "utf8"); if (!h.includes("<!--PIE-MAPA-->")) continue;
+      const m = mapa(D, guias);
+      await writeFile(f, h.replace("<!--PIE-MAPA-->", m.cols).replace("<!--PIE-PILLAO-->", m.pillao).replace('<span id="pie-ano">2026</span>', `<span id="pie-ano">${new Date().getFullYear()}</span>`));
+    }
+  }
   const hayRegion = { "": true }; for (const r of REGIONES) hayRegion[r.id] = r.hay;
   const conPagina = new Map();   // ruta relativa (sin región) → regiones con esa página
   const apuntar = (ruta, reg) => { if (!conPagina.has(ruta)) conPagina.set(ruta, new Set()); conPagina.get(ruta).add(reg); };
