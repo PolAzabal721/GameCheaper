@@ -125,3 +125,87 @@ export function unificarNombres(juegos) {
   }
   return { juegos: juegos.filter((j) => !fuera.has(j)), juntadas };
 }
+
+// ---------- Suscripciones (Spotify, TIDAL, Crunchyroll, Game Pass, PS Plus…) ----------
+// Cada tienda llama distinto a la misma suscripción («Spotify Premium 12 Months - Global Individual Account», «Spotify Premium 12 mesi»,
+// «Crunchyroll Mega Fan 1 anno - abbonamento annuale (12 mesi)», «Crunchyroll - 1 Year Mega Fan Suscripción»…).
+// Se juntan en una sola ficha por servicio + plan + duración (nada de varios «Spotify 1 mes»), con un nombre igual en todas
+// las tiendas y en el idioma del país, y van a Tarjetas regalo → Suscripciones. Las que dicen otro país (o solo cuentas nuevas,
+// o pruebas) se quedan aparte: no se juntan con las que valen aquí.
+const SERVICIOS = [
+  ["spotify", "Spotify", /\bspotify\b/, [["family", "Family", /\b(family|familiar|famiglia|familie)\b/], ["duo", "Duo", /\bduo\b/], ["premium", "Premium", /./]]],
+  ["tidal", "TIDAL", /\btidal\b(?! wave)/, [["family", "Family", /\b(family|familiar|famiglia|familie)\b/], ["individual", "Individual", /./]]],
+  ["crunchyroll", "Crunchyroll", /\bcrunchyroll\b/, [["ultimate", "Ultimate Fan", /\bultimate\b/], ["megafan", "Mega Fan", /\bmega ?fan\b/], ["fan", "Fan", /./]]],
+  ["deezer", "Deezer", /\bdeezer\b/, [["family", "Family", /\b(family|familiar|famiglia|familie)\b/], ["premium", "Premium", /./]]],
+  ["canva", "Canva", /\bcanva\b(?!s)/, [["business", "Business", /\bbusiness\b/], ["teams", "Teams", /\bteams?\b/], ["education", "Education", /\beducation\b/], ["prolite", "Pro Lite", /\bpro lite\b/], ["pro", "Pro", /./]]],
+  ["duolingo", "Duolingo", /\bduolingo\b/, [["max", "Max", /\bmax\b/], ["super", "Super", /./]]],
+  ["capcut", "CapCut", /\bcapcut\b/, [["pro", "Pro", /./]]],
+  ["grammarly", "Grammarly", /\bgrammarly\b/, [["pro", "Pro", /./]]],
+  ["youtube", "YouTube Premium", /\byoutube (premium|music)\b/, [["family", "Family", /\b(family|familiar|famiglia|familie)\b/], ["individual", "Individual", /./]]],
+  ["applemusic", "Apple Music", /\bapple music\b/, [["individual", "Individual", /./]]],
+  ["m365", "Microsoft 365", /\b(microsoft|office) 365\b/, [[null, "", /\b(apps for|enterprise|csp|business)\b(?! (premium|standard|basic))/], ["bpremium", "Business Premium", /\bbusiness premium\b/], ["bstandard", "Business Standard", /\bbusiness standard\b/],
+    ["bbasic", "Business Basic", /\bbusiness basic\b/], ["family", "Family", /\b(family|familia|famiglia|familie|home)\b/], ["personal", "Personal", /./]]],
+  ["gamepass", "Xbox Game Pass", /\bgame ?pass\b/, [["ultimate", "Ultimate", /\bultimate\b/], ["pc", "PC", /\b(pc|for pc)\b/], ["premium", "Premium", /\bpremium\b/], ["essential", "Essential", /\bessential\b/], ["core", "Core", /\bcore\b/], ["standard", "Standard", /\bstandard\b/]]],
+  ["psplus", "PlayStation Plus", /\b(playstation|ps) ?plus\b/, [["premium", "Premium", /\b(premium|deluxe)\b/], ["extra", "Extra", /\bextra\b/], ["essential", "Essential", /\b(essential|esencial)\b/]]],
+  ["nso", "Nintendo Switch Online", /\bswitch online\b/, [["expfamily", "Expansion Pack Family", /\bexpansion\b.*\bfamil|\bfamil.*\bexpansion\b/], ["expansion", "Expansion Pack", /\bexpansion\b/], ["family", "Family", /\bfamil/], ["individual", "Individual", /./]]],
+  ["eaplay", "EA Play", /\bea play\b/, [["pro", "Pro", /\bpro\b/], ["basic", "", /./]]],
+  ["ubisoftplus", "Ubisoft+", /\bubisoft ?(\+|plus)\b/, [["premium", "Premium", /\b(premium|multi ?access)\b/], ["classics", "Classics", /\bclassics\b/], ["standard", "", /./]]],
+];
+const PROPIO = { es: PAISES.es, de: PAISES.de, fr: PAISES.fr, us: PAISES.us, uk: /\b(uk|united kingdom|gb|great britain)\b/, it: /\b(italy|italia|it)\b/,
+  pt: /\b(portugal|pt)\b/, be: /\b(belgium|belgique|belgie|be)\b/, nl: /\b(netherlands|nederland|holland|nl)\b/, latam: /\b(latam|latin america)\b/ };
+const MESES_TXT = { es: ["mes", "meses"], pt: ["mês", "meses"], de: ["Monat", "Monate"], fr: ["mois", "mois"], it: ["mese", "mesi"], nl: ["maand", "maanden"], en: ["month", "months"] };
+const NO_JUNTAR_SUS = /\b(trial|prueba|new accounts? only|only for new|solo (para )?cuentas nuevas|nuovi account|neue konten|\d+ ?(eur|usd|gbp|€|\$|£)|(€|\$|£) ?\d+|bundle|edition|edicion|dlc|course|curso|masterclass|academy|book|for beginners)\b/;
+function duracionMeses(t) {
+  let m = t.match(/\b(\d{1,2})\s*-?\s*(months?|month|meses|mes|mesi|mese|monate?|monats|mois|maanden|maand|m)\b/);
+  if (m) return +m[1];
+  m = t.match(/\b(\d)\s*-?\s*(years?|year|ano|anos|anno|anni|jahr|jahre|jahres|an|ans|jaar)\b/);
+  if (m) return +m[1] * 12;
+  m = t.match(/\b(\d{2,3})\s*-?\s*(days?|dias|giorni|tage|jours|dagen)\b/);
+  if (m && +m[1] % 30 === 0 || m && +m[1] === 365) return +m[1] === 365 ? 12 : +m[1] / 30;
+  m = t.match(/\b(\d)\s*y(r|rs)?\b/); if (m) return +m[1] * 12;
+  if (/\b(annual|annuale|anual|jahrlich|jahresabonnement|annuel|jaarlijks|yearly)\b/.test(t)) return 12;
+  if (/\b(monthly|mensual|mensile|monatlich|mensuel|maandelijks)\b/.test(t)) return 1;
+  return 0;
+}
+function claveSus(j, pais) {
+  if (!j.titulo || j.sorpresa || j.tipo === "skins") return null;
+  const t = norm(j.titulo.replace(/\+/g, " plus "));
+  const s = SERVICIOS.find(([, , re]) => re.test(t)); if (!s) return null;
+  if (NO_JUNTAR_SUS.test(t)) return null;
+  const meses = duracionMeses(t); if (!meses || meses > 36) return null;
+  const plan = s[3].find(([, , re]) => re.test(t)); if (!plan || !plan[0]) return null;
+  // De otro país (en el nombre, en mayúsculas o en la condición de las ofertas): se queda aparte
+  const propio = PROPIO[pais] || /$^/;
+  const sinP = t.replace(propio, " ").replace(/\b(global|europe|eu|europa|worldwide)\b/g, " ");
+  if (OTRO_PAIS.test(sinP)) return null;
+  const cods = ((j.titulo || "").match(/\b(ES|PT|IT|BE|NL|DE|FR|UK|GB|US|AT|PL|TR|IN|BR|MX|AR)\b/g) || []).filter((c) => c.toLowerCase() !== pais && !(pais === "uk" && c === "GB"));
+  if (cods.length) return null;
+  const ofs = (j.ofertas || []).map((o) => norm(o.condicion || "")).join(" ").replace(propio, " ").replace(/\b(europe|europa|eu|global)\b/g, " ");
+  if (OTRO_PAIS.test(ofs)) return null;
+  return { k: `sus:${s[0]}:${plan[0]}:${meses}`, servicio: s[1], plan: plan[1], meses };
+}
+// pais: es, de, fr, it, pt, be, nl, uk, us o latam; lang: idioma de los nombres (es, de, fr, it, pt, nl, en)
+export function unificarSuscripciones(juegos, pais = "es", lang = "es") {
+  const grupos = new Map();
+  for (const j of juegos) { const c = claveSus(j, pais); if (!c) continue; if (!grupos.has(c.k)) grupos.set(c.k, { c, l: [] }); grupos.get(c.k).l.push(j); }
+  const fuera = new Set(); let juntadas = 0, renombradas = 0;
+  const [uno, varios] = MESES_TXT[lang] || MESES_TXT.es;
+  for (const { c, l } of grupos.values()) {
+    l.sort((a, b) => (a.pop ?? 99999) - (b.pop ?? 99999) || (b.ofertas || []).length - (a.ofertas || []).length);
+    const [b0, ...resto] = l;
+    for (const j of resto) {
+      for (const o of j.ofertas || []) b0.ofertas.push(o);
+      b0.plataformas = [...new Set([...(b0.plataformas || []), ...(j.plataformas || [])])];
+      if (Array.isArray(b0.revisado) && Array.isArray(j.revisado)) b0.revisado = [...new Set([...b0.revisado, ...j.revisado])];
+      for (const x of ["img", "cov"]) if (!b0[x] && j[x]) b0[x] = j[x];
+      fuera.add(j); juntadas++;
+    }
+    // Una oferta por tienda (la más barata): la misma tienda no sale dos veces en la ficha
+    const porTienda = new Map();
+    for (const o of b0.ofertas || []) { const y = porTienda.get(o.tienda); if (!y || (o.precio + (o.envio || 0)) < (y.precio + (y.envio || 0))) porTienda.set(o.tienda, o); }
+    b0.ofertas = [...porTienda.values()];
+    b0.titulo = `${c.servicio}${c.plan ? " " + c.plan : ""} – ${c.meses} ${c.meses === 1 ? uno : varios}`;
+    b0.tipo = "tarjeta"; b0.marca = c.servicio; renombradas++;
+  }
+  return { juegos: juegos.filter((j) => !fuera.has(j)), juntadas, renombradas };
+}

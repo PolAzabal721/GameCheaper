@@ -35,5 +35,16 @@ for pa, filas in por_pais.items():
     if len(por_pais) > 1 or pa == pedido:
         json.dump(filas, open(os.path.join(carpeta, f"mrkeyshop-{pa}.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 filas = por_pais.get(pedido) or por_pais.get("it") or next(iter(por_pais.values()), [])
+# Suscripciones que la tienda de Italia no vende pero la de Alemania sí (p. ej. TIDAL): van también al catálogo en euros
+# (España, Francia, Portugal, Bélgica, Países Bajos). Solo de servicios que Italia no tiene, para no repetir.
+SERV = r"tidal|spotify|crunchyroll|duolingo|canva|capcut|grammarly|microsoft 365|office 365|deezer|youtube premium|apple music|netflix|disney"
+if pedido == "it" and por_pais.get("de"):
+    en_it = {m.group(0).lower() for f in filas for m in [re.search(SERV, f["n"], re.I)] if m}
+    extra = [f for f in por_pais["de"] if (m := re.search(SERV, f["n"], re.I)) and m.group(0).lower() not in en_it
+             and re.search(r"abo|subscription|monat|jahr|month|year", f["n"], re.I)]
+    if extra:
+        filas = filas + extra
+        json.dump(filas, open(os.path.join(carpeta, "mrkeyshop-it.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+        print("Mr Key Shop: suscripciones de la tienda alemana que Italia no tiene →", ", ".join(f["n"] for f in extra))
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
 print("Mr Key Shop:", ", ".join(f"{k.upper()} {len(v)}" for k, v in sorted(por_pais.items())), f"→ {os.path.basename(destino)}: {len(filas)} licencias")
