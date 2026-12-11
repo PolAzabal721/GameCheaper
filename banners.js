@@ -22,6 +22,7 @@
     ".vb-bicho{transform-box:fill-box;transform-origin:center;animation:vb-bicho 3s ease-out infinite}@keyframes vb-bicho{0%,10%{opacity:1;transform:scale(1)}30%,100%{opacity:0;transform:scale(.3)}}" +
     ".vb-cierra{animation:vb-cierra 3s cubic-bezier(.77,0,.175,1) infinite}@keyframes vb-cierra{0%,20%{transform:translateY(-14px)}45%,85%{transform:translateY(0)}100%{transform:translateY(-14px)}}" +
     ".vb-paq{animation:vb-paq 2.2s linear infinite}@keyframes vb-paq{from{transform:translateX(-40px)}to{transform:translateX(300px)}}" +
+    ".vb-ad{transform-box:fill-box;transform-origin:center;animation:vb-ad 3.6s cubic-bezier(.77,0,.175,1) infinite}@keyframes vb-ad{0%,40%{opacity:1;transform:scale(1)}55%,88%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}" +
     ".vb:not(.vb-vivo) *{animation-play-state:paused!important}" +
     "@media (prefers-reduced-motion:reduce){.vb *{animation:none!important}.vb-ip2,.vb-viaje,.vb-tapa{opacity:0}.vb-ok{opacity:1}}";
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -55,6 +56,15 @@
       '<path d="M12 58 L40 58 L50 46 L60 64 L72 40 L84 58 L126 58" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linejoin="round"/></g>' +
       '<defs><clipPath id="vb-gc"><rect width="138" height="8" rx="4"/></clipPath></defs><g transform="translate(300 100)"><rect width="138" height="8" rx="4" fill="#fff" fill-opacity=".18"/><g clip-path="url(#vb-gc)"><g class="vb-paq"><rect width="26" height="8" rx="4" fill="#fff"/></g></g></g>' +
       textos(v.nombre, "Baja el ping · 3.000+ juegos") + '</svg>'; },
+    adguardvpn: function (v) { return abre(v.id, "agv") + fondo(v.id, "#16794a") +
+      '<g transform="translate(372 84)" fill="none" stroke="#fff" stroke-width="2"><circle class="vb-anillo" r="44" stroke-opacity=".5"/><circle class="vb-anillo vb-anillo2" r="44" stroke-opacity=".5"/></g>' +
+      '<g transform="translate(372 84)"><g class="vb-flota"><path d="M0-40 32-28v24C32 18 18 34 0 42-18 34-32 18-32-4v-24z" fill="#fff"/><path d="M-12 0 -3 9 14-10" fill="none" stroke="#16794a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g>' +
+      textos(v.nombre, "10 dispositivos · bloquea anuncios") + '</svg>'; },
+    adguard: function (v) { var id = esc(v.id); return abre(v.id, "agb") + fondo(v.id, v.colores && v.colores[1] || "#16794a") +
+      '<g transform="translate(296 18)">' + [[0, 0, 72, 52, "0s"], [80, 0, 72, 52, "-.3s"], [0, 60, 152, 44, "-.6s"]].map(function (r) {
+        return '<g class="vb-ad" style="animation-delay:' + r[4] + '"><rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" rx="7" fill="#ff6b5e"/><text x="' + (r[0] + r[2] / 2) + '" y="' + (r[1] + r[3] / 2 + 6) + '" text-anchor="middle" style="font:800 22px Figtree,sans-serif;fill:#fff">AD</text></g>'; }).join("") + '</g>' +
+      '<g transform="translate(418 160) scale(.62)"><path d="M0-40 32-28v24C32 18 18 34 0 42-18 34-32 18-32-4v-24z" fill="#fff"/><path d="M-12 0 -3 9 14-10" fill="none" stroke="#16794a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+      textos(v.nombre, v.frase || "Sin anuncios") + '</svg>'; },
     purevpn: function (v) { return abre(v.id, "pure") + fondo(v.id, "#5b2bd6") +
       '<g transform="translate(372 84)" fill="none" stroke="#fff" stroke-width="2"><circle class="vb-anillo" r="44" stroke-opacity=".5"/><circle class="vb-anillo vb-anillo2" r="44" stroke-opacity=".5"/></g>' +
       '<g transform="translate(372 84)"><g class="vb-flota"><path d="M0-40 32-28v24C32 18 18 34 0 42-18 34-32 18-32-4v-24z" fill="#fff"/>' +
@@ -84,9 +94,10 @@
     ]
   };
 
-  // item: { id, nombre, colores: [claro, oscuro], frase }; tipo: "vpn" | "antivirus"
+  // item: { id, nombre, colores: [claro, oscuro], frase }; tipo: "vpn" | "antivirus" | "anuncios"
   window.pillaoBanner = function (item, tipo) {
     if (tipo === "vpn" && HECHOS[item.id]) return HECHOS[item.id](item);
+    if (tipo === "anuncios") return HECHOS.adguard(item);   // bloqueador de anuncios (AdGuard): anuncios que desaparecen
     var ms = MOTIVOS[tipo] || MOTIVOS.antivirus, m = ms[hash(item.id || item.nombre) % ms.length];
     var c = (item.colores && item.colores[1]) || "#2741d6";
     return abre(item.id, "auto") + fondo(item.id, c) + m() + textos(item.nombre, item.frase) + '</svg>';

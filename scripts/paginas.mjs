@@ -1566,6 +1566,26 @@ async function main() {
     }
   }
   MONEDA = "EUR";
+  // Bloqueador de anuncios: data/sinanuncios-web.json (lo lee la pestaña «Sin anuncios» de la portada) y el comparador en /sin-anuncios/ (sale de data/adguard.json)
+  if (existsSync(join(RAIZ, "data", "adguard.json"))) {
+    const { cuerpoSinAnuncios, enlaceAdguard } = await import("./sinanuncios.mjs");
+    const ag = JSON.parse(await readFile(join(RAIZ, "data", "adguard.json"), "utf8"));
+    if (ag.planes?.length) {
+      await mkdir(join(SALIDA, "data"), { recursive: true });
+      await writeFile(join(SALIDA, "data", "sinanuncios-web.json"), JSON.stringify({ comprobado: ag.comprobado, url: enlaceAdguard(ag), planes: ag.planes }) + "\n");
+      const { cuerpo, jsonld, desde } = cuerpoSinAnuncios(ag, "../");
+      const desc = (d) => `Bloquea anuncios, pop-ups y rastreadores en el ordenador, el móvil y la tele, también en YouTube y en las apps. Compara los planes de AdGuard (desde ${d} al mes) y paga lo justo.`;
+      await mkdir(join(SALIDA, "sin-anuncios"), { recursive: true });
+      await writeFile(join(SALIDA, "sin-anuncios", "index.html"), plantilla({ titulo: "Bloqueador de anuncios: quita los anuncios de todo y paga lo justo | Pillao", descripcion: desc(desde), canonica: SITIO + "sin-anuncios/", raiz: "../", cuerpo, jsonld }));
+      const cS = cuerpoSinAnuncios(ag, "../../");
+      for (const r of REGIONES) if (r.hay) {
+        MONEDA = r.moneda || "USD";
+        await mkdir(join(SALIDA, r.id, "sin-anuncios"), { recursive: true });
+        await writeFile(join(SALIDA, r.id, "sin-anuncios", "index.html"), plantilla({ titulo: `Bloqueador de anuncios en ${r.nombre}: quita los anuncios de todo y paga lo justo | Pillao`, descripcion: desc(cS.desde), canonica: `${SITIO}${r.id}/sin-anuncios/`, raiz: "../../", cuerpo: cS.cuerpo, jsonld: cS.jsonld, inicio: `/${r.id}/` }));
+      }
+    }
+  }
+  MONEDA = "EUR";
   // Con dominio propio la web está en la raíz: aquí sí vale un robots.txt que indique el sitemap
   // ClaudeBot (el robot de Anthropic que recoge páginas para entrenar, no el buscador) llegó a pedir ~39.000 páginas por hora y se comía
   // el plan del Worker: como mucho una cada 10 segundos (360 por hora) y sin direcciones con «?». Claude-SearchBot y Claude-User
@@ -1617,7 +1637,7 @@ async function main() {
       const sagas = PREF_SAGAS.filter((r) => hay(r) && ORUTA.has(r)).slice(0, 6).map((r) => li(r, ORUTA.get(r).corto, true));
       const gds = (guias || []).filter(([id]) => hay("guia/" + id)).slice(0, 6).map(([id, t]) => li("guia/" + id, t, true));
       const tiendas = PREF_TIENDAS.filter((r) => hay(r) && ORUTA.has(r)).slice(0, 6).map((r) => li(r, ORUTA.get(r).corto, true));
-      const pillao = [["tiendas-mas-baratas", "Las tiendas más baratas"], ["chollos", "Chollos de hoy"], ["vpn", "VPN"], ["antivirus", "Antivirus"]].filter(([r]) => hay(r)).map(([r, t]) => li(r, t)).join("");
+      const pillao = [["tiendas-mas-baratas", "Las tiendas más baratas"], ["chollos", "Chollos de hoy"], ["vpn", "VPN"], ["antivirus", "Antivirus"], ["sin-anuncios", "Sin anuncios"]].filter(([r]) => hay(r)).map(([r, t]) => li(r, t)).join("");
       return { cols: col("Juegos baratos", baratos) + col("Tarjetas regalo", tarjetas) + col("Sagas de juegos", sagas) + col("Guías de compra", gds) + col("Chollos por tienda", tiendas), pillao };
     };
     for (const [D, guias] of [["", GUIAS_ES.map((g) => [g.base.id, g.base.titulo])], ...REGIONES.filter((r) => r.hay).map((r) => [r.id, r.guiasTop])]) {
@@ -1658,7 +1678,7 @@ async function main() {
   const apuntar = (ruta, reg) => { if (!conPagina.has(ruta)) conPagina.set(ruta, new Set()); conPagina.get(ruta).add(reg); };
   apuntar("", ""); apuntar("chollos/", ""); for (const o of OFERTAS) apuntar(o.ruta + "/", "");
   for (const j of hechas) apuntar(`juego/${j.id}/`, "");
-  for (const x of ["vpn/", "antivirus/", "tiendas-mas-baratas/"]) if (existsSync(join(SALIDA, x, "index.html"))) { apuntar(x, ""); for (const r of REGIONES) if (r.hay && existsSync(join(SALIDA, r.id, x, "index.html"))) apuntar(x, r.id); }
+  for (const x of ["vpn/", "antivirus/", "sin-anuncios/", "tiendas-mas-baratas/"]) if (existsSync(join(SALIDA, x, "index.html"))) { apuntar(x, ""); for (const r of REGIONES) if (r.hay && existsSync(join(SALIDA, r.id, x, "index.html"))) apuntar(x, r.id); }
   for (const g of GUIAS_ES) apuntar(`guia/${g.base.id}/`, "");
   for (const r of REGIONES) if (r.hay) for (const id of r.guiasL || []) apuntar(`guia/${id}/`, r.id);
   for (const r of REGIONES) if (r.hay) { apuntar("", r.id); for (const id of r.fichasL) apuntar(`juego/${id}/`, r.id); if (r.chollosL.length) apuntar("chollos/", r.id); for (const x of r.chollosL) apuntar(x + "/", r.id); }
@@ -1702,7 +1722,7 @@ async function main() {
       // y antes leían la portada de /de/, /us/… en español. Lo que pinta el JavaScript después lo sigue traduciendo idiomas.js en el navegador.
       html = traducirHtml(html, LANG_REG[r.id], tr);
       if (html.includes('id="reg-btn"')) html = faqPortada(html).html;
-      if (/[\/\\](vpn|antivirus)[\/\\]index\.html$/.test(f)) html = faqComparador(html, LANG_REG[r.id], tr);
+      if (/[\/\\](vpn|antivirus|sin-anuncios)[\/\\]index\.html$/.test(f)) html = faqComparador(html, LANG_REG[r.id], tr);
       html = ldTraducido(html, LANG_REG[r.id], tr);
       html = html
         .replace(/<html lang="[^"]*">/, `<html lang="${IDIOMA_REG[r.id]}">`).replace(/<meta property="og:locale" content="[^"]*">/, `<meta property="og:locale" content="${LOCALE_REG[r.id]}">`);
@@ -1718,7 +1738,7 @@ async function main() {
   await mkdir(join(SALIDA, "juegos"), { recursive: true });
   await writeFile(join(SALIDA, "juegos", "index.html"), paginaLista(hechas));
   const dia = datos.actualizado.slice(0, 10);
-  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...(existsSync(join(SALIDA, "tiendas-mas-baratas", "index.html")) ? [SITIO + "tiendas-mas-baratas/"] : []), ...REGIONES.filter((r) => r.hay).flatMap((r) => ["vpn/", "antivirus/", "tiendas-mas-baratas/"].filter((x) => existsSync(join(SALIDA, r.id, x, "index.html"))).map((x) => SITIO + r.id + "/" + x)), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), ...GUIAS_ES.map((g) => `${SITIO}guia/${g.base.id}/`), ...REGIONES.filter((r) => r.hay).flatMap((r) => (r.guiasL || []).map((id) => `${SITIO}${r.id}/guia/${id}/`)), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
+  const urls = [SITIO, ...(existsSync(join(RAIZ, "data", "vpn.json")) ? [SITIO + "vpn/"] : []), ...(existsSync(join(RAIZ, "data", "antivirus.json")) ? [SITIO + "antivirus/"] : []), ...(existsSync(join(SALIDA, "sin-anuncios", "index.html")) ? [SITIO + "sin-anuncios/"] : []), ...(existsSync(join(SALIDA, "tiendas-mas-baratas", "index.html")) ? [SITIO + "tiendas-mas-baratas/"] : []), ...REGIONES.filter((r) => r.hay).flatMap((r) => ["vpn/", "antivirus/", "sin-anuncios/", "tiendas-mas-baratas/"].filter((x) => existsSync(join(SALIDA, r.id, x, "index.html"))).map((x) => SITIO + r.id + "/" + x)), ...REGIONES.filter((r) => r.hay).map((r) => SITIO + r.id + "/"), ...GUIAS_ES.map((g) => `${SITIO}guia/${g.base.id}/`), ...REGIONES.filter((r) => r.hay).flatMap((r) => (r.guiasL || []).map((id) => `${SITIO}${r.id}/guia/${id}/`)), SITIO + "quienes-somos/", SITIO + "juegos/", `${SITIO}chollos/`, ...OFERTAS.map((o) => `${SITIO}${o.ruta}/`), ...hechas.map((j) => `${SITIO}juego/${j.id}/`), ...REGIONES.flatMap((r) => [...r.fichasL.map((id) => `${SITIO}${r.id}/juego/${id}/`), ...(r.chollosL.length ? [`${SITIO}${r.id}/chollos/`] : []), ...r.chollosL.map((x) => `${SITIO}${r.id}/${x}/`)])];
   // Google admite como mucho 50.000 direcciones por mapa: se parte en trozos y sitemap.xml es el índice de todos
   const TROZO = 40000, trozos = [];
   for (let k = 0; k < urls.length; k += TROZO) {
@@ -1751,7 +1771,8 @@ async function main() {
       ...(existsSync(join(SALIDA, "vpn", "index.html")) ? [`- [Comparador de VPN](${SITIO}vpn/): precio real al mes, dispositivos, servidores para jugar y para saltar bloqueos de cada VPN (también en cada país: ${SITIO}de/vpn/, ${SITIO}us/vpn/, ${SITIO}latam/vpn/…)`,
         ...(() => { try { return JSON.parse(readFileSync(join(RAIZ, "data", "vpn.json"), "utf8")).vpns.map((v) => `  - [${v.nombre}](${SITIO}vpn/#${v.id}): ${(v.pros || []).slice(0, 2).join("; ")}`); } catch { return []; } })()] : []),
       ...(existsSync(join(SALIDA, "antivirus", "index.html")) ? [`- [Comparador de antivirus](${SITIO}antivirus/): planes por dispositivos y años, con el precio de cada tienda y lo que trae (también en cada país: ${SITIO}de/antivirus/, ${SITIO}us/antivirus/…)`,
-        ...(() => { try { const av = JSON.parse(readFileSync(join(RAIZ, "data", "antivirus.json"), "utf8")); return [`  - Marcas: ${[...new Set(av.planes.map((p) => p.marca))].join(", ")} (${av.planes.length} planes)`]; } catch { return []; } })()] : []), ""] : []),
+        ...(() => { try { const av = JSON.parse(readFileSync(join(RAIZ, "data", "antivirus.json"), "utf8")); return [`  - Marcas: ${[...new Set(av.planes.map((p) => p.marca))].join(", ")} (${av.planes.length} planes)`]; } catch { return []; } })()] : []),
+      ...(existsSync(join(SALIDA, "sin-anuncios", "index.html")) ? [`- [Bloqueador de anuncios](${SITIO}sin-anuncios/): planes de AdGuard por dispositivos (3 o 9) y tiempo (1 año o para siempre), con precio y lo que bloquea (también en cada país: ${SITIO}de/sin-anuncios/, ${SITIO}us/sin-anuncios/…)`] : []), ""] : []),
     "## Ofertas", "", ...OFERTAS.map((o) => `- [${o.h1}](${SITIO}${o.ruta}/): ${o.intro || ""}`), "",
     // Con su precio de hoy, tienda y mínimo histórico: así un asistente con IA puede citar el dato (y enlazar la ficha) sin abrir la página
     `## Juegos más populares (precio más barato en España a ${new Date(datos.actualizado).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" })})`, "",
@@ -1774,9 +1795,10 @@ async function main() {
         { name: "Comparador de precios de videojuegos", url: SITIO, description: "Precio de cada juego, DLC y tarjeta regalo en tiendas oficiales, de claves, mercados, físicas y de segunda mano, con mínimo histórico y avisos de bajada de precio." },
         { name: "Chollos de hoy", url: SITIO + "chollos/", description: "Las mayores rebajas del día, por precio, tienda y plataforma." },
         ...(vpnD ? [{ name: "Comparador de VPN", url: SITIO + "vpn/", description: "Precio real al mes, dispositivos, servidores para jugar y para saltar bloqueos.", products: vpnD.vpns.map((v) => ({ name: v.nombre, url: `${SITIO}vpn/#${v.id}`, uses: v.usos })) }] : []),
-        ...(avD ? [{ name: "Comparador de antivirus", url: SITIO + "antivirus/", description: "Planes por dispositivos y años con el precio de cada tienda.", brands: [...new Set(avD.planes.map((x) => x.marca))] }] : [])
+        ...(avD ? [{ name: "Comparador de antivirus", url: SITIO + "antivirus/", description: "Planes por dispositivos y años con el precio de cada tienda.", brands: [...new Set(avD.planes.map((x) => x.marca))] }] : []),
+        ...(existsSync(join(SALIDA, "sin-anuncios", "index.html")) ? [{ name: "Comparador de bloqueadores de anuncios", url: SITIO + "sin-anuncios/", description: "Planes de AdGuard por dispositivos y tiempo, con precio y lo que bloquea.", brands: ["AdGuard"] }] : [])
       ],
-      regions: REGIONES.filter((r) => r.hay).map((r) => ({ id: r.id, url: SITIO + r.id + "/", vpn: SITIO + r.id + "/vpn/", antivirus: SITIO + r.id + "/antivirus/" })) };
+      regions: REGIONES.filter((r) => r.hay).map((r) => ({ id: r.id, url: SITIO + r.id + "/", vpn: SITIO + r.id + "/vpn/", antivirus: SITIO + r.id + "/antivirus/", sinAnuncios: SITIO + r.id + "/sin-anuncios/" })) };
     await writeFile(join(SALIDA, "ai", "service.json"), JSON.stringify(servicio, null, 1) + "\n");
   }
   console.log(`Web lista en _site: ${n} páginas de juego, sitemap con ${urls.length} direcciones en ${trozos.length} trozos (${SITIO}).`);

@@ -1,0 +1,13 @@
+{
+  "_nota": "Bloqueador de anuncios AdGuard (Admitad, «AdGuard Many GEOs»). Precios en dólares de adguard.com/license.html (AdGuard cobra en USD). Revisar a mano si cambian.",
+  "comprobado": "2026-12-11",
+  "moneda": "USD",
+  "afiliado": "https://dhwnh.com/g/xc497owldvd007a92f8da9584d7a68/",
+  "web": "https://adguard.com/license.html",
+  "planes": [
+    { "id": "personal", "nombre": "AdGuard Personal", "disp": 3, "vida": false, "total": 29.88 },
+    { "id": "familia", "nombre": "AdGuard Familia", "disp": 9, "vida": false, "total": 65.88 },
+    { "id": "personal-vida", "nombre": "AdGuard Personal", "disp": 3, "vida": true, "total": 79.99 },
+    { "id": "familia-vida", "nombre": "AdGuard Familia", "disp": 9, "vida": true, "total": 169.99 }
+  ]
+}

@@ -536,6 +536,84 @@
       "contra": "Mes a mes es cara (12,95 $) y sube al renovar",
       "precios_url": "https://www.purevpn.com/order",
       "revisado": "2026-12-09"
+    },
+    {
+      "id": "adguardvpn",
+      "nombre": "AdGuard VPN",
+      "ini": "AG",
+      "colores": [
+        "#e8f8ef",
+        "#16794a"
+      ],
+      "admitad": "AdGuard Many GEOs",
+      "web": "https://adguard-vpn.com/license.html",
+      "afiliado": "https://dhwnh.com/g/xc497owldvd007a92f8da9584d7a68/?ulp=https%3A%2F%2Fadguard-vpn.com%2Flicense.html",
+      "usos": [
+        "disp",
+        "bloqueos"
+      ],
+      "planes": [
+        {
+          "meses": 1,
+          "total": 11.99
+        },
+        {
+          "meses": 12,
+          "total": 47.88,
+          "anual": true
+        },
+        {
+          "meses": 24,
+          "total": 71.76
+        }
+      ],
+      "datos": {
+        "disp": {
+          "v": 10,
+          "t": "10"
+        },
+        "servidores": {
+          "v": null,
+          "t": "Más de 80 ubicaciones"
+        },
+        "juegos": {
+          "v": null,
+          "t": "No lo dice"
+        },
+        "streaming": {
+          "v": true,
+          "t": "Sí: Netflix, Disney+ y más"
+        },
+        "bloqueos": {
+          "v": true,
+          "t": "Protocolo propio difícil de detectar"
+        },
+        "wireguard": {
+          "v": false,
+          "t": "No (protocolo propio)"
+        },
+        "killswitch": {
+          "v": true
+        },
+        "prueba": {
+          "v": true,
+          "t": "Sí: versión gratis con 3 GB al mes"
+        },
+        "devolucion": {
+          "v": 30,
+          "t": "30 días"
+        }
+      },
+      "pros": [
+        "10 dispositivos a la vez",
+        "Bloquea anuncios y rastreadores (DNS de AdGuard incluido)",
+        "Versión gratis para probar",
+        "Protocolo propio contra bloqueos",
+        "30 días de devolución"
+      ],
+      "contra": "Mes a mes es cara (11,99 $)",
+      "precios_url": "https://adguard-vpn.com/en/license.html",
+      "revisado": "2026-12-11"
     }
   ]
 }
