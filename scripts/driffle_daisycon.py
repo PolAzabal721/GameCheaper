@@ -2,16 +2,25 @@
 # las filas de Daisycon van tal cual; las que solo trae CJ se pasan a nuestro enlace de Daisycon (deeplink).
 # Uso: python3 driffle_daisycon.py daisycon.json cj_limpio.json destino.json
 import json, re, subprocess, sys, urllib.parse, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cuentas_comun import personal, plataforma as plat_cuenta, guardar as guardar_cuentas
 origen, cj, destino = sys.argv[1], sys.argv[2], sys.argv[3]
 prods = json.load(open(origen, encoding="utf-8"))["datafeed"]["programs"][0]["products"]
-crudas = []
+crudas, cuentas = [], []   # cuentas personales: van aparte, a feeds/driffle-cuentas.json
 for x in prods:
     p = x["product_info"]
     if (x.get("update_info") or {}).get("status") not in (None, "active") or str(p.get("in_stock")).lower() == "false": continue
     try: pr = float(p["price"]); viejo = float(p.get("price_old") or 0)
     except (TypeError, ValueError): continue
     img = next((i["location"] for i in p.get("images") or [] if i.get("location")), "")
+    mc = re.match(r"^(.*?)\s*\((?:Global|Europe|EU)\)\s*\(([^()]*)\)\s*-\s*(.+?)\s+Account$", p.get("title") or "")
+    if mc:
+        pl = plat_cuenta(mc.group(2) + " " + mc.group(3))
+        if pl and personal(mc.group(1), mc.group(3)) and p.get("link"):
+            cuentas.append({"n": mc.group(1).strip(), "pl": pl, "d": mc.group(3).strip().replace("Xbox Live", "Xbox"), "p": pr, "r": viejo if viejo > pr else 0, "u": p.get("link"), "img": img})
+        continue
     crudas.append({"n": p.get("title") or "", "p": pr, "r": viejo if viejo > pr else 0, "l": p.get("link"), "img": img})
+guardar_cuentas(cuentas, os.path.join(os.path.dirname(destino) or ".", "driffle-cuentas.json"))
 tmp = destino + ".crudo"
 json.dump(crudas, open(tmp, "w"), ensure_ascii=False)
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "driffle_feed.py"), tmp, destino + ".dc"], check=True)

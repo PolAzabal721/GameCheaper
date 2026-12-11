@@ -43,6 +43,13 @@ jobs:
             feeds/driffle-usd.json
           key: driffle-ultimo
           restore-keys: driffle-
+      - name: Cuentas de Driffle (workflow «Catálogo de Driffle (CJ)»)
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: feeds/driffle-cuentas.json
+          key: cuentas-driffle-ultimo
+          restore-keys: cuentas-driffle-
       - name: Fecha de hoy
         id: hoy
         run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
@@ -57,8 +64,15 @@ jobs:
             feeds/kinguin-de.json
             feeds/kinguin-fr.json
           key: kinguin7-${{ steps.hoy.outputs.d }}
+      - name: Cuentas de Kinguin (como mucho una descarga al día)
+        id: cache-kinguin-cu
+        uses: actions/cache@v4
+        with:
+          path: |
+            feeds/kinguin-cuentas.json
+          key: cuentas1-kinguin-${{ steps.hoy.outputs.d }}
       - name: Descargar el catálogo de Kinguin (Admitad)
-        if: steps.cache-kinguin.outputs.cache-hit != 'true'
+        if: steps.cache-kinguin.outputs.cache-hit != 'true' || steps.cache-kinguin-cu.outputs.cache-hit != 'true'
         continue-on-error: true
         env:
           F: ${{ secrets.ALIEXPRESS_FEED }}
@@ -94,8 +108,17 @@ jobs:
             feeds/k4g-gbp.json
             feeds/k4g-usd.json
           key: k4g2-${{ steps.hoy.outputs.d }}
-      - name: Descargar el catálogo de K4G (Awin, sin cuentas)
-        if: steps.cache-k4g.outputs.cache-hit != 'true'
+      - name: Cuentas de K4G (como mucho una descarga al día)
+        id: cache-k4g-cu
+        uses: actions/cache@v4
+        with:
+          path: |
+            feeds/k4g-cuentas-eur.json
+            feeds/k4g-cuentas-gbp.json
+            feeds/k4g-cuentas-usd.json
+          key: cuentas1-k4g-${{ steps.hoy.outputs.d }}
+      - name: Descargar el catálogo de K4G (Awin; las cuentas van aparte)
+        if: steps.cache-k4g.outputs.cache-hit != 'true' || steps.cache-k4g-cu.outputs.cache-hit != 'true'
         continue-on-error: true
         env:
           F: ${{ secrets.AWIN_K4G_FEED }}
@@ -113,8 +136,15 @@ jobs:
             feeds/g2a-latam.json
             feeds/g2a-de.json
           key: g2a2-${{ steps.hoy.outputs.d }}
+      - name: Cuentas de G2A (como mucho una descarga al día)
+        id: cache-g2a-cu
+        uses: actions/cache@v4
+        with:
+          path: |
+            feeds/g2a-cuentas.json
+          key: cuentas1-g2a-${{ steps.hoy.outputs.d }}
       - name: Descargar el catálogo de G2A (Admitad; Alemania en euros para España y México en pesos para Latinoamérica)
-        if: steps.cache-g2a.outputs.cache-hit != 'true'
+        if: steps.cache-g2a.outputs.cache-hit != 'true' || steps.cache-g2a-cu.outputs.cache-hit != 'true'
         continue-on-error: true
         env:
           F: ${{ secrets.ALIEXPRESS_FEED }}
@@ -533,6 +563,21 @@ jobs:
           exit 1
       # El aviso va en otro trabajo: si este acabara en rojo, GitHub no guardaría los catálogos bajados (K4G, Nuuvem, CJS…)
       # y Francia, Italia, Portugal, Bélgica, Países Bajos y Reino Unido se quedarían sin ellos
+      - name: Cuentas de juego personales (data/cuentas-eur/gbp/usd.json, para el botón «Cuentas»)
+        if: always()
+        continue-on-error: true
+        run: |
+          node scripts/cuentas.mjs
+          git config user.name "pillao-bot"
+          git config user.email "pillao-bot@users.noreply.github.com"
+          git add $(ls data/cuentas-*.json 2>/dev/null)
+          git diff --cached --quiet && exit 0
+          git commit -m "Cuentas actualizadas"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
       - name: Apuntar si alguna tienda ha dejado de dar precios
         id: salud
         if: always()

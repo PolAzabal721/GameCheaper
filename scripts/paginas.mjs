@@ -1566,6 +1566,13 @@ async function main() {
     }
   }
   MONEDA = "EUR";
+  // Cuentas de juego personales: data/cuentas-eur/gbp/usd.json (las saca scripts/cuentas.mjs; las lee el botón «Cuentas» de las portadas)
+  for (const m of ["eur", "gbp", "usd"]) {
+    if (existsSync(join(RAIZ, "data", `cuentas-${m}.json`))) {
+      await mkdir(join(SALIDA, "data"), { recursive: true });
+      await writeFile(join(SALIDA, "data", `cuentas-${m}.json`), await readFile(join(RAIZ, "data", `cuentas-${m}.json`)));
+    }
+  }
   // Bloqueador de anuncios: data/sinanuncios-web.json (lo lee la pestaña «Sin anuncios» de la portada) y el comparador en /sin-anuncios/ (sale de data/adguard.json)
   if (existsSync(join(RAIZ, "data", "adguard.json"))) {
     const { cuerpoSinAnuncios, enlaceAdguard } = await import("./sinanuncios.mjs");
