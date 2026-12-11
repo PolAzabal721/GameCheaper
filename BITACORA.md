@@ -3,6 +3,13 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 11-dic, 18:00 — chat de afiliados (Claude)
+- **Sin anuncios publicado y comprobado en vivo** (/sin-anuncios/, /de/, /us/, pestaña en la portada a 1920 px con las 6 pestañas).
+- **Ganancias de Daisycon arregladas** (buscador/ganancias.js, desplegado): el secreto DAISYCON_EXPORT_URL es una exportación de estadísticas por día (transaction_open_amount / transaction_approved_amount), no de transacciones; ahora se lee bien (salen 2,89 € pendientes del 11-dic). Sin desglose por tienda: cuenta como «daisycon» → Daisycon en el panel (RED_DE). Si se quiere por tienda, hace falta la exportación de transacciones o la API OAuth (ruta /publisher/{id}/transactions ya corregida).
+- **Rakuten** da HTTP 400 en el panel: pendiente de revisar.
+- **K4G:** no suben comisión ahora (margen); ofrecen código exclusivo del 15 % en cuentas de juego, pidiendo nombre. Ojo: no enseñamos cuentas de K4G en la web. Respuesta propuesta a Pol: cupón, banners, campañas, revisar comisión en marzo o a 50 pedidos/mes.
+- **Ideas de Pol apuntadas:** TikTok de Bloques con un vídeo por semana con estética distinta; saber qué juegos compra la gente y de qué país.
+
 ## 11-dic, tarde — chat de afiliados y Salón 3D (Claude)
 - **AdGuard (Admitad):** Pol ya ha pasado el enlace de afiliado: `https://dhwnh.com/g/xc497owldvd007a92f8da9584d7a68/`. Siguiente paso: AdGuard VPN en el comparador de VPN (en todos los países, con su SEO e indexación) y el bloqueador en Software; enseñar capturas a Pol antes de subir. Sustituye al «espera captura» de la entrada de mediodía.
 - **K4G (Awin):** datos vistos en Awin (anunciante 131686): cookie 30 días, validación automática 21 días, feed de 1,36 M productos (10 feeds), «Nivel de exposición 2» (el anunciante va justo de crédito: riesgo de cobro). 9 pedidos del 5 al 11-dic. Correo final entregado a Pol (inglés + traducción): 6 % ya, 7 % a 50 pedidos/mes y 8 % a 100, cupón exclusivo, campañas de temporada, banners. Mercados: todos por igual, sin poner España delante; prioritarios Reino Unido, Italia, Alemania y Estados Unidos (Awin UK compra mucho). Correo completo reenviado a Pol para que lo revise. **Espera** que Pol lo envíe y lo que contesten.
