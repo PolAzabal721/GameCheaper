@@ -1,0 +1,76 @@
+name: Mirar cuentas en los catálogos
+# Diagnóstico: cuántas cuentas traen K4G, Kinguin y Driffle y cómo se llaman (no toca la web)
+on:
+  push:
+    branches: [cuentas]
+    paths: [.github/workflows/mirar-cuentas.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: K4G
+        continue-on-error: true
+        env:
+          F: ${{ secrets.AWIN_K4G_FEED }}
+        run: |
+          curl -sSL --retry 2 --max-time 900 -o /tmp/k4g.zip "$F"
+          python3 - <<'PY'
+          import csv, io, zipfile, re, collections, random
+          csv.field_size_limit(10**9)
+          z=zipfile.ZipFile('/tmp/k4g.zip'); n=max(z.namelist(), key=lambda x:z.getinfo(x).file_size)
+          cat=collections.Counter(); cu=[]; mons=collections.Counter()
+          for r in csv.DictReader(io.TextIOWrapper(z.open(n),encoding='utf-8',errors='replace',newline='')):
+            cat[r.get('merchant_category')]+=1
+            nm=r.get('product_name') or ''
+            if r.get('merchant_category')=='Game Accounts' or re.search(r'\baccounts?\b',nm,re.I):
+              cu.append((r.get('merchant_category'),r.get('currency'),r.get('custom_1'),r.get('custom_2'),r.get('custom_3'),nm[:110],(r.get('description') or '')[:160].replace('\n',' '),r.get('search_price'),r.get('in_stock')))
+              mons[r.get('currency')]+=1
+          print('CATEGORIAS',cat.most_common()); print('CUENTAS',len(cu),mons)
+          pal=collections.Counter(w for c in cu for w in re.findall(r'\b(shared|offline|primary|secondary|full access|personal|new account|fresh|family|rent)\b',(c[5]+' '+c[6]).lower()))
+          print('PALABRAS',pal.most_common())
+          print('PLAT',collections.Counter(c[2] for c in cu).most_common(10)); print('REG',collections.Counter(c[3] for c in cu).most_common(15))
+          random.seed(1)
+          for c in random.sample(cu,min(40,len(cu))): print(c)
+          PY
+      - name: Kinguin
+        continue-on-error: true
+        env:
+          F: ${{ secrets.ALIEXPRESS_FEED }}
+        run: |
+          U=$(printf '%s' "$F" | sed -E 's#/(en|es)/webmaster#/es/webmaster#; s/feed_id=[0-9]+/feed_id=25659/; s/&fcid=[0-9]+//')
+          curl -sL --max-time 900 -o /tmp/k.csv "$U"
+          python3 - <<'PY'
+          import csv, re, collections, random
+          csv.field_size_limit(10**9)
+          rows=list(csv.DictReader(open('/tmp/k.csv',encoding='utf-8',errors='replace'),delimiter=';'))
+          print('COLUMNAS',list(rows[0].keys()))
+          print('CATEGORIAS',collections.Counter(r.get('categoryId') for r in rows).most_common(30))
+          cu=[r for r in rows if r.get('categoryId','').startswith('GAME_ACCOUNT') or re.search(r'\baccount\b',r.get('name',''),re.I)]
+          print('CUENTAS',len(cu),collections.Counter(r.get('categoryId') for r in cu))
+          pal=collections.Counter(w for r in cu for w in re.findall(r'\b(shared|offline|primary|secondary|full access|personal|new|fresh|family|rent)\b',(r.get('name','')+' '+r.get('description','')[:300]).lower()))
+          print('PALABRAS',pal.most_common())
+          random.seed(1)
+          for r in random.sample(cu,min(40,len(cu))): print((r.get('categoryId'),r.get('platform'),r.get('region'),r.get('name','')[:110],r.get('price'),r.get('country_limitations','')[:40],(r.get('description') or '')[:160].replace('\n',' ')))
+          PY
+      - name: Driffle (Daisycon)
+        continue-on-error: true
+        env:
+          F: ${{ secrets.DAISYCON_DRIFFLE_FEED }}
+        run: |
+          F="${F:-https://daisycon.io/datafeed/?media_id=448219&standard_id=26&language_code=es&locale_id=17&type=JSON&program_id=19866&html_transform=none&rawdata=false&encoding=utf8&general=false}"
+          curl -sSL --retry 2 --max-time 600 -o /tmp/d.json "$F"
+          python3 - <<'PY'
+          import json, re, collections, random
+          ps=json.load(open('/tmp/d.json'))['datafeed']['programs'][0]['products']
+          print('PRODUCTOS',len(ps)); print('CAMPOS',list(ps[0]['product_info'].keys()))
+          cu=[p['product_info'] for p in ps if re.search(r'\baccount\b',p['product_info'].get('title') or '',re.I)]
+          print('CUENTAS',len(cu))
+          pal=collections.Counter(w for p in cu for w in re.findall(r'\b(shared|offline|primary|secondary|full access|personal|new|fresh|family|rent)\b',((p.get('title') or '')+' '+(p.get('description') or '')[:300]).lower()))
+          print('PALABRAS',pal.most_common())
+          random.seed(1)
+          for p in random.sample(cu,min(40,len(cu))): print(((p.get('title') or '')[:110],p.get('price'),(p.get('description') or '')[:160].replace('\n',' ')))
+          PY
