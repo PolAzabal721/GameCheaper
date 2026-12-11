@@ -1,19 +1,19 @@
 {
  "cobertura": {
   "instantgaming (clave digital)": {
-   "pendientes": 512,
+   "pendientes": 629,
    "ejemplos": [
+    "Injustice 3",
     "A Wasteland Full of Cats",
     "Wartales - Expansión: La Invasión de Skelmar",
     "Thomas y sus amigos: las maravillas de Sodor",
-    "The King is Watching: Crowns of History",
-    "Something is Wrong with the Library"
+    "The King is Watching: Crowns of History"
    ]
   },
   "xbox (consola Xbox)": {
-   "pendientes": 7779,
+   "pendientes": 7451,
    "ejemplos": [
-    "Farming Simulator 20",
+    "Lords of the Fallen II",
     "Educational Games for Kids",
     "Tropico 5",
     "SWORD ART ONLINE: FATAL BULLET Complete Edition",
@@ -21,27 +21,27 @@
    ]
   },
   "game (consola)": {
-   "pendientes": 37058,
+   "pendientes": 37069,
    "ejemplos": [
     "My Last First Kiss",
     "Airport Simulator: Day & Night",
-    "ACA NEOGEO SAMURAI SHODOWN II",
     "Travis Strikes Again: No More Heroes",
-    "ACA NEOGEO SAMURAI SHODOWN IV"
+    "ACA NEOGEO SAMURAI SHODOWN IV",
+    "Songbringer"
    ]
   },
   "psstore (PS4 o PS5)": {
-   "pendientes": 5406,
+   "pendientes": 5408,
    "ejemplos": [
-    "Football Manager 27",
     "EA Sports FC 27 Ultimate Edition",
     "Grand Theft Auto: The Trilogy – The Definitive Edition",
     "Cyberpunk 2077: Phantom Liberty",
-    "Attack on Titan 3 / A.O.T. 3"
+    "Attack on Titan 3 / A.O.T. 3",
+    "NBA 2K27"
    ]
   },
   "ebay (consola, 2ª mano)": {
-   "pendientes": 16361,
+   "pendientes": 16284,
    "ejemplos": [
     "Transient: Extended Edition",
     "American Truck Simulator",
@@ -52,252 +52,252 @@
   }
  },
  "playstation": {
-  "sinPrecio": 5406,
-  "sinFicha": 4558,
+  "sinPrecio": 5408,
+  "sinFicha": 4560,
   "fichasEncontradas": 2232
  },
  "fotos": {
   "juego": {
-   "total": 102039,
-   "con": 85511,
+   "total": 102073,
+   "con": 85894,
    "porcentaje": 84
   },
   "edicion": {
-   "total": 14895,
-   "con": 13586,
+   "total": 14901,
+   "con": 13599,
    "porcentaje": 91
   },
   "dlc": {
-   "total": 21113,
-   "con": 20646,
+   "total": 21155,
+   "con": 20710,
    "porcentaje": 98
   },
   "tarjeta": {
-   "total": 21685,
+   "total": 21760,
    "nota": "las tarjetas llevan un dibujo hecho por la web"
   }
  },
  "fotosComprobadas": {
   "steam (antiguas)": {
-   "total": 4620,
+   "total": 4698,
    "probadas": 12,
-   "fallan": 3,
+   "fallan": 4,
    "ejemplos": [
-    "Front Page → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4075840/header.jpg",
-    "Hell Deck → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4843210/header.jpg",
-    "Biathlon Manager → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5380210/header.jpg"
+    "FOOTBALL EXECUTIVE 27 → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5187930/header.jpg",
+    "Duelist: Expedición Ociosa → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4282780/header.jpg",
+    "Network & Cyber Security Simulator → 404 https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4986050/header.jpg"
    ]
   },
   "steam (nuevas)": {
-   "total": 3199,
+   "total": 2958,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "nintendo": {
-   "total": 9847,
+   "total": 9666,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "microsoft": {
-   "total": 14817,
+   "total": 14870,
    "probadas": 12,
    "fallan": 0,
    "ejemplos": []
   },
   "otras": {
-   "total": 93211,
+   "total": 93947,
    "probadas": 12,
-   "fallan": 4,
+   "fallan": 5,
    "ejemplos": [
-    "FantasyJourney → 403 https://cdn.aussui.com/products/fantasyjourney-pc-steam-cd-key_cover_6a95a00dc46ce.jpg",
-    "Life's Too Short → 403 https://cdn.aussui.com/products/life-s-too-short-pc-steam-cd-key_cover_6a959fff0a886.jpg",
-    "Forza Horizon 4 - Expansions Bundle → 403 https://cdn.aussui.com/products/forza-horizon-4-expansions-bundle-eu-xbox-one-wind_cover_68f3ff72de22a.jpg"
+    "Sea Battle: Through the Ages → 403 https://cdn.aussui.com/products/sea-battle-through-the-ages-steam-cd-key_cover_68fabefeec285.jpg",
+    "Laser League → 403 https://cdn.aussui.com/products/laser-league-pc-steam-cd-key_cover_68f2636c29d16.jpg",
+    "Cognition: An Erica Reed Thriller Episode 1 → 404 https://www.cjs-cdkeys.com/product_images/ghostProducts/6eaf7862-88fe-4b64-a419-0834618b437d.jpg"
    ]
   }
  },
  "enlaces": {
   "steam": {
-   "ofertas": 9508,
+   "ofertas": 9046,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "eshop": {
-   "ofertas": 18601,
+   "ofertas": 18282,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "psstore": {
-   "ofertas": 1419,
+   "ofertas": 1420,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "xbox": {
-   "ofertas": 17470,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "instantgaming": {
-   "ofertas": 9126,
+   "ofertas": 17552,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "k4g": {
-   "ofertas": 90338,
+   "ofertas": 90377,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "difmark": {
-   "ofertas": 37782,
+   "ofertas": 37893,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "driffle": {
-   "ofertas": 19866,
+   "ofertas": 19935,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "aussui": {
-   "ofertas": 39474,
+   "ofertas": 39499,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
-  "mediamarkt": {
-   "ofertas": 1064,
+  "xtralife": {
+   "ofertas": 6130,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
   "kinguin": {
-   "ofertas": 63505,
+   "ofertas": 63954,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
-  "gamivo": {
-   "ofertas": 15079,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "dreamgame": {
-   "ofertas": 2744,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
   "g2a": {
-   "ofertas": 24578,
+   "ofertas": 24598,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "cjs": {
-   "ofertas": 51501,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "loaded": {
-   "ofertas": 11212,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 6,
-   "ejemplos": []
-  },
-  "yuplay": {
-   "ofertas": 13515,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "game": {
-   "ofertas": 1749,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "alcampo": {
-   "ofertas": 23,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "xtralife": {
-   "ofertas": 6147,
-   "probadas": 6,
-   "fallan": 0,
-   "bloqueados": 0,
-   "ejemplos": []
-  },
-  "ebay": {
-   "ofertas": 1305,
+   "ofertas": 51617,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
   "todoconsolas": {
-   "ofertas": 4550,
+   "ofertas": 4574,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
-  "gamesplanet": {
-   "ofertas": 8374,
+  "ebay": {
+   "ofertas": 1286,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 6,
    "ejemplos": []
   },
-  "gamebillet": {
-   "ofertas": 6527,
+  "game": {
+   "ofertas": 1758,
    "probadas": 6,
    "fallan": 0,
-   "bloqueados": 1,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "instantgaming": {
+   "ofertas": 8929,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "yuplay": {
+   "ofertas": 13454,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "alcampo": {
+   "ofertas": 22,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "mediamarkt": {
+   "ofertas": 1068,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 0,
+   "ejemplos": []
+  },
+  "loaded": {
+   "ofertas": 11266,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "gamivo": {
+   "ofertas": 15114,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
+  "dreamgame": {
+   "ofertas": 2754,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
    "ejemplos": []
   },
   "voidu": {
-   "ofertas": 4753,
+   "ofertas": 4749,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
    "ejemplos": []
   },
+  "gamesplanet": {
+   "ofertas": 8377,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 6,
+   "ejemplos": []
+  },
   "gamersgate": {
-   "ofertas": 10094,
+   "ofertas": 10088,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
+   "ejemplos": []
+  },
+  "gamebillet": {
+   "ofertas": 6565,
+   "probadas": 6,
+   "fallan": 0,
+   "bloqueados": 1,
    "ejemplos": []
   },
   "ggpick": {
@@ -308,7 +308,7 @@
    "ejemplos": []
   },
   "gameseminuevos": {
-   "ofertas": 478,
+   "ofertas": 479,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
@@ -322,7 +322,7 @@
    "ejemplos": []
   },
   "gamesporium": {
-   "ofertas": 263,
+   "ofertas": 2589,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 1,
@@ -350,7 +350,7 @@
    "ejemplos": []
   },
   "licencias": {
-   "ofertas": 763,
+   "ofertas": 736,
    "probadas": 6,
    "fallan": 0,
    "bloqueados": 0,
@@ -382,11 +382,11 @@
   "instantGamingSinCodigo": 0
  },
  "preciosRaros": {
-  "total": 24,
+  "total": 25,
   "ejemplos": [
    "MechWarrior 5: Mercenaries: kinguin con región que no vale en España (Clave Steam · United States)",
-   "Tarjeta regalo Xbox 5 €: cjs 8.16 € para una tarjeta de 5 €",
    "Tarjeta regalo Xbox 10 €: cjs 13.13 € para una tarjeta de 10 €",
+   "Tarjeta regalo Xbox 5 €: cjs 8.16 € para una tarjeta de 5 €",
    "Tarjeta regalo PlayStation 120 €: k4g 177.51 € para una tarjeta de 120 €",
    "Tarjeta regalo Google Play 5 €: difmark 8.51 € para una tarjeta de 5 €",
    "Tarjeta regalo Netflix 150 €: difmark 235.29 € para una tarjeta de 150 €",
@@ -395,14 +395,14 @@
   ]
  },
  "actualizado": {
-  "precios": "2026-12-10T18:29:10.079Z",
-  "diasDesdeLaUltima": 0.12
+  "precios": "2026-12-11T17:42:32.308Z",
+  "diasDesdeLaUltima": 0.2
  },
  "historial": {
-  "series": 185390,
+  "series": 186051,
   "rotas": 0,
-  "alDia": 175829,
-  "ultimoDia": "2026-12-10"
+  "alDia": 176487,
+  "ultimoDia": "2026-12-11"
  },
  "red": {
   "comprobadas": 276,
@@ -410,16 +410,16 @@
   "sinConexion": false
  },
  "resumen": {
-  "juegos": 165559,
-  "ofertas": 512133,
-  "tiendas": 58,
+  "juegos": 165703,
+  "ofertas": 515260,
+  "tiendas": 59,
   "conFoto": "76 %"
  },
- "fecha": "2026-12-10T21:17:33.616Z",
+ "fecha": "2026-12-11T22:23:25.232Z",
  "graves": [],
  "avisos": [
-  "game (consola): 2550 juegos populares aún sin consultar (p. ej. My Last First Kiss, Airport Simulator: Day & Night, ACA NEOGEO SAMURAI SHODOWN II)",
-  "psstore (PS4 o PS5): 314 juegos populares aún sin consultar (p. ej. Football Manager 27, EA Sports FC 27 Ultimate Edition, Grand Theft Auto: The Trilogy – The Definitive Edition)",
-  "ebay (consola, 2ª mano): 790 juegos populares aún sin consultar (p. ej. Transient: Extended Edition, American Truck Simulator, Grab the Bottle)"
+  "game (consola): 2574 juegos populares aún sin consultar (p. ej. My Last First Kiss, Airport Simulator: Day & Night, Travis Strikes Again: No More Heroes)",
+  "psstore (PS4 o PS5): 320 juegos populares aún sin consultar (p. ej. EA Sports FC 27 Ultimate Edition, Grand Theft Auto: The Trilogy – The Definitive Edition, Cyberpunk 2077: Phantom Liberty)",
+  "ebay (consola, 2ª mano): 798 juegos populares aún sin consultar (p. ej. Transient: Extended Edition, American Truck Simulator, Grab the Bottle)"
  ]
 }
