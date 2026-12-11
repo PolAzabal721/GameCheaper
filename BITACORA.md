@@ -3,6 +3,11 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 11-dic, 23:50 — chat de afiliados (Claude): PIE NUEVO (OK de Pol)
+- Pie de todas las páginas y países (index.html + pieDe/mapa en paginas.mjs): sin el bloque «Pillao — Comparamos…»; 7 enlaces por columna y «Ver más» blanco debajo de cada una (checkbox + CSS, sin JS; lo escondido está en el HTML para Google). Telegram y TikTok pequeños al final de los enlaces legales.
+- Juegos baratos → Ver más: páginas «Juegos de X por menos de 10/20/30 €» (£ en /uk/, $ en /us/, no en Latinoamérica). Tarjetas: + Crunchyroll (página nueva tarjetas-regalo-crunchyroll, en TJ_PAG e idiomas TJ_MARCA). Pillao: Tiendas que comparamos (en subpáginas va a /#tiendas y abre la lista), …, Quiénes somos; RSS en Ver más.
+- Para añadir más enlaces al pie: basta con meterlos en su lista de mapa(); a partir del 8.º van tras «Ver más».
+
 ## 11-dic, 23:20 — chat de afiliados (Claude): SUSCRIPCIONES unificadas (OK de Pol)
 - scripts/unificar.mjs → unificarSuscripciones (lo llama guardarPartes en completar.mjs para TODOS los países): una ficha por servicio + plan + duración (Spotify, TIDAL, Crunchyroll, Deezer, Canva, Duolingo, CapCut, Grammarly, YouTube Premium, Apple Music, Microsoft 365, Game Pass, PS Plus, Switch Online, EA Play, Ubisoft+), cada tienda una vez (la más barata), tipo «tarjeta» (Tarjetas regalo → Suscripciones) y nombre en el idioma del país («– 12 meses / Monate / mois / mesi / maanden / months»). No se juntan: las de otro país, pruebas, «solo cuentas nuevas», bundles.
 - Mr Key Shop: las suscripciones que solo tiene la tienda alemana (TIDAL) entran en el catálogo en euros (mrkeyshop_feed.py).
