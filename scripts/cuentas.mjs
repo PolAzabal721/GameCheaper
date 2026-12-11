@@ -52,7 +52,9 @@ for (const [mon, cfg] of Object.entries(MONEDAS)) {
     const cl = claves[0];
     if (cl && g.o[0][1] >= cl.precio + (cl.envio || 0)) continue;   // la cuenta no sale más barata que la clave: no tiene sentido
     out.push({ id: g.j.id, t: g.j.titulo, img: g.j.img || "", cov: g.j.cov || "", pop: +g.j.pop || 99999, pvp: +g.j.pvp || 0, pl: g.pl,
-      cl: cl ? [Math.round((cl.precio + (cl.envio || 0)) * 100) / 100, cl.tienda] : null, o: g.o });
+      cl: cl ? [Math.round((cl.precio + (cl.envio || 0)) * 100) / 100, cl.tienda] : null, o: g.o,
+      // Las 5 claves más baratas (una por tienda) para enseñarlas debajo de las cuentas: [tienda, precio, enlace]
+      k: claves.filter((o, i, a) => o.url && a.findIndex((x) => x.tienda === o.tienda) === i).slice(0, 5).map((o) => [o.tienda, Math.round((o.precio + (o.envio || 0)) * 100) / 100, o.url]) });
   }
   out.sort((a, b) => a.pop - b.pop || a.o[0][1] - b.o[0][1]);
   const lista = out.slice(0, MAX);

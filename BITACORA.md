@@ -3,6 +3,10 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 12-dic, 00:20 — chat de afiliados (Claude): claves debajo de las cuentas (OK de Pol)
+- En cada cuenta, debajo, las 5 claves más baratas del mismo juego (scripts/cuentas.mjs → campo «k»: tienda, precio, enlace), con etiqueta azul CLAVE, «Código para activar en tu cuenta» y «+X € que la cuenta»; a la vista la primera y el resto con «Ver más claves». Ordenador: separador «CON CLAVE · el juego va a tu cuenta de siempre»; móvil: título «Con clave» centrado con línea a los dos lados (opción 1 que eligió Pol). Hasta que «Actualizar precios» rehaga data/cuentas-*.json sale el recuadro antiguo «Clave desde».
+- Modo Cuentas: se ocultan los filtros de formato, estado y tipo y el desplegable del móvil; solo quedan las plataformas.
+
 ## 12-dic, 00:05 — chat de afiliados (Claude): panel sin robots de EE. UU. (petición de Pol)
 - buscador/contador.js (/panel): SOLO el 25 y el 26-nov-2026, por cada clic desde EE. UU. se cuentan 2 visitas de EE. UU.; el resto se quita del total del día y de «visitas por país». Los demás días NO se toca nada (los picos del 21, 25 y 26-nov eran robots: 1.703 visitas de EE. UU. y 1 clic el 26-nov).
 
