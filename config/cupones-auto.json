@@ -2,7 +2,7 @@
  {
   "t": "kinguin",
   "c": "Xmas3",
-  "pct": 3,
+  "pct": null,
   "hasta": "2026-12-31",
   "para": [
    "juego",
@@ -12,13 +12,13 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "En productos seleccionados",
   "nombre": "Xmas3 - 3% off on selected products from landing page"
  },
  {
   "t": "kinguin",
   "c": "Xmas10",
-  "pct": 10,
+  "pct": null,
   "hasta": "2026-12-27",
   "para": [
    "juego",
@@ -28,7 +28,7 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "En productos seleccionados",
   "nombre": "Xmas10 - 10% off on selected products from landing page"
  },
  {
@@ -71,7 +71,7 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "Descuento con código",
   "nombre": "for new SMART users (up to 60%, depends on the basket value)"
  },
  {
@@ -87,7 +87,7 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "Descuento con código",
   "nombre": "7% for the basket up to 75EUR"
  },
  {
@@ -131,7 +131,7 @@
  {
   "t": "miravia",
   "c": "07GF02",
-  "pct": 11,
+  "pct": null,
   "hasta": "2026-12-13",
   "para": [
    "juego",
@@ -141,13 +141,13 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "7 € de descuento en pedidos de más de 59 €",
   "nombre": "Christmas Gifts Super Plus Coupons: Get €7 off orders over €59 — 07GF02"
  },
  {
   "t": "miravia",
   "c": "05GF02",
-  "pct": 14,
+  "pct": null,
   "hasta": "2026-12-13",
   "para": [
    "juego",
@@ -157,13 +157,13 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "5 € de descuento en pedidos de más de 35 €",
   "nombre": "Christmas Gifts Super Plus Coupons: Get €5 off orders over €35 — 05GF02"
  },
  {
   "t": "miravia",
   "c": "03GF02",
-  "pct": 10,
+  "pct": null,
   "hasta": "2026-12-13",
   "para": [
    "juego",
@@ -173,13 +173,13 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "3 € de descuento en pedidos de más de 29 €",
   "nombre": "Christmas Gifts Super Plus Coupons: Get €3 off orders over €29 — 03GF02"
  },
  {
   "t": "miravia",
   "c": "13GF04",
-  "pct": 7,
+  "pct": null,
   "hasta": "2026-12-13",
   "para": [
    "juego",
@@ -189,7 +189,7 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "3 € de descuento en pedidos de más de 40 €",
   "nombre": "Christmas Gifts MegaPromo Coupon: Get €3 off orders over €40 — 03GF01"
  },
  {
@@ -242,7 +242,7 @@
  {
   "t": "gamivo",
   "c": "VICE12",
-  "pct": 12,
+  "pct": null,
   "hasta": "2026-12-13",
   "para": [
    "juego",
@@ -252,13 +252,13 @@
    "tarjeta",
    "skins"
   ],
-  "txt": "En toda la tienda",
+  "txt": "En productos seleccionados",
   "nombre": "GTA VI cheaper with a discount code The code gives you a 12% discount on GTA VI when purchased with SMART. The code is v"
  },
  {
   "t": "mrkeyshop",
   "c": "XMAS40",
-  "pct": 40,
+  "pct": null,
   "hasta": "2027-01-10",
   "para": [
    "juego",
@@ -266,13 +266,13 @@
    "dlc",
    "software"
   ],
-  "txt": "En toda la tienda",
+  "txt": "En productos seleccionados",
   "nombre": "XMAS Deals −40 % - XMAS40 Sichere dir 40 % Extra-Rabatt auf bereits reduzierte Preise für ausgewählte Software."
  },
  {
   "t": "mrkeyshop",
   "c": "XMAS30",
-  "pct": 30,
+  "pct": null,
   "hasta": "2027-01-10",
   "para": [
    "juego",
@@ -280,13 +280,13 @@
    "dlc",
    "software"
   ],
-  "txt": "En toda la tienda",
+  "txt": "En productos seleccionados",
   "nombre": "XMAS Deals −30 % - XMAS30 Sichere dir 30 % Extra-Rabatt auf bereits reduzierte Preise für ausgewählte Software."
  },
  {
   "t": "mrkeyshop",
   "c": "XMAS20",
-  "pct": 20,
+  "pct": null,
   "hasta": "2027-01-10",
   "para": [
    "juego",
@@ -294,7 +294,7 @@
    "dlc",
    "software"
   ],
-  "txt": "En toda la tienda",
+  "txt": "En productos seleccionados",
   "nombre": "XMAS Deals −20 % - XMAS20 Sichere dir 20 % Extra-Rabatt auf bereits reduzierte Preise für ausgewählte Software."
  }
 ]
