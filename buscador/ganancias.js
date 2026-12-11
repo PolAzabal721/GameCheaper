@@ -157,7 +157,7 @@ async function daisyconExport(env, desde, hasta) {
     filas.push({ f: String(k(x, "date", "fecha", "transactiondate", "datetime") || k(p, "date", "fecha")).slice(0, 10), tienda: tiendaDe(k(x, "programname", "programa", "program", "advertiser") || k(p, "programname", "program")),
       eur, conf: /approved|aprob/i.test(est), web: webDe(k(p, "subid", "subid1") || k(x, "subid", "subid1")) });
   }
-  return { red: "Daisycon", estado: "ok", filas };
+  return { red: "Daisycon", estado: "ok", filas, msg: `exportación: ${filas_.length} filas` };
 }
 
 async function daisycon(env, desde, hasta) {
@@ -169,22 +169,30 @@ async function daisycon(env, desde, hasta) {
     body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refresh)}&client_id=${encodeURIComponent(env.DAISYCON_CLIENT_ID.trim())}` + (env.DAISYCON_CLIENT_SECRET ? `&client_secret=${encodeURIComponent(env.DAISYCON_CLIENT_SECRET.trim())}` : "") })).json();
   if (!t.access_token) throw new Error(t.error_description || t.error || "sin token");
   if (t.refresh_token) await env.PILLAO.put("daisycon:refresh", t.refresh_token);
-  // El ID de editor: el secreto si está; si no, se pregunta a la API y se guarda
-  let pub = (env.DAISYCON_PUBLISHER_ID || "").trim() || await env.PILLAO.get("daisycon:publisher");
-  if (!pub) { const l = await (await fetch("https://services.daisycon.com/publishers", { headers: { Authorization: "Bearer " + t.access_token } })).json();
-    pub = String((Array.isArray(l) ? l[0] : l)?.id || ""); if (!pub) throw new Error("sin ID de editor"); await env.PILLAO.put("daisycon:publisher", pub); }
-  const filas = [];
-  for (let pag = 1; pag <= 20; pag++) {
-    const r = await fetch(`https://services.daisycon.com/publishers/${pub}/transactions?start=${desde}%2000:00:00&end=${hasta}%2023:59:59&page=${pag}&per_page=1000`, { headers: { Authorization: "Bearer " + t.access_token } });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const lista = await r.json(); if (!Array.isArray(lista) || !lista.length) break;
-    for (const x of lista) for (const p of x.parts || [x]) {
-      if (/disapproved|declined/i.test(p.status || "")) continue;
-      filas.push({ f: String(x.date || p.date || "").slice(0, 10), tienda: tiendaDe(x.program_name || p.program_name || ("daisycon" + (x.program_id || ""))), eur: num(p.commission), conf: /approved/i.test(p.status || ""), web: webDe(p.subid || x.subid) });
+  // Los ID de editor: el secreto si está; si no, se preguntan a la API (puede haber varios: se miran todos) y se guardan
+  const H = { Authorization: "Bearer " + t.access_token, Accept: "application/json" };
+  let pubs = (env.DAISYCON_PUBLISHER_ID || "").trim() || await env.PILLAO.get("daisycon:publishers");
+  if (!pubs) { const l = await (await fetch("https://services.daisycon.com/publishers", { headers: H })).json();
+    pubs = (Array.isArray(l) ? l : [l]).map((x) => x && x.id).filter(Boolean).join(","); if (!pubs) throw new Error("sin ID de editor: " + JSON.stringify(l).slice(0, 100));
+    await env.PILLAO.put("daisycon:publishers", pubs); }
+  // Ruta de la API de Daisycon para editores: /publisher/{id}/transactions (en singular), con start y end en AAAA-MM-DD.
+  // Antes se pedía /publishers/… y la respuesta, sin ser una lista, se tomaba como «0 ventas» sin avisar.
+  const filas = []; let crudas = 0;
+  for (const pub of String(pubs).split(",").map((x) => x.trim()).filter(Boolean)) {
+    for (let pag = 1; pag <= 20; pag++) {
+      const r = await fetch(`https://services.daisycon.com/publisher/${pub}/transactions?start=${desde}&end=${hasta}&page=${pag}&per_page=1000`, { headers: H });
+      if (!r.ok) throw new Error(`editor ${pub}: HTTP ${r.status} ${(await r.text()).slice(0, 100)}`);
+      const lista = await r.json();
+      if (!Array.isArray(lista)) throw new Error(`editor ${pub}: respuesta inesperada ${JSON.stringify(lista).slice(0, 100)}`);
+      if (!lista.length) break; crudas += lista.length;
+      for (const x of lista) for (const p of x.parts || [x]) {
+        if (/disapproved|declined/i.test(p.status || "")) continue;
+        filas.push({ f: String(x.date || p.date || "").slice(0, 10), tienda: tiendaDe(x.program_name || p.program_name || ("daisycon" + (x.program_id || p.program_id || ""))), eur: num(p.commission ?? p.publisher_commission ?? x.commission), conf: /approved/i.test(p.status || ""), web: webDe(p.subid || x.subid) });
+      }
+      if (lista.length < 1000) break;
     }
-    if (lista.length < 1000) break;
   }
-  return { red: "Daisycon", estado: "ok", filas };
+  return { red: "Daisycon", estado: "ok", filas, msg: `editor ${pubs}: ${crudas} transacciones` };
 }
 
 // eBay Partner Network: informe de transacciones con el Account SID y el Auth Token de la cuenta (Cuenta → API)
