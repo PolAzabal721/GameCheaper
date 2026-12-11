@@ -918,6 +918,40 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .ofertas .ir::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%); transform: translateX(-110%); transition: transform .55s; pointer-events: none; }
 @media (hover: hover) { .ofertas .ir:hover::after { transform: translateX(110%); } }
 @media (prefers-reduced-motion: reduce) { .graf path.serie { animation: none !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Cuentas de juego personales: botón «Todo | Cuentas» al lado de los resultados (siempre en la misma fila que el título) */
+.res-head .orden { margin-left: auto; }
+.res-tit { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; margin-right: auto; }
+.res-tit h1 { flex: 0 1 auto !important; flex-basis: auto !important; min-width: 0; white-space: normal !important; min-height: 0 !important; }
+@media (min-width: 701px) { .res-head { flex-wrap: nowrap !important; } .res-head .orden { flex: 0 1 auto; min-width: 0; } .res-head .orden select { min-width: 110px; width: 100%; } }
+@media (max-width: 700px) { .res-head { flex-wrap: wrap !important; } .res-tit { flex-basis: 100%; } .res-head .orden { flex: 1 1 0; min-width: 0; margin-left: 0; } .res-head .orden select { flex: 1 1 0; width: 100%; min-width: 0; } .res-head .btn-vista { flex: none; } }
+.modo { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; flex: none; }
+.modo[hidden] { display: none; }
+.modo button { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-family: var(--f-display); font-weight: 800; font-size: 14px; padding: 6px 13px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); cursor: pointer; touch-action: manipulation; transition: background-color .2s, color .2s; }
+.modo button:hover { color: var(--ink); }
+.modo button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.modo button svg { width: 17px; height: 17px; flex: none; }
+.modo button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+.modo .txt { display: inline-flex; gap: 7px; align-items: center; }
+.modo .nuevo { font: 800 10.5px var(--f-body, system-ui); background: var(--tag); color: var(--tag-ink); padding: 2px 6px; border-radius: 6px; }
+.modo.solo-ico .txt { display: none; }
+.modo.solo-ico button { padding: 8px 11px; position: relative; }
+.modo.solo-ico button svg { width: 19px; height: 19px; }
+.modo.solo-ico [data-m="cuentas"]::after { content: ""; position: absolute; top: 4px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--tag); box-shadow: 0 0 0 2px var(--surface-2); }
+.cu-info { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; background: color-mix(in srgb, #2f9e6e 12%, var(--surface)); border: 1px solid color-mix(in srgb, #2f9e6e 40%, var(--line)); border-radius: 16px; padding: 14px 16px; margin: 0 0 14px; }
+.cu-info svg { width: 30px; height: 30px; color: #0e7340; }
+.cu-info b { display: block; font-family: var(--f-display); font-size: 16px; }
+.cu-info p { margin: 2px 0 0; color: var(--muted); font-size: 14px; max-width: 75ch; }
+.badge.b-cuenta { background: color-mix(in srgb, #2f9e6e 22%, transparent); color: #0e7340; }
+.cu-etq { display: inline-flex; width: fit-content; align-items: center; gap: 5px; font: 800 11px var(--f-display); letter-spacing: .02em; background: #2f9e6e; color: #04170e; padding: 3px 8px; border-radius: 7px; margin-bottom: 4px; }
+.cu-etq svg { width: 12px; height: 12px; }
+.cu-clave { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); font-size: 14px; color: var(--muted); }
+.cu-clave svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
+.cu-clave b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.cu-clave a { margin-left: auto; color: var(--accent); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.cu-clave small { font-size: 12.5px; color: var(--muted); margin-left: 4px; }
+:root[data-theme="dark"] .badge.b-cuenta, :root[data-theme="dark"] .cu-info svg { color: #3ccf8e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge.b-cuenta, :root:not([data-theme="light"]) .cu-info svg { color: #3ccf8e; } }
 </style>
 
 </head>
@@ -1058,7 +1092,12 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
         <button class="sorteo-x" id="sorteo-x" type="button" aria-label="Cerrar">×</button>
       </div>
       <div class="res-head">
-        <h1 id="titulo-res">Juegos</h1>
+        <div class="res-tit"><h1 id="titulo-res">Juegos</h1>
+          <div class="modo" id="modo-cu" role="tablist" aria-label="Qué enseñar">
+            <button type="button" role="tab" aria-selected="true" data-m="todo" aria-label="Todo" title="Todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2"/></svg><span class="txt">Todo</span></button>
+            <button type="button" role="tab" aria-selected="false" data-m="cuentas" aria-label="Solo cuentas" title="Solo cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="txt">Cuentas<span class="nuevo">Nuevo</span></span></button>
+          </div>
+        </div>
         <label class="orden">Ordenar
           <select id="orden">
             <option value="populares">Populares</option>
@@ -2721,6 +2760,83 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
       (p.aprox ? '<p class="pk-nota">≈ Precio en dólares pasado a euros: el final lo marca la tienda.</p>' : "") + "</div>" +
       '<div class="pk-p"><small>' + (p.desde == null ? "Arma tu pack" : "Desde") + "</small><b>" + precioPack(p) + '</b><a class="btn" href="' + esc(p.url) + '" target="_blank" rel="sponsored noopener">Ver pack ↗</a></div></article>';
   }
+  // ---------- Cuentas de juego personales (botón «Todo | Cuentas» al lado de los resultados) ----------
+  // Van aparte de las claves: data/cuentas-<moneda>.json (scripts/cuentas.mjs). Solo cuentas nuevas, solo para ti, con acceso completo,
+  // y más baratas que la clave más barata del mismo juego. «Todo» es lo de siempre (claves, DLC, tarjetas…), sin cuentas.
+  var CU = { on: false, d: null, pidiendo: false, mon: DOLAR ? "usd" : LIBRA ? "gbp" : "eur", n: 40 };
+  var CU_ICO = {
+    persona: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    llave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2"/></svg>',
+    escudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+  function pedirCuentas() {
+    if (CU.d || CU.pidiendo) return; CU.pidiendo = true;
+    fetch("data/cuentas-" + CU.mon + ".json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { cuentas: [] }; })
+      .catch(function () { return { cuentas: [] }; }).then(function (d) { CU.d = d && d.cuentas ? d : { cuentas: [] }; CU.pidiendo = false; if (CU.on) pintar(); });
+  }
+  function nombreTienda(id) { return (tiendaPorId[id] || {}).nombre || id; }
+  function cuentasFiltradas(qTxt) {
+    var palabras = norm(qTxt).split(/\s+/).filter(Boolean);
+    var xs = [];
+    (CU.d.cuentas || []).forEach(function (x) {
+      if (palabras.length) { var t = norm(x.t); if (!palabras.every(function (w) { return t.indexOf(w) >= 0; })) return; }
+      if (f.plats.length && f.plats.indexOf(x.pl) < 0) return;
+      var o = x.o.filter(function (y) { return f.fuera.indexOf(y[0]) < 0 && (f.pmax == null || y[1] <= f.pmax); });
+      if (!o.length) return;
+      xs.push({ x: x, o: o });
+    });
+    if (f.orden === "barato") xs.sort(function (a, b) { return a.o[0][1] - b.o[0][1]; });
+    else if (f.orden === "descuento") xs.sort(function (a, b) { var da = a.x.pvp ? 1 - a.o[0][1] / a.x.pvp : 0, db = b.x.pvp ? 1 - b.o[0][1] / b.x.pvp : 0; return db - da; });
+    return xs;
+  }
+  function cuentaHTML(r) {
+    var x = r.x, o = r.o, m = o[0], j = { id: x.id, titulo: x.t, img: x.img, cov: x.cov, tipo: "juego", plataformas: [x.pl], ofertas: [] };
+    var ficha = "", dto = x.pvp > m[1] ? Math.round((1 - m[1] / x.pvp) * 100) : 0;
+    var lis = o.map(function (y, i) {
+      return '<li class="of' + (i ? "" : " mejor") + '"><div class="of-t">' + logoT(y[0]) + "<strong>" + esc(nombreTienda(y[0])) + '</strong><span class="badge b-cuenta">Cuenta</span></div>' +
+        '<div class="of-d">Cuenta nueva' + (y[3] ? " de " + esc(y[3]) : "") + " · acceso completo · solo para ti</div>" +
+        '<div class="of-p"><b>' + eur.format(y[1]) + "</b><small>" + (i ? "+" + eur.format(y[1] - m[1]) : "la más barata") + "</small></div>" +
+        '<a class="ir" href="' + esc(y[2]) + '" target="_blank" rel="nofollow sponsored noopener" data-t="' + esc(y[0]) + '" data-j="' + esc(x.id) + '"><span class="ir-l">Ver oferta</span><span class="ir-c">Ir</span> ↗</a></li>';
+    }).join("");
+    var clave = x.cl ? '<div class="cu-clave">' + CU_ICO.llave + "<span>¿Lo quieres en tu propia cuenta? <b>Clave desde " + eur.format(x.cl[0]) + "</b> en " + esc(nombreTienda(x.cl[1])) +
+      "<small>(+" + eur.format(x.cl[0] - m[1]) + ")</small></span>" + '<a href="#" data-cu-claves="' + esc(x.t) + '">Ver claves →</a></div>' : "";
+    return '<article class="juego cu-juego"><div class="j-cab"><div class="j-izq">' + (ficha ? '<a class="j-cov-a" href="' + ficha + '" tabindex="-1" aria-hidden="true">' + imagenJuego(j, true, "j-cov") + "</a>" : imagenJuego(j, true, "j-cov")) +
+      '<div class="j-info"><span class="cu-etq">' + CU_ICO.persona + 'Cuenta</span><div class="j-tit"><h2>' + (ficha ? '<a class="j-ficha" href="' + ficha + '">' + esc(x.t) + "</a>" : esc(x.t)) + "</h2></div>" +
+      '<div class="plats"><span class="plat">' + esc(x.pl) + "</span></div>" +
+      '<div class="resumen">' + (x.pvp > m[1] ? "<span>PVP <s>" + eur.format(x.pvp) + "</s></span>" : "") + "<span>Cuenta desde <b>" + eur.format(m[1]) + "</b></span></div></div></div>" +
+      '<div class="etiqueta">' + (dto ? '<span class="ahorro">−' + dto + "%</span>" : "") + '<span class="lbl">Cuenta más barata</span><span class="precio">' + eur.format(m[1]) + '</span><span class="donde">' + esc(nombreTienda(m[0])) + " · Solo para ti</span></div></div>" +
+      '<ol class="ofertas">' + lis + "</ol>" + clave + "</article>";
+  }
+  function pintarCuentas(qTxt) {
+    var lista = $("lista");
+    $("destacados").hidden = true;
+    lista.classList.remove("cuadricula");
+    if (!CU.d) { $("titulo-res").innerHTML = "Cuentas"; poner(lista, '<div class="vacio"><b>Buscando cuentas…</b></div>'); pedirCuentas(); return; }
+    var xs = cuentasFiltradas(qTxt), nOf = xs.reduce(function (s, r) { return s + r.o.length; }, 0);
+    $("titulo-res").innerHTML = new Intl.NumberFormat("es-ES").format(xs.length) + " cuenta" + (xs.length === 1 ? "" : "s") + ' <span>' + new Intl.NumberFormat("es-ES").format(nOf) + " oferta" + (nOf === 1 ? "" : "s") + "</span>";
+    var info = '<div class="cu-info">' + CU_ICO.escudo + "<div><b>Cuentas: más baratas, pero no son claves</b><p>Te dan una cuenta nueva con el juego ya dentro y es solo para ti: entras, cambias el correo y la contraseña y es tuya. El juego no pasa a tu cuenta de siempre. Solo enseñamos cuentas personales con acceso completo, nunca compartidas.</p></div></div>";
+    if (!xs.length) { poner(lista, info + '<div class="vacio"><b>No hay cuentas con estos filtros</b>' + (qTxt ? "Prueba con otro nombre." : "Todavía no tenemos cuentas en este país.") + "</div>"); ajustarModo(); return; }
+    poner(lista, info + xs.slice(0, CU.n).map(cuentaHTML).join("") + (xs.length > CU.n ? '<div class="mas"><button type="button" class="btn" data-cu-mas>Ver más cuentas</button></div>' : ""));
+    ajustarModo();
+  }
+  // Con sitio, el botón lleva texto («Todo | Cuentas Nuevo»); si no cabe en la fila del título, solo los dibujos (nunca baja de línea)
+  function ajustarModo() {
+    var m = $("modo-cu"), t = $("titulo-res"); if (!m || m.hidden) return;
+    m.classList.remove("solo-ico");
+    var lh = parseFloat(getComputedStyle(t).lineHeight) || 30, sel = document.querySelector(".res-head .orden select");
+    if (t.offsetHeight > lh * 1.4 || (innerWidth > 700 && sel && sel.offsetWidth < 200)) m.classList.add("solo-ico");
+  }
+  addEventListener("resize", function () { ajustarModo(); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("#modo-cu button");
+    if (b) { var on = b.dataset.m === "cuentas"; if (on === CU.on) return; CU.on = on; CU.n = 40;
+      $("modo-cu").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x === b); });
+      if (on) pedirCuentas(); mostrar = PAGINA; pintar(); return; }
+    if (e.target.closest("[data-cu-mas]")) { CU.n += 40; pintar(); return; }
+    var c = e.target.closest("[data-cu-claves]");
+    if (c) { e.preventDefault(); CU.on = false; $("modo-cu").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x.dataset.m === "todo"); });
+      f.q = c.dataset.cuClaves; $("q").value = f.q; cambio(); scrollTo(0, 0); }
+  });
   function pintarPacks(qTxt) {
     var lista = $("lista"), ps = packsFiltrados(qTxt);
     $("destacados").hidden = true;
@@ -3089,13 +3205,14 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     var n = { mon: 0, saldo: 0, sus: 0 };
     if (MODO_SRV && SRV.info) Object.keys(n).forEach(function (k) { n[k] = SRV.info.tj[k] || 0; }); else datos.juegos.forEach(function (j) { if (j && j.tipo === "tarjeta") n[claseTj(j)]++; });
     [].forEach.call(b.children, function (x) { x.setAttribute("aria-pressed", x.dataset.k === TJ_SUB); if (x.dataset.k) x.querySelector("small").textContent = n[x.dataset.k]; }); }
-  function pintar() { pintarTjSub();
+  function pintar() { pintarTjSub(); if (window.requestAnimationFrame) requestAnimationFrame(ajustarModo);
     ajustarOrden();
     var lista = $("lista");
     var n = nActivos(); var nb = $("nfiltros"); nb.hidden = !n; nb.textContent = n;
     if (!datos) { lista._h = null; lista.innerHTML = '<div class="vacio"><b>No hay precios cargados</b>Vuelve a probar en unos minutos.</div>'; return; }
     var qTxt = f.q.trim(), q = norm(qTxt);
     var firma = firmaFiltros(); if (firma !== FIRMA_F) { FIRMA_F = firma; FIRMA_VER++; }
+    if (CU.on) { pintarCuentas(qTxt); return; }
     if (f.orden === "packs") { pintarPacks(qTxt); return; }
     var palabras = q.split(/\s+/).filter(Boolean);
     var filas = [], vistos = {};

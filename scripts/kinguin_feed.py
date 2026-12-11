@@ -1,6 +1,8 @@
 # Convierte el catálogo CSV de Kinguin (Admitad) en feeds/kinguin.json, solo con lo que vale en España.
 # Fuera: cuentas (GAME_ACCOUNT y nombres con «Account»), regalos de Steam (Altergift / Gift) y claves bloqueadas en España.
-import csv, json, re, sys, gzip
+import csv, json, re, sys, gzip, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cuentas_comun import personal, plataforma as plat_cuenta, drm as drm_cuenta, guardar as guardar_cuentas
 csv.field_size_limit(10**9)
 origen, destino = sys.argv[1], sys.argv[2]
 destino_latam = sys.argv[3] if len(sys.argv) > 3 else None   # opcional: lo que vale en Latinoamérica (para pillaojuegos.com/latam/)
@@ -17,10 +19,22 @@ SALDO = re.compile(r"gift ?card|coins?\b|balance|wallet|voucher|gems\b|[$€£�
 CAJAS = re.compile(r"\b(case|cases|capsule|souvenir package|package|caja|cajas)\b", re.I)
 MERCADOS_SKINS = re.compile(r"^(dmarket|skinsmonkey|skinflow\.gg|swap\.gg|cs\.trade|shadowpay(\.com)?|qqskins|skinswap|tradeit(\.gg)?|cs\.money|skinport|waxpeer|skinbaron|lis-skins|rapidskins)\b", re.I)
 filas, latam, us, de, fr = [], [], [], [], []
+cuentas = []   # cuentas personales (GAME_ACCOUNT) para España: van aparte, a <destino>-cuentas.json
 with abrir(origen, "rt", encoding="utf-8", errors="replace", newline="") as f:
     for x in csv.DictReader(f, delimiter=";"):
         c, n = x.get("categoryId", ""), x.get("name", "")
-        if c in ("GAME_ACCOUNT", "GAME_ACCOUNT_PREPAID", "ALTERGIFT"): continue
+        if c == "GAME_ACCOUNT":
+            lim = set(re.split(r"\s*,\s*", x.get("country_limitations", "").upper())) - {""}
+            try: pc = float(x.get("price") or 0); oc = float(x.get("oldprice") or 0)
+            except ValueError: pc = 0
+            pl = plat_cuenta(x.get("platform", "") + " " + n)
+            if pc > 0 and pl and "ES" not in lim and re.search(r"\baccount\b", n, re.I) and personal(n):
+                nom = re.sub(r"\s+(PC\s+)?(Steam|Epic Games|EA App|Origin|Ubisoft Connect|Uplay|GOG|Battle\.net|Rockstar|Windows)?\s*Account$", "", n, flags=re.I)
+                nom = re.sub(r"\s+(XBOX One\s*/\s*Xbox Series X\|S|Xbox Series X\|S|XBOX One|PS4\s*/\s*PS5|PS5|PS4|Playstation\s*[45]|Nintendo Switch(\s*2)?)\s*(Account)?$", "", nom, flags=re.I).strip()
+                cuentas.append({"n": nom, "pl": pl, "d": drm_cuenta(x.get("platform", "")) or drm_cuenta(n), "p": pc, "r": oc if oc > pc else 0,
+                                "u": re.sub(r"%3Fnosalesbooster%3D1%26currency%3DEUR$", "", x.get("url", "")), "img": (x.get("picture") or x.get("image") or "").split(",")[0].strip()})
+            continue
+        if c in ("GAME_ACCOUNT_PREPAID", "ALTERGIFT"): continue
         if re.search(r"\baccount\b|altergift|\bgift\b(?! card)", n, re.I): continue
         if APUESTAS.search(n) and SALDO.search(n): continue
         if c == "CSGO_SKINS" and CAJAS.search(n): continue
@@ -55,3 +69,5 @@ if destino_de:
 if destino_fr:
     json.dump(fr, open(destino_fr, "w"), ensure_ascii=False, separators=(",", ":"))
     print(f"Kinguin: {len(fr)} productos válidos en Francia guardados")
+
+guardar_cuentas(cuentas, re.sub(r"\.json$", "", destino) + "-cuentas.json")

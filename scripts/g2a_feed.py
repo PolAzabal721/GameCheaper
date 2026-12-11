@@ -2,7 +2,9 @@
 # Feed de Alemania (en euros) para España: claves GLOBAL, EUROPE y EU. Feed de México (en pesos) para Latinoamérica:
 # GLOBAL, LATAM y MEXICO. El nombre trae plataforma, tienda de la clave y región: «Juego (PC) - Steam Key - GLOBAL».
 # Fuera: cuentas, «gifts», cajas sorpresa «Try to Get…», cripto, apuestas, monederos y tarjetas que no son de videojuegos.
-import csv, json, re, sys, html
+import csv, json, re, sys, html, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cuentas_comun import personal, plataforma as plat_cuenta, guardar as guardar_cuentas
 import re as _re
 # El feed trae las fichas de G2A en alemán (g2a.com/de/…): sin el idioma, G2A abre cada ficha en el del visitante
 def sin_idioma(u):
@@ -14,10 +16,19 @@ REG_OK = {"GLOBAL", "LATAM", "LATIN AMERICA", "MEXICO"} if LATAM else {"GLOBAL",
 FUERA = re.compile(r"\b(account|gift\b(?! card)|try to get|random|mystery|casino|bet|betting|poker|skin\.?club|case|cases)\b", re.I)
 TARJETAS = re.compile(r"\b(psn|playstation|xbox|nintendo|steam|ea play|ubisoft|battle\.?net|blizzard|roblox|v-?bucks|fortnite|riot|valorant|league of legends|game pass|ps plus|playstation plus|nintendo switch online)\b", re.I)
 CAT_FUERA = set()
-filas = []
+filas, cuentas = [], []   # cuentas personales: van aparte, a <destino>-cuentas.json
 for x in csv.DictReader(open(origen, encoding="utf-8", errors="replace"), delimiter=";"):
     n = html.unescape(x.get("name", "")).strip()
-    if not n or x.get("categoryId") in CAT_FUERA or FUERA.search(n): continue
+    if not n or x.get("categoryId") in CAT_FUERA: continue
+    mc = re.match(r"^(.*)\s-\s(.+?)\s+Account\s-\s([A-Z][A-Z &/]+)$", n)
+    if mc and mc.group(3).strip() in REG_OK and personal(n):
+        try: pc = float(x.get("price") or 0); oc = float(x.get("oldprice") or 0)
+        except ValueError: pc = 0
+        pm = re.search(r"\(([^()]*)\)\s*$", mc.group(1)); pl = plat_cuenta((pm.group(1) if pm else "") + " " + mc.group(2))
+        if pc > 0 and pl and x.get("url"):
+            cuentas.append({"n": re.sub(r"\s*\([^()]*\)\s*$", "", mc.group(1)).strip(), "pl": pl, "d": mc.group(2).strip(), "p": pc, "r": oc if oc > pc else 0, "u": sin_idioma(x["url"]), "img": x.get("picture", "")})
+        continue
+    if FUERA.search(n): continue
     m = re.match(r"^(.*)\s-\s(.+?)\s-\s([A-Z][A-Z &/]+)$", n)
     if not m: continue
     nombre, llave, region = m.group(1).strip(), m.group(2).strip(), m.group(3).strip()
@@ -42,3 +53,4 @@ for x in csv.DictReader(open(origen, encoding="utf-8", errors="replace"), delimi
     filas.append({"n": nombre, "t": t, "pl": plat, "p": pr, "r": op, "u": sin_idioma(x["url"]), "d": drm, "reg": region, "img": x.get("picture", "")})
 json.dump(filas, open(destino, "w"), ensure_ascii=False, separators=(",", ":"))
 print(f"G2A: {len(filas)} productos válidos ({MODO or 'España'})")
+guardar_cuentas(cuentas, re.sub(r"\.json$", "", destino) + "-cuentas.json")
