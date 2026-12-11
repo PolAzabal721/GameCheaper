@@ -149,6 +149,16 @@ async function daisyconExport(env, desde, hasta) {
     filas_ = lin.slice(1).map((l) => Object.fromEntries(l.split(sep).map((v, i) => [cab[i], v.replace(/^"|"$/g, "")]))); }
   const k = (o, ...ns) => { for (const n of ns) for (const key in o) if (key.toLowerCase().replace(/[\s_]/g, "") === n) return o[key]; return ""; };
   const filas = [];
+  // Exportación de estadísticas por día (date, transaction_open_amount, transaction_approved_amount…): una fila por día y estado
+  if (filas_.length && "transaction_approved_amount" in filas_[0]) {
+    for (const x of filas_) {
+      const t = tiendaDe(k(x, "programname", "program", "advertiser") || "daisycon"), f = String(x.date || "").slice(0, 10);
+      const ab = num(x.transaction_open_amount), ap = num(x.transaction_approved_amount);
+      if (ab) filas.push({ f, tienda: t, eur: ab, conf: false, web: "juegos" });
+      if (ap) filas.push({ f, tienda: t, eur: ap, conf: true, web: "juegos" });
+    }
+    return { red: "Daisycon", estado: "ok", filas, msg: `estadísticas por día: ${filas_.length} días` };
+  }
   for (const x of filas_) for (const p of x.parts || [x]) {
     const est = String(k(p, "status", "estado") || k(x, "status", "estado"));
     if (/disapproved|declined|rechaz/i.test(est)) continue;
