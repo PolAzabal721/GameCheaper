@@ -9,6 +9,9 @@ if (!t.access_token) { console.log("Sin token:", JSON.stringify(t).slice(0, 200)
 const H = { Authorization: "Bearer " + t.access_token };
 const webs = (await (await fetch("https://api.admitad.com/websites/?limit=50", { headers: H })).json()).results || [];
 const hoy = new Date().toISOString().slice(0, 10), out = [], vistos = new Set();
+const PARCIAL = /selected|landing page|specific products|only (on|for)|cheaper with|ausgew[aä]hlte|reduzierte preise|already reduced|s[ée]lectionn|seleccionad/i;
+const FIJO = /(?:€\s?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s?€)\s*off\s+orders?\s+over\s*(?:€\s?(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s?€)/i;
+const txtFijo = (f) => `${(f[1] || f[2]).replace(/[.,]00$/, "")} € de descuento en pedidos de más de ${(f[3] || f[4]).replace(/[.,]00$/, "")} €`;
 for (const w of webs) {
   const d = await (await fetch(`https://api.admitad.com/coupons/website/${w.id}/?limit=500`, { headers: H })).json();
   for (const c of d.results || []) {
@@ -26,8 +29,11 @@ for (const w of webs) {
     const para = /subscription|gift ?card|top-?up|prepaid/i.test(n2) ? ["tarjeta"] : /in-?game|skins?\b/i.test(n2) ? ["skins"] : /ram|server|hosting/i.test(n2) ? ["software"] : ["juego", "edicion", "dlc", "software", "tarjeta", "skins"];
     // «Para nuevos usuarios», «primer pedido», «hasta un X %»: el porcentaje no es fijo
     const variable = /new (smart )?users?|first order|up to|depends/i.test(n2);
-    out.push({ t: tienda, c: cod, pct: m && !variable ? Math.round(+m[1].replace(",", ".")) : null, hasta, para,
-      txt: m ? "En toda la tienda" : "Descuento con código", nombre: String(c.name || "").slice(0, 120) });
+    // Solo en algunos productos («selected products from landing page», «GTA VI cheaper…», «auf bereits reduzierte Preise»)
+    // o un importe fijo con pedido mínimo («€7 off orders over €59»): no se puede aplicar a todos los precios de la tienda
+    const parcial = PARCIAL.test(n2), fijo = n2.match(FIJO);
+    out.push({ t: tienda, c: cod, pct: m && !variable && !parcial && !fijo ? Math.round(+m[1].replace(",", ".")) : null, hasta, para,
+      txt: fijo ? txtFijo(fijo) : parcial ? "En productos seleccionados" : m && !variable ? "En toda la tienda" : "Descuento con código", nombre: String(c.name || "").slice(0, 120) });
     console.log("Cupón:", tienda, cod, c.discount || "", hasta || "sin fin", "·", c.name);
   }
 }
@@ -39,9 +45,10 @@ const meter = (tienda, cod, texto, hasta, inicio) => {
   if (!tienda || !/^[A-Za-z0-9_-]{3,30}$/.test(cod)) return;
   if (hasta && hasta < hoy) return; if (inicio && inicio > hoy) return;
   const k = tienda + "|" + cod.toUpperCase(); if (vistos.has(k)) return; vistos.add(k);
-  const m = String(texto || "").match(/(\d+(?:[.,]\d+)?)\s*%/), variable = /new (smart )?users?|neue|first order|up to|bis zu|jusqu|depends|hasta un/i.test(texto || "");
+  const m0 = String(texto || "").match(/(\d+(?:[.,]\d+)?)\s*%/), variable = /new (smart )?users?|neue|first order|up to|bis zu|jusqu|depends|hasta un/i.test(texto || "");
+  const parcial = PARCIAL.test(texto || ""), fijo = String(texto || "").match(FIJO), m = parcial || fijo ? null : m0;
   const para = /in-?game/i.test(texto || "") ? ["skins"] : /subscription|abonnement|gift ?card|geschenkkarte|top-?up|prepaid|tarjeta/i.test(texto || "") ? ["tarjeta"] : /\b(games?|spiele|dlc|software)\b/i.test(texto || "") ? ["juego", "edicion", "dlc", "software"] : ["juego", "edicion", "dlc", "software", "tarjeta", "skins"];
-  out.push({ t: tienda, c: cod, pct: m && !variable ? Math.round(+m[1].replace(",", ".")) : null, hasta: hasta || null, para, txt: m && !variable ? "En toda la tienda" : (String(texto || "").match(/(\d+(?:[.,]\d+)?)\s*€/) ? String(texto).match(/(\d+(?:[.,]\d+)?)\s*€/)[1].replace(/[.,]00$/, "") + " € de descuento" : "Descuento con código"), nombre: String(texto || "").slice(0, 120) });
+  out.push({ t: tienda, c: cod, pct: m && !variable ? Math.round(+m[1].replace(",", ".")) : null, hasta: hasta || null, para, txt: fijo ? txtFijo(fijo) : parcial ? "En productos seleccionados" : m && !variable ? "En toda la tienda" : (String(texto || "").match(/(\d+(?:[.,]\d+)?)\s*€/) ? String(texto).match(/(\d+(?:[.,]\d+)?)\s*€/)[1].replace(/[.,]00$/, "") + " € de descuento" : "Descuento con código"), nombre: String(texto || "").slice(0, 120) });
   console.log("Cupón:", tienda, cod, hasta || "sin fin", "·", String(texto || "").slice(0, 90));
 };
 const tiendaDe = (n) => (TIENDA2.find(([re]) => re.test(n || "")) || [])[1];
