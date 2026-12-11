@@ -3,11 +3,19 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 11-dic, tarde — chat de afiliados y Salón 3D (Claude)
+- **AdGuard (Admitad):** Pol ya ha pasado el enlace de afiliado: `https://dhwnh.com/g/xc497owldvd007a92f8da9584d7a68/`. Siguiente paso: AdGuard VPN en el comparador de VPN (en todos los países, con su SEO e indexación) y el bloqueador en Software; enseñar capturas a Pol antes de subir. Sustituye al «espera captura» de la entrada de mediodía.
+- **K4G (Awin):** datos vistos en Awin (anunciante 131686): cookie 30 días, validación automática 21 días, feed de 1,36 M productos (10 feeds), «Nivel de exposición 2» (el anunciante va justo de crédito: riesgo de cobro). 9 pedidos del 5 al 11-dic. Correo final entregado a Pol (inglés + traducción): 6 % ya, 7 % a 50 pedidos/mes y 8 % a 100, cupón exclusivo, campañas de temporada, banners. Mercados: todos por igual, sin poner España delante; prioritarios Reino Unido e Italia (Awin UK compra mucho). **Espera** que Pol lo envíe y lo que contesten.
+- **Malphilian (Instagram):** respuesta traducida y redactada; la manda Pol.
+- **Tradedoubler (correo en portugués de Julimar Palacios):** es un correo masivo pidiendo un «media kit» para 2027 (formatos, newsletter, audiencia, precios de patrocinios). No afecta a los programas aprobados: se puede ignorar.
+- **Regla de Pol:** esta bitácora se va actualizando con lo que se hace y, si algo queda obsoleto, se corrige o se quita (no solo se añade). Al listar países, todos por igual, sin poner España primero.
+- **Salón 3D (Nexora, rama subir-video):** programa automático (COLMAP + detección + Blender) con modelos de calidad, Poly Haven, Infinigen y fichas de revisión; cambios recientes en el PC aún sin commit. Se lleva en su repo, no aquí.
+
 ## 11-dic, mediodía — chat de promoción y web (Claude)
 - **Pie con el mapa de la web publicado** en todas las páginas de todos los países (portada y páginas sueltas; publicaciones de las 01:58 y las 02:25, las dos bien).
 - **Cupones arreglados** (`scripts/cupones_admitad.mjs`, commit e7a2397): los que solo valen en algunos productos («selected products from landing page», VICE12 de Gamivo solo para GTA VI, los de Mr Key Shop sobre precios ya rebajados) y los de importe fijo con pedido mínimo (Miravia, «7 € menos en pedidos de más de 59 €») ya no calculan un precio con cupón en todos los productos de la tienda: salen con su código y «En productos seleccionados» o «X € de descuento en pedidos de más de Y €». Lanzado el workflow de cupones a mano. Ojo: Admitad dice que Xmas3 de Kinguin es un 3 %, aunque el correo diga 10 %.
-- **AdGuard Many GEOs (Admitad) aprobado.** Idea: AdGuard VPN en el comparador de VPN (los 5 pasos de CLAUDE.md, con capturas para Pol) y el bloqueador de anuncios en Software. **Espera** que Pol mande captura de la página del programa en Admitad (productos y comisión).
-- **K4G (Awin) pide opiniones**: hoy 5 % en claves, DLC y tarjetas y 13 % en cuentas (no enseñamos cuentas). Preparada la respuesta en inglés para que la mande Pol: cupón exclusivo para Pillao, más comisión en claves, catálogo actualizado varias veces al día y avisos de rebajas. Países: ES, DE, FR, IT, UK, US, MX, BR, AR. **Espera** que Pol la envíe (quitando «PLN») y lo que contesten.
+- **AdGuard Many GEOs (Admitad) aprobado.** Idea: AdGuard VPN en el comparador de VPN (los 5 pasos de CLAUDE.md, con capturas para Pol) y el bloqueador de anuncios en Software. Enlace ya recibido (ver entrada de la tarde).
+- **K4G (Awin) pide opiniones**: hoy 5 % en claves, DLC y tarjetas y 13 % en cuentas (no enseñamos cuentas). Preparada la respuesta en inglés para que la mande Pol: cupón exclusivo para Pillao, más comisión en claves, catálogo actualizado varias veces al día y avisos de rebajas. Versión final y mercados: ver entrada de la tarde.
 - Outreach a youtubers: 14 canales con correos encontrados (TopGamingTotal, Zona Tycoon, Arlan360, VictorDevelops, eneplay, GaboDeals) y mensajes personalizados; los manda Pol (3-4 al día).
 - Pendiente: seguir pidiendo indexación en Search Console (~10 al día), Product Hunt cuando Pol diga, recordatorios de Reddit el 13 y el 16-dic, mirar Lighthouse del móvil.
 
