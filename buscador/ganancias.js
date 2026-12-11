@@ -174,11 +174,11 @@ function csvFilas(txt) {
 async function daisyconTransacciones(env, desde, hasta) {
   const base = new URL(env.DAISYCON_EXPORT_URL.trim()), id = (/\/publishers\/(\d+)/.exec(base.pathname) || [])[1];
   const user = base.searchParams.get("username"), tok = base.searchParams.get("token");
-  if (!id || !user || !tok) return null;
+  if (!id || !user || !tok) throw new Error(`url sin ${!id ? "id" : !user ? "username" : "token"} (${base.hostname}${base.pathname.replace(/\d{4,}/, "ID")})`);
   const u = new URL(`${base.origin}/publishers/${id}/transactions/csv`);
   for (const [k, v] of Object.entries({ username: user, token: tok, header: "true", delimiter: "comma", enclosure: "doublequote", start: desde, end: hasta, start_date: desde, end_date: hasta, order_by: "date", order_direction: "desc" })) u.searchParams.set(k, v);
-  const r = await fetch(u); if (!r.ok) return null;
-  const txt = await r.text(); if (!/publisher_commission/.test(txt.slice(0, 2000))) return null;
+  const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status);
+  const txt = await r.text(); if (!/publisher_commission/.test(txt.slice(0, 2000))) throw new Error("sin columnas: " + txt.slice(0, 80));
   const filas = [];
   for (const x of csvFilas(txt)) {
     if (/disapproved|declined/i.test(x.status || "")) continue;
@@ -189,7 +189,7 @@ async function daisyconTransacciones(env, desde, hasta) {
   return { red: "Daisycon", estado: "ok", filas, msg: `transacciones: ${filas.length}` };
 }
 async function daisyconExport(env, desde, hasta) {
-  try { const t = await daisyconTransacciones(env, desde, hasta); if (t) return t; } catch (e) {}
+  let errTx = ""; try { const t = await daisyconTransacciones(env, desde, hasta); if (t) return t; } catch (e) { errTx = " · transacciones: " + String(e.message).slice(0, 140); }
   let u = env.DAISYCON_EXPORT_URL.trim();
   u = u.replace(/([?&])(start_date|end_date|date_start|date_end)=[^&]*/g, "$1").replace(/&&+/g, "&");
   u += (u.includes("?") ? "&" : "?") + `start_date=${desde}&end_date=${hasta}`;
@@ -209,7 +209,7 @@ async function daisyconExport(env, desde, hasta) {
       if (ab) filas.push({ f, tienda: t, eur: ab, conf: false, web: "juegos" });
       if (ap) filas.push({ f, tienda: t, eur: ap, conf: true, web: "juegos" });
     }
-    return { red: "Daisycon", estado: "ok", filas, msg: `estadísticas por día: ${filas_.length} días` };
+    return { red: "Daisycon", estado: "ok", filas, msg: `estadísticas por día: ${filas_.length} días` + errTx };
   }
   for (const x of filas_) for (const p of x.parts || [x]) {
     const est = String(k(p, "status", "estado") || k(x, "status", "estado"));
