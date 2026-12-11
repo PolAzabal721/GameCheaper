@@ -403,7 +403,7 @@ h2[id^="l-"]{margin-top:22px;padding-bottom:6px;border-bottom:1px solid var(--li
 .ir-app{background:var(--ink);color:var(--surface);padding:8px 14px;border-radius:9px;text-decoration:none;font-weight:700;font-size:14px}
 .migas a{text-decoration:none}
 .migas{padding-top:16px}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:18px 0 30px}footer nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}footer a{color:var(--muted)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:18px 0 30px}footer.pie2{background:var(--surface);color:var(--muted);padding:0}.pie2-in{padding-block:32px 28px}.pie2-marca{display:flex;align-items:center;gap:14px;padding-bottom:24px;border-bottom:1px solid var(--line)}.pie2-logo{width:44px;height:44px;border-radius:12px;background:var(--tag);color:var(--tag-ink);display:grid;place-items:center;font:900 28px/1 "Arial Black",sans-serif;flex-shrink:0}.pie2-marca p{margin:0;font-size:14px;line-height:1.45;max-width:46ch}.pie2-marca p b{display:block;color:var(--ink);font-family:"Bricolage Grotesque","Arial Black",sans-serif;font-weight:800;font-size:19px;margin-bottom:2px}.pie2-redes{margin-left:auto;display:flex;gap:10px;flex-shrink:0}.pie2-red{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink)!important;font-weight:700;font-size:14px;text-decoration:none}.pie2-red svg{width:18px;height:18px}.pie2-red:hover{border-color:var(--tag)}.pie2-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 24px;padding:26px 0}.pie2-col h3{margin:0 0 12px;font-family:"Bricolage Grotesque","Arial Black",sans-serif;font-weight:800;font-size:16.5px;color:var(--ink)}.pie2-col ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}.pie2-col a{color:var(--muted);text-decoration:none;font-size:14.5px;line-height:1.3}.pie2-col a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--tag);text-decoration-thickness:2px;text-underline-offset:3px}.pie2-bajo{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:12px;font-size:13px;line-height:1.5}.pie2-bajo p{margin:0}.pie2-legal{display:flex;flex-wrap:wrap;gap:6px 18px}.pie2-legal a{color:var(--ink);font-weight:600;text-decoration:none}.pie2-legal a:hover{text-decoration:underline}.pie2-firma{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}@media(max-width:700px){.pie2-marca{flex-wrap:wrap}.pie2-redes{margin-left:0;width:100%}.pie2-red{flex:1;justify-content:center}.pie2-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}.pie2-firma{flex-direction:column}}footer nav{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}footer a{color:var(--muted)}
 .hero{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}.hero h1{font-size:34px}
 .gd-hero{position:relative;border-radius:20px;overflow:hidden;min-height:360px;display:flex;align-items:flex-end;background:linear-gradient(135deg,#1b1446,#0f2a45);color:#fff}.gd-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gd-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e112022 0%,#0e1120b0 50%,#0e1120f2 100%)}
 .gd-hin{position:relative;z-index:1;padding:24px;width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}.gd-hin h1{color:#fff;font-size:clamp(28px,4.6vw,44px);line-height:1.08;margin:8px 0;max-width:620px;text-wrap:balance}.gd-hin p{margin:0;color:#d5daf0;max-width:560px}
@@ -509,8 +509,8 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <script>(function(){var l=null;try{l=localStorage.getItem("pillao-idioma")}catch(e){}var n=(navigator.languages&&navigator.languages[0])||navigator.language||"es-ES";if(l==="es-ES"||(!l&&/^es(-ES)?$/i.test(n)&&!/^\\/(latam|mx|ar|br|cl|co|pe|ve|py|us|de|fr|pt|it|be|nl|uk)\\//.test(location.pathname)))return;var s=document.createElement("script");s.src="/idiomas.js";document.head.appendChild(s)})()</script><script src="/aviso-ficha.js" defer></script>
 </head><body><header><div class="wrap"><a class="logo" href="${inicio || raiz}">Pillao<span>${MONEDA === "EUR" ? "€" : MONEDA === "GBP" ? "£" : "$"}</span></a><a class="ir-app" href="${inicio || raiz}">Ir al comparador →</a></div></header>
 <main class="wrap">${cuerpo}</main>
-<footer><div class="wrap">Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.
-<nav><a href="${raiz}quienes-somos/">Quiénes somos</a><a href="${raiz}legal.html#aviso-legal">Aviso legal</a><a href="${raiz}legal.html#condiciones">Condiciones de uso</a><a href="${raiz}legal.html#privacidad">Privacidad</a><a href="${raiz}legal.html#cookies">Cookies</a></nav></div></footer>
+<footer class="pie2"><!--PIE2--><div class="wrap">Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.
+<nav><a href="${raiz}quienes-somos/">Quiénes somos</a><a href="${raiz}legal.html#aviso-legal">Aviso legal</a><a href="${raiz}legal.html#condiciones">Condiciones de uso</a><a href="${raiz}legal.html#privacidad">Privacidad</a><a href="${raiz}legal.html#cookies">Cookies</a></nav></div><!--/PIE2--></footer>
 <script>document.addEventListener("error",function(e){var t=e.target;if(!t||t.tagName!=="IMG")return;if(t.closest(".b-covs"))t.remove();else if(t.closest(".of")){var s=document.createElement("span");s.className="sin-img";t.replaceWith(s)}},true);document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.volver");if(a&&document.referrer.indexOf(location.host)>-1&&history.length>1){e.preventDefault();history.back()}});</script>
 ${contador()}
 </body></html>
@@ -1609,7 +1609,7 @@ async function main() {
     const ORUTA = new Map(OFERTAS.map((o) => [o.ruta, o]));
     const mapa = (D, guias) => {
       const pre = D ? D + "/" : "", hay = (r) => existsSync(join(SALIDA, D, r, "index.html"));
-      const li = (r, t, nt) => `<li><a href="${pre}${r}/"${nt ? " data-no-trad" : ""}>${esc(t)}</a></li>`;
+      const li = (r, t, nt) => `<li><a href="/${pre}${r}/"${nt ? " data-no-trad" : ""}>${esc(t)}</a></li>`;
       const col = (tit, items) => items.length ? `<div class="pie2-col"><h3>${tit}</h3><ul>${items.join("")}</ul></div>` : "";
       const baratos = [["juegos-baratos-pc", "PC"], ["juegos-baratos-playstation", "PlayStation"], ["juegos-baratos-xbox", "Xbox"], ["juegos-baratos-nintendo-switch", "Nintendo Switch"],
         ["juegos-en-su-minimo-historico", "En su mínimo histórico"], ["juegos-por-menos-de-5-euros", "Por menos de 5 €"]].filter(([r]) => hay(r)).map(([r, t]) => li(r, t));
@@ -1626,6 +1626,32 @@ async function main() {
       const m = mapa(D, guias);
       await writeFile(f, h.replace("<!--PIE-MAPA-->", m.cols).replace("<!--PIE-PILLAO-->", m.pillao).replace('<span id="pie-ano">2026</span>', `<span id="pie-ano">${new Date().getFullYear()}</span>`));
     }
+    // El mismo pie en todas las páginas sueltas (fichas, guías, chollos, tarjetas, sagas, VPN…) de cada país
+    const TG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>';
+    const TT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const ano = new Date().getFullYear();
+    const pieDe = new Map();
+    for (const [D, guias] of [["", GUIAS_ES.map((g) => [g.base.id, g.base.titulo])], ...REGIONES.filter((r) => r.hay).map((r) => [r.id, r.guiasTop])]) {
+      const m = mapa(D, guias), pre = D ? D + "/" : "";
+      const rss = existsSync(join(SALIDA, D, "chollos", "feed.xml")) ? `<li><a href="/${pre}chollos/feed.xml">RSS de chollos</a></li>` : "";
+      pieDe.set(D, `<div class="wrap pie2-in"><div class="pie2-marca"><span class="pie2-logo" aria-hidden="true">€</span><p><b>Pillao</b>Comparamos el precio de cada juego en muchas tiendas para que lo pilles al mejor precio.</p>`
+        + `<div class="pie2-redes"><a class="pie2-red" href="https://t.me/pillaoChollos" target="_blank" rel="noopener">${TG}Telegram</a><a class="pie2-red" href="https://www.tiktok.com/@pillao_juegos" target="_blank" rel="noopener">${TT}TikTok</a></div></div>`
+        + `<nav class="pie2-cols" aria-label="Mapa de la web">${m.cols}<div class="pie2-col"><h3>Pillao</h3><ul><li><a href="/${pre}">Comparador de precios</a></li>${m.pillao}<li><a href="/quienes-somos/">Quiénes somos</a></li>${rss}</ul></div></nav>`
+        + `<div class="pie2-bajo"><p>Pillao compara precios de videojuegos y no vende productos. Los precios son orientativos: el válido es siempre el de cada tienda. Algunos enlaces son de afiliado: si compras tras pulsarlos, la tienda puede pagarnos una comisión, sin coste para ti.</p>`
+        + `<nav class="pie2-legal" aria-label="Información legal"><a href="/legal.html#aviso-legal">Aviso legal</a><a href="/legal.html#condiciones">Condiciones de uso</a><a href="/legal.html#privacidad">Privacidad</a><a href="/legal.html#cookies">Cookies</a></nav>`
+        + `<div class="pie2-firma"><span>© ${ano} Pillao Juegos</span><span>Hecho en España</span></div></div></div>`);
+    }
+    const REG_IDS = new Set(REGIONES.filter((r) => r.hay).map((r) => r.id));
+    const cola = [];
+    for await (const f of htmlsDe(SALIDA)) cola.push(f);
+    let nPie = 0;
+    for (let i = 0; i < cola.length; i += 64) await Promise.all(cola.slice(i, i + 64).map(async (f) => {
+      const h = await readFile(f, "utf8"); const a = h.indexOf("<!--PIE2-->"); if (a < 0) return;
+      const b = h.indexOf("<!--/PIE2-->", a); if (b < 0) return;
+      const seg = f.slice(SALIDA.length + 1).split(/[\\/]/)[0], D = REG_IDS.has(seg) ? seg : "";
+      await writeFile(f, h.slice(0, a) + (pieDe.get(D) || "") + h.slice(b + 12)); nPie++;
+    }));
+    console.log(`Pie con el mapa de la web en ${nPie} páginas`);
   }
   const hayRegion = { "": true }; for (const r of REGIONES) hayRegion[r.id] = r.hay;
   const conPagina = new Map();   // ruta relativa (sin región) → regiones con esa página
