@@ -943,6 +943,7 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .cu-info b { display: block; font-family: var(--f-display); font-size: 16px; }
 .cu-info p { margin: 2px 0 0; color: var(--muted); font-size: 14px; max-width: 75ch; }
 .badge.b-cuenta { background: color-mix(in srgb, #2f9e6e 22%, transparent); color: #0e7340; }
+.cu-juego .of-d span { margin: 0; padding: 0; }
 .cu-etq { display: inline-flex; width: fit-content; align-items: center; gap: 5px; font: 800 11px var(--f-display); letter-spacing: .02em; background: #2f9e6e; color: #04170e; padding: 3px 8px; border-radius: 7px; margin-bottom: 4px; }
 .cu-etq svg { width: 12px; height: 12px; }
 .cu-clave { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); font-size: 14px; color: var(--muted); }
@@ -2794,17 +2795,17 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     var ficha = "", dto = x.pvp > m[1] ? Math.round((1 - m[1] / x.pvp) * 100) : 0;
     var lis = o.map(function (y, i) {
       return '<li class="of' + (i ? "" : " mejor") + '"><div class="of-t">' + logoT(y[0]) + "<strong>" + esc(nombreTienda(y[0])) + '</strong><span class="badge b-cuenta">Cuenta</span></div>' +
-        '<div class="of-d">Cuenta nueva' + (y[3] ? " de " + esc(y[3]) : "") + " · acceso completo · solo para ti</div>" +
+        '<div class="of-d"><span>Cuenta nueva</span>' + (y[3] ? " · " + esc(y[3]) : "") + " · <span>acceso completo</span> · <span>solo para ti</span></div>" +
         '<div class="of-p"><b>' + eur.format(y[1]) + "</b><small>" + (i ? "+" + eur.format(y[1] - m[1]) : "la más barata") + "</small></div>" +
         '<a class="ir" href="' + esc(y[2]) + '" target="_blank" rel="nofollow sponsored noopener" data-t="' + esc(y[0]) + '" data-j="' + esc(x.id) + '"><span class="ir-l">Ver oferta</span><span class="ir-c">Ir</span> ↗</a></li>';
     }).join("");
-    var clave = x.cl ? '<div class="cu-clave">' + CU_ICO.llave + "<span>¿Lo quieres en tu propia cuenta? <b>Clave desde " + eur.format(x.cl[0]) + "</b> en " + esc(nombreTienda(x.cl[1])) +
+    var clave = x.cl ? '<div class="cu-clave">' + CU_ICO.llave + "<span><span>¿Lo quieres en tu propia cuenta?</span> <b><span>Clave desde</span> " + eur.format(x.cl[0]) + "</b> · " + esc(nombreTienda(x.cl[1])) +
       "<small>(+" + eur.format(x.cl[0] - m[1]) + ")</small></span>" + '<a href="#" data-cu-claves="' + esc(x.t) + '">Ver claves →</a></div>' : "";
     return '<article class="juego cu-juego"><div class="j-cab"><div class="j-izq">' + (ficha ? '<a class="j-cov-a" href="' + ficha + '" tabindex="-1" aria-hidden="true">' + imagenJuego(j, true, "j-cov") + "</a>" : imagenJuego(j, true, "j-cov")) +
       '<div class="j-info"><span class="cu-etq">' + CU_ICO.persona + 'Cuenta</span><div class="j-tit"><h2>' + (ficha ? '<a class="j-ficha" href="' + ficha + '">' + esc(x.t) + "</a>" : esc(x.t)) + "</h2></div>" +
       '<div class="plats"><span class="plat">' + esc(x.pl) + "</span></div>" +
-      '<div class="resumen">' + (x.pvp > m[1] ? "<span>PVP <s>" + eur.format(x.pvp) + "</s></span>" : "") + "<span>Cuenta desde <b>" + eur.format(m[1]) + "</b></span></div></div></div>" +
-      '<div class="etiqueta">' + (dto ? '<span class="ahorro">−' + dto + "%</span>" : "") + '<span class="lbl">Cuenta más barata</span><span class="precio">' + eur.format(m[1]) + '</span><span class="donde">' + esc(nombreTienda(m[0])) + " · Solo para ti</span></div></div>" +
+      '<div class="resumen">' + (x.pvp > m[1] ? "<span>PVP <s>" + eur.format(x.pvp) + "</s></span>" : "") + "<span><span>Cuenta desde</span> <b>" + eur.format(m[1]) + "</b></span></div></div></div>" +
+      '<div class="etiqueta">' + (dto ? '<span class="ahorro">−' + dto + "%</span>" : "") + '<span class="lbl">Cuenta más barata</span><span class="precio">' + eur.format(m[1]) + '</span><span class="donde">' + esc(nombreTienda(m[0])) + " · <span>Solo para ti</span></span></div></div>" +
       '<ol class="ofertas">' + lis + "</ol>" + clave + "</article>";
   }
   function pintarCuentas(qTxt) {
@@ -2813,7 +2814,8 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
     lista.classList.remove("cuadricula");
     if (!CU.d) { $("titulo-res").innerHTML = "Cuentas"; poner(lista, '<div class="vacio"><b>Buscando cuentas…</b></div>'); pedirCuentas(); return; }
     var xs = cuentasFiltradas(qTxt), nOf = xs.reduce(function (s, r) { return s + r.o.length; }, 0);
-    $("titulo-res").innerHTML = new Intl.NumberFormat("es-ES").format(xs.length) + " cuenta" + (xs.length === 1 ? "" : "s") + ' <span>' + new Intl.NumberFormat("es-ES").format(nOf) + " oferta" + (nOf === 1 ? "" : "s") + "</span>";
+    var miles = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
+    $("titulo-res").innerHTML = miles(xs.length) + " cuenta" + (xs.length === 1 ? "" : "s") + ' <span>' + miles(nOf) + " oferta" + (nOf === 1 ? "" : "s") + "</span>";
     var info = '<div class="cu-info">' + CU_ICO.escudo + "<div><b>Cuentas: más baratas, pero no son claves</b><p>Te dan una cuenta nueva con el juego ya dentro y es solo para ti: entras, cambias el correo y la contraseña y es tuya. El juego no pasa a tu cuenta de siempre. Solo enseñamos cuentas personales con acceso completo, nunca compartidas.</p></div></div>";
     if (!xs.length) { poner(lista, info + '<div class="vacio"><b>No hay cuentas con estos filtros</b>' + (qTxt ? "Prueba con otro nombre." : "Todavía no tenemos cuentas en este país.") + "</div>"); ajustarModo(); return; }
     poner(lista, info + xs.slice(0, CU.n).map(cuentaHTML).join("") + (xs.length > CU.n ? '<div class="mas"><button type="button" class="btn" data-cu-mas>Ver más cuentas</button></div>' : ""));

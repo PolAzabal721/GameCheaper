@@ -3,6 +3,12 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 11-dic, 22:45 — chat de afiliados (Claude): CUENTAS subidas (OK de Pol)
+- **Botón «Todo | Cuentas»** al lado de «N resultados · N ofertas» en la portada de todos los países (nunca baja de línea; si no cabe el texto, solo dibujos llave/persona). «Todo» = lo de siempre SIN cuentas; «Cuentas» = solo cuentas.
+- **Datos:** k4g_awin.py, kinguin_feed.py, g2a_feed.py y driffle_daisycon.py guardan aparte las cuentas personales (feeds/*-cuentas*.json; filtro en scripts/cuentas_comun.py: fuera compartidas, offline, primaria/secundaria, family, alquiler, con nivel/skins/rango, «Access» de PS…). scripts/cuentas.mjs las une con el catálogo y deja data/cuentas-eur/gbp/usd.json (las 3.000 más populares, solo si la cuenta sale más barata que la clave). Lo lanza «Actualizar precios» al final.
+- Primera prueba real: EUR 25.126 juegos con cuenta (K4G, Kinguin, G2A, Driffle); GBP y USD solo K4G.
+- **Pendiente:** filtrar vendedores de G2A con malas reseñas (el feed no dice el vendedor; hace falta la API de G2A). Mirar GamsGo (¿afiliados?).
+
 ## 11-dic, 18:45 — chat de afiliados (Claude)
 - **Prototipo «Cuentas»** (NO subido, espera el OK de Pol): interruptor «Claves y tarjetas | Cuentas» encima de los resultados (por defecto se ve todo); en modo Cuentas, aviso de qué es una cuenta, etiqueta verde CUENTA en juego y oferta y, debajo, «Clave desde X €». Solo cuentas personales con acceso completo (nunca compartidas/offline/primarias/secundarias). Tiendas: K4G, Kinguin, G2A, Gamivo (Instant Gaming no vende cuentas). El script del prototipo no está en el repo.
 - **Daisycon:** falta que Pol añada el secreto DAISYCON_TX_URL y lance el flujo del buscador.
