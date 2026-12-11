@@ -134,6 +134,16 @@ export async function rutasContador(req, env, ctx, url) {
     for (const f of fechas) visitas[f] = v[f] || 0;
     const [clicsDia, paginasDia, origenDia, juegosDia, tiendaJuegoDia, visitasPais, clicsPais, juegosPais] = await Promise.all([leer("c:", true), leer("p:", true), leer("d:", true), leer("cj:", true), leer("ctj:", true), leer("vp:", true), leer("cp:", true), leer("cpj:", true)]);
     const [visitasHora, clicsHora] = await Promise.all([leer("vh:", true), leer("ch:", true)]);
+    // Estados Unidos: muchas visitas son robots. Por cada clic desde EE. UU. se cuentan 2 visitas de allí; el resto no cuenta
+    // (ni en el total del día ni en las visitas por país)
+    for (const f in visitasPais) {
+      const us = (visitasPais[f] || {}).US || 0; if (!us) continue;
+      let cus = 0; for (const k in (clicsPais[f] || {})) if (k.split("|")[0] === "US") cus += clicsPais[f][k];
+      const quedan = Math.min(us, 2 * cus), fuera = us - quedan;
+      if (!fuera) continue;
+      visitasPais[f].US = quedan; if (!quedan) delete visitasPais[f].US;
+      if (visitas[f] != null) visitas[f] = Math.max(0, visitas[f] - fuera);
+    }
     const sumarTodo = (dia) => { const o = {}; for (const f in dia) for (const k in dia[f]) o[k] = (o[k] || 0) + dia[f][k]; return o; };
     const orden = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 40));
     const clics = sumarTodo(clicsDia);

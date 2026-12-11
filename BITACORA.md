@@ -3,6 +3,9 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 12-dic, 00:05 — chat de afiliados (Claude): panel sin robots de EE. UU. (petición de Pol)
+- buscador/contador.js (/panel): por cada clic desde EE. UU. se cuentan 2 visitas de EE. UU.; el resto se quita del total del día y de «visitas por país» (los picos del 21, 25 y 26-nov eran robots: 1.703 visitas de EE. UU. y 1 clic el 26-nov).
+
 ## 11-dic, 23:50 — chat de afiliados (Claude): PIE NUEVO (OK de Pol)
 - Pie de todas las páginas y países (index.html + pieDe/mapa en paginas.mjs): sin el bloque «Pillao — Comparamos…»; 7 enlaces por columna y «Ver más» blanco debajo de cada una (checkbox + CSS, sin JS; lo escondido está en el HTML para Google). Telegram y TikTok pequeños al final de los enlaces legales.
 - Juegos baratos → Ver más: páginas «Juegos de X por menos de 10/20/30 €» (£ en /uk/, $ en /us/, no en Latinoamérica). Tarjetas: + Crunchyroll (página nueva tarjetas-regalo-crunchyroll, en TJ_PAG e idiomas TJ_MARCA). Pillao: Tiendas que comparamos (en subpáginas va a /#tiendas y abre la lista), …, Quiénes somos; RSS en Ver más.
