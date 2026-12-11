@@ -157,7 +157,39 @@ async function rakuten(env, desde, hasta) {
 
 // Daisycon (Voidu, Driffle, Ubisoft): OAuth 2.1; el refresh token cambia en cada uso, así que el último se guarda en el KV
 // Daisycon por la URL de exportación de transacciones (secreto DAISYCON_EXPORT_URL): sin OAuth. JSON o CSV.
+// CSV con comillas (las descripciones pueden llevar comas)
+function csvFilas(txt) {
+  const out = []; let fila = [], campo = "", q = false;
+  for (let i = 0; i < txt.length; i++) { const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else q = false; } else campo += c; }
+    else if (c === '"') q = true; else if (c === ",") { fila.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && txt[i + 1] === "\n") i++; fila.push(campo); campo = ""; if (fila.length > 1 || fila[0]) out.push(fila); fila = []; }
+    else campo += c; }
+  if (campo || fila.length) { fila.push(campo); out.push(fila); }
+  const cab = (out.shift() || []).map((x) => x.trim().toLowerCase());
+  return out.map((f) => Object.fromEntries(cab.map((k, i) => [k, f[i] ?? ""])));
+}
+// Daisycon venta a venta: la exportación de transacciones (misma cuenta y clave que la de estadísticas), con el juego vendido
+// (publisher_description, p. ej. «Dimraeth (PC)»), el país (country_code) y nuestra marca (subid)
+async function daisyconTransacciones(env, desde, hasta) {
+  const base = new URL(env.DAISYCON_EXPORT_URL.trim()), id = (/\/publishers\/(\d+)/.exec(base.pathname) || [])[1];
+  const user = base.searchParams.get("username"), tok = base.searchParams.get("token");
+  if (!id || !user || !tok) return null;
+  const u = new URL(`${base.origin}/publishers/${id}/transactions/csv`);
+  for (const [k, v] of Object.entries({ username: user, token: tok, header: "true", delimiter: "comma", enclosure: "doublequote", start: desde, end: hasta, start_date: desde, end_date: hasta, order_by: "date", order_direction: "desc" })) u.searchParams.set(k, v);
+  const r = await fetch(u); if (!r.ok) return null;
+  const txt = await r.text(); if (!/publisher_commission/.test(txt.slice(0, 2000))) return null;
+  const filas = [];
+  for (const x of csvFilas(txt)) {
+    if (/disapproved|declined/i.test(x.status || "")) continue;
+    const eur = Math.round((await aEur(num(x.publisher_commission), x.currency_code || "EUR")) * 100) / 100; if (!eur) continue;
+    filas.push({ f: String(x.date_transaction || x.part_date || "").slice(0, 10), tienda: tiendaDe(x.program_name), eur, conf: /approved/i.test(x.status || ""),
+      web: webDe([x.subid, x.media_name].join(" ")), ...info(x, { productname: x.publisher_description, customercountry: x.country_code }) });
+  }
+  return { red: "Daisycon", estado: "ok", filas, msg: `transacciones: ${filas.length}` };
+}
 async function daisyconExport(env, desde, hasta) {
+  try { const t = await daisyconTransacciones(env, desde, hasta); if (t) return t; } catch (e) {}
   let u = env.DAISYCON_EXPORT_URL.trim();
   u = u.replace(/([?&])(start_date|end_date|date_start|date_end)=[^&]*/g, "$1").replace(/&&+/g, "&");
   u += (u.includes("?") ? "&" : "?") + `start_date=${desde}&end_date=${hasta}`;
