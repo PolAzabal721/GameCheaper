@@ -1,0 +1,26 @@
+name: Mirar Mr Key Shop (diagnóstico, no toca la web)
+on:
+  push:
+    branches: [diag-mks]
+permissions:
+  contents: read
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { F: "${{ secrets.AWIN_MRKEYSHOP_FEED }}" }
+        run: |
+          U=$(printf '%s' "$F" | tr -d '[:space:]')
+          echo "$U" | grep -oE '(fid|columns|category|cid)/[^/]*' | sed -E 's/(columns\/[^/]{0,400}).*/\1/' || true
+          curl -sSL --retry 2 --max-time 300 -o /tmp/m.zip "$U"
+          python3 - <<'PY'
+          import csv, io, zipfile, collections, re
+          csv.field_size_limit(10**9)
+          z=zipfile.ZipFile('/tmp/m.zip'); rows=list(csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]),encoding='utf-8',errors='replace')))
+          print('COLUMNAS',list(rows[0].keys()))
+          print('TOTAL',len(rows)); print('TIENDAS',collections.Counter(r.get('merchant_name') for r in rows))
+          for c in ['merchant_category','category_name','merchant_product_category_path','product_type']:
+            if c in rows[0]: print(c,collections.Counter(r.get(c) for r in rows).most_common(40))
+          sus=[r.get('merchant_name','')+' | '+r.get('product_name','')[:90]+' | '+r.get('search_price','') for r in rows if re.search(r'tidal|spotify|netflix|disney|youtube|deezer|apple music|hbo|prime video|abbonamento|subscription|game ?pass|playstation plus|ps plus|nordvpn|chatgpt',r.get('product_name',''),re.I)]
+          print('SUSCRIPCIONES',len(sus)); print('\n'.join(sus[:60]))
+          PY
