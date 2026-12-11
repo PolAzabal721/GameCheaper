@@ -12,16 +12,36 @@ const dia = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" 
 const TIENDA = [[/gamesplanet/i, "gamesplanet"], [/keysworld/i, "keysworld"], [/mr\.? ?key ?shop/i, "mrkeyshop"], [/eurekakids/i, "eurekakids"], [/cjs/i, "cjs"], [/driffle/i, "driffle"], [/voidu/i, "voidu"], [/ubisoft/i, "ubisoft"], [/aussui/i, "aussui"], [/dreamgame/i, "dreamgame"], [/philibert/i, "philibert"], [/magic ?madhouse/i, "magicmadhouse"], [/k4g|key ?-?4 ?-?games/i, "k4g"], [/kinguin/i, "kinguin"], [/g2a/i, "g2a"], [/loaded|cdkeys/i, "loaded"], [/todo ?consolas/i, "todoconsolas"], [/nuuvem/i, "nuuvem"], [/gamivo/i, "gamivo"], [/ggpick/i, "ggpick"], [/yuplay/i, "yuplay"], [/gamersgate/i, "gamersgate"], [/aliexpress/i, "aliexpress"], [/gamesporium/i, "gamesporium"], [/mediamarkt/i, "mediamarkt"], [/xtralife/i, "xtralife"], [/pc ?box/i, "pcbox"]];
 const tiendaDe = (n) => (TIENDA.find(([r]) => r.test(n || "")) || [0, String(n || "otra").toLowerCase().replace(/[^a-z0-9]+/g, "")])[1];
 
+// Qué se vendió y dónde: producto y país si la red los da, y la marca que ponen nuestros enlaces al pulsar
+// («pj_<id del juego>_<país de la página>», en subid/clickref/sid/epi/customid). Sin datos sensibles: ni pedido ni comprador.
+const REG_PAIS = { es: "ES", de: "DE", fr: "FR", pt: "PT", it: "IT", be: "BE", nl: "NL", uk: "GB", us: "US", mx: "MX", ar: "AR", br: "BR", cl: "CL", co: "CO", pe: "PE", ve: "VE", py: "PY", latam: "LATAM" };
+function info(...objs) {
+  let pais = "", prod = "", ref = "";
+  for (const o of objs) if (o && typeof o === "object" && !Array.isArray(o)) for (const [k, v] of Object.entries(o)) {
+    if (v == null || typeof v === "object") continue;
+    const kk = k.toLowerCase().replace(/[^a-z]/g, ""), t = String(v).trim(); if (!t) continue;
+    if (!pais && /country/.test(kk) && /^[a-z]{2}$/i.test(t)) pais = t.toUpperCase();
+    if (!prod && /^(productname|itemname|producttitle|itemtitle|productdescription|positionname)$/.test(kk)) prod = t.slice(0, 90);
+    if (!ref && /pj_[a-z0-9-]+_[a-z]{2,5}/i.test(t)) ref = t;
+  }
+  const r = {}, m = /pj_([a-z0-9-]{1,60})_([a-z]{2,5})/i.exec(ref);
+  if (m) { r.j = m[1].toLowerCase(); if (!pais) pais = REG_PAIS[m[2].toLowerCase()] || ""; }
+  if (pais) r.pais = pais === "UK" ? "GB" : pais; if (prod) r.p = prod;
+  return r;
+}
+
 async function eurPorUsd() { try { const d = await (await fetch("https://open.er-api.com/v6/latest/USD", { cf: { cacheTtl: 21600 } })).json(); return d.rates?.EUR || 0.92; } catch { return 0.92; } }
 
 // CJ (K4G): API de comisiones. Se usa el importe en la moneda de la cuenta (euros), el mismo que enseña CJ; si falta, dólares → euros
 async function cj(env, desde, hasta) {
   if (!env.CJ_TOKEN) return { red: "CJ", estado: "falta" };
-  const q = `{ publisherCommissions(forPublishers: ["8127571"], sincePostingDate: "${desde}T00:00:00Z", beforePostingDate: "${hasta}T23:59:59Z") { records { advertiserName postingDate pubCommissionAmountUsd pubCommissionAmountPubCurrency actionStatus } } }`;
-  const r = await fetch("https://commissions.api.cj.com/query", { method: "POST", headers: { Authorization: "Bearer " + env.CJ_TOKEN.trim(), "Content-Type": "application/json" }, body: JSON.stringify({ query: q }) });
-  const d = await r.json(); if (d.errors) throw new Error(d.errors[0]?.message || "error");
+  const pide = async (extra) => (await fetch("https://commissions.api.cj.com/query", { method: "POST", headers: { Authorization: "Bearer " + env.CJ_TOKEN.trim(), "Content-Type": "application/json" },
+    body: JSON.stringify({ query: `{ publisherCommissions(forPublishers: ["8127571"], sincePostingDate: "${desde}T00:00:00Z", beforePostingDate: "${hasta}T23:59:59Z") { records { advertiserName postingDate pubCommissionAmountUsd pubCommissionAmountPubCurrency actionStatus${extra} } } }` }) })).json();
+  // Con el SID (nuestra marca) y el país; si CJ no acepta esos campos, se piden como antes
+  let d = await pide(" shopperId country"); if (d.errors) d = await pide("");
+  if (d.errors) throw new Error(d.errors[0]?.message || "error");
   const tc = await eurPorUsd();
-  return { red: "CJ", estado: "ok", filas: (d.data?.publisherCommissions?.records || []).map((x) => ({ f: x.postingDate.slice(0, 10), tienda: tiendaDe(x.advertiserName), eur: Math.round((x.pubCommissionAmountPubCurrency != null ? +x.pubCommissionAmountPubCurrency : +x.pubCommissionAmountUsd * tc) * 100) / 100, conf: /closed|locked/i.test(x.actionStatus) })) };
+  return { red: "CJ", estado: "ok", filas: (d.data?.publisherCommissions?.records || []).map((x) => ({ f: x.postingDate.slice(0, 10), tienda: tiendaDe(x.advertiserName), eur: Math.round((x.pubCommissionAmountPubCurrency != null ? +x.pubCommissionAmountPubCurrency : +x.pubCommissionAmountUsd * tc) * 100) / 100, conf: /closed|locked/i.test(x.actionStatus), ...info(x) })) };
 }
 
 // Awin (Todo Consolas): transacciones de los últimos días (la API admite 31 días por consulta)
@@ -34,7 +54,7 @@ async function awin(env, desde, hasta) {
   const filas = [];
   for (let a = new Date(desde + "T00:00:00Z"); dia(a) <= hasta; a = new Date(a.getTime() + 31 * 86400000)) {
     const b = new Date(Math.min(a.getTime() + 31 * 86400000 - 1000, new Date(hasta + "T23:59:59Z").getTime()));
-    const u = `https://api.awin.com/publishers/3149016/transactions/?startDate=${a.toISOString().slice(0, 19)}&endDate=${b.toISOString().slice(0, 19)}&timezone=Europe/Paris&dateType=transaction`;
+    const u = `https://api.awin.com/publishers/3149016/transactions/?startDate=${a.toISOString().slice(0, 19)}&endDate=${b.toISOString().slice(0, 19)}&timezone=Europe/Paris&dateType=transaction&showBasketProducts=true`;
     const r = await fetch(u, { headers: H });
     if (!r.ok) throw new Error("HTTP " + r.status);
     for (const x of await r.json()) {
@@ -42,7 +62,7 @@ async function awin(env, desde, hasta) {
       // Ventas en libras o dólares (Mr Key Shop UK…): se pasan a euros en vez de perderse
       const eur = Math.round((await aEur(+x.commissionAmount.amount, x.commissionAmount.currency)) * 100) / 100;
       const nom = nombres[x.advertiserId];
-      filas.push({ f: String(x.transactionDate).slice(0, 10), tienda: x.advertiserId === 106903 ? "todoconsolas" : nom ? tiendaDe(nom) : "awin-" + x.advertiserId, eur, conf: x.commissionStatus === "approved", web: webDe(x.clickRefs && (x.clickRefs.clickRef || x.clickRefs.clickref)) });
+      filas.push({ f: String(x.transactionDate).slice(0, 10), tienda: x.advertiserId === 106903 ? "todoconsolas" : nom ? tiendaDe(nom) : "awin-" + x.advertiserId, eur, conf: x.commissionStatus === "approved", web: webDe(x.clickRefs && (x.clickRefs.clickRef || x.clickRefs.clickref)), ...info(x, x.clickRefs, (x.basketProducts || [])[0]) });
     }
   }
   return { red: "Awin", estado: "ok", filas };
@@ -75,7 +95,7 @@ async function admitad(env, desde, hasta) {
     if (r.status === 401 || r.status === 403) { token = await pedirToken(); r = await fetch(u, { headers: { Authorization: "Bearer " + token } }); }
     if (!r.ok) throw new Error("estadísticas: HTTP " + r.status);
     const d = await r.json();
-    for (const x of d.results || []) if (x.status !== "declined") filas.push({ f: String(x.action_date).slice(0, 10), tienda: tiendaDe(x.advcampaign_name), eur: Math.round((await aEur(num(x.payment), x.currency)) * 100) / 100, conf: x.status === "approved" });
+    for (const x of d.results || []) if (x.status !== "declined") filas.push({ f: String(x.action_date).slice(0, 10), tienda: tiendaDe(x.advcampaign_name), eur: Math.round((await aEur(num(x.payment), x.currency)) * 100) / 100, conf: x.status === "approved", web: webDe([x.subid, x.subid1, x.subid2].join(" ")), ...info(x, (x.positions || [])[0]) });
     if ((d.results || []).length < 500) break;
   }
   return { red: "Admitad", estado: "ok", filas };
@@ -89,7 +109,7 @@ async function impact(env, desde, hasta) {
     const r = await fetch(`https://api.impact.com/Mediapartners/${sid}/Actions?ActionDateStart=${desde}T00:00:00Z&ActionDateEnd=${hasta}T23:59:59Z&PageSize=1000&Page=${pag}`, { headers: { Authorization: "Basic " + btoa(sid + ":" + env.IMPACT_AUTH_TOKEN.trim()), Accept: "application/json" } });
     if (!r.ok) throw new Error(r.status === 403 ? "acceso denegado (permisos del token)" : "HTTP " + r.status);
     const d = await r.json();
-    for (const x of d.Actions || []) if (!/REVERSED/i.test(x.State)) filas.push({ f: String(x.EventDate || x.CreationDate).slice(0, 10), tienda: tiendaDe(x.CampaignName), eur: Math.round((await aEur(num(x.Payout), x.Currency)) * 100) / 100, conf: /APPROVED|LOCKED|CLEARED/i.test(x.State) });
+    for (const x of d.Actions || []) if (!/REVERSED/i.test(x.State)) filas.push({ f: String(x.EventDate || x.CreationDate).slice(0, 10), tienda: tiendaDe(x.CampaignName), eur: Math.round((await aEur(num(x.Payout), x.Currency)) * 100) / 100, conf: /APPROVED|LOCKED|CLEARED/i.test(x.State) , web: webDe([x.SubId1, x.SubId2, x.SharedId].join(" ")), ...info(x)});
     if (!d["@nextpageuri"]) break;
   }
   return { red: "Impact", estado: "ok", filas };
@@ -108,7 +128,7 @@ async function tradedoubler(env, desde, hasta) {
       const est = String(x.status || x.transactionStatus || "").toUpperCase();
       if (/^(D|DENIED|DECLINED)$/.test(est)) continue;
       const f = String(x.timeOfTransaction || x.transactionDate || x.eventDate || x.date || "").slice(0, 10);
-      filas.push({ f, tienda: tiendaDe(x.programName || x.program || ""), eur: Math.round((await aEur(num(x.commission ?? x.publisherCommission), d.reportCurrencyCode || "EUR")) * 100) / 100, conf: /^(A|APPROVED)$/.test(est) });
+      filas.push({ f, tienda: tiendaDe(x.programName || x.program || ""), eur: Math.round((await aEur(num(x.commission ?? x.publisherCommission), d.reportCurrencyCode || "EUR")) * 100) / 100, conf: /^(A|APPROVED)$/.test(est) , web: webDe([x.epi1, x.epi2, x.epi].join(" ")), ...info(x)});
     }
     if ((d.items || []).length < 100) break;
   }
@@ -128,7 +148,7 @@ async function rakuten(env, desde, hasta) {
     for (const x of lista) {
       const c = num(x.commissions ?? x.commission_amount ?? x.commission), f = String(x.transaction_date || x.process_date || "").slice(0, 10);
       if (!f || !c) continue;
-      filas.push({ f, tienda: tiendaDe(x.advertiser_name || x.offer_name || "nuuvem"), eur: Math.round((await aEur(c, x.currency)) * 100) / 100, conf: false });
+      filas.push({ f, tienda: tiendaDe(x.advertiser_name || x.offer_name || "nuuvem"), eur: Math.round((await aEur(c, x.currency)) * 100) / 100, conf: false , ...info(x)});
     }
     if (lista.length < 1000) break;
   }
@@ -197,7 +217,7 @@ async function daisycon(env, desde, hasta) {
       if (!lista.length) break; crudas += lista.length;
       for (const x of lista) for (const p of x.parts || [x]) {
         if (/disapproved|declined/i.test(p.status || "")) continue;
-        filas.push({ f: String(x.date || p.date || "").slice(0, 10), tienda: tiendaDe(x.program_name || p.program_name || ("daisycon" + (x.program_id || p.program_id || ""))), eur: num(p.commission ?? p.publisher_commission ?? x.commission), conf: /approved/i.test(p.status || ""), web: webDe(p.subid || x.subid) });
+        filas.push({ f: String(x.date || p.date || "").slice(0, 10), tienda: tiendaDe(x.program_name || p.program_name || ("daisycon" + (x.program_id || p.program_id || ""))), eur: num(p.commission ?? p.publisher_commission ?? x.commission), conf: /approved/i.test(p.status || ""), web: webDe(p.subid || x.subid) , ...info(x, p)});
       }
       if (lista.length < 1000) break;
     }
@@ -225,7 +245,7 @@ async function epn(env, desde, hasta) {
   for (const x of d.Records || d.records || []) {
     const eur = await aEur(num(x.Earnings ?? x.earnings), x.Currency || x.currency || "EUR");
     if (!eur) continue;
-    filas.push({ f: String(x.Event_Date || x.EventDate || x.event_date || "").slice(0, 10), tienda: "ebay", eur: Math.round(eur * 100) / 100, conf: /paid|approved/i.test(x.Status || ""), web: webDe(x.Custom_ID || x.CustomId || x.custom_id) });
+    filas.push({ f: String(x.Event_Date || x.EventDate || x.event_date || "").slice(0, 10), tienda: "ebay", eur: Math.round(eur * 100) / 100, conf: /paid|approved/i.test(x.Status || ""), web: webDe(x.Custom_ID || x.CustomId || x.custom_id) , ...info(x)});
   }
   return { red: "eBay Partner Network", estado: "ok", filas };
 }

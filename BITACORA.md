@@ -3,6 +3,11 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 11-dic, 18:30 — chat de afiliados (Claude)
+- **Panel: ventas por tienda, lo más vendido y ventas por país** (OK de Pol, subido). Tiendas: cada tarjeta enseña Clics · Ventas · Ganado; al pulsarla se abre la lista de lo vendido (fecha, producto, tipo, país, ganado, estado). Arriba, «Lo más vendido» (juegos y tarjetas / juegos / tarjetas / tiendas) y «Resumen de ventas». Países y páginas: «Ventas por país» (visitas, ventas, ganado, € por venta, ventas por 100 visitas).
+- **De dónde sale el dato:** buscador/ganancias.js saca producto y país de cada red cuando lo da (función info) y lee nuestra marca **pj_<id juego>_<país de la página>**, que ahora se añade al enlace de afiliado al pulsar (pjMarca en index.html y en las páginas de scripts/paginas.mjs): Admitad «subid», Awin «clickref», CJ «sid», Impact «subId1», Tradedoubler «epi», eBay «customid». Las ventas antiguas solo tienen producto/país si la red lo daba; las nuevas, todas. Daisycon (exportación por días) no trae producto ni país.
+- **Pendiente:** comprobar con las primeras ventas nuevas que las redes devuelven la marca; Rakuten sigue con HTTP 400.
+
 ## 11-dic, 18:00 — chat de afiliados (Claude)
 - **Sin anuncios publicado y comprobado en vivo** (/sin-anuncios/, /de/, /us/, pestaña en la portada a 1920 px con las 6 pestañas).
 - **Ganancias de Daisycon arregladas** (buscador/ganancias.js, desplegado): el secreto DAISYCON_EXPORT_URL es una exportación de estadísticas por día (transaction_open_amount / transaction_approved_amount), no de transacciones; ahora se lee bien (salen 2,89 € pendientes del 11-dic). Sin desglose por tienda: cuenta como «daisycon» → Daisycon en el panel (RED_DE). Si se quiere por tienda, hace falta la exportación de transacciones o la API OAuth (ruta /publisher/{id}/transactions ya corregida).

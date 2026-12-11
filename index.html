@@ -3640,8 +3640,10 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   setTimeout(contarVisita, 1500);
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a[data-t]") : null;
-    if (a) contar("/c?t=" + encodeURIComponent(a.dataset.t) + "&j=" + encodeURIComponent(a.dataset.j || ""));
+    if (a) { contar("/c?t=" + encodeURIComponent(a.dataset.t) + "&j=" + encodeURIComponent(a.dataset.j || "")); pjMarca(a); }
   }, true);
+  // Marca de la venta en el enlace de afiliado (qué juego y desde qué país): la red nos la devuelve con la comisión y sale en el panel
+  function pjMarca(a){try{var j=(a.dataset.j||(location.pathname.match(/\/juego\/([^\/]+)/)||[])[1]||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40);if(!j||!/^https?:/.test(a.href))return;var s=location.pathname.split("/")[1]||"",r=/^(de|fr|pt|it|be|nl|uk|us|latam|mx|ar|br|cl|co|pe|ve|py)$/.test(s)?s:"es",v="pj_"+j+"_"+r,u=new URL(a.href),h=u.hostname,k=null;if(/(^|\.)awin1\.com$/.test(h))k="clickref";else if(/tradedoubler\.com$/.test(h))k="epi";else if(/(anrdoezrs|dpbolvw|jdoqocy|kqzyfj|tkqlhce)\.(net|com)$/.test(h))k="sid";else if(/(^|\.)ebay\./.test(h)&&u.searchParams.has("campid")){if(!/pj_/.test(u.searchParams.get("customid")||"")){u.searchParams.set("customid",(u.searchParams.get("customid")||"juegos")+"_"+v);a.href=u.href}return}else if(/^\/g\/[a-z0-9]+\/?$/i.test(u.pathname))k="subid";else if(/(sjv\.io|pxf\.io|ojrq\.net)$/.test(h)||/^\/c\/\d+\/\d+\/\d+/.test(u.pathname))k="subId1";if(k&&!u.searchParams.has(k)){u.searchParams.set(k,v);a.href=u.href}}catch(e){}}
 })();
 
 // Sorteo de dos GTA 6: banner hasta el 3 de diciembre de 2026 (hora de España). La ✕ lo oculta solo hasta recargar.

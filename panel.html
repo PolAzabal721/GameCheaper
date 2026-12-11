@@ -162,6 +162,22 @@ html.oculto #ojo{background:var(--ink);color:var(--card)}
 .tienda .arr{display:flex;align-items:center;gap:10px}
 .tienda .ctr{margin-top:14px;display:flex;justify-content:space-between;color:var(--ink3);font-size:12px}
 .tienda .ctr b{color:var(--ink);font:700 18px "JetBrains Mono"}
+.tienda{cursor:pointer}.tienda .ctr.c3{gap:6px}.tienda .ctr.c3 span{flex:1}.tienda .ctr.c3 span:nth-child(2){text-align:center}.tienda .ctr.c3 span:last-child{text-align:right}.tienda .ctr.c3 b{font-size:16px;white-space:nowrap}
+.tienda.abierta{grid-column:1/-1;border-color:var(--hi,#7c5cff);cursor:default}.tienda.abierta .arr,.tienda.abierta .ctr{cursor:pointer}
+.ventas-lista{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.scroll-x{overflow-x:auto}
+.ventas-lista table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}.ventas-lista th{text-align:left;color:var(--ink3);font-weight:600;font-size:12px;padding:6px 8px}.ventas-lista th.n{text-align:right}
+.ventas-lista td{padding:8px;border-top:1px solid var(--line)}.ventas-lista td.n{font-family:"JetBrains Mono";text-align:right}
+.tipo{font:700 11px "Inter Tight";padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--ink2)}
+.tipo.tj{background:color-mix(in srgb,#f59e0b 20%,transparent);color:#b45309}html.oscuro .tipo.tj{color:#fbbf24}
+.tipo.ju{background:color-mix(in srgb,#3b82f6 18%,transparent);color:#1d4ed8}html.oscuro .tipo.ju{color:#93c5fd}
+.tipo.sw{background:color-mix(in srgb,#10b981 18%,transparent);color:#047857}html.oscuro .tipo.sw{color:#6ee7b7}
+.est-p{color:var(--ink3);font-size:12px}.mas{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;color:var(--ink3);font-size:12px}
+.tabs-mini{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.tabs-mini button{font:700 12.5px "Inter Tight";padding:6px 12px;border-radius:999px;background:var(--card2);color:var(--ink2)}.tabs-mini button.on{background:var(--ink);color:var(--card)}
+.rank{margin-top:10px;display:flex;flex-direction:column;gap:2px}.rank .r{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px;border-radius:12px}.rank .r:hover{background:var(--card2)}
+.rank .pos{font:800 13px "JetBrains Mono";color:var(--ink3)}.rank .nom{font-weight:600;font-size:13.5px;min-width:0}.rank .nom small{display:block;color:var(--ink3);font-weight:500;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .v{font:700 13px "JetBrains Mono";text-align:right;white-space:nowrap}.rank .e{font:600 13px "JetBrains Mono";color:var(--ok);text-align:right;min-width:70px;white-space:nowrap}
+.dos-v{grid-template-columns:1.2fr 1fr}@media(max-width:900px){.dos-v{grid-template-columns:1fr}}
+@media(max-width:600px){.rank .r{grid-template-columns:18px minmax(0,1fr) auto;gap:8px}.rank .e{grid-column:3}.rank .v{grid-column:2;grid-row:2;text-align:left;font-size:12px;color:var(--ink3)}}
 
 /* esqueleto y transición de página */
 .vista{animation:vista .5s var(--e)}
@@ -304,14 +320,14 @@ const COL_RED = { Impact: "#1e3a8a", Admitad: "#a78bfa", Awin: "#f97316", CJ: "#
 const COL_RESTO = ["#ec4899", "#0f766e", "#1e40af", "#92400e", "#475569", "#c026d3", "#0891b2", "#ca8a04", "#65a30d", "#7c2d12", "#db2777", "#334155"];
 const PALETA = ["#a78bfa", "#12141b", "#7a4dff", "#13a06f", "#e5372d", "#2f6bff", "#ff8a1f", "#0aa3c2", "#d946ef", "#64748b"];
 const colorDe = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETA[h % PALETA.length]; };
-let nombresTienda = {}, titulos = {}, todasTiendas = [];
+let nombresTienda = {}, titulos = {}, tiposJ = {}, todasTiendas = [], abiertaT = "", topVista = "todo";
 const nomTienda = (id) => nombresTienda[id] || { nuuvem: "Nuuvem", instantgaming: "Instant Gaming", gamebillet: "GameBillet", indiegala: "IndieGala", aliexpress: "AliExpress", cjs: "CJS CD Keys", yuplay: "Yuplay", ggpick: "GGPick", gamersgate: "GamersGate", k4g: "K4G", playsum: "Playsum", difmark: "Difmark", toysrus: "Toys\"R\"Us" }[id] || id;
 const nomJuego = (id) => titulos[id] || id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 const repinta = () => { if (datos) pintar(false); };
 fetch("precios.json").then((r) => r.json()).then((d) => {
   (d.tiendas || []).forEach((t) => { nombresTienda[t.id] = t.nombre; if (!todasTiendas.includes(t.id)) todasTiendas.push(t.id); });
-  (d.juegos || []).forEach((j) => { titulos[j.id] = j.titulo; }); repinta();
-  if (d.resto) fetch(d.resto).then((r) => r.json()).then((x) => { (x.juegos || []).forEach((j) => { titulos[j.id] = j.titulo; }); repinta(); }).catch(() => {});
+  (d.juegos || []).forEach((j) => { titulos[j.id] = j.titulo; if (j.tipo) tiposJ[j.id] = j.tipo; }); repinta();
+  if (d.resto) fetch(d.resto).then((r) => r.json()).then((x) => { (x.juegos || []).forEach((j) => { titulos[j.id] = j.titulo; if (j.tipo) tiposJ[j.id] = j.tipo; }); repinta(); }).catch(() => {});
 }).catch(() => {});
 [["https://pillaocartas.com/datos/productos.json", (p) => p.nombre], ["https://pillaobloques.com/datos/productos.json", (p) => (p.set ? p.set + " " : "") + p.nombre]].forEach(([u, nom]) =>
   fetch(u).then((r) => r.json()).then((d) => { for (const [id, t] of Object.entries(d.tiendas || {})) if (!nombresTienda[id]) nombresTienda[id] = t.nombre;
@@ -351,6 +367,13 @@ function calcular() {
   return { dias, antes, hoy, vis, cli, tv, tc, tvA: suma(visDia, antes), tcA: suma(clicsDia, antes, fT), clicsDia, visDia, dd, juegos,
     tiendas: agrupa(clicsDia, dias), paises: agrupa(dd.visitasPais || {}, dias), origen: agrupa(dd.origen || {}, dias), paginas: agrupa(dd.paginas || {}, dias), G };
 }
+function tipoVenta(x, nom) {
+  const t = x.j && tiposJ[x.j];
+  if (t === "tarjeta" || /tarjeta|gift ?card|wallet|psn|eshop|xbox live|playstation (store|network|plus)|game ?pass|steam (wallet|\d)|\b\d+ ?(€|eur|usd|gbp|\$|£)\b/i.test(nom)) return "tarjeta";
+  if (t === "software" || /vpn|antivirus|windows|office|adguard|norton|kaspersky|bitdefender|licen/i.test(nom)) return "software";
+  if (t || x.j || nom) return "juego";
+  return "otro";
+}
 function calcularG(dias, antes) {
   if (!gan) return null;
   const en = new Set(dias), enA = new Set(antes), filas = [], deWeb = (w) => web === "t" || (w || "juegos") === WEBS.find((x) => x[0] === web)[4];
@@ -361,7 +384,18 @@ function calcularG(dias, antes) {
   const sum = (a) => a.reduce((n, x) => n + x.eur, 0), total = sum(sel), conf = sum(sel.filter((x) => x.conf));
   const porT = {}, ventas = {}, porR = {}; for (const x of filas.filter((x) => en.has(x.f))) { porT[x.tienda] = (porT[x.tienda] || 0) + x.eur; ventas[x.tienda] = (ventas[x.tienda] || 0) + (x.mano ? x.n || 0 : 1); }
   for (const x of sel) { const r = x.mano ? nomTienda(x.tienda) : x.red || RED_DE[x.tienda] || "Otras"; porR[r] = (porR[r] || 0) + x.eur; }
-  return { sel, total, conf, prev: sum(prev), porT, ventas, porR: Object.entries(porR).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]),
+  // Ventas una a una: qué se vendió (juego o producto que da la red), de qué tipo y en qué país
+  const enP = filas.filter((x) => en.has(x.f)), lista = {}, top = {}, porP = {}, tipos = { juego: [0, 0], tarjeta: [0, 0], software: [0, 0], otro: [0, 0] };
+  for (const x of enP) {
+    const n = x.mano ? x.n || 0 : 1, nom = x.j ? nomJuego(x.j) : x.p || "", tipo = tipoVenta(x, nom);
+    if (!x.mano) (lista[x.tienda] = lista[x.tienda] || []).push({ f: x.f, nom, tipo, pais: x.pais || "", eur: x.eur, conf: x.conf });
+    if (nom) { const kn = nom.toLowerCase().replace(/[^a-z0-9]/g, ""), t = top[kn] = top[kn] || { nom, tipo, n: 0, eur: 0, ts: new Set() }; if (x.j) t.nom = nom; t.n += n; t.eur += x.eur; t.ts.add(x.tienda); }
+    tipos[tipo][0] += n; tipos[tipo][1] += x.eur;
+    const pk = x.pais || "?"; const pp = porP[pk] = porP[pk] || { n: 0, eur: 0 }; pp.n += n; pp.eur += x.eur;
+  }
+  Object.values(lista).forEach((l) => l.sort((a, b) => (b.f > a.f ? 1 : b.f < a.f ? -1 : 0)));
+  return { sel, total, conf, prev: sum(prev), porT, ventas, lista, top: Object.values(top).sort((a, b) => b.n - a.n || b.eur - a.eur), porP, tipos, nVentas: enP.reduce((n, x) => n + (x.mano ? x.n || 0 : 1), 0), eurVentas: sum(enP),
+    porR: Object.entries(porR).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]),
     dia: dias.map((f) => sum(sel.filter((x) => x.f === f))), diaConf: dias.map((f) => sum(sel.filter((x) => x.f === f && x.conf))) };
 }
 
@@ -464,12 +498,30 @@ function vTiendas(D) {
   const G = D.G, ids = [...new Set([...D.tiendas.map(([k]) => k), ...(G ? Object.keys(G.porT) : [])])];
   if (!ids.length) return `<div class="card" style="margin-top:22px"><p class="vacio">Ninguna tienda con clics en este periodo.</p></div>`;
   const clic = Object.fromEntries(D.tiendas);
-  return `<div class="tiendas entra">${ids.sort((a, b) => (clic[b] || 0) - (clic[a] || 0)).map((k, i) => { const n = nomTienda(k), serie = D.dias.map((f) => suma(D.clicsDia, [f], (x) => x === k));
-    return `<div class="tienda" style="animation-delay:${Math.min(.6, i * .04)}s"><div class="arr"><span class="ico" style="background:${colorDe(k)};color:#fff;width:34px;height:34px">${esc(n[0])}</span><div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n)}</b><div style="color:var(--ink3);font-size:12px">${esc(RED_DE[k] || (A_MANO.includes(k) ? "Programa propio" : "Sin afiliado"))}</div></div></div>
-      <div class="ctr"><span>Clics<br><b>${ent(clic[k] || 0)}</b></span><span>Ganado<br><b class="din">${G ? eur(G.porT[k] || 0) : "—"}</b></span></div>${spark(serie)}</div>`; }).join("")}</div>`;
+  const TIPO = { juego: ["Juego", "ju"], tarjeta: ["Tarjeta", "tj"], software: ["Software", "sw"], otro: ["Sin dato", ""] };
+  const verTop = !G ? [] : topVista === "tiendas" ? Object.entries(G.ventas).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => ({ nom: nomTienda(k), sub: RED_DE[k] || (A_MANO.includes(k) ? "Programa propio" : ""), n, eur: G.porT[k] || 0 }))
+    : G.top.filter((t) => topVista === "todo" || t.tipo === topVista).slice(0, 8).map((t) => ({ nom: t.nom, sub: TIPO[t.tipo][0] + " · " + [...t.ts].map(nomTienda).join(", "), n: t.n, eur: t.eur }));
+  const tabs = [["todo", "Juegos y tarjetas"], ["juego", "Solo juegos"], ["tarjeta", "Solo tarjetas"], ["tiendas", "Tiendas"]].map(([k, n]) => `<button data-top="${k}" class="${topVista === k ? "on" : ""}">${n}</button>`).join("");
+  const rank = (xs, vacio) => xs.length ? `<div class="rank">${xs.map((x, i) => `<div class="r"><span class="pos">${x.pos || i + 1}</span><span class="nom">${esc(x.nom)}<small>${esc(x.sub || "")}</small></span><span class="v">${ent(x.n)} venta${x.n === 1 ? "" : "s"}</span><span class="e din">${eur(x.eur)}</span></div>`).join("")}</div>` : `<p class="vacio">${vacio}</p>`;
+  const cab = !G ? "" : `<div class="rejilla dos-v entra">
+    <div class="card"><h3>Lo más vendido</h3><p class="sub">Por número de ventas. Sale de las redes que dicen qué se vendió y de la marca que llevan nuestros enlaces</p><div class="tabs-mini">${tabs}</div>${rank(verTop, "Todavía no hay ventas con el producto en este periodo.")}</div>
+    <div class="card"><h3>Resumen de ventas</h3><p class="sub">En el periodo elegido</p>${rank([{ pos: "Σ", nom: "Ventas totales", sub: "Redes conectadas y lo apuntado a mano", n: G.nVentas, eur: G.eurVentas },
+      { pos: "J", nom: "Juegos", sub: "Claves, DLC y ediciones", n: G.tipos.juego[0], eur: G.tipos.juego[1] }, { pos: "T", nom: "Tarjetas regalo", sub: "Steam, PlayStation, Xbox, Nintendo…", n: G.tipos.tarjeta[0], eur: G.tipos.tarjeta[1] },
+      { pos: "S", nom: "Software", sub: "VPN, antivirus y licencias", n: G.tipos.software[0], eur: G.tipos.software[1] }, { pos: "?", nom: "Sin saber qué", sub: "La red no dice el producto", n: G.tipos.otro[0], eur: G.tipos.otro[1] }].filter((x) => x.pos === "Σ" || x.n), "")}</div></div>`;
+  const lista = (k) => { const l = (G && G.lista[k]) || []; if (!l.length) return `<div class="ventas-lista"><p class="vacio">${G && G.ventas[k] ? "Las ventas de esta tienda se apuntaron a mano: no dicen qué se vendió." : "Sin ventas en este periodo."}</p></div>`;
+    return `<div class="ventas-lista"><div class="scroll-x"><table><thead><tr><th>Fecha</th><th>Producto vendido</th><th>Tipo</th><th>País</th><th class="n">Ganado</th><th>Estado</th></tr></thead><tbody>${l.map((v) => `<tr><td>${esc(fechaCorta(v.f))}</td><td><b>${esc(v.nom || "Sin dato de la red")}</b></td><td>${TIPO[v.tipo][1] ? `<span class="tipo ${TIPO[v.tipo][1]}">${TIPO[v.tipo][0]}</span>` : `<span class="tipo">Sin dato</span>`}</td><td>${v.pais && v.pais !== "LATAM" ? bandera(v.pais) + " " + esc(nomPais(v.pais)) : v.pais === "LATAM" ? "🌎 Latinoamérica" : "—"}</td><td class="n din">${eur(v.eur)}</td><td class="est-p">${v.conf ? "Aprobada" : "Pendiente"}</td></tr>`).join("")}</tbody></table></div>
+    <div class="mas"><span>${l.length} venta${l.length === 1 ? "" : "s"} en este periodo · pulsa la tienda otra vez para cerrar</span><span>Media por venta: <b class="din">${eur(l.reduce((n, v) => n + v.eur, 0) / l.length)}</b></span></div></div>`; };
+  return `${cab}<div class="tiendas entra">${ids.sort((a, b) => (clic[b] || 0) - (clic[a] || 0)).map((k, i) => { const n = nomTienda(k), serie = D.dias.map((f) => suma(D.clicsDia, [f], (x) => x === k)), ab = abiertaT === k;
+    return `<div class="tienda${ab ? " abierta" : ""}" data-abre="${esc(k)}" role="button" tabindex="0" aria-expanded="${ab}" style="animation-delay:${Math.min(.6, i * .04)}s"><div class="arr"><span class="ico" style="background:${colorDe(k)};color:#fff;width:34px;height:34px">${esc(n[0])}</span><div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(n)}</b><div style="color:var(--ink3);font-size:12px">${esc(RED_DE[k] || (A_MANO.includes(k) ? "Programa propio" : "Sin afiliado"))}</div></div></div>
+      <div class="ctr c3"><span>Clics<br><b>${ent(clic[k] || 0)}</b></span><span>Ventas<br><b>${G ? ent(G.ventas[k] || 0) : "—"}</b></span><span>Ganado<br><b class="din">${G ? eur(G.porT[k] || 0) : "—"}</b></span></div>${ab ? lista(k) : spark(serie)}</div>`; }).join("")}</div>`;
 }
 function vPaises(D) {
-  return `${filtrosActivos()}<div class="rejilla tres entra">
+  const G = D.G, vis = Object.fromEntries(D.paises);
+  const pp = G ? Object.entries(G.porP).filter(([k]) => k !== "?").sort((a, b) => b[1].n - a[1].n || b[1].eur - a[1].eur) : [], sinP = G && G.porP["?"];
+  const tabla = !G ? `<p class="vacio">${cargandoG ? "Consultando a las redes de afiliados…" : "Sin datos de ventas."}</p>` : !pp.length ? `<p class="vacio">Todavía no hay ventas con país en este periodo. Las redes que lo dicen y la marca de nuestros enlaces lo irán llenando.</p>`
+    : `<div class="scroll-x"><table class="tabla"><thead><tr><th>País</th><th class="n">Visitas</th><th class="n">Ventas</th><th class="n">Ganado</th><th class="n">€ por venta</th><th class="n">Ventas por 100 visitas</th></tr></thead><tbody>${pp.map(([k, v], i) => { const vv = vis[k] || 0;
+      return `<tr data-pais="${esc(k)}" style="cursor:pointer;animation-delay:${Math.min(.6, i * .03)}s"><td><b>${k === "LATAM" ? "🌎 Latinoamérica" : bandera(k) + " " + esc(nomPais(k))}</b></td><td class="n">${vv ? ent(vv) : "—"}</td><td class="n"><b>${ent(v.n)}</b></td><td class="n din">${eur(v.eur)}</td><td class="n din">${eur(v.n ? v.eur / v.n : 0)}</td><td class="n">${vv ? (v.n / vv * 100).toLocaleString("es-ES", { maximumFractionDigits: 1 }) : "—"}</td></tr>`; }).join("")}</tbody></table></div>`;
+  return `${filtrosActivos()}<div class="rejilla entra"><div class="card"><h3>Ventas por país</h3><p class="sub">Cuántas ventas y cuánto dinero hacemos en cada país${sinP ? ` · ${ent(sinP.n)} venta${sinP.n === 1 ? "" : "s"} (${eur(sinP.eur)}) sin país conocido` : ""}. Pulsa un país para filtrar todo el panel</p>${tabla}</div></div><div class="rejilla tres entra">
     <div class="card"><h3>Visitas por país</h3><p class="sub">Pulsa un país para filtrar todo el panel</p>${filas(D.paises.slice(0, 25).map(([k, v]) => ({ id: k, n: nomPais(k), v, c: "var(--card2)", ini: bandera(k), act: k === pais })), { tipo: "pais" })}</div>
     <div class="card"><h3>De dónde llegan</h3><p class="sub">Webs desde las que entra la gente (las directas no salen)</p>${filas(D.origen.slice(0, 15).map(([k, v]) => ({ n: k, v, c: colorDe(k), ini: k.replace(/^www\./, "")[0].toUpperCase() })))}</div>
     <div class="card"><h3>Por dónde entran</h3><p class="sub">Página en la que empieza cada visita</p>${filas(D.paginas.slice(0, 15).map(([k, v]) => ({ n: k === "/" ? "Portada" : k, v, c: "#12141b", ini: "/" })))}</div></div>`;
@@ -588,13 +640,15 @@ ponerWeb();
 $("#vista").addEventListener("click", (e) => {
   const t = e.target.closest("[data-tienda]"), p = e.target.closest("[data-pais]"), tg = e.target.closest("[data-tiendag]"), q = e.target.closest("[data-quita]");
   if (q) { if (q.dataset.quita === "tienda") tienda = ""; else if (q.dataset.quita === "pais") pais = ""; else tiendaG = ""; pintar(false); return; }
+  const tp = e.target.closest("[data-top]"); if (tp) { topVista = tp.dataset.top; pintar(false); return; }
+  const ab = e.target.closest("[data-abre]"); if (ab && !e.target.closest(".ventas-lista")) { abiertaT = abiertaT === ab.dataset.abre ? "" : ab.dataset.abre; pintar(false); return; }
   if (t) { tienda = tienda === t.dataset.tienda ? "" : t.dataset.tienda; pintar(false); return; }
   if (p) { pais = pais === p.dataset.pais ? "" : p.dataset.pais; pintar(false); return; }
   if (tg) { tiendaG = tiendaG === tg.dataset.tiendag ? "" : tg.dataset.tiendag; pintar(false); return; }
   const hb = e.target.closest("[data-horas]"); if (hb) { porHoras = hb.dataset.horas === "1"; guardado("pillao-panel-horas", porHoras ? "1" : "0"); pintar(false); return; }
   if (e.target.id === "g-abrir") { const f = $("#g-form"); f.hidden = !f.hidden; }
 });
-$("#vista").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".fila[role=button]")) { e.preventDefault(); e.target.click(); } });
+$("#vista").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".fila[role=button], .tienda[role=button]")) { e.preventDefault(); e.target.click(); } });
 $("#vista").addEventListener("submit", async (e) => {
   if (e.target.id !== "g-form") return; e.preventDefault(); $("#g-err").hidden = true;
   try { const r = await fetch(API_G + "/apuntar", { method: "POST", headers: { "Content-Type": "application/json", "X-Panel-Token": guardado("pillao-panel-token") || "" }, body: JSON.stringify({ tienda: $("#g-t").value, fecha: $("#g-f").value, eur: $("#g-e").value.trim() }) });
