@@ -3,6 +3,11 @@
 Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo que ha dejado a medias y lo que espera el OK de Pol.
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
+## 11-dic, 23:20 — chat de afiliados (Claude): SUSCRIPCIONES unificadas (OK de Pol)
+- scripts/unificar.mjs → unificarSuscripciones (lo llama guardarPartes en completar.mjs para TODOS los países): una ficha por servicio + plan + duración (Spotify, TIDAL, Crunchyroll, Deezer, Canva, Duolingo, CapCut, Grammarly, YouTube Premium, Apple Music, Microsoft 365, Game Pass, PS Plus, Switch Online, EA Play, Ubisoft+), cada tienda una vez (la más barata), tipo «tarjeta» (Tarjetas regalo → Suscripciones) y nombre en el idioma del país («– 12 meses / Monate / mois / mesi / maanden / months»). No se juntan: las de otro país, pruebas, «solo cuentas nuevas», bundles.
+- Mr Key Shop: las suscripciones que solo tiene la tienda alemana (TIDAL) entran en el catálogo en euros (mrkeyshop_feed.py).
+- **Pasos a seguir siempre con suscripciones/licencias nuevas:** sin repetidas, todas en Suscripciones, nombre traducido por país, que valgan en el país, y SEO + indexación (fichas, sitemap, hreflang salen solos de los datos al publicar; comprobar).
+
 ## 11-dic, 22:45 — chat de afiliados (Claude): CUENTAS subidas (OK de Pol)
 - **Botón «Todo | Cuentas»** al lado de «N resultados · N ofertas» en la portada de todos los países (nunca baja de línea; si no cabe el texto, solo dibujos llave/persona). «Todo» = lo de siempre SIN cuentas; «Cuentas» = solo cuentas.
 - **Datos:** k4g_awin.py, kinguin_feed.py, g2a_feed.py y driffle_daisycon.py guardan aparte las cuentas personales (feeds/*-cuentas*.json; filtro en scripts/cuentas_comun.py: fuera compartidas, offline, primaria/secundaria, family, alquiler, con nivel/skins/rango, «Access» de PS…). scripts/cuentas.mjs las une con el catálogo y deja data/cuentas-eur/gbp/usd.json (las 3.000 más populares, solo si la cuenta sale más barata que la clave). Lo lanza «Actualizar precios» al final.
