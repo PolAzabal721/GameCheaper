@@ -4,7 +4,7 @@ Cada chat de Claude que trabaje en el proyecto apunta aquí lo que ha hecho, lo 
 Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arriba. Fechas en hora de España.
 
 ## 12-dic, 00:05 — chat de afiliados (Claude): panel sin robots de EE. UU. (petición de Pol)
-- buscador/contador.js (/panel): por cada clic desde EE. UU. se cuentan 2 visitas de EE. UU.; el resto se quita del total del día y de «visitas por país» (los picos del 21, 25 y 26-nov eran robots: 1.703 visitas de EE. UU. y 1 clic el 26-nov).
+- buscador/contador.js (/panel): SOLO el 25 y el 26-nov-2026, por cada clic desde EE. UU. se cuentan 2 visitas de EE. UU.; el resto se quita del total del día y de «visitas por país». Los demás días NO se toca nada (los picos del 21, 25 y 26-nov eran robots: 1.703 visitas de EE. UU. y 1 clic el 26-nov).
 
 ## 11-dic, 23:50 — chat de afiliados (Claude): PIE NUEVO (OK de Pol)
 - Pie de todas las páginas y países (index.html + pieDe/mapa en paginas.mjs): sin el bloque «Pillao — Comparamos…»; 7 enlaces por columna y «Ver más» blanco debajo de cada una (checkbox + CSS, sin JS; lo escondido está en el HTML para Google). Telegram y TikTok pequeños al final de los enlaces legales.

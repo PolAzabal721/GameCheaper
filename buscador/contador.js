@@ -134,9 +134,10 @@ export async function rutasContador(req, env, ctx, url) {
     for (const f of fechas) visitas[f] = v[f] || 0;
     const [clicsDia, paginasDia, origenDia, juegosDia, tiendaJuegoDia, visitasPais, clicsPais, juegosPais] = await Promise.all([leer("c:", true), leer("p:", true), leer("d:", true), leer("cj:", true), leer("ctj:", true), leer("vp:", true), leer("cp:", true), leer("cpj:", true)]);
     const [visitasHora, clicsHora] = await Promise.all([leer("vh:", true), leer("ch:", true)]);
-    // Estados Unidos: muchas visitas son robots. Por cada clic desde EE. UU. se cuentan 2 visitas de allí; el resto no cuenta
-    // (ni en el total del día ni en las visitas por país)
-    for (const f in visitasPais) {
+    // Solo el 25 y el 26 de noviembre de 2026 (picos de robots de EE. UU.): por cada clic desde EE. UU. se cuentan 2 visitas de allí
+    // y el resto se quita del total del día y de las visitas por país. Los demás días se cuentan todas las visitas, como siempre.
+    for (const f of ["2026-11-25", "2026-11-26"]) {
+      if (!visitasPais[f]) continue;
       const us = (visitasPais[f] || {}).US || 0; if (!us) continue;
       let cus = 0; for (const k in (clicsPais[f] || {})) if (k.split("|")[0] === "US") cus += clicsPais[f][k];
       const quedan = Math.min(us, 2 * cus), fuera = us - quedan;
