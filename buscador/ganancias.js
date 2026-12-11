@@ -157,7 +157,7 @@ async function daisyconExport(env, desde, hasta) {
     filas.push({ f: String(k(x, "date", "fecha", "transactiondate", "datetime") || k(p, "date", "fecha")).slice(0, 10), tienda: tiendaDe(k(x, "programname", "programa", "program", "advertiser") || k(p, "programname", "program")),
       eur, conf: /approved|aprob/i.test(est), web: webDe(k(p, "subid", "subid1") || k(x, "subid", "subid1")) });
   }
-  return { red: "Daisycon", estado: "ok", filas, msg: `exportación: ${filas_.length} filas` };
+  return { red: "Daisycon", estado: "ok", filas, msg: `exportación: ${filas_.length} filas` + (filas_.length && !filas.length ? " · columnas: " + JSON.stringify(filas_[0]).slice(0, 400) : "") };
 }
 
 async function daisycon(env, desde, hasta) {
