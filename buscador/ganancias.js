@@ -172,10 +172,11 @@ function csvFilas(txt) {
 // Daisycon venta a venta: la exportación de transacciones (misma cuenta y clave que la de estadísticas), con el juego vendido
 // (publisher_description, p. ej. «Dimraeth (PC)»), el país (country_code) y nuestra marca (subid)
 async function daisyconTransacciones(env, desde, hasta) {
-  const base = new URL(env.DAISYCON_EXPORT_URL.trim()), id = (/\/publishers\/(\d+)/.exec(base.pathname) || [])[1];
+  // DAISYCON_TX_URL: la URL de exportación de transacciones (Transacciones › Exportar › enlace); su clave solo vale para esa exportación
+  const base = new URL((env.DAISYCON_TX_URL || env.DAISYCON_EXPORT_URL).trim()), id = (/\/publishers\/(\d+)/.exec(base.pathname) || [])[1];
   const user = base.searchParams.get("username"), tok = base.searchParams.get("token");
   if (!id || !user || !tok) throw new Error(`url sin ${!id ? "id" : !user ? "username" : "token"} (${base.hostname}${base.pathname.replace(/\d{4,}/, "ID")})`);
-  const u = new URL(`${base.origin}/publishers/${id}/transactions/csv`);
+  const u = new URL(/\/transactions\//.test(base.pathname) ? base.origin + base.pathname : `${base.origin}/publishers/${id}/transactions/csv`);
   for (const [k, v] of Object.entries({ username: user, token: tok, header: "true", delimiter: "comma", enclosure: "doublequote", start: desde, end: hasta, start_date: desde, end_date: hasta, order_by: "date", order_direction: "desc" })) u.searchParams.set(k, v);
   const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status);
   const txt = await r.text(); if (!/publisher_commission/.test(txt.slice(0, 2000))) throw new Error("sin columnas: " + txt.slice(0, 80));
@@ -190,6 +191,7 @@ async function daisyconTransacciones(env, desde, hasta) {
 }
 async function daisyconExport(env, desde, hasta) {
   let errTx = ""; try { const t = await daisyconTransacciones(env, desde, hasta); if (t) return t; } catch (e) { errTx = " · transacciones: " + String(e.message).slice(0, 140); }
+  if (!env.DAISYCON_EXPORT_URL) throw new Error(errTx || "sin URL");
   let u = env.DAISYCON_EXPORT_URL.trim();
   u = u.replace(/([?&])(start_date|end_date|date_start|date_end)=[^&]*/g, "$1").replace(/&&+/g, "&");
   u += (u.includes("?") ? "&" : "?") + `start_date=${desde}&end_date=${hasta}`;
@@ -223,7 +225,7 @@ async function daisyconExport(env, desde, hasta) {
 }
 
 async function daisycon(env, desde, hasta) {
-  if (env.DAISYCON_EXPORT_URL) return daisyconExport(env, desde, hasta);
+  if (env.DAISYCON_EXPORT_URL || env.DAISYCON_TX_URL) return daisyconExport(env, desde, hasta);
   if (!env.DAISYCON_CLIENT_ID) return { red: "Daisycon", estado: "falta" };
   const refresh = (await env.PILLAO.get("daisycon:refresh")) || (env.DAISYCON_REFRESH_TOKEN || "").trim();
   if (!refresh) return { red: "Daisycon", estado: "falta", msg: "Abre /daisycon/conectar en el buscador para conectarla" };
