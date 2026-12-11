@@ -974,6 +974,9 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
 .pie-redes a:hover, .pie-redes a:focus-visible { color: var(--ink) !important; border-color: var(--ink); }
 .pie-redes svg { width: 13px; height: 13px; }
 @media (prefers-reduced-motion: reduce) { .pie-col-mas svg { transition: none; } }
+
+/* Modo «Cuentas»: los filtros de formato, estado y tipo no aplican a las cuentas; solo se ven las plataformas (sin desplegable) */
+.cu-on #formato, .cu-on #estado-f, .cu-on #tipo-f, .cu-on #pl-linea, .cu-on .quick > .sep { display: none !important; }
 </style>
 
 </head>
@@ -2845,12 +2848,12 @@ html { scrollbar-color: var(--line) var(--bg); scrollbar-width: thin; }
   addEventListener("resize", function () { ajustarModo(); });
   document.addEventListener("click", function (e) {
     var b = e.target.closest("#modo-cu button");
-    if (b) { var on = b.dataset.m === "cuentas"; if (on === CU.on) return; CU.on = on; CU.n = 40;
+    if (b) { var on = b.dataset.m === "cuentas"; if (on === CU.on) return; CU.on = on; CU.n = 40; document.documentElement.classList.toggle("cu-on", on);
       $("modo-cu").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x === b); });
       if (on) pedirCuentas(); mostrar = PAGINA; pintar(); return; }
     if (e.target.closest("[data-cu-mas]")) { CU.n += 40; pintar(); return; }
     var c = e.target.closest("[data-cu-claves]");
-    if (c) { e.preventDefault(); CU.on = false; $("modo-cu").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x.dataset.m === "todo"); });
+    if (c) { e.preventDefault(); CU.on = false; document.documentElement.classList.remove("cu-on"); $("modo-cu").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x.dataset.m === "todo"); });
       f.q = c.dataset.cuClaves; $("q").value = f.q; cambio(); scrollTo(0, 0); }
   });
   function pintarPacks(qTxt) {
