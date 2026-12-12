@@ -66,7 +66,7 @@ Así el siguiente chat sabe por dónde va todo sin preguntar. Lo más nuevo arri
 - **Pie nuevo con el mapa de la web** (OK de Pol): columnas de juegos baratos, tarjetas regalo, sagas, guías, chollos por tienda y Pillao, más Telegram y TikTok. En la portada de todos los países (commit dbd96ba, publicado) y en todas las páginas sueltas (c8e5b7c, publicándose). Se rellena al final de `scripts/paginas.mjs` (solo enlaza páginas que existen en cada país; marcas `<!--PIE-MAPA-->`, `<!--PIE2-->`). Quitados los 3 desplegables de la portada (tarjetas, ranking, guías). Textos en `idiomas.js`.
 - Search Console: pedida la indexación de tiendas-mas-baratas (ES y US), guía GTA VI, guía EA FC 27, tarjetas PlayStation y Steam. Seguir con ~10 al día.
 - Directorios: AlternativeTo y SaaSHub hechos (gratis). Outreach: 14 canales de YouTube con correos y mensajes personalizados que envía Pol.
-- Pendiente: Product Hunt (Pol lo dirá), recordatorios de Reddit el 13 y el 16-dic, mirar Lighthouse del móvil tras los cambios de rapidez.
+- Pendiente: Product Hunt (Pol lo dirá), recordatorios de Reddit el 13 y el 16-dic, mirar Lighthouse del móvil tras los cambios de rapidez. Para más adelante (Pol lo dirá): informe en Zenodo con datos de Pillao (cuentas vs claves) y artículos cortos de LinkedIn con enlace a fichas.
 
 Formato de cada entrada: fecha · chat (de qué se encarga) · qué se hizo · pendiente / avisos.
 
